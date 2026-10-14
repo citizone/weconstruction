@@ -74,8 +74,10 @@ fi
 
 # Create symlink storage
 if [ ! -L "/var/www/html/public/storage" ]; then
+    rm -rf /var/www/html/public/storage 2>/dev/null || true
     php artisan storage:link 2>/dev/null || true
 fi
+chmod -R 775 /var/www/html/storage/app/public 2>/dev/null || true
 
 # Tự động nạp database.sql nếu hệ thống chưa cài đặt (chưa có tables)
 if [ -f "/var/www/html/database.sql" ]; then

@@ -698,6 +698,7 @@ do_service_cmd() {
             if [ "$svc" = "backend" ]; then
                 $COMPOSE exec -T backend rm -f bootstrap/cache/config.php bootstrap/cache/routes-v7.php bootstrap/cache/services.php bootstrap/cache/packages.php 2>/dev/null || true
                 $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+                $COMPOSE exec -T backend php artisan storage:link 2>/dev/null || true
             fi
             echo -e "${GREEN}✓ Đã khởi động lại container ${svc}!${NC}"
             ;;

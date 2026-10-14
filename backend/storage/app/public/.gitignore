@@ -1,2 +1,2 @@
-*
+# Allow sample media assets to be tracked in git
 !.gitignore
