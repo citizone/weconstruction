@@ -7,6 +7,7 @@ use Botble\Base\Traits\LoadAndPublishDataTrait;
 use Botble\RssFeed\Facades\RssFeed;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Routing\Events\RouteMatched;
+use Illuminate\Support\Facades\Route;
 
 class RssFeedServiceProvider extends ServiceProvider
 {
@@ -27,6 +28,9 @@ class RssFeedServiceProvider extends ServiceProvider
             ->loadAndPublishViews();
 
         $this->app['events']->listen(RouteMatched::class, function (): void {
+            if (config('core.base.general.disable_front_theme') || ! Route::has('feeds.show')) {
+                return;
+            }
             if (is_plugin_active('blog')) {
                 RssFeed::addFeedLink(
                     route('feeds.show', ['name' => 'posts']),
