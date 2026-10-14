@@ -13,8 +13,12 @@ use Botble\RealEstate\Http\Controllers\UnverifiedAccountController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' => ['web', 'core']], function (): void {
+    $adminPrefix = trim((string) BaseHelper::getAdminPrefix(), '/');
+    $interiorDesignPrefix = $adminPrefix ? $adminPrefix . '/interior-design' : 'interior-design';
+    $realEstatePrefix = $adminPrefix ? $adminPrefix . '/real-estate' : 'real-estate';
+
     Route::group([
-        'prefix' => BaseHelper::getAdminPrefix() . '/real-estate',
+        'prefix' => $interiorDesignPrefix,
         'middleware' => 'auth',
     ], function (): void {
         Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function (): void {
@@ -317,5 +321,17 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 'permission' => 'reports.index',
             ]);
         });
+    });
+
+    Route::group([
+        'prefix' => $realEstatePrefix,
+        'middleware' => 'auth',
+    ], function () use ($interiorDesignPrefix): void {
+        Route::get('/', fn () => redirect()->to($interiorDesignPrefix . '/projects'));
+        Route::any('{any}', function ($any) use ($interiorDesignPrefix) {
+            $queryString = request()->getQueryString();
+
+            return redirect()->to($interiorDesignPrefix . '/' . $any . ($queryString ? '?' . $queryString : ''));
+        })->where('any', '.*');
     });
 });
