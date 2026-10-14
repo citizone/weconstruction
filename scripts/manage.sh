@@ -82,10 +82,10 @@ cmd_deploy() {
     sync_env_file "backend/.env" "backend/.env.example"
     $COMPOSE up -d --build
     echo -e "${GREEN}✔ Toàn bộ hệ thống WE Construction đã khởi chạy thành công!${NC}"
-    echo -e "   - Frontend (Nuxt 3):        http://localhost (hoặc http://weconstruction.vn)"
-    echo -e "   - Backend Admin (Botble):  http://localhost/admin (hoặc http://admin.weconstruction.vn)"
-    echo -e "   - RESTful API:              http://localhost/api/v1 (hoặc http://api.weconstruction.vn/api/v1)"
-    echo -e "   - phpMyAdmin:               http://localhost:8082"
+    echo -e "   - Frontend (Nuxt 3):        http://localhost (hoặc https://xaydungwecons.com)"
+    echo -e "   - Backend Admin (Botble):  http://localhost/admin (hoặc https://admin.xaydungwecons.com)"
+    echo -e "   - RESTful API:              http://localhost/api/v1 (hoặc https://api.xaydungwecons.com/api/v1)"
+    echo -e "   - phpMyAdmin:               http://localhost:8082 (hoặc https://phpmyadmin.xaydungwecons.com)"
 }
 
 cmd_up() {
