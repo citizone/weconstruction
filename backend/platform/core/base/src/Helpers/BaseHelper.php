@@ -170,7 +170,7 @@ class BaseHelper
 
     public function getAdminPrefix(): ?string
     {
-        return (string) config('core.base.general.admin_dir', '');
+        return '';
     }
 
     public function getAdminMasterLayoutTemplate(): string
