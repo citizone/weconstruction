@@ -124,11 +124,11 @@ import { ref, onMounted } from 'vue'
 import { fetchFeaturedProjects, type ProjectItem } from '~/services/projectService'
 import { fetchLatestPosts, type PostItem } from '~/services/blogService'
 import { useI18n } from '~/composables/useI18n'
-import HeroBanner from '~/app/components/HeroBanner.vue'
-import ServiceCard from '~/app/components/ServiceCard.vue'
-import ProjectCard from '~/app/components/ProjectCard.vue'
-import PostCard from '~/app/components/PostCard.vue'
-import ConsultForm from '~/app/components/ConsultForm.vue'
+import HeroBanner from '~/components/HeroBanner.vue'
+import ServiceCard from '~/components/ServiceCard.vue'
+import ProjectCard from '~/components/ProjectCard.vue'
+import PostCard from '~/components/PostCard.vue'
+import ConsultForm from '~/components/ConsultForm.vue'
 
 const { t } = useI18n()
 

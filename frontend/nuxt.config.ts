@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 const gtagId = process.env.NUXT_PUBLIC_GTAG_ID || 'G-XG637E91YR'
 
 export default defineNuxtConfig({
@@ -5,6 +7,11 @@ export default defineNuxtConfig({
 
   future: {
     compatibilityVersion: 4
+  },
+
+  alias: {
+    '~/app': fileURLToPath(new URL('./app', import.meta.url)),
+    '@/app': fileURLToPath(new URL('./app', import.meta.url))
   },
 
   devtools: { enabled: true },

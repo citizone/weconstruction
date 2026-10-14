@@ -57,7 +57,7 @@
 
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
-import ConsultForm from '~/app/components/ConsultForm.vue'
+import ConsultForm from '~/components/ConsultForm.vue'
 
 const { t } = useI18n()
 
