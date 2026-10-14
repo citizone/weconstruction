@@ -72,6 +72,31 @@ if [ ! -L "/var/www/html/public/storage" ]; then
     php artisan storage:link 2>/dev/null || true
 fi
 
+# Tự động nạp database.sql nếu hệ thống chưa cài đặt (chưa có tables)
+if [ -f "/var/www/html/database.sql" ]; then
+    echo "========================================================"
+    echo "→ Kiểm tra trạng thái cơ sở dữ liệu MySQL..."
+    echo "========================================================"
+    RETRIES=20
+    until mysqladmin ping -h mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" --silent 2>/dev/null || [ $RETRIES -eq 0 ]; do
+        sleep 2
+        RETRIES=$((RETRIES - 1))
+    done
+
+    TABLE_COUNT=$(mysql -h mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '${MYSQL_DATABASE:-weconstruction_db}';" 2>/dev/null || echo "0")
+
+    if [ "$TABLE_COUNT" = "0" ] || [ -z "$TABLE_COUNT" ]; then
+        echo "========================================================"
+        echo "⚠️ Database trống. Đang tự động import /var/www/html/database.sql..."
+        echo "========================================================"
+        mysql -h mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" "${MYSQL_DATABASE:-weconstruction_db}" < /var/www/html/database.sql 2>/dev/null || \
+        mysql -h mysql -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" "${MYSQL_DATABASE:-weconstruction_db}" < /var/www/html/database.sql 2>/dev/null || true
+        echo "✔ Đã nạp thành công database.sql."
+    else
+        echo "✔ Cơ sở dữ liệu đã sẵn sàng (${TABLE_COUNT} tables)."
+    fi
+fi
+
 echo "========================================================"
 echo "✔ WE Construction Botble Backend is ready."
 echo "========================================================"

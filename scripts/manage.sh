@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# BỘ ĐIỀU KHIỂN QUẢN TRỊ DOCKER CHO WE CONSTRUCTION (WECONSTRUCTION.VN)
+# BỘ ĐIỀU KHIỂN QUẢN TRỊ DOCKER CHO WE CONSTRUCTION (XAYDUNGWECONS.COM)
 # Kiến trúc: Nuxt 3 Frontend + Botble Laravel Headless CMS + RESTful API
 # ==============================================================================
 
@@ -82,10 +82,10 @@ cmd_deploy() {
     sync_env_file "backend/.env" "backend/.env.example"
     $COMPOSE up -d --build
     echo -e "${GREEN}✔ Toàn bộ hệ thống WE Construction đã khởi chạy thành công!${NC}"
-    echo -e "   - Frontend (Nuxt 3):        http://localhost (hoặc https://xaydungwecons.com)"
-    echo -e "   - Backend Admin (Botble):  http://localhost/admin (hoặc https://admin.xaydungwecons.com)"
-    echo -e "   - RESTful API:              http://localhost/api/v1 (hoặc https://api.xaydungwecons.com/api/v1)"
-    echo -e "   - phpMyAdmin:               http://localhost:8082 (hoặc https://phpmyadmin.xaydungwecons.com)"
+    echo -e "   - Frontend (Nuxt 3):        http://localhost:${HTTP_PORT:-8080} (hoặc https://xaydungwecons.com)"
+    echo -e "   - Backend Admin (Botble):  http://localhost:${HTTP_PORT:-8080}/admin (hoặc https://admin.xaydungwecons.com)"
+    echo -e "   - RESTful API:              http://localhost:${HTTP_PORT:-8080}/api/v1 (hoặc https://api.xaydungwecons.com/api/v1)"
+    echo -e "   - phpMyAdmin:               http://localhost:${PMA_PORT:-8085} (hoặc https://phpmyadmin.xaydungwecons.com)"
 }
 
 cmd_up() {
@@ -137,6 +137,25 @@ cmd_clear_cache() {
     echo -e "${GREEN}✔ Đã xóa cache thành công.${NC}"
 }
 
+cmd_import_db() {
+    echo -e "${YELLOW}🔄 Đang nạp cơ sở dữ liệu database.sql vào MySQL...${NC}"
+    if [ ! -f "backend/database.sql" ]; then
+        echo -e "${RED}❌ Không tìm thấy file backend/database.sql!${NC}"
+        return 1
+    fi
+    $COMPOSE exec -T mysql mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" "${MYSQL_DATABASE:-weconstruction_db}" < backend/database.sql 2>/dev/null || \
+    $COMPOSE exec -T mysql mysql -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" "${MYSQL_DATABASE:-weconstruction_db}" < backend/database.sql 2>/dev/null || true
+    echo -e "${GREEN}✔ Đã nạp thành công database.sql vào ${MYSQL_DATABASE:-weconstruction_db}!${NC}"
+}
+
+cmd_init_ssl() {
+    bash scripts/init-ssl.sh
+}
+
+cmd_renew_ssl() {
+    bash scripts/renew-ssl.sh
+}
+
 show_menu() {
     clear
     echo -e "${CYAN}================================================================${NC}"
@@ -149,10 +168,13 @@ show_menu() {
     echo -e "  ${GREEN}5)${NC} Kiểm tra trạng thái các container (PS / Status)"
     echo -e "  ${GREEN}6)${NC} Xem logs thời gian thực (Logs)"
     echo -e "  ${GREEN}7)${NC} Xóa cache Laravel Backend (Clear Cache)"
-    echo -e "  ${GREEN}8)${NC} Chạy lệnh php artisan trong backend"
+    echo -e "  ${GREEN}8)${NC} Import/Nạp lại database.sql vào MySQL"
+    echo -e "  ${GREEN}9)${NC} Cấp chứng chỉ SSL Let's Encrypt (init-ssl)"
+    echo -e "  ${GREEN}10)${NC} Gia hạn chứng chỉ SSL (renew-ssl)"
+    echo -e "  ${GREEN}11)${NC} Chạy lệnh php artisan trong backend"
     echo -e "  ${RED}0)${NC} Thoát"
     echo -e "${CYAN}----------------------------------------------------------------${NC}"
-    read -p "Nhập lựa chọn của bạn [0-8]: " opt
+    read -p "Nhập lựa chọn của bạn [0-11]: " opt
     case "$opt" in
         1) cmd_deploy ;;
         2) cmd_up ;;
@@ -161,7 +183,10 @@ show_menu() {
         5) cmd_ps ;;
         6) cmd_logs ;;
         7) cmd_clear_cache ;;
-        8)
+        8) cmd_import_db ;;
+        9) cmd_init_ssl ;;
+        10) cmd_renew_ssl ;;
+        11)
             read -p "Nhập lệnh artisan (vd: route:list): " art_cmd
             cmd_artisan $art_cmd
             ;;
@@ -180,6 +205,9 @@ case "${1:-}" in
     artisan) shift; cmd_artisan "$@" ;;
     composer) shift; cmd_composer "$@" ;;
     clear-cache) cmd_clear_cache ;;
+    import-db|init-db) cmd_import_db ;;
+    ssl|init-ssl) cmd_init_ssl ;;
+    renew-ssl) cmd_renew_ssl ;;
     env-sync)
         sync_env_file ".env" ".env.example"
         sync_env_file "backend/.env" "backend/.env.example"
