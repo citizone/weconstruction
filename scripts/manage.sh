@@ -198,6 +198,16 @@ ensure_dns() {
 ensure_ports() {
     [ "$(uname -s)" != "Linux" ] && return 0
     if [ "$(id -u)" -eq 0 ]; then
+        # 1. Dừng các container Docker khác (adminmer_nginx, mercms_nginx,...) đang chiếm cổng 80 & 443
+        docker stop adminmer_nginx adminmer_certbot mercms_nginx mercms_certbot 2>/dev/null || true
+        for cid in $(docker ps -q --filter "publish=80" 2>/dev/null; docker ps -q --filter "publish=443" 2>/dev/null); do
+            cname=$(docker inspect --format '{{.Name}}' "$cid" 2>/dev/null | tr -d '/')
+            if [[ "$cname" != "weconstruction_nginx" && "$cname" != "weconstruction_certbot" ]]; then
+                echo -e "${YELLOW}⚠️  Phát hiện container khác đang chiếm cổng 80/443: $cname ($cid). Đang dừng...${NC}"
+                docker stop "$cid" 2>/dev/null || true
+            fi
+        done
+
         if ss -tulpn 2>/dev/null | grep -E ':80 |:443 ' | grep -qvE 'docker|dockerd'; then
             echo -e "${YELLOW}⚠️  Phát hiện cổng 80/443 đang bị Nginx/Apache host chiếm. Đang tự động giải phóng...${NC}"
             systemctl stop nginx apache2 httpd 2>/dev/null || true
@@ -891,6 +901,15 @@ do_free_ports() {
     echo -e "${BLUE}======================================================${NC}"
     echo -e "${CYAN}🔓 Kiểm tra & Giải phóng cổng 80 & 443 trên máy chủ... ${NC}"
     echo -e "${BLUE}======================================================${NC}"
+    # Dừng các container ngoài weconstruction đang chiếm cổng 80 hoặc 443 (như adminmer_nginx,...)
+    docker stop adminmer_nginx adminmer_certbot mercms_nginx mercms_certbot 2>/dev/null || true
+    for cid in $(docker ps -q --filter "publish=80" 2>/dev/null; docker ps -q --filter "publish=443" 2>/dev/null); do
+        cname=$(docker inspect --format '{{.Name}}' "$cid" 2>/dev/null | tr -d '/')
+        if [[ "$cname" != "weconstruction_nginx" && "$cname" != "weconstruction_certbot" ]]; then
+            echo -e "${YELLOW}  Dừng container chiếm cổng 80/443: $cname ($cid)...${NC}"
+            docker stop "$cid" 2>/dev/null || true
+        fi
+    done
     systemctl stop nginx apache2 httpd 2>/dev/null || true
     systemctl mask nginx apache2 httpd 2>/dev/null || true
     /etc/init.d/nginx stop 2>/dev/null || true

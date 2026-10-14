@@ -61,13 +61,22 @@ else
     exit 1
 fi
 
-# Tự động giải phóng tiến trình chiếm cổng 80 trên host (aaPanel / host nginx) nếu có
-echo -e "${YELLOW}→ [1/4] Kiểm tra và giải phóng cổng 80 & 443 nếu bị tiến trình host chiếm...${NC}"
+# Tự động giải phóng tiến trình chiếm cổng 80 & 443 trên host & docker
+echo -e "${YELLOW}→ [1/4] Kiểm tra và giải phóng cổng 80 & 443 nếu bị tiến trình host/docker khác chiếm...${NC}"
 systemctl stop nginx apache2 httpd 2>/dev/null || true
+docker stop adminmer_nginx adminmer_certbot mercms_nginx mercms_certbot 2>/dev/null || true
+for cid in $(docker ps -q --filter "publish=80" 2>/dev/null; docker ps -q --filter "publish=443" 2>/dev/null); do
+    cname=$(docker inspect --format '{{.Name}}' "$cid" 2>/dev/null | tr -d '/')
+    if [[ "$cname" != "weconstruction_nginx" && "$cname" != "weconstruction_certbot" ]]; then
+        echo -e "${YELLOW}  Dừng container khác đang chiếm cổng: $cname ($cid)...${NC}"
+        docker stop "$cid" 2>/dev/null || true
+    fi
+done
 
 # Phương án 1: Thử cấp chứng chỉ qua Standalone Mode (Dừng Nginx 5s, Certbot tự lắng nghe port 80 - 100% không bị 404)
 echo -e "${YELLOW}→ [2/4] Đang cấp chứng chỉ Let's Encrypt chế độ Standalone (Bảo đảm không lỗi 404)...${NC}"
 $COMPOSE stop nginx 2>/dev/null || true
+fuser -k 80/tcp 2>/dev/null || true
 
 $COMPOSE run --rm -p 80:80 --entrypoint certbot certbot certonly \
     --standalone \
