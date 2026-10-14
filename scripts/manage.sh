@@ -130,6 +130,9 @@ ensure_env() {
     if [ -f "$DIR/backend/.env.example" ]; then
         sync_env_file "$DIR/backend/.env" "$DIR/backend/.env.example"
     fi
+    if [ -f "$DIR/backend/.env" ]; then
+        chmod 666 "$DIR/backend/.env" 2>/dev/null || true
+    fi
 
     # 3. Đồng bộ file frontend/.env từ frontend/.env.example
     if [ -f "$DIR/frontend/.env.example" ]; then

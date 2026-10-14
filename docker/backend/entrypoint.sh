@@ -25,11 +25,15 @@ chmod -R 775 /var/lib/nginx /run/nginx 2>/dev/null || true
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 
-# Ensure .env exists
+# Ensure .env exists and is writable by PHP (www-data)
 if [ ! -f "/var/www/html/.env" ]; then
     if [ -f "/var/www/html/.env.example" ]; then
         cp /var/www/html/.env.example /var/www/html/.env
     fi
+fi
+if [ -f "/var/www/html/.env" ]; then
+    chown www-data:www-data /var/www/html/.env 2>/dev/null || true
+    chmod 666 /var/www/html/.env 2>/dev/null || true
 fi
 
 # Normalize Docker MySQL & CMS settings

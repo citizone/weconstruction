@@ -16,7 +16,7 @@ services:
       DB_USERNAME: ${MYSQL_USER:-we_user}
       DB_PASSWORD: ${MYSQL_PASSWORD:-we_pass_mysql_2026!}
       APP_URL: ${BACKEND_APP_URL:-https://admin.xaydungwecons.com}
-      APP_DEBUG: "true"
+      APP_DEBUG: ${APP_DEBUG:-false}
       ADMIN_DIR: "admin"
       CMS_DISABLE_FRONT_THEME: "true"
       CMS_ENABLE_INSTALLER: "false"
