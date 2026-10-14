@@ -19,8 +19,11 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost/api/v1',
-      siteName: 'WE Construction'
+      apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://api.xaydungwecons.com/api/v1',
+      adminUrl: process.env.NUXT_PUBLIC_ADMIN_URL || 'https://admin.xaydungwecons.com',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://xaydungwecons.com',
+      siteName: process.env.NUXT_PUBLIC_SITE_NAME || 'WE Construction',
+      menuSlug: process.env.NUXT_PUBLIC_MENU_SLUG || 'main-menu'
     }
   },
 

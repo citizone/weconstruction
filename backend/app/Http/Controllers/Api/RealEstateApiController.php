@@ -20,8 +20,10 @@ class RealEstateApiController extends BaseApiController
     {
         $query = Property::query()
             ->with(['categories', 'city', 'features', 'project', 'slugable'])
-            ->where('status', 'selling')
-            ->orWhere('status', 'renting');
+            ->where(function ($q) {
+                $q->where('status', 'selling')
+                  ->orWhere('status', 'renting');
+            });
 
         // Search by keyword
         if ($keyword = $request->input('keyword')) {

@@ -8,13 +8,21 @@ services:
       dockerfile: docker/frontend/Dockerfile
       args:
         NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-https://api.xaydungwecons.com/api/v1}
+        NUXT_PUBLIC_ADMIN_URL: ${NUXT_PUBLIC_ADMIN_URL:-https://admin.xaydungwecons.com}
+        NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-https://xaydungwecons.com}
+        NUXT_PUBLIC_SITE_NAME: ${NUXT_PUBLIC_SITE_NAME:-WE Construction}
+        NUXT_PUBLIC_MENU_SLUG: ${NUXT_PUBLIC_MENU_SLUG:-main-menu}
     container_name: weconstruction_frontend
     restart: unless-stopped
     environment:
       PORT: 3000
       HOST: 0.0.0.0
       NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-https://api.xaydungwecons.com/api/v1}
-      BACKEND_API_INTERNAL_URL: http://backend:80/api
+      NUXT_PUBLIC_ADMIN_URL: ${NUXT_PUBLIC_ADMIN_URL:-https://admin.xaydungwecons.com}
+      NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-https://xaydungwecons.com}
+      NUXT_PUBLIC_SITE_NAME: ${NUXT_PUBLIC_SITE_NAME:-WE Construction}
+      NUXT_PUBLIC_MENU_SLUG: ${NUXT_PUBLIC_MENU_SLUG:-main-menu}
+      BACKEND_API_INTERNAL_URL: ${BACKEND_API_INTERNAL_URL:-http://backend:80/api}
     networks:
       - we_network
 

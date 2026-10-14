@@ -20,8 +20,17 @@ WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY frontend ./
 
-ARG NUXT_PUBLIC_API_BASE=http://localhost/api/v1
+ARG NUXT_PUBLIC_API_BASE=https://api.xaydungwecons.com/api/v1
+ARG NUXT_PUBLIC_ADMIN_URL=https://admin.xaydungwecons.com
+ARG NUXT_PUBLIC_SITE_URL=https://xaydungwecons.com
+ARG NUXT_PUBLIC_SITE_NAME="WE Construction"
+ARG NUXT_PUBLIC_MENU_SLUG=main-menu
+
 ENV NUXT_PUBLIC_API_BASE=${NUXT_PUBLIC_API_BASE}
+ENV NUXT_PUBLIC_ADMIN_URL=${NUXT_PUBLIC_ADMIN_URL}
+ENV NUXT_PUBLIC_SITE_URL=${NUXT_PUBLIC_SITE_URL}
+ENV NUXT_PUBLIC_SITE_NAME=${NUXT_PUBLIC_SITE_NAME}
+ENV NUXT_PUBLIC_MENU_SLUG=${NUXT_PUBLIC_MENU_SLUG}
 ENV NODE_ENV=production
 
 RUN yarn build

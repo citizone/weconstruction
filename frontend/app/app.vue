@@ -12,9 +12,25 @@
         </div>
 
         <nav class="nav-links">
-          <a href="#services" class="nav-item">Dịch Vụ</a>
-          <a href="#projects" class="nav-item">Công Trình</a>
-          <a href="#news" class="nav-item">Tin Tức</a>
+          <a
+            v-for="item in navItems"
+            :key="item.id || item.url"
+            :href="item.url"
+            class="nav-item"
+            :target="item.target || (item.url.startsWith('http') ? '_blank' : '_self')"
+          >
+            {{ item.title }}
+          </a>
+          <a
+            v-if="adminUrl"
+            :href="adminUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-item nav-admin-link"
+            title="Đến trang quản trị CMS"
+          >
+            ⚙️ Quản Trị
+          </a>
           <a href="#contact" class="btn-primary">Nhận Báo Giá</a>
         </nav>
       </div>
@@ -43,7 +59,37 @@
             </span>
           </div>
           <div class="api-endpoint">
-            <code>Endpoint: {{ apiBase }}</code>
+            <code>API: {{ apiBase }}</code>
+            <code v-if="adminUrl">Admin: {{ adminUrl }}</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="section bg-light">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Dịch Vụ Thi Công & Thiết Kế</h2>
+            <p class="section-subtitle">Giải pháp xây dựng chìa khóa trao tay chuyên nghiệp</p>
+          </div>
+        </div>
+        <div class="grid-services">
+          <div class="service-card">
+            <div class="service-icon">📐</div>
+            <h3>Thiết Kế Kiến Trúc</h3>
+            <p>Quy hoạch và phối cảnh 3D hiện đại, tối ưu công năng và phong thủy cho từng gia chủ.</p>
+          </div>
+          <div class="service-card">
+            <div class="service-icon">🏗️</div>
+            <h3>Thi Công Xây Dựng</h3>
+            <p>Thi công phần thô đến hoàn thiện trọn gói với vật tư kiểm định chất lượng nghiêm ngặt.</p>
+          </div>
+          <div class="service-card">
+            <div class="service-icon">🛋️</div>
+            <h3>Nội Thất Sang Trọng</h3>
+            <p>Sản xuất và lắp đặt nội thất cao cấp theo kích thước thực tế, phong cách tinh tế.</p>
           </div>
         </div>
       </div>
@@ -83,6 +129,44 @@
         <div v-else class="empty-state">
           <p>Chưa có dự án nào trong database Botble hoặc backend chưa khởi chạy.</p>
           <small>Dữ liệu mẫu sẽ tự động hiển thị ngay khi nạp database vào MySQL Docker!</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- News Section -->
+    <section id="news" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Tin Tức & Hoạt Động Xây Dựng</h2>
+            <p class="section-subtitle">Dữ liệu nạp thời gian thực từ <code>/api/v1/posts</code></p>
+          </div>
+          <button class="btn-outline" @click="fetchPostsList" :disabled="loadingPosts">
+            {{ loadingPosts ? 'Đang tải...' : 'Làm Mới Tin Tức' }}
+          </button>
+        </div>
+
+        <div v-if="loadingPosts" class="loading-state">
+          Đang kết nối API Backend và truy xuất danh sách tin tức...
+        </div>
+
+        <div v-else-if="posts.length > 0" class="grid-cards">
+          <div v-for="item in posts" :key="item.id" class="card">
+            <div class="card-media">
+              <img :src="item.image || '/placeholder-project.jpg'" :alt="item.name" />
+              <span class="card-badge" v-if="item.categories && item.categories.length">
+                {{ item.categories[0].name }}
+              </span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">{{ item.name }}</h3>
+              <p class="card-desc">{{ item.description || 'Thông tin hoạt động và kiến thức xây dựng' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="empty-state">
+          <p>Chưa có bài viết nào hoặc hệ thống đang khởi chạy.</p>
         </div>
       </div>
     </section>
@@ -141,7 +225,9 @@
           <span>•</span>
           <span>Frontend: Nuxt 3</span>
           <span>•</span>
-          <span>Docker Architecture</span>
+          <a v-if="adminUrl" :href="adminUrl" target="_blank" rel="noopener noreferrer" class="admin-footer-link">
+            Truy Cập Quản Trị CMS &rarr;
+          </a>
         </div>
       </div>
     </footer>
@@ -151,14 +237,18 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRealEstate } from '~/composables/useRealEstate'
-import { useApi } from '~/composables/useApi'
+import { useBlog } from '~/composables/useBlog'
+import { useNavigation } from '~/composables/useNavigation'
 
-const { apiBase } = useApi()
+const { apiBase, adminUrl, siteUrl, navItems, fetchNavigation } = useNavigation()
 const { getProjects, submitConsult } = useRealEstate()
+const { getPosts } = useBlog()
 
 const apiConnected = ref(false)
 const loadingProjects = ref(true)
 const projects = ref<any[]>([])
+const loadingPosts = ref(true)
+const posts = ref<any[]>([])
 
 const form = ref({
   name: '',
@@ -177,10 +267,21 @@ const fetchProjectsList = async () => {
     apiConnected.value = true
     projects.value = res.data || []
   } else {
-    apiConnected.value = false
     projects.value = []
   }
   loadingProjects.value = false
+}
+
+const fetchPostsList = async () => {
+  loadingPosts.value = true
+  const res = await getPosts({ per_page: 3 })
+  if (res && res.success) {
+    apiConnected.value = true
+    posts.value = res.data || []
+  } else {
+    posts.value = []
+  }
+  loadingPosts.value = false
 }
 
 const handleSubmit = async () => {
@@ -199,7 +300,9 @@ const handleSubmit = async () => {
 }
 
 onMounted(() => {
+  fetchNavigation()
   fetchProjectsList()
+  fetchPostsList()
 })
 </script>
 
@@ -661,6 +764,63 @@ onMounted(() => {
   gap: 12px;
   font-size: 13px;
   color: #cbd5e1;
+}
+
+.nav-admin-link {
+  color: #d97706 !important;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.grid-services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.service-card {
+  background: #ffffff;
+  padding: 32px 24px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+}
+
+.service-icon {
+  font-size: 36px;
+  margin-bottom: 16px;
+}
+
+.service-card h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+  color: #0f172a;
+}
+
+.service-card p {
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.admin-footer-link {
+  color: #fbbf24;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.admin-footer-link:hover {
+  color: #f59e0b;
+  text-decoration: underline;
 }
 
 @media (max-width: 768px) {
