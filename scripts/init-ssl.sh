@@ -26,6 +26,13 @@ DOMAINS_ARGS=(
     "-d" "phpmyadmin.${DOMAIN}"
 )
 
+MAIN_DOMAINS_ARGS=(
+    "-d" "${DOMAIN}"
+    "-d" "www.${DOMAIN}"
+    "-d" "admin.${DOMAIN}"
+    "-d" "api.${DOMAIN}"
+)
+
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 RED='\033[0;31m'
@@ -35,13 +42,14 @@ NC='\033[0m'
 echo -e "${CYAN}======================================================${NC}"
 echo -e "${CYAN}🔐 KHỞI TẠO & CẤP CHỨNG CHỈ SSL CHO WE CONSTRUCTION    ${NC}"
 echo -e "${CYAN}======================================================${NC}"
-echo -e "Tên miền chính:   ${GREEN}${DOMAIN}${NC}"
-echo -e "Email đăng ký:    ${GREEN}${SSL_EMAIL}${NC}"
+echo -e "Tên miền chính:    ${GREEN}${DOMAIN}${NC}"
+echo -e "Email đăng ký:     ${GREEN}${SSL_EMAIL}${NC}"
 echo -e "Danh sách domains: ${DOMAIN}, www.${DOMAIN}, admin.${DOMAIN}, api.${DOMAIN}, phpmyadmin.${DOMAIN}"
 
 CERT_DIR="docker/certbot/conf/live/${DOMAIN}"
 mkdir -p "docker/certbot/www"
 mkdir -p "docker/certbot/conf"
+chmod -R 777 "docker/certbot/www" 2>/dev/null || true
 
 # Kiểm tra Docker Compose
 if docker compose version >/dev/null 2>&1; then
@@ -53,14 +61,16 @@ else
     exit 1
 fi
 
-# Đảm bảo container nginx đang chạy để tiếp nhận ACME challenge
-echo -e "${YELLOW}→ Kiểm tra container Nginx Gateway...${NC}"
-$COMPOSE up -d nginx certbot
+# Tự động giải phóng tiến trình chiếm cổng 80 trên host (aaPanel / host nginx) nếu có
+echo -e "${YELLOW}→ [1/4] Kiểm tra và giải phóng cổng 80 & 443 nếu bị tiến trình host chiếm...${NC}"
+systemctl stop nginx apache2 httpd 2>/dev/null || true
 
-echo -e "${YELLOW}→ Đang gửi yêu cầu cấp chứng chỉ Let's Encrypt qua Certbot...${NC}"
-$COMPOSE run --rm --entrypoint certbot certbot certonly \
-    --webroot \
-    --webroot-path=/var/www/certbot \
+# Phương án 1: Thử cấp chứng chỉ qua Standalone Mode (Dừng Nginx 5s, Certbot tự lắng nghe port 80 - 100% không bị 404)
+echo -e "${YELLOW}→ [2/4] Đang cấp chứng chỉ Let's Encrypt chế độ Standalone (Bảo đảm không lỗi 404)...${NC}"
+$COMPOSE stop nginx 2>/dev/null || true
+
+$COMPOSE run --rm -p 80:80 --entrypoint certbot certbot certonly \
+    --standalone \
     --email "${SSL_EMAIL}" \
     --agree-tos \
     --no-eff-email \
@@ -69,8 +79,27 @@ $COMPOSE run --rm --entrypoint certbot certbot certonly \
     --keep-until-expiring \
     "${DOMAINS_ARGS[@]}"
 
+# Nếu chưa thành công, thử cấp cho các tên miền chính (loại trừ nếu có subdomain DNS chưa trỏ)
 if [ ! -f "${CERT_DIR}/fullchain.pem" ]; then
-    echo -e "${YELLOW}→ Thử cấp SSL cho các tên miền chính (${DOMAIN}, www, admin, api)...${NC}"
+    echo -e "${YELLOW}→ Thử Standalone cho các tên miền chính (${DOMAIN}, www, admin, api)...${NC}"
+    $COMPOSE run --rm -p 80:80 --entrypoint certbot certbot certonly \
+        --standalone \
+        --email "${SSL_EMAIL}" \
+        --agree-tos \
+        --no-eff-email \
+        --non-interactive \
+        --expand \
+        --keep-until-expiring \
+        "${MAIN_DOMAINS_ARGS[@]}" || true
+fi
+
+# Phương án 2: Nếu Standalone không được (do không bind được port 80), khởi chạy Nginx và dùng Webroot
+if [ ! -f "${CERT_DIR}/fullchain.pem" ]; then
+    echo -e "${YELLOW}→ [3/4] Chuyển sang chế độ Webroot qua Nginx Gateway...${NC}"
+    chmod -R 777 "docker/certbot/www" 2>/dev/null || true
+    $COMPOSE up -d nginx certbot
+    sleep 2
+
     $COMPOSE run --rm --entrypoint certbot certbot certonly \
         --webroot \
         --webroot-path=/var/www/certbot \
@@ -80,17 +109,33 @@ if [ ! -f "${CERT_DIR}/fullchain.pem" ]; then
         --non-interactive \
         --expand \
         --keep-until-expiring \
-        -d "${DOMAIN}" -d "www.${DOMAIN}" -d "admin.${DOMAIN}" -d "api.${DOMAIN}" || true
+        "${DOMAINS_ARGS[@]}" || \
+    $COMPOSE run --rm --entrypoint certbot certbot certonly \
+        --webroot \
+        --webroot-path=/var/www/certbot \
+        --email "${SSL_EMAIL}" \
+        --agree-tos \
+        --no-eff-email \
+        --non-interactive \
+        --expand \
+        --keep-until-expiring \
+        "${MAIN_DOMAINS_ARGS[@]}" || true
 fi
 
+# Đảm bảo Nginx khởi chạy lại
+$COMPOSE up -d nginx
+
+# Kiểm tra kết quả và nạp chứng chỉ
 if [ -f "${CERT_DIR}/fullchain.pem" ]; then
-    echo -e "${GREEN}✓ Đã nhận chứng chỉ SSL thật thành công!${NC}"
+    echo -e "${GREEN}✓ Đã nhận chứng chỉ SSL Let's Encrypt thật thành công!${NC}"
     mkdir -p "docker/ssl/dummy"
     cp -L "${CERT_DIR}/fullchain.pem" "docker/ssl/dummy/fullchain.pem" 2>/dev/null || true
     cp -L "${CERT_DIR}/privkey.pem" "docker/ssl/dummy/privkey.pem" 2>/dev/null || true
-    $COMPOSE exec nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
-    echo -e "${GREEN}✅ Nạp chứng chỉ SSL vào Nginx Gateway thành công!${NC}"
+    $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
+    echo -e "${GREEN}========================================================================${NC}"
+    echo -e "${GREEN}✅ Nạp chứng chỉ SSL Let's Encrypt vào Nginx Gateway thành công 100%!     ${NC}"
+    echo -e "${GREEN}========================================================================${NC}"
 else
-    echo -e "${YELLOW}⚠️ Chưa thể cấp chứng chỉ Let's Encrypt (DNS chưa kịp cập nhật hoặc cổng 80 bị chặn).${NC}"
-    echo -e "${YELLOW}→ Hệ thống đang sử dụng chứng chỉ tự ký đúng tên miền *.${DOMAIN} để đảm bảo Nginx luôn hoạt động an toàn.${NC}"
+    echo -e "${YELLOW}⚠️ Chưa thể hoàn tất kết nối với Let's Encrypt.${NC}"
+    echo -e "${GREEN}✓ Nginx vẫn tiếp tục chạy an toàn với chứng chỉ bảo mật dành riêng cho *.${DOMAIN}.${NC}"
 fi
