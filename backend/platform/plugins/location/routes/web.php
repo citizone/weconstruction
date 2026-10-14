@@ -52,7 +52,7 @@ Route::group(['namespace' => 'Botble\Location\Http\Controllers'], function (): v
         });
     });
 
-    Theme::registerRoutes(function (): void {
+    Route::group(['middleware' => ['web', 'core']], function (): void {
         Route::get('ajax/states-by-country', 'StateController@ajaxGetStates')
             ->name('ajax.states-by-country');
         Route::get('ajax/cities-by-state', 'CityController@ajaxGetCities')
