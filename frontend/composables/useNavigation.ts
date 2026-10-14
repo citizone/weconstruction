@@ -21,10 +21,13 @@ export const useNavigation = () => {
   const menuSlug = config.public.menuSlug || 'main-menu'
 
   const defaultNavItems: NavItem[] = [
-    { title: 'Dịch Vụ', url: '#services' },
-    { title: 'Công Trình', url: '#projects' },
-    { title: 'Tin Tức', url: '#news' },
-    { title: 'Liên Hệ', url: '#contact' },
+    { title: 'Trang Chủ', url: '/' },
+    { title: 'Giới Thiệu', url: '/gioi-thieu' },
+    { title: 'Dịch Vụ', url: '/danh-muc-dich-vu' },
+    { title: 'Sản Phẩm', url: '/danh-muc-san-pham' },
+    { title: 'Dự Án', url: '/du-an' },
+    { title: 'Bài Viết', url: '/bai-viet' },
+    { title: 'Liên Hệ', url: '/lien-he' },
   ]
 
   const navItems = ref<NavItem[]>(defaultNavItems)
