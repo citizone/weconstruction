@@ -4,12 +4,12 @@
       <div class="status-banner">
         <div class="badge-pill">
           <span class="pulse-dot"></span>
-          <span>Hệ Thống Đang Phát Triển</span>
+          <span>{{ t('common.system_developing') }}</span>
         </div>
         <h1 class="page-title">{{ title }}</h1>
         <p class="construction-notice">
-          🚧 <strong>Trang đang xây dựng</strong>. Giao diện chi tiết đang được hoàn thiện. 
-          Trang đã sẵn sàng tích hợp RESTful API Backend: <code>{{ endpoint }}</code>
+          🚧 <strong>{{ t('common.under_construction') }}</strong>. 
+          {{ t('common.construction_notice', { endpoint }) }}
         </p>
       </div>
 
@@ -21,13 +21,13 @@
             <code class="endpoint-url">{{ fullApiUrl }}</code>
           </div>
           <span class="status-chip" :class="apiLoaded ? 'status-ok' : 'status-waiting'">
-            {{ loading ? 'Đang gọi API...' : apiLoaded ? 'API Phản Hồi: 200 OK' : 'Đang kết nối backend' }}
+            {{ loading ? t('common.loading') : apiLoaded ? t('common.api_response_ok') : t('common.api_connecting') }}
           </span>
         </div>
 
         <div v-if="loading" class="loading-state">
           <div class="spinner"></div>
-          <span>Đang truy xuất dữ liệu từ RESTful API backend...</span>
+          <span>{{ t('common.loading') }}</span>
         </div>
 
         <div v-else class="api-response-view">
@@ -39,14 +39,14 @@
             </div>
           </div>
           <div v-else class="empty-state">
-            <p>Dữ liệu mẫu từ API hoặc Endpoint chưa có bản ghi: <code>{{ JSON.stringify(apiData || {}) }}</code></p>
+            <p>{{ t('common.no_data') }} <code>{{ JSON.stringify(apiData || {}) }}</code></p>
           </div>
         </div>
       </div>
 
       <div class="action-bar">
-        <NuxtLink to="/" class="btn-back">← Quay lại Trang Chủ</NuxtLink>
-        <NuxtLink to="/bao-gia" class="btn-quote">Gửi Yêu Cầu Báo Giá</NuxtLink>
+        <NuxtLink to="/" class="btn-back">{{ t('common.back_home') }}</NuxtLink>
+        <NuxtLink to="/bao-gia" class="btn-quote">{{ t('common.get_quote') }}</NuxtLink>
       </div>
     </div>
   </div>
@@ -54,6 +54,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 
 const props = defineProps<{
   title: string
@@ -64,6 +65,7 @@ const props = defineProps<{
   items?: any[]
 }>()
 
+const { t } = useI18n()
 const config = useRuntimeConfig()
 const apiBase = config.public.apiBase || 'https://api.xaydungwecons.com/api/v1'
 
