@@ -1,0 +1,12 @@
+# ==============================================================================
+# WE CONSTRUCTION - HỆ THỐNG DOCKER COMPOSE TOÀN DIỆN (MODULAR ARCHITECTURE)
+# Tách thành 3 nhóm dịch vụ độc lập:
+#   1. docker-compose.infra.yml    -> Nginx Gateway / MySQL 8.0 / Redis 7 / phpMyAdmin / Certbot
+#   2. docker-compose.backend.yml  -> Laravel Botble CMS (Headless Mode & RESTful API)
+#   3. docker-compose.frontend.yml -> Nuxt 3 Web Application
+# ==============================================================================
+
+include:
+  - docker-compose.infra.yml
+  - docker-compose.backend.yml
+  - docker-compose.frontend.yml

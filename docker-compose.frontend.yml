@@ -1,0 +1,24 @@
+services:
+  # ============================================================================
+  # 1. FRONTEND: Nuxt 3 Web Application (weconstruction.vn)
+  # ============================================================================
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+      args:
+        NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-http://api.weconstruction.vn/api/v1}
+    container_name: weconstruction_frontend
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      HOST: 0.0.0.0
+      NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-http://api.weconstruction.vn/api/v1}
+      BACKEND_API_INTERNAL_URL: http://backend:80/api
+    networks:
+      - we_network
+
+networks:
+  we_network:
+    name: we_network
+    driver: bridge

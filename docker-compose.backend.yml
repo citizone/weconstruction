@@ -1,0 +1,56 @@
+services:
+  # ============================================================================
+  # 1. BACKEND: Laravel Botble CMS (Headless Mode & RESTful API)
+  # ============================================================================
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: weconstruction_backend
+    restart: unless-stopped
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE:-weconstruction_db}
+      DB_USERNAME: ${MYSQL_USER:-we_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-we_pass_mysql_2026!}
+      APP_URL: ${BACKEND_APP_URL:-https://admin.weconstruction.vn}
+      APP_DEBUG: "true"
+      ADMIN_DIR: "admin"
+      CMS_DISABLE_FRONT_THEME: "true"
+    volumes:
+      - ./backend:/var/www/html
+    networks:
+      - we_network
+
+  # ============================================================================
+  # 2. CRON JOBS: Laravel Scheduler & Tasks
+  # ============================================================================
+  backend_cron:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: weconstruction_cron
+    restart: unless-stopped
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE:-weconstruction_db}
+      DB_USERNAME: ${MYSQL_USER:-we_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-we_pass_mysql_2026!}
+      APP_URL: ${BACKEND_APP_URL:-https://admin.weconstruction.vn}
+      ADMIN_DIR: "admin"
+      CMS_DISABLE_FRONT_THEME: "true"
+    volumes:
+      - ./backend:/var/www/html
+      - ./docker/cron/crontab:/etc/crontabs/root:ro
+    entrypoint: ["crond", "-f", "-l", "2"]
+    networks:
+      - we_network
+
+networks:
+  we_network:
+    name: we_network
+    driver: bridge
