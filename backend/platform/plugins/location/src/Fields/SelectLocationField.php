@@ -11,6 +11,7 @@ use Botble\Location\Models\Country;
 use Botble\Location\Models\State;
 use Illuminate\Support\Arr;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Facades\Route;
 
 class SelectLocationField extends FormField
 {
@@ -143,7 +144,7 @@ class SelectLocationField extends FormField
 
         $attr = array_merge($this->getOption('attr', []), [
             'id' => $stateKey,
-            'data-url' => route('ajax.states-by-country'),
+            'data-url' => Route::has('ajax.states-by-country') ? route('ajax.states-by-country') : url('ajax/states-by-country'),
             'class' => 'select-location-ajax',
             'data-type' => 'state',
             'data-country-id' => $countryId ?: '',
@@ -209,7 +210,7 @@ class SelectLocationField extends FormField
 
         $attr = array_merge($this->getOption('attr', []), [
             'id' => $cityKey,
-            'data-url' => route('ajax.cities-by-state'),
+            'data-url' => Route::has('ajax.cities-by-state') ? route('ajax.cities-by-state') : url('ajax/cities-by-state'),
             'class' => 'select-location-ajax',
             'data-type' => 'city',
             'data-state-id' => $stateId ?: '',

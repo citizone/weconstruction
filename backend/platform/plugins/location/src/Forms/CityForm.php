@@ -18,6 +18,7 @@ use Botble\Base\Forms\FormAbstract;
 use Botble\Location\Http\Requests\CityRequest;
 use Botble\Location\Models\City;
 use Botble\Location\Models\Country;
+use Illuminate\Support\Facades\Route;
 
 class CityForm extends FormAbstract
 {
@@ -57,7 +58,7 @@ class CityForm extends FormAbstract
                 'label' => trans('plugins/location::city.state'),
                 'attr' => [
                     'id' => 'state_id',
-                    'data-url' => route('ajax.states-by-country'),
+                    'data-url' => Route::has('ajax.states-by-country') ? route('ajax.states-by-country') : url('ajax/states-by-country'),
                     'class' => 'select-search-full',
                     'data-type' => 'state',
                 ],

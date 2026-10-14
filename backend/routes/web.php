@@ -9,3 +9,10 @@ if (! empty(BaseHelper::getAdminPrefix())) {
         return redirect('/' . BaseHelper::getAdminPrefix());
     });
 }
+
+Route::middleware(['web', 'core'])->group(function (): void {
+    Route::get('ajax/states-by-country', [\Botble\Location\Http\Controllers\StateController::class, 'ajaxGetStates'])
+        ->name('ajax.states-by-country');
+    Route::get('ajax/cities-by-state', [\Botble\Location\Http\Controllers\CityController::class, 'ajaxGetCities'])
+        ->name('ajax.cities-by-state');
+});
