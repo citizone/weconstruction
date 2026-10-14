@@ -136,7 +136,19 @@ ensure_env() {
         sync_env_file "$DIR/frontend/.env" "$DIR/frontend/.env.example"
     fi
 
-    # 4. Nạp biến môi trường vào shell hiện tại
+    # 4. Tự động chuẩn hóa HTTP_PORT và HTTPS_PORT về cổng chuẩn 80 & 443 nếu bị kẹt 8080/8443
+    if [ -f "$DIR/.env" ]; then
+        if grep -qE '^HTTP_PORT=(8080|8888)' "$DIR/.env" 2>/dev/null; then
+            sed -i -E 's/^HTTP_PORT=.*/HTTP_PORT=80/' "$DIR/.env"
+            echo -e "${GREEN}✓ Đã chuẩn hóa HTTP_PORT=80 trong .env${NC}"
+        fi
+        if grep -qE '^HTTPS_PORT=(8443|4433)' "$DIR/.env" 2>/dev/null; then
+            sed -i -E 's/^HTTPS_PORT=.*/HTTPS_PORT=443/' "$DIR/.env"
+            echo -e "${GREEN}✓ Đã chuẩn hóa HTTPS_PORT=443 trong .env${NC}"
+        fi
+    fi
+
+    # 5. Nạp biến môi trường vào shell hiện tại
     if [ -f "$DIR/.env" ]; then
         set -a
         source "$DIR/.env"
@@ -410,7 +422,7 @@ do_deploy() {
 
     echo -e "${GREEN}========================================================================${NC}"
     echo -e "${GREEN}🎉 DEPLOY HOÀN TẤT THÀNH CÔNG CHO HỆ THỐNG WE CONSTRUCTION!             ${NC}"
-    echo -e "${GREEN}🌐 Frontend Nuxt 3:  https://${DOMAIN:-xaydungwecons.com} (Port: ${HTTP_PORT:-8080})${NC}"
+    echo -e "${GREEN}🌐 Frontend Nuxt 3:  https://${DOMAIN:-xaydungwecons.com} (Port: ${HTTP_PORT:-80})${NC}"
     echo -e "${GREEN}👑 Backend Admin:    https://${ADMIN_SUBDOMAIN:-admin.xaydungwecons.com}${NC}"
     echo -e "${GREEN}⚡ RESTful API:      https://${API_SUBDOMAIN:-api.xaydungwecons.com}/api/v1${NC}"
     echo -e "${GREEN}🐬 phpMyAdmin:       https://${PMA_SUBDOMAIN:-phpmyadmin.xaydungwecons.com} (Port: ${PMA_PORT:-8085})${NC}"

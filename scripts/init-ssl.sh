@@ -10,6 +10,8 @@ cd "$DIR"
 
 # Đọc cấu hình từ .env nếu có
 if [ -f .env ]; then
+    sed -i -E 's/^HTTP_PORT=(8080|8888)/HTTP_PORT=80/' .env 2>/dev/null || true
+    sed -i -E 's/^HTTPS_PORT=(8443|4433)/HTTPS_PORT=443/' .env 2>/dev/null || true
     set -a
     source .env
     set +a
