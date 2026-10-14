@@ -6,9 +6,9 @@
         <p class="footer-copy">{{ t('footer.copyright') }}</p>
       </div>
       <div class="footer-links">
-        <span>Backend: Laravel Botble RESTful API</span>
+        <span>Backend: RESTful API</span>
         <span>•</span>
-        <span>Frontend: Nuxt SSR</span>
+        <span>Frontend: Web Application</span>
         <span>•</span>
         <a v-if="adminUrl" :href="adminUrl" target="_blank" rel="noopener noreferrer" class="admin-footer-link">
           {{ t('footer.admin_link') }}

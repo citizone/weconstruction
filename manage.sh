@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Trình điều khiển nhanh WE CONSTRUCTION (Docker Compose 100%) - Tự động định vị Root Dir
-# Hệ thống: Nuxt 3 Frontend + Botble Laravel CMS (Headless Mode & RESTful API)
+# Hệ thống: Frontend Web + Headless Backend CMS (RESTful API)
 # Chạy ở bất kỳ đâu trên hệ thống: không cần "cd /www/wwwroot/weconstruction"
 #
 # Dùng:
 #   bash manage.sh                     -> Mở Menu điều khiển phân nhóm trực quan
 #   bash manage.sh deploy              -> Deploy toàn diện All-in-One
 #   bash manage.sh update              -> Smart Update (Kéo Git & tự cập nhật Container có code đổi)
-#   bash manage.sh update backend      -> Cập nhật riêng Backend Laravel (không chạm Web/DB)
-#   bash manage.sh update frontend     -> Cập nhật & Build riêng Frontend Nuxt 3 Web
+#   bash manage.sh update backend      -> Cập nhật riêng Backend (không chạm Web/DB)
+#   bash manage.sh update frontend     -> Cập nhật & Build riêng Frontend Web
 #   bash manage.sh update app          -> Cập nhật toàn bộ Nhóm 2 (App: Backend & Frontend)
 #
 # -- ĐIỀU KHIỂN THEO NHÓM DỊCH VỤ --
@@ -39,7 +39,7 @@
 #   bash manage.sh ps                  -> Kiểm tra trạng thái toàn bộ
 #   bash manage.sh logs                -> Xem logs tổng hợp
 #   bash manage.sh nginx reload        -> Nạp lại cấu hình Nginx (0s downtime)
-#   bash manage.sh clear-cache         -> Xóa sạch cache Laravel Backend
+#   bash manage.sh clear-cache         -> Xóa sạch cache Backend
 #   bash manage.sh env-sync            -> Tự động kiểm tra & đồng bộ biến mới từ .env.example vào .env
 #
 # -- TIỆN ÍCH DỮ LIỆU & HỆ THỐNG --
@@ -54,10 +54,10 @@
 #   bash manage.sh backend-yarn [lệnh] -> Chạy yarn Backend (yarn, yarn dev...)
 #   bash manage.sh npm [lệnh]          -> Chạy npm Frontend (npm run dev, npm run build...)
 #   bash manage.sh pnpm [lệnh]         -> Chạy pnpm Frontend (nếu dùng pnpm)
-#   bash manage.sh botble              -> Menu thiết lập chuẩn mực Botble Laravel CMS
-#   bash manage.sh key:generate        -> Tạo App Key bảo mật Laravel
+#   bash manage.sh cms                 -> Menu thiết lập chuẩn mực Backend CMS
+#   bash manage.sh key:generate        -> Tạo App Key bảo mật Backend
 #   bash manage.sh migrate             -> Khởi tạo cấu trúc bảng Database
-#   bash manage.sh db:seed             -> Nạp dữ liệu mẫu Botble (Tài khoản: admin / 12345678)
+#   bash manage.sh db:seed             -> Nạp dữ liệu mẫu CMS (Tài khoản: admin / 12345678)
 #   bash manage.sh cms:publish:assets  -> Publish toàn bộ assets CSS/JS cho Admin
 #   bash manage.sh cms:user:create     -> Tạo tài khoản quản trị viên Admin mới
 #   bash manage.sh ssl                 -> Khởi tạo & cấp phát chứng chỉ SSL Let's Encrypt

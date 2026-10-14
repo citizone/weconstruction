@@ -32,7 +32,7 @@
     "hero_badge": "Kết Nối Trực Tiếp RESTful",
     "hero_title_1": "Kiến Tạo Không Gian Sống",
     "hero_title_2": "Bền Vững & Hiện Đại",
-    "hero_desc": "Hệ sinh thái thi công và thiết kế xây dựng toàn diện. Frontend Nuxt hoạt động độc lập kết nối API trực tiếp từ hệ quản trị Laravel Botble Headless CMS.",
+    "hero_desc": "Hệ sinh thái thi công và thiết kế xây dựng toàn diện. Frontend hoạt động độc lập kết nối API trực tiếp từ hệ quản trị Headless CMS.",
     "api_status_label": "Trạng thái kết nối API Backend:",
     "services_title": "Dịch Vụ Thi Công & Thiết Kế",
     "services_subtitle": "Giải pháp xây dựng chìa khóa trao tay chuyên nghiệp",
@@ -92,7 +92,7 @@
     "submit": "Gửi Yêu Cầu Tư Vấn"
   },
   "footer": {
-    "copyright": "© 2026 WE Construction. Nền tảng xây dựng chuẩn Headless (Nuxt + Laravel Botble RESTful API).",
+    "copyright": "© 2026 WE Construction. Nền tảng xây dựng chuẩn Headless RESTful API.",
     "admin_link": "Truy Cập Quản Trị CMS →"
   }
 }

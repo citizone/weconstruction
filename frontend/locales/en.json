@@ -32,7 +32,7 @@
     "hero_badge": "Direct Connection to RESTful API",
     "hero_title_1": "Creating Living Spaces",
     "hero_title_2": "Sustainable & Modern",
-    "hero_desc": "Comprehensive construction and architectural design ecosystem. Nuxt frontend operates independently connecting directly to Laravel Botble Headless CMS.",
+    "hero_desc": "Comprehensive construction and architectural design ecosystem. Frontend operates independently connecting directly to Headless CMS.",
     "api_status_label": "Backend API Connection Status:",
     "services_title": "Construction & Design Services",
     "services_subtitle": "Professional turnkey construction solutions",
@@ -92,7 +92,7 @@
     "submit": "Submit Consultation Request"
   },
   "footer": {
-    "copyright": "© 2026 WE Construction. Headless Construction Platform (Nuxt + Laravel Botble RESTful API).",
+    "copyright": "© 2026 WE Construction. Headless Construction Platform (RESTful API).",
     "admin_link": "Access CMS Admin →"
   }
 }

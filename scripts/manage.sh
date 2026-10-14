@@ -2,7 +2,7 @@
 # ==============================================================================
 # BỘ ĐIỀU KHIỂN QUẢN TRỊ DOCKER & HỆ THỐNG TOÀN DIỆN CHO WE CONSTRUCTION
 # Website: xaydungwecons.com | Admin: admin.xaydungwecons.com | API: api.xaydungwecons.com
-# Kiến trúc: Nuxt 3 Frontend + Botble Laravel CMS (Headless Mode & RESTful API)
+# Kiến trúc: Frontend Web + Headless Backend CMS (RESTful API)
 # Tương thích phong cách manage.sh chuẩn hệ thống Anh Mập
 # Dùng: bash manage.sh [lệnh] hoặc chạy không tham số để mở Menu tương tác
 # ==============================================================================
@@ -269,9 +269,9 @@ ensure_databases() {
 
 # Tự động kiểm tra và đảm bảo dependencies Backend
 ensure_backend_dependencies() {
-    echo -e "${YELLOW}🔍 Đang kiểm tra cấu hình Backend Laravel...${NC}"
+    echo -e "${YELLOW}🔍 Đang kiểm tra cấu hình Backend...${NC}"
     $COMPOSE exec -T backend php artisan storage:link 2>/dev/null || true
-    echo -e "${GREEN}✓ Backend Laravel đã kiểm tra liên kết lưu trữ storage:link!${NC}"
+    echo -e "${GREEN}✓ Backend đã kiểm tra liên kết lưu trữ storage:link!${NC}"
 }
 
 # ==============================================================================
@@ -416,7 +416,7 @@ do_update_code() {
                 # Kiểm tra thay đổi ở Backend
                 if echo "$changed_files" | grep -qE '^backend/|^docker/backend/|^docker/cron/'; then
                     update_backend=1
-                    echo -e "   ${CYAN}+ Nhận diện thay đổi: Backend Laravel${NC}"
+                    echo -e "   ${CYAN}+ Nhận diện thay đổi: Backend${NC}"
                 fi
                 if echo "$changed_files" | grep -qE '^docker/backend/Dockerfile'; then
                     rebuild_backend=1
@@ -427,7 +427,7 @@ do_update_code() {
                 if echo "$changed_files" | grep -qE '^frontend/|^docker/frontend/'; then
                     update_frontend=1
                     rebuild_frontend=1
-                    echo -e "   ${CYAN}+ Nhận diện thay đổi: Frontend Nuxt 3${NC}"
+                    echo -e "   ${CYAN}+ Nhận diện thay đổi: Frontend Web${NC}"
                 fi
 
                 # Kiểm tra thay đổi ở Nginx
@@ -441,7 +441,7 @@ do_update_code() {
 
     # 1. Cập nhật Backend nếu có thay đổi
     if [ "$update_backend" -eq 1 ]; then
-        echo -e "${YELLOW}→ [Backend] Đang tối ưu và cập nhật Backend Laravel...${NC}"
+        echo -e "${YELLOW}→ [Backend] Đang tối ưu và cập nhật Backend...${NC}"
         if [ "$rebuild_backend" -eq 1 ]; then
             echo -e "${YELLOW}  🔨 Rebuild image Backend do Dockerfile thay đổi...${NC}"
             $COMPOSE build $BACKEND_SERVICES
@@ -459,8 +459,8 @@ do_update_code() {
             $COMPOSE exec -T backend php artisan migrate --force --no-interaction >/dev/null 2>&1 && echo -e "${GREEN}OK${NC}" || echo -e "${YELLOW}Bỏ qua${NC}"
         fi
 
-        # Clear cache Laravel và restart backend
-        echo -e "${YELLOW}  🧹 Xóa cache Laravel (optimize:clear)...${NC}"
+        # Clear cache Backend và restart backend
+        echo -e "${YELLOW}  🧹 Xóa cache Backend (optimize:clear)...${NC}"
         $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
         $COMPOSE restart $BACKEND_SERVICES
         echo -e "${GREEN}✓ Đã cập nhật xong Backend!${NC}"
@@ -749,11 +749,11 @@ do_reload_nginx() {
     echo -e "${GREEN}✓ Nginx đã được nạp lại thành công!${NC}"
 }
 
-# 15. Xóa cache Laravel Backend
+# 15. Xóa cache Backend
 do_clear_backend_cache() {
-    echo -e "${YELLOW}🧹 Đang xóa sạch cache Laravel Backend...${NC}"
+    echo -e "${YELLOW}🧹 Đang xóa sạch cache Backend...${NC}"
     $COMPOSE exec -T backend php artisan optimize:clear --no-interaction 2>/dev/null || true
-    echo -e "${GREEN}✓ Đã xóa sạch cache Laravel Backend!${NC}"
+    echo -e "${GREEN}✓ Đã xóa sạch cache Backend!${NC}"
 }
 
 # 16. Database & Sao lưu
@@ -1022,7 +1022,7 @@ do_git_fetch_pull_smart_update() {
         # Kiểm tra Backend
         if echo "$changed_files" | grep -qE '^backend/|^docker/backend/|^docker/cron/'; then
             update_backend=1
-            echo -e "   ${GREEN}✓ Nhận diện thay đổi: Backend Laravel${NC}"
+            echo -e "   ${GREEN}✓ Nhận diện thay đổi: Backend${NC}"
             if echo "$changed_files" | grep -qE '^docker/backend/Dockerfile'; then
                 rebuild_backend=1
                 echo -e "   ${YELLOW}  + Cần Rebuild Docker Image Backend${NC}"
@@ -1046,7 +1046,7 @@ do_git_fetch_pull_smart_update() {
 
     # 1. Xử lý Backend
     if [ "$update_backend" -eq 1 ]; then
-        echo -e "${CYAN}→ [Backend] Cập nhật và tối ưu Backend Laravel Botble CMS...${NC}"
+        echo -e "${CYAN}→ [Backend] Cập nhật và tối ưu Backend CMS...${NC}"
         if [ "$rebuild_backend" -eq 1 ]; then
             $COMPOSE build $BACKEND_SERVICES
         fi
@@ -1125,23 +1125,23 @@ do_backend_yarn() {
     fi
 }
 
-# 25. Thiết lập chuẩn mực Laravel Botble CMS (Headless API & Admin)
-do_botble_setup() {
+# 25. Thiết lập chuẩn mực Backend CMS (Headless API & Admin)
+do_cms_standard_setup() {
     while true; do
         echo ""
         echo -e "${BLUE}========================================================================${NC}"
-        echo -e "${CYAN}  👑 THIẾT LẬP CHUẨN MỰC LARAVEL BOTBLE CMS (HEADLESS API & ADMIN)       ${NC}"
+        echo -e "${CYAN}  👑 THIẾT LẬP CHUẨN MỰC BACKEND CMS (HEADLESS API & ADMIN)              ${NC}"
         echo -e "${BLUE}========================================================================${NC}"
         echo -e "${YELLOW}ℹ️  CHÚ THÍCH HỆ THỐNG:${NC}"
         echo -e "   • Backend: Cung cấp Admin Panel & RESTful API (/api/v1)."
-        echo -e "   • Frontend: Nuxt SSR độc lập, KHÔNG sử dụng giao diện Blade frontend của Laravel."
+        echo -e "   • Frontend: Ứng dụng Web độc lập, KHÔNG sử dụng giao diện Blade của Backend."
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
         echo -e " [1] 🔑 php artisan key:generate (Tạo khóa ứng dụng bảo mật duy nhất)"
-        echo -e " [2] 🗄️  php artisan migrate (Tạo cấu trúc bảng dữ liệu Botble)"
+        echo -e " [2] 🗄️  php artisan migrate (Tạo cấu trúc bảng dữ liệu CMS)"
         echo -e " [3] 🌱 php artisan db:seed (Nạp dữ liệu mẫu - Sample data từ nhà cung cấp)"
         echo -e " [4] 📦 php artisan cms:publish:assets (Publish giao diện Admin & assets)"
         echo -e " [5] 👤 php artisan cms:user:create (Tạo tài khoản quản trị viên Admin mới)"
-        echo -e " [6] 🚀 Chạy toàn diện thiết lập chuẩn Botble (Key -> Migrate -> Seed -> Assets)"
+        echo -e " [6] 🚀 Chạy toàn diện thiết lập chuẩn (Key -> Migrate -> Seed -> Assets)"
         echo -e " [7] ℹ️  Xem thông tin tài khoản Admin & liên kết bảng điều khiển"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
@@ -1179,11 +1179,11 @@ do_botble_setup() {
                 $COMPOSE exec -T backend php artisan db:seed --force --no-interaction || true
                 $COMPOSE exec -T backend php artisan cms:publish:assets --no-interaction || true
                 $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
-                echo -e "${GREEN}✅ Thiết lập toàn diện Botble CMS hoàn tất!${NC}"
-                show_botble_credentials
+                echo -e "${GREEN}✅ Thiết lập toàn diện Backend CMS hoàn tất!${NC}"
+                show_cms_credentials
                 ;;
             7)
-                show_botble_credentials
+                show_cms_credentials
                 ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
@@ -1193,15 +1193,15 @@ do_botble_setup() {
     done
 }
 
-show_botble_credentials() {
+show_cms_credentials() {
     echo ""
     echo -e "${CYAN}========================================================================${NC}"
-    echo -e "${GREEN}👑 THÔNG TIN TRUY CẬP HỆ QUẢN TRỊ BOTBLE LARAVEL CMS:                  ${NC}"
+    echo -e "${GREEN}👑 THÔNG TIN TRUY CẬP HỆ QUẢN TRỊ BACKEND CMS:                          ${NC}"
     echo -e "   • Admin Panel URL: https://${ADMIN_SUBDOMAIN:-admin.xaydungwecons.com} hoặc http://localhost:8000/admin"
     echo -e "   • Tài khoản mẫu (nếu chạy db:seed): ${YELLOW}admin${NC}"
     echo -e "   • Mật khẩu mặc định:                ${YELLOW}12345678${NC}"
     echo -e "   • RESTful API Base:  https://${API_SUBDOMAIN:-api.xaydungwecons.com}/api/v1"
-    echo -e "   • Frontend Nuxt:     https://${DOMAIN:-xaydungwecons.com}"
+    echo -e "   • Frontend Web:      https://${DOMAIN:-xaydungwecons.com}"
     echo -e "${CYAN}========================================================================${NC}"
 }
 
@@ -1367,15 +1367,15 @@ menu_backend() {
     while true; do
         echo ""
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
-        echo -e "${CYAN}  ⚡ NHÓM 2: BACKEND LARAVEL BOTBLE CMS & RESTFUL API                   ${NC}"
+        echo -e "${CYAN}  ⚡ NHÓM 2: BACKEND CMS & RESTFUL API                                  ${NC}"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
-        echo -e " [1] 🔁 Khởi động lại riêng Backend Laravel & Cron"
-        echo -e " [2] 🧹 Xóa sạch cache Laravel Backend (php artisan optimize:clear)"
+        echo -e " [1] 🔁 Khởi động lại riêng Backend & Cron"
+        echo -e " [2] 🧹 Xóa sạch cache Backend (php artisan optimize:clear)"
         echo -e " [3] ⚡ Chạy lệnh Artisan tùy chọn (php artisan ...)"
         echo -e " [4] 🎼 Chạy Composer Install Backend trong Docker (composer i)"
         echo -e " [5] 🔄 Chạy Composer Update Backend trong Docker"
         echo -e " [6] 🧶 Chạy Yarn Backend (yarn / yarn dev...)"
-        echo -e " [7] 👑 Thiết Lập Chuẩn Botble CMS (Key -> Migrate -> Seed -> Publish Assets)"
+        echo -e " [7] 👑 Thiết Lập Chuẩn Backend CMS (Key -> Migrate -> Seed -> Publish Assets)"
         echo -e " [8] 📜 Xem logs Cron Jobs (backend_cron)"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
@@ -1388,7 +1388,7 @@ menu_backend() {
             4) do_composer install ;;
             5) do_composer update ;;
             6) do_backend_yarn dev ;;
-            7) do_botble_setup ;;
+            7) do_cms_standard_setup ;;
             8) do_cron_logs ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
@@ -1501,7 +1501,7 @@ show_menu() {
         echo -e "${BLUE}========================================================================${NC}"
         echo -e "${CYAN}    🏗️  TRÌNH ĐIỀU KHIỂN HỆ THỐNG WE CONSTRUCTION (${DOMAIN:-xaydungwecons.com}) ${NC}"
         echo -e "${BLUE}========================================================================${NC}"
-        echo -e " [1] ⚡ NHÓM 2: Code & App (Backend Laravel Botble CMS, Frontend Nuxt 3)"
+        echo -e " [1] ⚡ NHÓM 2: Code & App (Backend CMS, Frontend Web)"
         echo -e " [2] 🌐 NHÓM 1: Hạ Tầng Cố Định (MySQL, Redis, Nginx, phpMyAdmin, SSL)"
         echo -e " [3] 🎯 Điều Khiển 1 Container Riêng Lẻ (Start / Restart / Stop / Rebuild)"
         echo -e " [4] 🔄 Smart Git Pull & Auto Compose (Fetch + Pull develop -> Tự chạy lại Docker)"
@@ -1509,7 +1509,7 @@ show_menu() {
         echo -e " [6] 🚀 Toàn Bộ Hệ Thống All-in-One (Deploy, Start/Stop All, Logs)"
         echo -e " [7] 💾 Cơ Sở Dữ Liệu & Sao Lưu (MySQL 8.0, Redis 7, Backup, Import)"
         echo -e " [8] ⚙️  Hệ Thống, Tối Ưu VPS & Git (Dọn rác, Tắt aaPanel, Git Push/Pull)"
-        echo -e " [9] 👑 Thiết Lập Chuẩn Botble CMS (Key, Migrate, Seed, Publish Assets, Admin)"
+        echo -e " [9] 👑 Thiết Lập Chuẩn Backend CMS (Key, Migrate, Seed, Publish Assets, Admin)"
         echo -e " [0] ❌ Thoát"
         echo -e "${BLUE}========================================================================${NC}"
         read -rp "👉 Chọn nhóm chức năng [0-9]: " group_choice
@@ -1525,7 +1525,7 @@ show_menu() {
             6) menu_all_in_one ;;
             7) menu_database ;;
             8) menu_system ;;
-            9) do_botble_setup ;;
+            9) do_cms_standard_setup ;;
             0)
                 echo -e "${GREEN}Tạm biệt!${NC}"
                 exit 0
@@ -1710,9 +1710,9 @@ case "${1:-}" in
     smart-pull|pull-smart|smart-update|fetch-pull)
         do_git_fetch_pull_smart_update
         ;;
-    botble|cms)
+    cms|setup-cms)
         shift
-        do_botble_setup "$@"
+        do_cms_standard_setup "$@"
         ;;
     key:generate|migrate|db:seed|cms:publish:assets|cms:user:create)
         cmd="$1"
