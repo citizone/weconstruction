@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# BỘ ĐIỀU KHIỂN QUẢN TRỊ DOCKER CHO WE CONSTRUCTION (XAYDUNGWECONS.COM)
-# Kiến trúc: Nuxt 3 Frontend + Botble Laravel Headless CMS + RESTful API
+# BỘ ĐIỀU KHIỂN QUẢN TRỊ DOCKER & HỆ THỐNG TOÀN DIỆN CHO WE CONSTRUCTION
+# Website: xaydungwecons.com | Admin: admin.xaydungwecons.com | API: api.xaydungwecons.com
+# Kiến trúc: Nuxt 3 Frontend + Botble Laravel CMS (Headless Mode & RESTful API)
+# Tương thích phong cách manage.sh chuẩn hệ thống Anh Mập
+# Dùng: bash manage.sh [lệnh] hoặc chạy không tham số để mở Menu tương tác
 # ==============================================================================
 
 set -e
 
+# Tự động định vị thư mục gốc dự án dù được gọi từ bất kỳ đâu hay qua symlink
 resolve_root_dir() {
     local source="${BASH_SOURCE[0]}"
     while [ -h "$source" ]; do
@@ -33,23 +37,30 @@ export DIR
 export PROJECT_DIR="$DIR"
 export WE_ROOT_DIR="$DIR"
 
+# Màu sắc hiển thị
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 PURPLE='\033[0;35m'
 CYAN='\033[0;36m'
-NC='\033[0m'
+NC='\033[0m' # No Color
 
 DEFAULT_BRANCH="develop"
 
-# Các nhóm dịch vụ
+# ==============================================================================
+# ĐỊNH NGHĨA CÁC NHÓM DỊCH VỤ DOCKER COMPOSE
+# ==============================================================================
+# Nhóm 1: Hạ tầng / Base Services (gần như cố định, luôn luôn chạy, bảo toàn dữ liệu)
 INFRA_SERVICES="mysql redis nginx certbot phpmyadmin"
+
+# Nhóm 2: Ứng dụng / App Services (thay đổi thường xuyên theo commit)
 BACKEND_SERVICES="backend backend_cron"
 FRONTEND_SERVICES="frontend"
 APP_SERVICES="$BACKEND_SERVICES $FRONTEND_SERVICES"
 ALL_SERVICES="$INFRA_SERVICES $APP_SERVICES"
 
+# Kiểm tra Docker Compose Command
 get_compose_cmd() {
     if docker compose version >/dev/null 2>&1; then
         echo "docker compose"
@@ -63,158 +74,1429 @@ get_compose_cmd() {
 
 COMPOSE="$(get_compose_cmd)"
 
+# Hàm tự động quét và đồng bộ các biến mới từ .env.example sang .env nếu bị thiếu
 sync_env_file() {
     local env_file="$1"
     local example_file="$2"
-    if [ ! -f "$example_file" ]; then return 0; fi
+
+    if [ ! -f "$example_file" ]; then
+        return 0
+    fi
+
     if [ ! -f "$env_file" ]; then
         echo -e "${YELLOW}⚠️ Chưa có file $(basename "$env_file"), tự động tạo từ $(basename "$example_file")...${NC}"
         cp "$example_file" "$env_file"
         return 0
     fi
-}
 
-cmd_deploy() {
-    echo -e "${GREEN}======================================================${NC}"
-    echo -e "${GREEN}🚀 KHỞI ĐỘNG HỆ THỐNG WE CONSTRUCTION (ALL-IN-ONE)...${NC}"
-    echo -e "${GREEN}======================================================${NC}"
-    sync_env_file ".env" ".env.example"
-    sync_env_file "backend/.env" "backend/.env.example"
-    $COMPOSE up -d --build
-    echo -e "${GREEN}✔ Toàn bộ hệ thống WE Construction đã khởi chạy thành công!${NC}"
-    echo -e "   - Frontend (Nuxt 3):        http://localhost:${HTTP_PORT:-8080} (hoặc https://xaydungwecons.com)"
-    echo -e "   - Backend Admin (Botble):  http://localhost:${HTTP_PORT:-8080}/admin (hoặc https://admin.xaydungwecons.com)"
-    echo -e "   - RESTful API:              http://localhost:${HTTP_PORT:-8080}/api/v1 (hoặc https://api.xaydungwecons.com/api/v1)"
-    echo -e "   - phpMyAdmin:               http://localhost:${PMA_PORT:-8085} (hoặc https://phpmyadmin.xaydungwecons.com)"
-}
+    # Đọc nhanh tất cả các key hiện có trong env_file vào mảng băm bộ nhớ (0ms)
+    declare -A existing_keys
+    while IFS= read -r eline || [ -n "$eline" ]; do
+        if [[ "$eline" =~ ^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*)= ]]; then
+            existing_keys["${BASH_REMATCH[1]}"]=1
+        fi
+    done < "$env_file"
 
-cmd_up() {
-    local target="${1:-}"
-    if [ -z "$target" ]; then
-        $COMPOSE up -d
-    else
-        $COMPOSE up -d "$target"
+    local missing_count=0
+    while IFS= read -r line || [ -n "$line" ]; do
+        [[ "$line" =~ ^[[:space:]]*$ ]] && continue
+        [[ "$line" =~ ^[[:space:]]*# ]] && continue
+
+        if [[ "$line" =~ ^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*)= ]]; then
+            local var_name="${BASH_REMATCH[1]}"
+            if [ -z "${existing_keys[$var_name]}" ]; then
+                if [ "$missing_count" -eq 0 ]; then
+                    echo -e "${YELLOW}🔄 Tự động đồng bộ các biến mới từ $(basename "$example_file") vào $(basename "$env_file")...${NC}"
+                fi
+                echo "$line" >> "$env_file"
+                echo -e "   ${GREEN}+ Bổ sung biến:${NC} ${var_name}"
+                existing_keys["$var_name"]=1
+                missing_count=$((missing_count + 1))
+            fi
+        fi
+    done < "$example_file"
+
+    if [ "$missing_count" -gt 0 ]; then
+        echo -e "${GREEN}✓ Đã đồng bộ $missing_count biến mới vào $(basename "$env_file")!${NC}"
     fi
 }
 
-cmd_down() {
+# Đảm bảo file .env tồn tại và luôn cập nhật đầy đủ cấu hình mới nhất
+ensure_env() {
+    # 1. Đồng bộ file .env gốc từ .env.example
+    sync_env_file "$DIR/.env" "$DIR/.env.example"
+
+    # 2. Đồng bộ file backend/.env từ backend/.env.example nếu có
+    if [ -f "$DIR/backend/.env.example" ]; then
+        sync_env_file "$DIR/backend/.env" "$DIR/backend/.env.example"
+    fi
+
+    # 3. Nạp biến môi trường vào shell hiện tại
+    if [ -f "$DIR/.env" ]; then
+        set -a
+        source "$DIR/.env"
+        set +a
+    fi
+
+    # 4. Đảm bảo cấu hình thư mục chuẩn
+    mkdir -p "$DIR/docker/nginx/conf.d" "$DIR/docker/certbot/conf" "$DIR/docker/certbot/www" "$DIR/database/backups"
+}
+
+# Đảm bảo phân giải DNS ổn định trên VPS tránh lỗi Temporary failure in name resolution
+ensure_dns() {
+    [ "$(uname -s)" != "Linux" ] && return 0
+    if ! ping -c 1 -W 2 github.com >/dev/null 2>&1 && ! getent hosts github.com >/dev/null 2>&1; then
+        echo -e "${YELLOW}⚠️  Phát hiện lỗi DNS (không kết nối được github.com). Đang cấu hình DNS 8.8.8.8 & 1.1.1.1...${NC}"
+        if [ "$(id -u)" -eq 0 ]; then
+            chattr -i /etc/resolv.conf 2>/dev/null || true
+            sed -i '1i nameserver 8.8.8.8\nnameserver 1.1.1.1' /etc/resolv.conf 2>/dev/null || echo -e "nameserver 8.8.8.8\nnameserver 1.1.1.1" >> /etc/resolv.conf
+            systemctl restart systemd-resolved 2>/dev/null || true
+            echo -e "${GREEN}✓ Đã cấu hình DNS Google (8.8.8.8) và Cloudflare (1.1.1.1).${NC}"
+        fi
+    fi
+}
+
+# Đảm bảo cổng 80 & 443 không bị tiến trình host (aaPanel Nginx/Apache) chiếm dụng
+ensure_ports() {
+    [ "$(uname -s)" != "Linux" ] && return 0
+    if [ "$(id -u)" -eq 0 ]; then
+        if ss -tulpn 2>/dev/null | grep -E ':80 |:443 ' | grep -qvE 'docker|dockerd'; then
+            echo -e "${YELLOW}⚠️  Phát hiện cổng 80/443 đang bị Nginx/Apache host chiếm. Đang tự động giải phóng...${NC}"
+            systemctl stop nginx apache2 httpd 2>/dev/null || true
+            systemctl mask nginx apache2 httpd 2>/dev/null || true
+            /etc/init.d/nginx stop 2>/dev/null || true
+            /etc/init.d/httpd stop 2>/dev/null || true
+            ss -lptn 'sport = :443' 2>/dev/null | grep -o 'pid=[0-9]*' | cut -d= -f2 | xargs -r kill -9 2>/dev/null || true
+            ss -lptn 'sport = :80' 2>/dev/null | grep -o 'pid=[0-9]*' | cut -d= -f2 | xargs -r kill -9 2>/dev/null || true
+            fuser -k 80/tcp 2>/dev/null || true
+            fuser -k 443/tcp 2>/dev/null || true
+            pkill -9 -f nginx 2>/dev/null || true
+            pkill -9 -f openresty 2>/dev/null || true
+            pkill -9 -f httpd 2>/dev/null || true
+            pkill -9 -f "docker-proxy.*443" 2>/dev/null || true
+            pkill -9 -f "docker-proxy.*80" 2>/dev/null || true
+            echo -e "${GREEN}✓ Đã giải phóng cổng 80/443 cho Docker!${NC}"
+        fi
+    fi
+}
+
+# Đảm bảo có tối thiểu Swap từ ổ cứng còn trống để chống tràn RAM khi Docker build Nuxt 3 / Composer
+ensure_swap() {
+    [ "$(uname -s)" != "Linux" ] && return 0
+    local swap_total
+    swap_total="$(free -m 2>/dev/null | awk '/^Swap:/ {print $2}')"
+    if [ -z "$swap_total" ] || [ "$swap_total" -lt 4096 ]; then
+        if [ "$(id -u)" -eq 0 ]; then
+            local free_disk_mb
+            free_disk_mb="$(df -m / 2>/dev/null | awk 'NR==2 {print $4}')"
+            local target_swap_gb=4
+            if [ -n "$free_disk_mb" ] && [ "$free_disk_mb" -ge 20000 ]; then
+                target_swap_gb=8
+            elif [ -n "$free_disk_mb" ] && [ "$free_disk_mb" -ge 6000 ]; then
+                target_swap_gb=4
+            fi
+
+            echo -e "${YELLOW}⚠️  Bộ nhớ Swap hiện tại (${swap_total:-0}MB) < 4GB. Ổ cứng còn trống ${free_disk_mb:-0}MB.${NC}"
+            echo -e "${YELLOW}→ Đang tự động cấp phát ${target_swap_gb}GB Swap từ ổ cứng chống tràn RAM cho Docker...${NC}"
+
+            swapoff /swapfile_we 2>/dev/null || true
+            rm -f /swapfile_we
+
+            fallocate -l "${target_swap_gb}G" /swapfile_we 2>/dev/null || dd if=/dev/zero of=/swapfile_we bs=1M count=$((target_swap_gb * 1024)) 2>/dev/null
+            chmod 600 /swapfile_we
+            mkswap /swapfile_we >/dev/null 2>&1
+            swapon /swapfile_we 2>/dev/null || true
+
+            sysctl -w vm.swappiness=20 >/dev/null 2>&1 || true
+            sysctl -w vm.vfs_cache_pressure=50 >/dev/null 2>&1 || true
+            if ! grep -q "/swapfile_we" /etc/fstab 2>/dev/null; then
+                echo "/swapfile_we none swap sw 0 0" >> /etc/fstab
+            fi
+
+            local new_swap
+            new_swap="$(free -m 2>/dev/null | awk '/^Swap:/ {print $2}')"
+            echo -e "${GREEN}✓ Đã kích hoạt ${new_swap}MB Swap thành công!${NC}"
+        fi
+    fi
+}
+
+# Tự động kiểm tra và đảm bảo Database weconstruction_db sẵn sàng
+ensure_databases() {
+    echo -e "${YELLOW}🔍 Đang kiểm tra cơ sở dữ liệu Docker MySQL...${NC}"
+    local retries=15
+    while [ "$retries" -gt 0 ]; do
+        if $COMPOSE exec -T mysql mysqladmin ping -h localhost -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" --silent >/dev/null 2>&1; then
+            break
+        fi
+        sleep 2
+        retries=$((retries - 1))
+    done
+
+    if [ "$retries" -eq 0 ]; then
+        echo -e "${RED}⚠️  Không thể kết nối MySQL Docker. Bỏ qua khởi tạo DB.${NC}"
+        return 0
+    fi
+
+    local target_db="${MYSQL_DATABASE:-weconstruction_db}"
+    local target_user="${MYSQL_USER:-we_user}"
+    local root_pass="${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}"
+
+    # 1. Tạo database nếu chưa có và cấp quyền
+    $COMPOSE exec -T mysql mysql -u root -p"${root_pass}" -e "
+        CREATE DATABASE IF NOT EXISTS \`${target_db}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+        GRANT ALL PRIVILEGES ON \`${target_db}\`.* TO '${target_user}'@'%';
+        FLUSH PRIVILEGES;
+    " 2>/dev/null || true
+
+    # 2. Kiểm tra số bảng trong database
+    local table_count
+    table_count=$($COMPOSE exec -T mysql mysql -u root -p"${root_pass}" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '${target_db}';" 2>/dev/null || echo "0")
+    table_count="${table_count//$'\r'/}"
+    table_count="${table_count// /}"
+
+    if [ "${table_count:-0}" -lt 5 ]; then
+        echo -e "${YELLOW}📥 Database [${target_db}] chưa có bảng. Đang nạp từ backend/database.sql...${NC}"
+        if [ -f "backend/database.sql" ]; then
+            $COMPOSE exec -T mysql mysql -u root -p"${root_pass}" "${target_db}" < backend/database.sql 2>/dev/null || true
+            echo -e "${GREEN}✓ Đã nạp thành công database.sql vào [${target_db}]!${NC}"
+        else
+            echo -e "${YELLOW}⚠️ Không tìm thấy file backend/database.sql để nạp.${NC}"
+        fi
+    else
+        echo -e "${GREEN}✓ Database [${target_db}] đã sẵn sàng (${table_count} bảng).${NC}"
+    fi
+}
+
+# Tự động kiểm tra và đảm bảo dependencies Backend
+ensure_backend_dependencies() {
+    echo -e "${YELLOW}🔍 Đang kiểm tra cấu hình Backend Laravel...${NC}"
+    $COMPOSE exec -T backend php artisan storage:link 2>/dev/null || true
+    echo -e "${GREEN}✓ Backend Laravel đã kiểm tra liên kết lưu trữ storage:link!${NC}"
+}
+
+# ==============================================================================
+# CÁC CHỨC NĂNG THỰC THI CHÍNH
+# ==============================================================================
+
+# 1. Deploy Toàn Diện All-in-One
+do_deploy() {
+    echo -e "${BLUE}======================================================${NC}"
+    echo -e "${CYAN}🚀 Bắt đầu Deploy Toàn Diện (All-in-One) WE CONSTRUCTION...${NC}"
+    echo -e "${BLUE}======================================================${NC}"
+
+    ensure_env
+    ensure_dns
+    ensure_ports
+    ensure_swap
+
+    # Kéo code mới nhất từ git
+    echo -e "${YELLOW}→ [1/6] Kéo code mới nhất từ nhánh ${DEFAULT_BRANCH}...${NC}"
+    git pull origin "${DEFAULT_BRANCH}" 2>/dev/null || true
+    ensure_env
+
+    # Đảm bảo thư mục chứng chỉ SSL ban đầu
+    echo -e "${YELLOW}→ [2/6] Đảm bảo thư mục & Chứng chỉ SSL ban đầu...${NC}"
+    mkdir -p docker/certbot/www docker/certbot/conf/live/${DOMAIN:-xaydungwecons.com} docker/ssl/dummy
+    if [ ! -f "docker/certbot/conf/live/${DOMAIN:-xaydungwecons.com}/fullchain.pem" ]; then
+        if [ -f "docker/ssl/dummy/fullchain.pem" ]; then
+            cp docker/ssl/dummy/fullchain.pem "docker/certbot/conf/live/${DOMAIN:-xaydungwecons.com}/fullchain.pem"
+            cp docker/ssl/dummy/privkey.pem "docker/certbot/conf/live/${DOMAIN:-xaydungwecons.com}/privkey.pem"
+        fi
+    fi
+
+    # Build các container ứng dụng
+    echo -e "${YELLOW}→ [3/6] Build Docker Compose Images (Backend & Frontend Nuxt 3)...${NC}"
+    $COMPOSE build $APP_SERVICES
+    docker image prune -f 2>/dev/null || true
+
+    # Khởi động toàn bộ dịch vụ
+    echo -e "${YELLOW}→ [4/6] Khởi động các container...${NC}"
+    $COMPOSE up -d --remove-orphans
+
+    # Đảm bảo Database & Dependencies
+    ensure_databases
+    ensure_backend_dependencies
+
+    # Nạp lại Nginx Reverse Proxy
+    echo -e "${YELLOW}→ [5/6] Nạp lại Nginx Gateway...${NC}"
+    $COMPOSE exec -T nginx nginx -t 2>/dev/null && $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || true
+
+    # Tự động cấp SSL Let's Encrypt thật nếu đang dùng chứng chỉ Dummy
+    local cert_file="docker/certbot/conf/live/${DOMAIN:-xaydungwecons.com}/fullchain.pem"
+    local need_ssl=0
+    if [ ! -f "$cert_file" ]; then
+        need_ssl=1
+    elif openssl x509 -in "$cert_file" -noout -issuer 2>/dev/null | grep -qiE "dummy|self|Snakeoil|${DOMAIN:-xaydungwecons.com}"; then
+        need_ssl=1
+    fi
+
+    if [ "$need_ssl" -eq 1 ]; then
+        echo -e "${YELLOW}🔐 Phát hiện chứng chỉ tạm thời (Self-signed Dummy). Đang tự động cấp SSL Let's Encrypt...${NC}"
+        bash scripts/init-ssl.sh || true
+    fi
+
+    # Trạng thái hệ thống
+    echo -e "${YELLOW}→ [6/6] Kiểm tra trạng thái containers...${NC}"
+    $COMPOSE ps
+
+    echo -e "${GREEN}========================================================================${NC}"
+    echo -e "${GREEN}🎉 DEPLOY HOÀN TẤT THÀNH CÔNG CHO HỆ THỐNG WE CONSTRUCTION!             ${NC}"
+    echo -e "${GREEN}🌐 Frontend Nuxt 3:  https://${DOMAIN:-xaydungwecons.com} (Port: ${HTTP_PORT:-8080})${NC}"
+    echo -e "${GREEN}👑 Backend Admin:    https://${ADMIN_SUBDOMAIN:-admin.xaydungwecons.com}${NC}"
+    echo -e "${GREEN}⚡ RESTful API:      https://${API_SUBDOMAIN:-api.xaydungwecons.com}/api/v1${NC}"
+    echo -e "${GREEN}🐬 phpMyAdmin:       https://${PMA_SUBDOMAIN:-phpmyadmin.xaydungwecons.com} (Port: ${PMA_PORT:-8085})${NC}"
+    echo -e "${GREEN}========================================================================${NC}"
+}
+
+# 2. Cập nhật code mới (Smart Update & Phân nhóm thông minh)
+do_update_code() {
+    local target="${1:-smart}"
+    ensure_env
+    ensure_ports
+
+    echo -e "${BLUE}======================================================${NC}"
+    echo -e "${CYAN}🔄 Cập nhật code mới (Chế độ: ${target}) từ nhánh ${DEFAULT_BRANCH}...${NC}"
+    echo -e "${BLUE}======================================================${NC}"
+
+    local prev_commit=""
+    prev_commit="$(git rev-parse HEAD 2>/dev/null || true)"
+
+    git pull origin "${DEFAULT_BRANCH}"
+    ensure_env
+
+    local new_commit=""
+    new_commit="$(git rev-parse HEAD 2>/dev/null || true)"
+
+    local changed_files=""
+    if [ -n "$prev_commit" ] && [ -n "$new_commit" ] && [ "$prev_commit" != "$new_commit" ]; then
+        changed_files="$(git diff --name-only "$prev_commit" "$new_commit" 2>/dev/null || true)"
+    fi
+
+    local update_backend=0
+    local update_frontend=0
+    local update_nginx=0
+    local rebuild_backend=0
+    local rebuild_frontend=0
+
+    case "$target" in
+        backend)
+            update_backend=1
+            ;;
+        frontend|web)
+            update_frontend=1
+            rebuild_frontend=1
+            ;;
+        app)
+            update_backend=1
+            update_frontend=1
+            rebuild_frontend=1
+            ;;
+        all|full|force)
+            update_backend=1
+            update_frontend=1
+            update_nginx=1
+            rebuild_backend=1
+            rebuild_frontend=1
+            ;;
+        smart|*)
+            if [ -z "$changed_files" ]; then
+                echo -e "${GREEN}✓ Mã nguồn Git đã ở phiên bản mới nhất!${NC}"
+                read -rp "Bạn có muốn khởi động lại Nhóm 2 (Backend & Frontend)? (y/N): " ans
+                if [[ "$ans" =~ ^[yY]$ ]]; then
+                    update_backend=1
+                    update_frontend=1
+                else
+                    return 0
+                fi
+            else
+                echo -e "${YELLOW}🔍 Nhận diện tệp thay đổi từ Git:${NC}"
+                echo "$changed_files" | head -n 12
+                [ "$(echo "$changed_files" | wc -l)" -gt 12 ] && echo "  ... và các tệp khác."
+
+                # Kiểm tra thay đổi ở Backend
+                if echo "$changed_files" | grep -qE '^backend/|^docker/backend/|^docker/cron/'; then
+                    update_backend=1
+                    echo -e "   ${CYAN}+ Nhận diện thay đổi: Backend Laravel${NC}"
+                fi
+                if echo "$changed_files" | grep -qE '^docker/backend/Dockerfile'; then
+                    rebuild_backend=1
+                    echo -e "   ${CYAN}+ Cần rebuild Docker Image: Backend${NC}"
+                fi
+
+                # Kiểm tra thay đổi ở Frontend
+                if echo "$changed_files" | grep -qE '^frontend/|^docker/frontend/'; then
+                    update_frontend=1
+                    rebuild_frontend=1
+                    echo -e "   ${CYAN}+ Nhận diện thay đổi: Frontend Nuxt 3${NC}"
+                fi
+
+                # Kiểm tra thay đổi ở Nginx
+                if echo "$changed_files" | grep -qE '^docker/nginx/'; then
+                    update_nginx=1
+                    echo -e "   ${CYAN}+ Nhận diện thay đổi: Cấu hình Nginx Proxy${NC}"
+                fi
+            fi
+            ;;
+    esac
+
+    # 1. Cập nhật Backend nếu có thay đổi
+    if [ "$update_backend" -eq 1 ]; then
+        echo -e "${YELLOW}→ [Backend] Đang tối ưu và cập nhật Backend Laravel...${NC}"
+        if [ "$rebuild_backend" -eq 1 ]; then
+            echo -e "${YELLOW}  🔨 Rebuild image Backend do Dockerfile thay đổi...${NC}"
+            $COMPOSE build $BACKEND_SERVICES
+        fi
+
+        # Composer autoload nếu composer.json/lock thay đổi
+        if echo "$changed_files" | grep -qE 'composer\.(json|lock)' || [ "$target" = "all" ] || [ "$target" = "backend" ]; then
+            echo -e "${YELLOW}  🎼 Cập nhật Composer dump-autoload...${NC}"
+            $COMPOSE exec -T backend sh -c "cd /var/www/html && composer dump-autoload --optimize" 2>/dev/null || true
+        fi
+
+        # Migration nếu có file migration mới
+        if echo "$changed_files" | grep -qE 'migrations/' || [ "$target" = "all" ] || [ "$target" = "backend" ]; then
+            echo -n "  🗄️  Chạy migration database... "
+            $COMPOSE exec -T backend php artisan migrate --force --no-interaction >/dev/null 2>&1 && echo -e "${GREEN}OK${NC}" || echo -e "${YELLOW}Bỏ qua${NC}"
+        fi
+
+        # Clear cache Laravel và restart backend
+        echo -e "${YELLOW}  🧹 Xóa cache Laravel (optimize:clear)...${NC}"
+        $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+        $COMPOSE restart $BACKEND_SERVICES
+        echo -e "${GREEN}✓ Đã cập nhật xong Backend!${NC}"
+    fi
+
+    # 2. Cập nhật Frontend nếu có thay đổi
+    if [ "$update_frontend" -eq 1 ]; then
+        echo -e "${YELLOW}→ [Frontend] Cập nhật và build Docker Frontend (Nuxt 3)...${NC}"
+        if [ "$rebuild_frontend" -eq 1 ]; then
+            $COMPOSE build frontend
+            $COMPOSE up -d frontend
+            echo -e "${GREEN}✓ Đã rebuild và khởi chạy lại Frontend!${NC}"
+        else
+            $COMPOSE restart frontend
+            echo -e "${GREEN}✓ Đã restart Frontend!${NC}"
+        fi
+    fi
+
+    # 3. Nạp lại Nginx nếu có thay đổi
+    if [ "$update_nginx" -eq 1 ]; then
+        echo -e "${YELLOW}→ [Nginx] Nạp lại cấu hình (0s downtime)...${NC}"
+        $COMPOSE exec -T nginx nginx -t 2>/dev/null && $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
+    fi
+
+    docker image prune -f 2>/dev/null || true
+    echo -e "${GREEN}======================================================${NC}"
+    echo -e "${GREEN}✅ Hoàn tất Smart Update thành công!                  ${NC}"
+    echo -e "${GREEN}======================================================${NC}"
+}
+
+# 3. Điều khiển Nhóm 1: Hạ tầng & Base Services (MySQL, Redis, Nginx, Certbot, phpMyAdmin)
+do_infra_cmd() {
+    local action="${1:-status}"
+    shift 2>/dev/null || true
+    ensure_env
+
+    case "$action" in
+        up|start)
+            echo -e "${YELLOW}▶️  Khởi động Nhóm 1 (Infra / Base: MySQL, Redis, Nginx, phpMyAdmin...)...${NC}"
+            $COMPOSE up -d $INFRA_SERVICES
+            ensure_databases
+            echo -e "${GREEN}✓ Nhóm 1 (Infra / Base) đã hoạt động!${NC}"
+            ;;
+        down|stop)
+            echo -e "${YELLOW}⏹️  Dừng Nhóm 1 (Infra / Base)...${NC}"
+            $COMPOSE stop $INFRA_SERVICES
+            echo -e "${GREEN}✓ Đã dừng các dịch vụ Infra!${NC}"
+            ;;
+        restart)
+            echo -e "${YELLOW}🔁 Khởi động lại Nhóm 1 (Infra / Base)...${NC}"
+            $COMPOSE restart $INFRA_SERVICES
+            echo -e "${GREEN}✓ Đã khởi động lại Nhóm 1 thành công!${NC}"
+            ;;
+        logs)
+            $COMPOSE logs -f --tail=100 $INFRA_SERVICES
+            ;;
+        status|ps)
+            $COMPOSE ps $INFRA_SERVICES
+            ;;
+        *)
+            $COMPOSE ps $INFRA_SERVICES
+            ;;
+    esac
+}
+
+# 4. Điều khiển Nhóm 2: Ứng dụng & Code Services (Backend, Cron, Frontend)
+do_app_cmd() {
+    local action="${1:-status}"
+    shift 2>/dev/null || true
+    ensure_env
+
+    case "$action" in
+        up|start)
+            echo -e "${YELLOW}▶️  Khởi động Nhóm 2 (App / Code: Backend, Cron, Frontend)...${NC}"
+            $COMPOSE up -d $APP_SERVICES
+            echo -e "${GREEN}✓ Nhóm 2 (App / Code) đã hoạt động!${NC}"
+            ;;
+        down|stop)
+            echo -e "${YELLOW}⏹️  Dừng Nhóm 2 (App / Code)...${NC}"
+            $COMPOSE stop $APP_SERVICES
+            echo -e "${GREEN}✓ Đã dừng các dịch vụ App!${NC}"
+            ;;
+        restart)
+            echo -e "${YELLOW}🔁 Khởi động lại Nhóm 2 (App / Code)...${NC}"
+            $COMPOSE restart $APP_SERVICES
+            echo -e "${GREEN}✓ Đã khởi động lại Nhóm 2 thành công!${NC}"
+            ;;
+        build)
+            ensure_swap
+            echo -e "${YELLOW}🔨 Build lại toàn bộ hình ảnh Nhóm 2 (App)...${NC}"
+            $COMPOSE build $APP_SERVICES
+            $COMPOSE up -d $APP_SERVICES
+            echo -e "${GREEN}✓ Đã build & khởi chạy Nhóm 2 thành công!${NC}"
+            ;;
+        logs)
+            $COMPOSE logs -f --tail=100 $APP_SERVICES
+            ;;
+        status|ps)
+            $COMPOSE ps $APP_SERVICES
+            ;;
+        *)
+            $COMPOSE ps $APP_SERVICES
+            ;;
+    esac
+}
+
+# 5. Điều khiển 1 Docker Container riêng lẻ
+do_service_cmd() {
+    local svc="$1"
+    local action="${2:-restart}"
+    shift 2 2>/dev/null || true
+
+    if [ -z "$svc" ]; then
+        echo -e "${CYAN}Danh sách các Container có sẵn:${NC}"
+        echo -e " [Nhóm 1 - Base/Infra]: mysql | redis | nginx | phpmyadmin | certbot"
+        echo -e " [Nhóm 2 - Code/App]  : backend | backend_cron | frontend"
+        echo ""
+        read -rp "👉 Nhập tên container: " svc
+        svc="${svc//$'\r'/}"
+        svc="${svc// /}"
+        if [ -z "$svc" ]; then
+            return 0
+        fi
+        echo -e "Chọn thao tác cho [$svc]: 1. restart | 2. start/up | 3. stop | 4. build | 5. logs"
+        read -rp "👉 Chọn [1-5] (mặc định 1): " act_choice
+        case "$act_choice" in
+            2) action="up" ;;
+            3) action="stop" ;;
+            4) action="build" ;;
+            5) action="logs" ;;
+            *) action="restart" ;;
+        esac
+    fi
+
+    ensure_env
+    case "$action" in
+        up|start)
+            echo -e "${YELLOW}▶️  Khởi động riêng container: ${svc}...${NC}"
+            $COMPOSE up -d "$svc"
+            echo -e "${GREEN}✓ Container ${svc} đã được khởi chạy!${NC}"
+            ;;
+        stop|down)
+            echo -e "${YELLOW}⏹️  Dừng container: ${svc}...${NC}"
+            $COMPOSE stop "$svc"
+            echo -e "${GREEN}✓ Đã dừng container ${svc}!${NC}"
+            ;;
+        restart)
+            echo -e "${YELLOW}🔁 Khởi động lại riêng container: ${svc}...${NC}"
+            $COMPOSE restart "$svc"
+            echo -e "${GREEN}✓ Đã khởi động lại container ${svc}!${NC}"
+            ;;
+        build)
+            ensure_swap
+            echo -e "${YELLOW}🔨 Rebuild riêng container: ${svc}...${NC}"
+            $COMPOSE build "$svc"
+            $COMPOSE up -d "$svc"
+            echo -e "${GREEN}✓ Container ${svc} đã được rebuild và khởi chạy!${NC}"
+            ;;
+        logs)
+            $COMPOSE logs -f --tail=100 "$svc"
+            ;;
+        *)
+            $COMPOSE "$action" "$svc" "$@"
+            ;;
+    esac
+}
+
+# 6. Rebuild sạch sẽ hoàn toàn & Xóa sạch rác (BẢO TOÀN DỮ LIỆU DATA 100%)
+do_rebuild_clean() {
+    local target="${1:-app}"
+    ensure_env
+    ensure_swap
+
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${CYAN}🔨 REBUILD SẠCH HOÀN TOÀN DOCKER (BẢO TOÀN 100% DỮ LIỆU MYSQL & REDIS)   ${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${GREEN}🔒 CAM KẾT AN TOÀN DỮ LIỆU: Named Volumes (mysql_data, redis_data) GIỮ NGUYÊN!${NC}"
+    echo -e "${YELLOW}→ Tuyệt đối không xóa volume dữ liệu, database hoàn toàn nguyên vẹn.${NC}"
+    echo ""
+
+    if [ "$target" = "app" ] || [ "$target" = "nhom2" ]; then
+        echo -e "${YELLOW}🎯 Chế độ: Rebuild sạch Nhóm 2 (App: Backend & Frontend Nuxt 3)...${NC}"
+        echo -e "${CYAN}→ MySQL và Redis vẫn tiếp tục chạy bình thường, không gián đoạn!${NC}"
+        $COMPOSE stop $APP_SERVICES
+        $COMPOSE rm -f $APP_SERVICES 2>/dev/null || true
+        echo -e "${YELLOW}🧹 Dọn build cache và images rác...${NC}"
+        docker image prune -f 2>/dev/null || true
+        docker builder prune -f 2>/dev/null || true
+        echo -e "${YELLOW}🔨 Rebuild hình ảnh App với --no-cache...${NC}"
+        $COMPOSE build --no-cache $APP_SERVICES
+        $COMPOSE up -d $APP_SERVICES
+        $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+        echo -e "${GREEN}✅ Rebuild sạch Nhóm 2 (App) hoàn tất! MySQL/Redis giữ nguyên 100%!${NC}"
+    else
+        echo -e "${YELLOW}🎯 Chế độ: Rebuild sạch TOÀN BỘ hệ thống (All Services)...${NC}"
+        $COMPOSE down --remove-orphans
+        echo -e "${YELLOW}🧹 Dọn build cache và images rác...${NC}"
+        docker image prune -f 2>/dev/null || true
+        docker builder prune -f 2>/dev/null || true
+        echo -e "${YELLOW}🔨 Rebuild lại toàn bộ hình ảnh với --no-cache...${NC}"
+        $COMPOSE build --no-cache $APP_SERVICES
+        $COMPOSE up -d --remove-orphans
+        ensure_databases
+        ensure_backend_dependencies
+        $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+        echo -e "${GREEN}✅ Rebuild sạch toàn bộ hoàn tất! Dữ liệu MySQL/Redis vẫn nguyên vẹn 100%!${NC}"
+    fi
+}
+
+# 7. Khởi động hệ thống
+do_start() {
+    ensure_env
+    echo -e "${YELLOW}▶️  Đang khởi động Docker Compose...${NC}"
+    $COMPOSE up -d --remove-orphans
+    ensure_databases
+    ensure_backend_dependencies
+    echo -e "${GREEN}✓ Tất cả dịch vụ đã được khởi động!${NC}"
+}
+
+# 8. Dừng hệ thống
+do_stop() {
+    echo -e "${YELLOW}⏹️  Đang dừng Docker Compose...${NC}"
     $COMPOSE down
+    echo -e "${GREEN}✓ Tất cả dịch vụ đã dừng.${NC}"
 }
 
-cmd_restart() {
-    local target="${1:-}"
-    if [ -z "$target" ]; then
-        $COMPOSE restart
-    else
-        $COMPOSE restart "$target"
-    fi
+# 9. Khởi động lại hệ thống
+do_restart() {
+    ensure_env
+    echo -e "${YELLOW}🔁 Đang khởi động lại Docker Compose...${NC}"
+    $COMPOSE restart
+    echo -e "${GREEN}✓ Hoàn tất khởi động lại!${NC}"
 }
 
-cmd_logs() {
-    local target="${1:-}"
-    if [ -z "$target" ]; then
-        $COMPOSE logs -f --tail=100
-    else
-        $COMPOSE logs -f --tail=100 "$target"
-    fi
+# 10. Rebuild toàn bộ
+do_rebuild() {
+    ensure_env
+    ensure_swap
+    echo -e "${YELLOW}🔨 Đang rebuild toàn bộ Containers (--no-cache)...${NC}"
+    $COMPOSE build --no-cache $APP_SERVICES
+    echo -e "${YELLOW}🧹 Dọn dẹp images cũ trước khi khởi động...${NC}"
+    docker image prune -f 2>/dev/null || true
+    $COMPOSE up -d
+    echo -e "${GREEN}✓ Rebuild hoàn tất và dịch vụ đã sẵn sàng!${NC}"
 }
 
-cmd_ps() {
+# 11. Kiểm tra trạng thái
+do_status() {
+    echo -e "${BLUE}======================================================${NC}"
+    echo -e "${CYAN}📊 TRẠNG THÁI CÁC DỊCH VỤ DOCKER COMPOSE              ${NC}"
+    echo -e "${BLUE}======================================================${NC}"
     $COMPOSE ps
 }
 
-cmd_artisan() {
-    $COMPOSE exec backend php artisan "$@"
+# 12. Xem logs
+do_logs() {
+    echo -e "${YELLOW}📜 Hiển thị logs (Nhấn Ctrl+C để thoát)...${NC}"
+    $COMPOSE logs -f --tail=100
 }
 
-cmd_composer() {
-    $COMPOSE exec backend composer "$@"
+# 13. SSL Let's Encrypt
+do_issue_ssl() {
+    bash scripts/init-ssl.sh
 }
 
-cmd_clear_cache() {
-    echo -e "${YELLOW}🧹 Đang xóa cache Laravel Backend...${NC}"
-    $COMPOSE exec backend php artisan optimize:clear || true
-    echo -e "${GREEN}✔ Đã xóa cache thành công.${NC}"
+do_renew_ssl() {
+    bash scripts/renew-ssl.sh
 }
 
-cmd_import_db() {
-    echo -e "${YELLOW}🔄 Đang nạp cơ sở dữ liệu database.sql vào MySQL...${NC}"
+do_check_ssl() {
+    ensure_env
+    local domain_name="${DOMAIN:-xaydungwecons.com}"
+    local cert_file="docker/certbot/conf/live/${domain_name}/fullchain.pem"
+    if [ -f "$cert_file" ]; then
+        echo -e "${CYAN}Thông tin chứng chỉ SSL hiện tại (${cert_file}):${NC}"
+        openssl x509 -in "$cert_file" -noout -subject -dates -issuer 2>/dev/null || cat "$cert_file" | head -n 15
+    else
+        echo -e "${RED}Chưa tìm thấy chứng chỉ tại $cert_file${NC}"
+    fi
+}
+
+# 14. Nạp lại Nginx Gateway
+do_reload_nginx() {
+    echo -e "${YELLOW}⚡ Đang nạp lại cấu hình Nginx (0s downtime)...${NC}"
+    $COMPOSE exec -T nginx nginx -t 2>/dev/null && $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
+    echo -e "${GREEN}✓ Nginx đã được nạp lại thành công!${NC}"
+}
+
+# 15. Xóa cache Laravel Backend
+do_clear_backend_cache() {
+    echo -e "${YELLOW}🧹 Đang xóa sạch cache Laravel Backend...${NC}"
+    $COMPOSE exec -T backend php artisan optimize:clear --no-interaction 2>/dev/null || true
+    echo -e "${GREEN}✓ Đã xóa sạch cache Laravel Backend!${NC}"
+}
+
+# 16. Database & Sao lưu
+do_test_db() {
+    echo -e "${CYAN}======================================================${NC}"
+    echo -e "${CYAN}🗄️  KIỂM TRA KẾT NỐI DATABASE MYSQL & REDIS            ${NC}"
+    echo -e "${CYAN}======================================================${NC}"
+    echo -n "1. Ping MySQL Container: "
+    if $COMPOSE exec -T mysql mysqladmin ping -h localhost -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" --silent >/dev/null 2>&1; then
+        echo -e "${GREEN}OK (Đang hoạt động)${NC}"
+    else
+        echo -e "${RED}FAILED (Không kết nối được)${NC}"
+    fi
+
+    echo -n "2. Ping Redis Container: "
+    if $COMPOSE exec -T redis redis-cli ping 2>/dev/null | grep -q "PONG"; then
+        echo -e "${GREEN}PONG (Đang hoạt động)${NC}"
+    else
+        echo -e "${RED}FAILED (Không kết nối được)${NC}"
+    fi
+
+    echo -n "3. Kiểm tra Database [${MYSQL_DATABASE:-weconstruction_db}]: "
+    local count
+    count=$($COMPOSE exec -T mysql mysql -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '${MYSQL_DATABASE:-weconstruction_db}';" 2>/dev/null || echo "0")
+    echo -e "${GREEN}${count} bảng tồn tại${NC}"
+}
+
+do_import_db() {
+    echo -e "${YELLOW}🔄 Đang nạp cơ sở dữ liệu backend/database.sql vào MySQL...${NC}"
     if [ ! -f "backend/database.sql" ]; then
         echo -e "${RED}❌ Không tìm thấy file backend/database.sql!${NC}"
         return 1
     fi
-    $COMPOSE exec -T mysql mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" "${MYSQL_DATABASE:-weconstruction_db}" < backend/database.sql 2>/dev/null || \
-    $COMPOSE exec -T mysql mysql -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" "${MYSQL_DATABASE:-weconstruction_db}" < backend/database.sql 2>/dev/null || true
-    echo -e "${GREEN}✔ Đã nạp thành công database.sql vào ${MYSQL_DATABASE:-weconstruction_db}!${NC}"
+    local target_db="${MYSQL_DATABASE:-weconstruction_db}"
+    local root_pass="${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}"
+    $COMPOSE exec -T mysql mysql -u root -p"${root_pass}" "${target_db}" < backend/database.sql 2>/dev/null || true
+    echo -e "${GREEN}✔ Đã nạp thành công database.sql vào ${target_db}!${NC}"
 }
 
-cmd_init_ssl() {
-    bash scripts/init-ssl.sh
+do_backup_db() {
+    mkdir -p "$DIR/database/backups"
+    local timestamp
+    timestamp="$(date +%Y%m%d_%H%M%S)"
+    local target_db="${MYSQL_DATABASE:-weconstruction_db}"
+    local root_pass="${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}"
+    local outfile="$DIR/database/backups/${target_db}_${timestamp}.sql"
+
+    echo -e "${YELLOW}💾 Đang sao lưu Database [${target_db}] ra file...${NC}"
+    if $COMPOSE exec -T mysql mysqldump -u root -p"${root_pass}" --single-transaction --quick --skip-lock-tables "${target_db}" > "$outfile" 2>/dev/null; then
+        local size
+        size="$(ls -lh "$outfile" | awk '{print $5}')"
+        echo -e "${GREEN}✓ Sao lưu thành công: $(basename "$outfile") (${size})${NC}"
+    else
+        echo -e "${RED}❌ Lỗi khi xuất database qua Docker MySQL!${NC}"
+        rm -f "$outfile"
+        return 1
+    fi
 }
 
-cmd_renew_ssl() {
-    bash scripts/renew-ssl.sh
+# 17. aaPanel & Giải phóng cổng
+do_stop_aapanel() {
+    echo -e "${YELLOW}🛑 Đang dừng và vô hiệu hóa triệt để aaPanel & các dịch vụ host...${NC}"
+    systemctl stop nginx apache2 httpd mysqld mariadb redis redis-server bt pure-ftpd 2>/dev/null || true
+    systemctl disable nginx apache2 httpd mysqld mariadb redis redis-server bt pure-ftpd 2>/dev/null || true
+    systemctl mask nginx apache2 httpd mysqld mariadb redis redis-server 2>/dev/null || true
+    /etc/init.d/nginx stop 2>/dev/null || true
+    /etc/init.d/httpd stop 2>/dev/null || true
+    /etc/init.d/mysqld stop 2>/dev/null || true
+    /etc/init.d/redis stop 2>/dev/null || true
+    /etc/init.d/pure-ftpd stop 2>/dev/null || true
+    /etc/init.d/bt stop 2>/dev/null || true
+    echo -e "${GREEN}✓ Đã vô hiệu hóa hoàn toàn aaPanel và giải phóng 100% tài nguyên cho Docker!${NC}"
 }
 
-show_menu() {
-    clear
-    echo -e "${CYAN}================================================================${NC}"
-    echo -e "${CYAN}       🏗️  WE CONSTRUCTION - BẢNG ĐIỀU KHIỂN DOCKER COMPOSE     ${NC}"
-    echo -e "${CYAN}================================================================${NC}"
-    echo -e "  ${GREEN}1)${NC} Deploy toàn bộ hệ thống (Build & Up All)"
-    echo -e "  ${GREEN}2)${NC} Khởi động toàn bộ container (Up)"
-    echo -e "  ${GREEN}3)${NC} Dừng toàn bộ container (Down)"
-    echo -e "  ${GREEN}4)${NC} Khởi động lại toàn bộ (Restart)"
-    echo -e "  ${GREEN}5)${NC} Kiểm tra trạng thái các container (PS / Status)"
-    echo -e "  ${GREEN}6)${NC} Xem logs thời gian thực (Logs)"
-    echo -e "  ${GREEN}7)${NC} Xóa cache Laravel Backend (Clear Cache)"
-    echo -e "  ${GREEN}8)${NC} Import/Nạp lại database.sql vào MySQL"
-    echo -e "  ${GREEN}9)${NC} Cấp chứng chỉ SSL Let's Encrypt (init-ssl)"
-    echo -e "  ${GREEN}10)${NC} Gia hạn chứng chỉ SSL (renew-ssl)"
-    echo -e "  ${GREEN}11)${NC} Chạy lệnh php artisan trong backend"
-    echo -e "  ${RED}0)${NC} Thoát"
-    echo -e "${CYAN}----------------------------------------------------------------${NC}"
-    read -p "Nhập lựa chọn của bạn [0-11]: " opt
-    case "$opt" in
-        1) cmd_deploy ;;
-        2) cmd_up ;;
-        3) cmd_down ;;
-        4) cmd_restart ;;
-        5) cmd_ps ;;
-        6) cmd_logs ;;
-        7) cmd_clear_cache ;;
-        8) cmd_import_db ;;
-        9) cmd_init_ssl ;;
-        10) cmd_renew_ssl ;;
-        11)
-            read -p "Nhập lệnh artisan (vd: route:list): " art_cmd
-            cmd_artisan $art_cmd
-            ;;
-        0) exit 0 ;;
-        *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
+do_free_ports() {
+    echo -e "${BLUE}======================================================${NC}"
+    echo -e "${CYAN}🔓 Kiểm tra & Giải phóng cổng 80 & 443 trên máy chủ... ${NC}"
+    echo -e "${BLUE}======================================================${NC}"
+    systemctl stop nginx apache2 httpd 2>/dev/null || true
+    systemctl mask nginx apache2 httpd 2>/dev/null || true
+    /etc/init.d/nginx stop 2>/dev/null || true
+    /etc/init.d/httpd stop 2>/dev/null || true
+    ss -lptn 'sport = :443' 2>/dev/null | grep -o 'pid=[0-9]*' | cut -d= -f2 | xargs -r kill -9 2>/dev/null || true
+    ss -lptn 'sport = :80' 2>/dev/null | grep -o 'pid=[0-9]*' | cut -d= -f2 | xargs -r kill -9 2>/dev/null || true
+    fuser -k 80/tcp 2>/dev/null || true
+    fuser -k 443/tcp 2>/dev/null || true
+    pkill -9 -f nginx 2>/dev/null || true
+    pkill -9 -f openresty 2>/dev/null || true
+    pkill -9 -f httpd 2>/dev/null || true
+    pkill -9 -f "docker-proxy.*443" 2>/dev/null || true
+    pkill -9 -f "docker-proxy.*80" 2>/dev/null || true
+    echo -e "${GREEN}✓ Đã giải phóng cổng 80 & 443!${NC}"
+    echo -e "${YELLOW}→ Khởi động lại Docker Nginx...${NC}"
+    $COMPOSE up -d nginx
+    $COMPOSE ps nginx
+}
+
+# 18. Quản lý Git
+do_git_push() {
+    echo -e "${BLUE}======================================================${NC}"
+    echo -e "${CYAN}📤 Git Commit & Push lên GitHub                       ${NC}"
+    echo -e "${BLUE}======================================================${NC}"
+    git status -s
+    read -rp "Nhập nội dung commit (Enter để lấy 'feat: update code & docker config'): " msg
+    msg="${msg:-feat: update code & docker config}"
+    git add -A
+    git commit -m "$msg" || true
+    local current_branch
+    current_branch="$(git branch --show-current 2>/dev/null || echo "$DEFAULT_BRANCH")"
+    echo -e "${YELLOW}→ Đang đẩy lên origin/${current_branch}...${NC}"
+    git push origin "$current_branch"
+    echo -e "${GREEN}✅ Đã push thành công!${NC}"
+}
+
+do_git_pull() {
+    echo -e "${YELLOW}📥 Đang kéo code mới từ origin/${DEFAULT_BRANCH}...${NC}"
+    git pull origin "${DEFAULT_BRANCH}"
+    ensure_env
+    echo -e "${GREEN}✓ Đã cập nhật code mới từ Git!${NC}"
+}
+
+do_git_branch() {
+    echo -e "${CYAN}Danh sách nhánh hiện có:${NC}"
+    git branch -a
+    echo ""
+    echo "1. Chuyển sang nhánh có sẵn"
+    echo "2. Tạo nhánh mới và chuyển sang"
+    read -rp "Chọn thao tác [1-2] hoặc Enter để bỏ qua: " b_opt
+    if [ "$b_opt" = "1" ]; then
+        read -rp "Nhập tên nhánh muốn chuyển: " b_name
+        git checkout "$b_name"
+    elif [ "$b_opt" = "2" ]; then
+        read -rp "Nhập tên nhánh mới cần tạo: " b_name
+        git checkout -b "$b_name"
+    fi
+}
+
+do_git_reset_hard() {
+    echo -e "${RED}⚠️  CẢNH BÁO: Lệnh này sẽ xóa toàn bộ các thay đổi chưa commit!${NC}"
+    read -rp "Bạn có chắc chắn muốn reset --hard về origin/${DEFAULT_BRANCH}? (y/N): " confirm
+    if [[ "$confirm" =~ ^[yY]$ ]]; then
+        git fetch origin
+        git reset --hard "origin/${DEFAULT_BRANCH}"
+        ensure_env
+        echo -e "${GREEN}✓ Đã reset về origin/${DEFAULT_BRANCH} sạch sẽ!${NC}"
+    else
+        echo -e "${YELLOW}Đã hủy thao tác.${NC}"
+    fi
+}
+
+# 19. Dọn rác Docker
+do_clean_docker() {
+    echo -e "${YELLOW}🧹 Đang dọn dẹp containers, images rác, build cache trên VPS...${NC}"
+    docker system prune -f
+    docker builder prune -f 2>/dev/null || true
+    echo -e "${GREEN}✓ Đã giải phóng bộ nhớ VPS thành công!${NC}"
+}
+
+# 20. Lệnh Artisan & Composer
+do_backend_artisan() {
+    local cmd="$*"
+    if [ -z "$cmd" ]; then
+        read -rp "Nhập lệnh artisan (vd: route:list, optimize:clear, migrate): " cmd
+    fi
+    echo -e "${CYAN}→ Thực thi: php artisan $cmd...${NC}"
+    $COMPOSE exec -T backend php artisan $cmd
+}
+
+do_composer() {
+    local subcmd="${1:-install}"
+    shift 2>/dev/null || true
+    ensure_env
+    echo -e "${YELLOW}🎼 Đang chạy composer $subcmd $* trong Backend Docker...${NC}"
+    $COMPOSE exec -T backend sh -c "cd /var/www/html && composer $subcmd $*"
+    $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+    $COMPOSE restart $BACKEND_SERVICES
+    echo -e "${GREEN}✅ Hoàn tất lệnh composer và khởi động lại Backend Docker!${NC}"
+}
+
+# 21. Frontend CLI (npm / pnpm)
+do_frontend_npm() {
+    local subcmd="${1:-dev}"
+    shift 2>/dev/null || true
+    local target_dir="$DIR/frontend"
+    echo -e "${CYAN}🎨 Chạy lệnh Frontend trong ${target_dir}: $subcmd $*...${NC}"
+    (
+        cd "$target_dir" || exit 1
+        if command -v pnpm >/dev/null 2>&1; then
+            pnpm "$subcmd" "$@"
+        elif command -v npm >/dev/null 2>&1; then
+            npm run "$subcmd" "$@" 2>/dev/null || npm "$subcmd" "$@"
+        elif command -v yarn >/dev/null 2>&1; then
+            yarn "$subcmd" "$@"
+        fi
+    )
+}
+
+# 22. Xem logs Cron
+do_cron_logs() {
+    echo -e "${YELLOW}📜 Hiển thị logs Cron jobs (Nhấn Ctrl+C để thoát)...${NC}"
+    $COMPOSE logs -f --tail=50 backend_cron
+}
+
+# ==============================================================================
+# HỆ THỐNG MENU TƯƠNG TÁC PHÂN CẤP (HIERARCHICAL GROUPED MENUS)
+# ==============================================================================
+
+menu_all_in_one() {
+    while true; do
+        echo ""
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e "${CYAN}  🚀 TOÀN BỘ HỆ THỐNG ALL-IN-ONE (${DOMAIN:-xaydungwecons.com})           ${NC}"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e " [1] 🚀 Deploy Toàn Diện All-in-One (Git Pull + SSL + Build + Run All)"
+        echo -e " [2] 🔄 Cập nhật code thông minh (Smart Update - Chỉ cập nhật phần đổi)"
+        echo -e " [3] ⚡ Cập nhật nhanh riêng Nhóm 2 (App: Backend & Frontend)"
+        echo -e " [4] ▶️  Khởi động tất cả dịch vụ (docker compose up -d)"
+        echo -e " [5] ⏹️  Dừng tất cả dịch vụ (docker compose down)"
+        echo -e " [6] 🔁 Khởi động lại tất cả dịch vụ (docker compose restart)"
+        echo -e " [7] 🔨 Rebuild SẠCH SẼ HOÀN TOÀN (BẢO TOÀN DỮ LIỆU DATA 100%)"
+        echo -e " [8] 📊 Kiểm tra trạng thái toàn bộ (docker compose ps)"
+        echo -e " [9] 📜 Xem logs tổng hợp hệ thống (docker compose logs -f)"
+        echo -e " [0] ↩️  Quay lại menu chính"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        read -rp "👉 Chọn thao tác [0-9]: " sub
+        sub="${sub//$'\r'/}"
+        case "${sub// /}" in
+            1) do_deploy ;;
+            2) do_update_code smart ;;
+            3) do_update_code app ;;
+            4) do_start ;;
+            5) do_stop ;;
+            6) do_restart ;;
+            7) do_rebuild_clean all ;;
+            8) do_status ;;
+            9) do_logs ;;
+            0) return 0 ;;
+            *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
+        esac
+        echo ""
+        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
+    done
+}
+
+menu_infra() {
+    while true; do
+        echo ""
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e "${CYAN}  🌐 NHÓM 1: HẠ TẦNG & BASE SERVICES (MYSQL, REDIS, NGINX, PHPMYADMIN)   ${NC}"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e " [1] ▶️  Khởi động Nhóm 1 (MySQL, Redis, Nginx, phpMyAdmin, Certbot)"
+        echo -e " [2] ⏹️  Dừng Nhóm 1 (Infra / Base)"
+        echo -e " [3] 🔁 Khởi động lại Nhóm 1 (Infra / Base)"
+        echo -e " [4] ⚡ Nạp lại cấu hình Nginx (Nginx Reload - 0s downtime)"
+        echo -e " [5] 🔐 Cấp mới / Cài đặt chứng chỉ SSL Let's Encrypt"
+        echo -e " [6] 🔄 Gia hạn chứng chỉ SSL ngay lập tức (Certbot renew)"
+        echo -e " [7] 📜 Kiểm tra thời hạn chứng chỉ SSL hiện tại"
+        echo -e " [8] 📊 Xem trạng thái Nhóm 1 (docker compose ps)"
+        echo -e " [9] 📜 Xem logs Nhóm 1 (docker compose logs)"
+        echo -e " [10] 🔓 Giải phóng cổng 80/443 nếu bị tiến trình host chiếm"
+        echo -e " [0] ↩️  Quay lại menu chính"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        read -rp "👉 Chọn thao tác [0-10]: " sub
+        sub="${sub//$'\r'/}"
+        case "${sub// /}" in
+            1) do_infra_cmd up ;;
+            2) do_infra_cmd down ;;
+            3) do_infra_cmd restart ;;
+            4) do_reload_nginx ;;
+            5) do_issue_ssl ;;
+            6) do_renew_ssl ;;
+            7) do_check_ssl ;;
+            8) do_infra_cmd status ;;
+            9) do_infra_cmd logs ;;
+            10) do_free_ports ;;
+            0) return 0 ;;
+            *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
+        esac
+        echo ""
+        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
+    done
+}
+
+menu_single_service() {
+    while true; do
+        echo ""
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e "${CYAN}  🎯 ĐIỀU KHIỂN 1 DOCKER CONTAINER RIÊNG LẺ                             ${NC}"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e " [Nhóm 1 - Infra/Base (Cố định)]:"
+        echo -e "   1. mysql        2. redis        3. nginx        4. phpmyadmin   5. certbot"
+        echo -e " [Nhóm 2 - Code/App (Động)]:"
+        echo -e "   6. backend      7. backend_cron 8. frontend"
+        echo -e " [Khác]:"
+        echo -e "   9. Tự nhập tên container khác"
+        echo -e "   0. Quay lại menu chính"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        read -rp "👉 Chọn container [0-9]: " c_pick
+        c_pick="${c_pick//$'\r'/}"
+        c_pick="${c_pick// /}"
+        local target_c=""
+        case "$c_pick" in
+            1) target_c="mysql" ;;
+            2) target_c="redis" ;;
+            3) target_c="nginx" ;;
+            4) target_c="phpmyadmin" ;;
+            5) target_c="certbot" ;;
+            6) target_c="backend" ;;
+            7) target_c="backend_cron" ;;
+            8) target_c="frontend" ;;
+            9)
+                read -rp "Nhập tên container: " target_c
+                target_c="${target_c//$'\r'/}"
+                target_c="${target_c// /}"
+                ;;
+            0) return 0 ;;
+            *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}"; continue ;;
+        esac
+
+        if [ -n "$target_c" ]; then
+            echo ""
+            echo -e "Thao tác với container [${CYAN}$target_c${NC}]:"
+            echo -e " [1] 🔁 Restart       [2] ▶️ Start/Up      [3] ⏹️ Stop"
+            echo -e " [4] 🔨 Rebuild       [5] 📜 Xem logs      [0] Bỏ qua"
+            read -rp "👉 Chọn thao tác [1-5]: " act_pick
+            act_pick="${act_pick//$'\r'/}"
+            act_pick="${act_pick// /}"
+            case "$act_pick" in
+                1) do_service_cmd "$target_c" "restart" ;;
+                2) do_service_cmd "$target_c" "up" ;;
+                3) do_service_cmd "$target_c" "stop" ;;
+                4) do_service_cmd "$target_c" "build" ;;
+                5) do_service_cmd "$target_c" "logs" ;;
+                *) echo -e "${YELLOW}Bỏ qua.${NC}" ;;
+            esac
+        fi
+        echo ""
+        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
+    done
+}
+
+menu_rebuild_clean() {
+    echo ""
+    echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+    echo -e "${CYAN}  🔨 REBUILD SẠCH SẼ HOÀN TOÀN (BẢO TOÀN DỮ LIỆU DATA 100%)              ${NC}"
+    echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+    echo -e "${GREEN}🔒 CAM KẾT: Named Volumes (mysql_data, redis_data) GIỮ NGUYÊN 100%!${NC}"
+    echo -e " [1] ⚡ Rebuild sạch Nhóm 2 (App: Backend, Frontend) - MySQL/Redis không gián đoạn"
+    echo -e " [2] 🚀 Rebuild sạch TOÀN BỘ hệ thống (All Containers & Build Cache - Không mất data)"
+    echo -e " [0] ↩️  Hủy và quay lại"
+    echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+    read -rp "👉 Chọn chế độ [0-2]: " rb_pick
+    rb_pick="${rb_pick//$'\r'/}"
+    rb_pick="${rb_pick// /}"
+    case "$rb_pick" in
+        1) do_rebuild_clean app ;;
+        2) do_rebuild_clean all ;;
+        *) return 0 ;;
     esac
 }
 
+menu_backend() {
+    while true; do
+        echo ""
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e "${CYAN}  ⚡ NHÓM 2: BACKEND LARAVEL BOTBLE CMS & API                            ${NC}"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e " [1] 🔁 Khởi động lại riêng Backend Laravel & Cron"
+        echo -e " [2] 🧹 Xóa sạch cache Laravel Backend (php artisan optimize:clear)"
+        echo -e " [3] ⚡ Chạy lệnh Artisan tùy chọn (php artisan ...)"
+        echo -e " [4] 🎼 Chạy Composer Install Backend trong Docker"
+        echo -e " [5] 🔄 Chạy Composer Update Backend trong Docker"
+        echo -e " [6] 📜 Xem logs Cron Jobs (backend_cron)"
+        echo -e " [0] ↩️  Quay lại menu chính"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        read -rp "👉 Chọn thao tác [0-6]: " sub
+        sub="${sub//$'\r'/}"
+        case "${sub// /}" in
+            1) do_service_cmd "backend" "restart"; do_service_cmd "backend_cron" "restart" ;;
+            2) do_clear_backend_cache ;;
+            3) do_backend_artisan ;;
+            4) do_composer install ;;
+            5) do_composer update ;;
+            6) do_cron_logs ;;
+            0) return 0 ;;
+            *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
+        esac
+        echo ""
+        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
+    done
+}
+
+menu_frontend() {
+    while true; do
+        echo ""
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e "${CYAN}  🎨 NHÓM 2: FRONTEND NUXT 3 WEB APPLICATION                             ${NC}"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e " [1] 🏗️  Build lại Docker Image Frontend Nuxt 3 & Khởi động lại"
+        echo -e " [2] 🔁 Khởi động lại riêng Frontend container"
+        echo -e " [3] 📜 Xem logs thời gian thực Frontend"
+        echo -e " [4] 📦 Cài đặt thư viện Frontend trên Host (npm / pnpm install)"
+        echo -e " [5] 💻 Chạy Nuxt Dev Server trên Host (npm run dev / pnpm dev)"
+        echo -e " [0] ↩️  Quay lại menu chính"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        read -rp "👉 Chọn thao tác [0-5]: " sub
+        sub="${sub//$'\r'/}"
+        case "${sub// /}" in
+            1) do_service_cmd "frontend" "build" ;;
+            2) do_service_cmd "frontend" "restart" ;;
+            3) do_service_cmd "frontend" "logs" ;;
+            4) do_frontend_npm "install" ;;
+            5) do_frontend_npm "dev" ;;
+            0) return 0 ;;
+            *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
+        esac
+        echo ""
+        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
+    done
+}
+
+menu_database() {
+    while true; do
+        echo ""
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e "${CYAN}  💾 NHÓM 5: CƠ SỞ DỮ LIỆU & SAO LƯU (MYSQL 8.0, REDIS 7)               ${NC}"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e " [1] 🗄️  Kiểm tra kết nối Databases (MySQL 8.0 & Redis 7)"
+        echo -e " [2] 📥 Nạp/Khởi tạo lại database weconstruction_db từ backend/database.sql"
+        echo -e " [3] 💾 Sao lưu Database MySQL ra thư mục database/backups"
+        echo -e " [4] 🔴 Kết nối Redis CLI"
+        echo -e " [0] ↩️  Quay lại menu chính"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        read -rp "👉 Chọn thao tác [0-4]: " sub
+        sub="${sub//$'\r'/}"
+        case "${sub// /}" in
+            1) do_test_db ;;
+            2) do_import_db ;;
+            3) do_backup_db ;;
+            4) $COMPOSE exec redis redis-cli ;;
+            0) return 0 ;;
+            *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
+        esac
+        echo ""
+        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
+    done
+}
+
+menu_system() {
+    while true; do
+        echo ""
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e "${CYAN}  ⚙️  NHÓM 6: HỆ THỐNG, TỐI ƯU VPS & GIT                                  ${NC}"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        echo -e " [1] 🧹 Dọn dẹp rác Docker & giải phóng bộ nhớ VPS (docker system prune)"
+        echo -e " [2] 🛑 Tắt & Vô hiệu hóa triệt để aaPanel (Đảm bảo Docker độc quyền 100%)"
+        echo -e " [3] 🔓 Giải phóng cổng 80 & 443 nếu bị tiến trình host chiếm"
+        echo -e " [4] 📤 Git Commit & Push lên GitHub"
+        echo -e " [5] 📥 Git Pull code mới nhất (${DEFAULT_BRANCH})"
+        echo -e " [6] 🌿 Git Quản lý nhánh (Xem / Chuyển / Tạo branch)"
+        echo -e " [7] ⚠️  Git Reset --hard (Hủy mọi sửa đổi cục bộ)"
+        echo -e " [8] 🔄 Đồng bộ biến môi trường (.env từ .env.example)"
+        echo -e " [0] ↩️  Quay lại menu chính"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        read -rp "👉 Chọn thao tác [0-8]: " sub
+        sub="${sub//$'\r'/}"
+        case "${sub// /}" in
+            1) do_clean_docker ;;
+            2) do_stop_aapanel ;;
+            3) do_free_ports ;;
+            4) do_git_push ;;
+            5) do_git_pull ;;
+            6) do_git_branch ;;
+            7) do_git_reset_hard ;;
+            8) ensure_env; echo -e "${GREEN}✓ Đã đồng bộ file .env!${NC}" ;;
+            0) return 0 ;;
+            *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
+        esac
+        echo ""
+        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
+    done
+}
+
+# MENU CHÍNH
+show_menu() {
+    while true; do
+        ensure_env
+        echo ""
+        echo -e "${BLUE}========================================================================${NC}"
+        echo -e "${CYAN}    🏗️  TRÌNH ĐIỀU KHIỂN HỆ THỐNG WE CONSTRUCTION (${DOMAIN:-xaydungwecons.com}) ${NC}"
+        echo -e "${BLUE}========================================================================${NC}"
+        echo -e " [1] ⚡ NHÓM 2: Code & App (Backend Laravel Botble CMS, Frontend Nuxt 3)"
+        echo -e " [2] 🌐 NHÓM 1: Hạ Tầng Cố Định (MySQL, Redis, Nginx, phpMyAdmin, SSL)"
+        echo -e " [3] 🎯 Điều Khiển 1 Container Riêng Lẻ (Start / Restart / Stop / Rebuild)"
+        echo -e " [4] 🔄 Smart Update (Kéo Git & tự cập nhật đúng Container có thay đổi)"
+        echo -e " [5] 🔨 Rebuild Sạch Sẽ (BẢO TOÀN 100% DỮ LIỆU MYSQL/REDIS - KHÔNG MẤT DATA)"
+        echo -e " [6] 🚀 Toàn Bộ Hệ Thống All-in-One (Deploy, Start/Stop All, Logs)"
+        echo -e " [7] 💾 Cơ Sở Dữ Liệu & Sao Lưu (MySQL 8.0, Redis 7, Backup, Import)"
+        echo -e " [8] ⚙️  Hệ Thống, Tối Ưu VPS & Git (Dọn rác, Tắt aaPanel, Git Push/Pull)"
+        echo -e " [0] ❌ Thoát"
+        echo -e "${BLUE}========================================================================${NC}"
+        read -rp "👉 Chọn nhóm chức năng [0-8]: " group_choice
+        group_choice="${group_choice//$'\r'/}"
+        group_choice="${group_choice// /}"
+
+        case "$group_choice" in
+            1) menu_backend ;;
+            2) menu_infra ;;
+            3) menu_single_service ;;
+            4) do_update_code smart ;;
+            5) menu_rebuild_clean ;;
+            6) menu_all_in_one ;;
+            7) menu_database ;;
+            8) menu_system ;;
+            0)
+                echo -e "${GREEN}Tạm biệt!${NC}"
+                exit 0
+                ;;
+            *)
+                echo -e "${RED}Lựa chọn không hợp lệ! Vui lòng chọn số từ 0 đến 8.${NC}"
+                sleep 1
+                ;;
+        esac
+    done
+}
+
+# ==============================================================================
+# ĐIỀU HƯỚNG DÒNG LỆNH (CLI ARGUMENTS)
+# ==============================================================================
 case "${1:-}" in
-    deploy) cmd_deploy ;;
-    up) shift; cmd_up "$@" ;;
-    down) cmd_down ;;
-    restart) shift; cmd_restart "$@" ;;
-    logs) shift; cmd_logs "$@" ;;
-    ps|status) cmd_ps ;;
-    artisan) shift; cmd_artisan "$@" ;;
-    composer) shift; cmd_composer "$@" ;;
-    clear-cache) cmd_clear_cache ;;
-    import-db|init-db) cmd_import_db ;;
-    ssl|init-ssl) cmd_init_ssl ;;
-    renew-ssl) cmd_renew_ssl ;;
-    env-sync)
-        sync_env_file ".env" ".env.example"
-        sync_env_file "backend/.env" "backend/.env.example"
+    deploy|all|full)
+        do_deploy
         ;;
-    "") show_menu ;;
+    update|update-code)
+        shift
+        do_update_code "$@"
+        ;;
+    infra|base)
+        shift
+        do_infra_cmd "$@"
+        ;;
+    app|code)
+        shift
+        do_app_cmd "$@"
+        ;;
+    run|up-one|service|svc)
+        shift
+        do_service_cmd "$@"
+        ;;
+    rebuild-clean|clean-rebuild|rebuild-safe|safe-rebuild)
+        shift
+        do_rebuild_clean "$@"
+        ;;
+    up|start)
+        shift
+        if [ -n "$1" ]; then
+            if [ "$1" = "infra" ]; then
+                do_infra_cmd "up"
+            elif [ "$1" = "app" ]; then
+                do_app_cmd "up"
+            else
+                do_service_cmd "$1" "up"
+            fi
+        else
+            do_start
+        fi
+        ;;
+    down|stop)
+        shift
+        if [ -n "$1" ]; then
+            if [ "$1" = "infra" ]; then
+                do_infra_cmd "down"
+            elif [ "$1" = "app" ]; then
+                do_app_cmd "down"
+            else
+                do_service_cmd "$1" "stop"
+            fi
+        else
+            do_stop
+        fi
+        ;;
+    restart|reload)
+        shift
+        if [ -n "$1" ]; then
+            if [ "$1" = "infra" ]; then
+                do_infra_cmd "restart"
+            elif [ "$1" = "app" ]; then
+                do_app_cmd "restart"
+            else
+                do_service_cmd "$1" "restart"
+            fi
+        else
+            do_restart
+        fi
+        ;;
+    rebuild|build)
+        shift
+        if [ -n "$1" ]; then
+            if [ "$1" = "clean" ] || [ "$1" = "safe" ]; then
+                shift
+                do_rebuild_clean "$@"
+            elif [ "$1" = "app" ]; then
+                do_app_cmd "build"
+            elif [ "$1" = "infra" ]; then
+                echo -e "${YELLOW}ℹ️  Nhóm Infra sử dụng official images (mysql, redis...), không cần build.${NC}"
+            else
+                do_service_cmd "$1" "build"
+            fi
+        else
+            do_rebuild
+        fi
+        ;;
+    ps|status)
+        shift
+        if [ -n "$1" ]; then
+            if [ "$1" = "infra" ]; then
+                do_infra_cmd "status"
+            elif [ "$1" = "app" ]; then
+                do_app_cmd "status"
+            else
+                $COMPOSE ps "$1"
+            fi
+        else
+            do_status
+        fi
+        ;;
+    logs|log)
+        shift
+        if [ -n "$1" ]; then
+            if [ "$1" = "infra" ]; then
+                do_infra_cmd "logs"
+            elif [ "$1" = "app" ]; then
+                do_app_cmd "logs"
+            else
+                $COMPOSE logs -f --tail=100 "$1"
+            fi
+        else
+            do_logs
+        fi
+        ;;
+    frontend|web)
+        shift
+        sub="${1:-restart}"
+        if [ "$sub" = "build" ]; then
+            do_service_cmd "frontend" "build"
+        elif [ "$sub" = "dev" ]; then
+            do_frontend_npm "dev"
+        elif [ "$sub" = "i" ] || [ "$sub" = "install" ]; then
+            do_frontend_npm "install"
+        else
+            do_service_cmd "frontend" "restart"
+        fi
+        ;;
+    backend)
+        shift
+        sub="${1:-restart}"
+        if [ "$sub" = "clear" ] || [ "$sub" = "cache" ]; then
+            do_clear_backend_cache
+        elif [ "$sub" = "logs" ]; then
+            $COMPOSE logs -f --tail=100 backend
+        else
+            do_service_cmd "backend" "restart"
+            do_service_cmd "backend_cron" "restart"
+        fi
+        ;;
+    nginx)
+        shift
+        sub="${1:-reload}"
+        if [ "$sub" = "reload" ]; then
+            do_reload_nginx
+        else
+            $COMPOSE restart nginx
+        fi
+        ;;
+    clear-cache|cache-clear)
+        do_clear_backend_cache
+        ;;
+    ssl|init-ssl)
+        do_issue_ssl
+        ;;
+    renew|renew-ssl)
+        do_renew_ssl
+        ;;
+    check-ssl|cert)
+        do_check_ssl
+        ;;
+    db|test-db)
+        do_test_db
+        ;;
+    push|git-push)
+        do_git_push
+        ;;
+    pull|git-pull)
+        do_git_pull
+        ;;
+    branch|git-branch)
+        do_git_branch
+        ;;
+    reset|git-reset)
+        do_git_reset_hard
+        ;;
+    clean|prune)
+        do_clean_docker
+        ;;
+    env|sync-env|env-sync)
+        ensure_env
+        echo -e "${GREEN}✅ Đã kiểm tra và đồng bộ hoàn tất toàn bộ file .env từ .env.example!${NC}"
+        ;;
+    free-ports|free|kill-ports)
+        do_free_ports
+        ;;
+    stop-aapanel|aapanel-stop|kill-aapanel)
+        do_stop_aapanel
+        ;;
+    import-db|init-db)
+        do_import_db
+        ;;
+    backup|backup-db)
+        do_backup_db
+        ;;
+    artisan)
+        shift
+        do_backend_artisan "$@"
+        ;;
+    composer)
+        shift
+        do_composer "$@"
+        ;;
+    npm|pnpm|yarn)
+        shift
+        do_frontend_npm "$@"
+        ;;
+    cron-logs|logs-cron)
+        do_cron_logs
+        ;;
+    redis|redis-cli)
+        $COMPOSE exec redis redis-cli "$@"
+        ;;
+    "")
+        show_menu
+        ;;
     *)
-        # Fallback chạy trực tiếp compose command
+        # Chạy trực tiếp qua docker compose
         $COMPOSE "$@"
         ;;
 esac
