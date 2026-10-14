@@ -21,7 +21,7 @@ class ReportController extends BaseController
 
         $this
             ->breadcrumb()
-            ->add(trans('plugins/real-estate::reports.name'), route('reports.index'));
+            ->add(trans('plugins/real-estate::reports.name'), \Illuminate\Support\Facades\Route::has('reports.index') ? route('reports.index') : url('reports'));
 
         Assets::addScriptsDirectly([
             'vendor/core/plugins/real-estate/js/reports.js',
@@ -29,26 +29,14 @@ class ReportController extends BaseController
         ->addScripts(['raphael', 'morris'])
         ->addStyles(['morris']);
 
-        // Get property statistics
-        $propertyStats = $this->getPropertyStatistics();
-
-        // Get project statistics
-        $projectStats = $this->getProjectStatistics();
-
-        // Get account statistics
-        $accountStats = $this->getAccountStatistics();
-
-        // Get recent transactions
-        $recentTransactions = $this->getRecentTransactions();
-
-        // Get property by type statistics
-        $propertyByTypeStats = $this->getPropertyByTypeStatistics();
-
-        // Get property by location statistics
-        $propertyByLocationStats = $this->getPropertyByLocationStatistics();
-
-        // Get monthly property statistics
-        $monthlyPropertyStats = $this->getMonthlyPropertyStatistics();
+        // Get statistics with safe fallbacks to prevent 502/500 errors
+        $propertyStats = rescue(fn () => $this->getPropertyStatistics(), ['active' => 0, 'pending' => 0, 'expired' => 0, 'total' => 0]);
+        $projectStats = rescue(fn () => $this->getProjectStatistics(), ['total' => 0, 'featured' => 0]);
+        $accountStats = rescue(fn () => $this->getAccountStatistics(), ['total' => 0, 'new_this_month' => 0]);
+        $recentTransactions = rescue(fn () => $this->getRecentTransactions(), collect());
+        $propertyByTypeStats = rescue(fn () => $this->getPropertyByTypeStatistics(), []);
+        $propertyByLocationStats = rescue(fn () => $this->getPropertyByLocationStatistics(), collect());
+        $monthlyPropertyStats = rescue(fn () => $this->getMonthlyPropertyStatistics(), []);
 
         return view('plugins/real-estate::reports.index', compact(
             'propertyStats',
@@ -131,12 +119,17 @@ class ReportController extends BaseController
             return [];
         }
 
-        return DB::table('re_properties')
-            ->join('cities', 're_properties.city_id', '=', 'cities.id')
-            ->select('cities.name', DB::raw('count(*) as total'))
-            ->groupBy('cities.name')->latest('total')
-            ->limit(10)
-            ->get();
+        try {
+            return DB::table('re_properties')
+                ->join('cities', 're_properties.city_id', '=', 'cities.id')
+                ->select('cities.name', DB::raw('count(*) as total'))
+                ->groupBy('cities.name')
+                ->orderByDesc('total')
+                ->limit(10)
+                ->get();
+        } catch (\Throwable) {
+            return [];
+        }
     }
 
     protected function getMonthlyPropertyStatistics()
@@ -145,7 +138,9 @@ class ReportController extends BaseController
         $currentDate = Carbon::now();
         $startDate = Carbon::now()->startOfYear();
 
-        while ($startDate->lte($currentDate)) {
+        // Giới hạn an toàn tối đa 12 tháng để tuyệt đối không thể loop vô hạn
+        $limit = 12;
+        while ($startDate->lte($currentDate) && $limit > 0) {
             $month = $startDate->format('M');
             $year = $startDate->format('Y');
 
@@ -158,7 +153,8 @@ class ReportController extends BaseController
                     ->count(),
             ];
 
-            $startDate->addMonth();
+            $startDate = $startDate->copy()->addMonth();
+            $limit--;
         }
 
         return $result;
