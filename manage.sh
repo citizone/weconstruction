@@ -50,13 +50,22 @@
 #   bash manage.sh artisan [lệnh]      -> Chạy lệnh artisan trong backend
 #   bash manage.sh composer i          -> Chạy composer install Backend trong Docker
 #   bash manage.sh composer update     -> Chạy composer update Backend trong Docker
+#   bash manage.sh yarn [lệnh]         -> Chạy yarn Frontend (yarn, yarn add, yarn dev...)
+#   bash manage.sh backend-yarn [lệnh] -> Chạy yarn Backend (yarn, yarn dev...)
 #   bash manage.sh npm [lệnh]          -> Chạy npm Frontend (npm run dev, npm run build...)
 #   bash manage.sh pnpm [lệnh]         -> Chạy pnpm Frontend (nếu dùng pnpm)
+#   bash manage.sh botble              -> Menu thiết lập chuẩn mực Botble Laravel CMS
+#   bash manage.sh key:generate        -> Tạo App Key bảo mật Laravel
+#   bash manage.sh migrate             -> Khởi tạo cấu trúc bảng Database
+#   bash manage.sh db:seed             -> Nạp dữ liệu mẫu Botble (Tài khoản: admin / 12345678)
+#   bash manage.sh cms:publish:assets  -> Publish toàn bộ assets CSS/JS cho Admin
+#   bash manage.sh cms:user:create     -> Tạo tài khoản quản trị viên Admin mới
 #   bash manage.sh ssl                 -> Khởi tạo & cấp phát chứng chỉ SSL Let's Encrypt
 #   bash manage.sh renew-ssl           -> Gia hạn chứng chỉ SSL
 #   bash manage.sh check-ssl           -> Kiểm tra thời hạn SSL
 #   bash manage.sh git-push            -> Commit & push nhanh lên git
 #   bash manage.sh git-pull            -> Kéo code mới nhất từ git
+#   bash manage.sh smart-pull          -> Fetch & Pull develop -> Tự nhận diện code đổi -> Tự chạy lại Docker
 # ==============================================================================
 
 set -e
