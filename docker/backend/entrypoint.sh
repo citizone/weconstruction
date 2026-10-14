@@ -41,6 +41,8 @@ if [ -f "/var/www/html/.env" ]; then
     sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD='"${MYSQL_PASSWORD:-we_pass_mysql_2026!}"'/' /var/www/html/.env
     sed -i 's|^APP_URL=.*|APP_URL='"${APP_URL:-https://admin.xaydungwecons.com}"'|' /var/www/html/.env
     grep -q "^CMS_DISABLE_FRONT_THEME=" /var/www/html/.env && sed -i 's/^CMS_DISABLE_FRONT_THEME=.*/CMS_DISABLE_FRONT_THEME=true/' /var/www/html/.env || echo "CMS_DISABLE_FRONT_THEME=true" >> /var/www/html/.env
+    grep -q "^CMS_ENABLE_INSTALLER=" /var/www/html/.env && sed -i 's/^CMS_ENABLE_INSTALLER=.*/CMS_ENABLE_INSTALLER=false/' /var/www/html/.env || echo "CMS_ENABLE_INSTALLER=false" >> /var/www/html/.env
+    grep -q "^CMS_ENABLE_SYSTEM_UPDATER=" /var/www/html/.env && sed -i 's/^CMS_ENABLE_SYSTEM_UPDATER=.*/CMS_ENABLE_SYSTEM_UPDATER=false/' /var/www/html/.env || echo "CMS_ENABLE_SYSTEM_UPDATER=false" >> /var/www/html/.env
 fi
 
 # Run composer install if vendor autoload does not exist

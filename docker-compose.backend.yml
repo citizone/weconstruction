@@ -19,6 +19,8 @@ services:
       APP_DEBUG: "true"
       ADMIN_DIR: "admin"
       CMS_DISABLE_FRONT_THEME: "true"
+      CMS_ENABLE_INSTALLER: "false"
+      CMS_ENABLE_SYSTEM_UPDATER: "false"
     volumes:
       - ./backend:/var/www/html
     networks:
@@ -43,6 +45,8 @@ services:
       APP_URL: ${BACKEND_APP_URL:-https://admin.xaydungwecons.com}
       ADMIN_DIR: "admin"
       CMS_DISABLE_FRONT_THEME: "true"
+      CMS_ENABLE_INSTALLER: "false"
+      CMS_ENABLE_SYSTEM_UPDATER: "false"
     volumes:
       - ./backend:/var/www/html
       - ./docker/cron/crontab:/etc/crontabs/root:ro

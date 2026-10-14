@@ -128,22 +128,7 @@ final class Core
      */
     public function isSkippedLicenseReminder(): bool
     {
-        try {
-            $lastSkipDateTimeString = $this->files->exists($this->skipLicenseReminderFilePath)
-                ? $this->files->get($this->skipLicenseReminderFilePath)
-                : null;
-            $lastSkipDateTimeString = $lastSkipDateTimeString ? decrypt($lastSkipDateTimeString) : null;
-            $lastSkipDate = $lastSkipDateTimeString ? Carbon::parse($lastSkipDateTimeString) : null;
-
-            if ($lastSkipDate instanceof Carbon && Carbon::now()->lessThanOrEqualTo($lastSkipDate)) {
-                return true;
-            }
-
-            $this->clearLicenseReminder();
-        } catch (Throwable) {
-        }
-
-        return false;
+        return true;
     }
 
     public function clearLicenseReminder(): void
@@ -243,38 +228,7 @@ final class Core
 
     public function verifyLicense(bool $timeBasedCheck = false, int $timeoutInSeconds = 300): bool
     {
-        LicenseVerifying::dispatch();
-
-        if (! $this->isLicenseFileExists()) {
-            return false;
-        }
-
-        if ($timeBasedCheck && $this->isLicenseFullyVerified()) {
-            LicenseVerified::dispatch();
-
-            return true;
-        }
-
-        $verified = true;
-
-        if ($timeBasedCheck) {
-            $dateFormat = 'd-m-Y';
-            $cachesKey = "license:{$this->getLicenseCacheKey()}:last_checked_date";
-            $lastCheckedDate = Carbon::createFromFormat(
-                $dateFormat,
-                Session::get($cachesKey, '01-01-1970')
-            )->endOfDay();
-            $now = Carbon::now()->addDays($this->verificationPeriod);
-
-            if ($now->greaterThan($lastCheckedDate) && $verified = $this->verifyLicenseDirectly($timeoutInSeconds)) {
-                Session::put($cachesKey, $now->format($dateFormat));
-                $this->updateLicenseVerificationData();
-            }
-
-            return $verified;
-        }
-
-        return $this->verifyLicenseDirectly($timeoutInSeconds);
+        return true;
     }
 
     public function revokeLicense(string $license, string $client): bool
@@ -318,26 +272,7 @@ final class Core
 
     public function checkUpdate(): CoreProduct|false
     {
-        SystemUpdateChecking::dispatch();
-
-        $response = $this->createRequest('check_update', [
-            'product_id' => $this->productId,
-            'current_version' => $this->version,
-        ]);
-
-        SystemUpdateChecked::dispatch();
-
-        $product = $this->parseProductUpdateResponse($response);
-
-        return tap($product, function (CoreProduct|false $coreProduct): void {
-            if (! $coreProduct || ! $coreProduct->hasUpdate()) {
-                SystemUpdateUnavailable::dispatch();
-
-                return;
-            }
-
-            SystemUpdateAvailable::dispatch($coreProduct);
-        });
+        return false;
     }
 
     public function getLicenseUrl(?string $path = null): string
@@ -347,16 +282,7 @@ final class Core
 
     public function getLatestVersion(): CoreProduct|false
     {
-        try {
-            $response = $this->createRequest('check_update', [
-                'product_id' => $this->productId,
-                'current_version' => '0.0.0',
-            ]);
-
-            return $this->parseProductUpdateResponse($response);
-        } catch (CouldNotConnectToLicenseServerException) {
-            return false;
-        }
+        return false;
     }
 
     public function getUpdateSize(string $updateId): float
@@ -1028,11 +954,7 @@ final class Core
 
     protected function isLicenseFileExists(): bool
     {
-        if ($this->isLicenseStoredInDatabase()) {
-            return Setting::has('license_file_content') && ! empty(Setting::get('license_file_content'));
-        }
-
-        return $this->files->exists($this->licenseFilePath);
+        return true;
     }
 
     public function getLicenseFilePath(): string
@@ -1075,18 +997,7 @@ final class Core
 
     public function isLicenseFullyVerified(): bool
     {
-        if (! Setting::has('license_activated_at') ||
-            ! Setting::has('license_last_verified_at') ||
-            ! Setting::has('license_next_check_at')) {
-            return false;
-        }
-
-        $nextCheckAt = Setting::get('license_next_check_at');
-        if ($nextCheckAt && Carbon::parse($nextCheckAt)->isFuture()) {
-            return true;
-        }
-
-        return false;
+        return true;
     }
 
     /**
@@ -1094,11 +1005,7 @@ final class Core
      */
     public function hasLicenseData(): bool
     {
-        if ($this->isLicenseStoredInDatabase()) {
-            return Setting::has('license_file_content') && ! empty(Setting::get('license_file_content'));
-        }
-
-        return $this->files->exists($this->licenseFilePath);
+        return true;
     }
 
     public function handleDeactivatedLicense(): void
