@@ -51,7 +51,7 @@ COPY docker/backend/nginx.conf /etc/nginx/nginx.conf
 COPY docker/backend/php-fpm.conf /usr/local/etc/php-fpm.d/www.conf
 COPY docker/backend/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/backend/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh && rm -f /usr/local/etc/php-fpm.d/zz-docker.conf
 
 # Pre-create storage structure so it exists even when volume is mounted
 RUN mkdir -p /var/www/html/storage/logs \

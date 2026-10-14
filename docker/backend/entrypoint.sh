@@ -1,6 +1,6 @@
 #!/bin/sh
-set -e
 
+# Create necessary directories
 mkdir -p /var/www/html/storage/framework/cache/data \
          /var/www/html/storage/framework/sessions \
          /var/www/html/storage/framework/views \
@@ -8,20 +8,20 @@ mkdir -p /var/www/html/storage/framework/cache/data \
          /var/www/html/storage/app/public \
          /var/www/html/bootstrap/cache \
          /var/log/supervisor \
-         /var/log/nginx
+         /var/log/nginx \
+         /var/lib/nginx/tmp/fastcgi \
+         /var/lib/nginx/tmp/client_body \
+         /var/lib/nginx/tmp/proxy \
+         /var/lib/nginx/tmp/uwsgi \
+         /var/lib/nginx/tmp/scgi \
+         /run/nginx
 
 # Ensure laravel.log exists
 touch /var/www/html/storage/logs/laravel.log
 
-# Ensure Nginx tmp directories exist with proper www-data permissions
-mkdir -p /var/lib/nginx/tmp/fastcgi \
-         /var/lib/nginx/tmp/client_body \
-         /var/lib/nginx/tmp/proxy \
-         /var/lib/nginx/tmp/uwsgi \
-         /var/lib/nginx/tmp/scgi
-chown -R www-data:www-data /var/lib/nginx /var/log/nginx
-chmod -R 775 /var/lib/nginx
-
+# Set permissions
+chown -R www-data:www-data /var/lib/nginx /var/log/nginx /run/nginx 2>/dev/null || true
+chmod -R 775 /var/lib/nginx /run/nginx 2>/dev/null || true
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 
@@ -32,7 +32,7 @@ if [ ! -f "/var/www/html/.env" ]; then
     fi
 fi
 
-# Normalize Docker MySQL & Headless Botble settings
+# Normalize Docker MySQL & CMS settings
 if [ -f "/var/www/html/.env" ]; then
     sed -i 's/^DB_HOST=.*/DB_HOST=mysql/' /var/www/html/.env
     sed -i 's/^DB_PORT=.*/DB_PORT=3306/' /var/www/html/.env
@@ -77,28 +77,40 @@ if [ -f "/var/www/html/database.sql" ]; then
     echo "========================================================"
     echo "→ Kiểm tra trạng thái cơ sở dữ liệu MySQL..."
     echo "========================================================"
-    RETRIES=20
-    until mysqladmin ping -h mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" --silent 2>/dev/null || [ $RETRIES -eq 0 ]; do
+    RETRIES=15
+    while [ $RETRIES -gt 0 ]; do
+        if mysqladmin ping -h mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" --silent 2>/dev/null || \
+           mysqladmin ping -h mysql -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" --silent 2>/dev/null; then
+            break
+        fi
         sleep 2
         RETRIES=$((RETRIES - 1))
     done
 
-    TABLE_COUNT=$(mysql -h mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '${MYSQL_DATABASE:-weconstruction_db}';" 2>/dev/null || echo "0")
-
-    if [ "$TABLE_COUNT" = "0" ] || [ -z "$TABLE_COUNT" ]; then
-        echo "========================================================"
-        echo "⚠️ Database trống. Đang tự động import /var/www/html/database.sql..."
-        echo "========================================================"
-        mysql -h mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" "${MYSQL_DATABASE:-weconstruction_db}" < /var/www/html/database.sql 2>/dev/null || \
-        mysql -h mysql -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" "${MYSQL_DATABASE:-weconstruction_db}" < /var/www/html/database.sql 2>/dev/null || true
-        echo "✔ Đã nạp thành công database.sql."
+    if [ $RETRIES -gt 0 ]; then
+        TABLE_COUNT=$(mysql -h mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '${MYSQL_DATABASE:-weconstruction_db}';" 2>/dev/null || \
+                      mysql -h mysql -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '${MYSQL_DATABASE:-weconstruction_db}';" 2>/dev/null || echo "0")
+        
+        TABLE_COUNT="${TABLE_COUNT:-0}"
+        if [ "$TABLE_COUNT" -lt 5 ]; then
+            echo "========================================================"
+            echo "⚠️ Database trống (${TABLE_COUNT} tables). Đang tự động import /var/www/html/database.sql..."
+            echo "========================================================"
+            mysql -h mysql -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" -e "CREATE DATABASE IF NOT EXISTS \`${MYSQL_DATABASE:-weconstruction_db}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" 2>/dev/null || true
+            mysql -h mysql -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" -e "GRANT ALL PRIVILEGES ON \`${MYSQL_DATABASE:-weconstruction_db}\`.* TO '${MYSQL_USER:-we_user}'@'%'; FLUSH PRIVILEGES;" 2>/dev/null || true
+            mysql -h mysql -u "${MYSQL_USER:-we_user}" -p"${MYSQL_PASSWORD:-we_pass_mysql_2026!}" "${MYSQL_DATABASE:-weconstruction_db}" < /var/www/html/database.sql 2>/dev/null || \
+            mysql -h mysql -u root -p"${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}" "${MYSQL_DATABASE:-weconstruction_db}" < /var/www/html/database.sql 2>/dev/null || true
+            echo "✔ Đã nạp thành công database.sql."
+        else
+            echo "✔ Cơ sở dữ liệu đã sẵn sàng (${TABLE_COUNT} tables)."
+        fi
     else
-        echo "✔ Cơ sở dữ liệu đã sẵn sàng (${TABLE_COUNT} tables)."
+        echo "ℹ️ MySQL chưa sẵn sàng ngay lập tức. Sẽ đồng bộ qua manage.sh."
     fi
 fi
 
 echo "========================================================"
-echo "✔ WE Construction Botble Backend is ready."
+echo "✔ WE Construction Backend CMS is ready."
 echo "========================================================"
 
 exec "$@"

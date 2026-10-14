@@ -312,6 +312,27 @@ ensure_backend_dependencies() {
     echo -e "${GREEN}✓ Backend đã kiểm tra liên kết lưu trữ storage:link!${NC}"
 }
 
+# Tự động đảm bảo Backend & MySQL đang chạy trước khi thực thi lệnh
+ensure_backend_running() {
+    ensure_env
+    local need_up=0
+    if ! $COMPOSE ps -q mysql 2>/dev/null | grep -q . || ! $COMPOSE ps --status running mysql 2>/dev/null | grep -q .; then
+        need_up=1
+    fi
+    if ! $COMPOSE ps -q backend 2>/dev/null | grep -q . || ! $COMPOSE ps --status running backend 2>/dev/null | grep -q .; then
+        need_up=1
+    fi
+
+    if [ "$need_up" -eq 1 ]; then
+        echo -e "${YELLOW}🚀 Đang tự động khởi chạy các dịch vụ Backend & MySQL...${NC}"
+        $COMPOSE up -d mysql redis backend backend_cron
+        ensure_databases
+        sleep 2
+    else
+        ensure_databases
+    fi
+}
+
 # ==============================================================================
 # CÁC CHỨC NĂNG THỰC THI CHÍNH
 # ==============================================================================
@@ -987,6 +1008,7 @@ do_clean_docker() {
 
 # 20. Lệnh Artisan & Composer
 do_backend_artisan() {
+    ensure_backend_running
     local cmd="$*"
     if [ -z "$cmd" ]; then
         read -rp "Nhập lệnh artisan (vd: route:list, optimize:clear, migrate): " cmd
@@ -998,7 +1020,7 @@ do_backend_artisan() {
 do_composer() {
     local subcmd="${1:-install}"
     shift 2>/dev/null || true
-    ensure_env
+    ensure_backend_running
     echo -e "${YELLOW}🎼 Đang chạy composer $subcmd $* trong Backend Docker...${NC}"
     $COMPOSE exec -T backend sh -c "cd /var/www/html && composer $subcmd $*"
     $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
@@ -1200,6 +1222,7 @@ do_backend_yarn() {
 
 # 25. Thiết lập chuẩn mực Backend CMS (Headless API & Admin)
 do_cms_standard_setup() {
+    ensure_backend_running
     while true; do
         echo ""
         echo -e "${BLUE}========================================================================${NC}"
@@ -1222,30 +1245,36 @@ do_cms_standard_setup() {
         b_opt="${b_opt//$'\r'/}"
         case "${b_opt// /}" in
             1)
+                ensure_backend_running
                 echo -e "${YELLOW}→ Chạy php artisan key:generate...${NC}"
                 $COMPOSE exec -T backend php artisan key:generate --no-interaction
                 echo -e "${GREEN}✓ Đã tạo Application Key thành công!${NC}"
                 ;;
             2)
+                ensure_backend_running
                 echo -e "${YELLOW}→ Chạy php artisan migrate...${NC}"
                 $COMPOSE exec -T backend php artisan migrate --force --no-interaction
                 echo -e "${GREEN}✓ Đã tạo cấu trúc cơ sở dữ liệu thành công!${NC}"
                 ;;
             3)
+                ensure_backend_running
                 echo -e "${YELLOW}→ Chạy php artisan db:seed (Nạp dữ liệu mẫu)...${NC}"
                 $COMPOSE exec -T backend php artisan db:seed --force --no-interaction
                 echo -e "${GREEN}✓ Đã nạp dữ liệu mẫu thành công! Tài khoản mặc định: admin / 12345678${NC}"
                 ;;
             4)
+                ensure_backend_running
                 echo -e "${YELLOW}→ Chạy php artisan cms:publish:assets...${NC}"
                 $COMPOSE exec -T backend php artisan cms:publish:assets --no-interaction
                 echo -e "${GREEN}✓ Đã publish assets cho Admin CMS thành công!${NC}"
                 ;;
             5)
+                ensure_backend_running
                 echo -e "${YELLOW}→ Chạy php artisan cms:user:create...${NC}"
                 $COMPOSE exec backend php artisan cms:user:create
                 ;;
             6)
+                ensure_backend_running
                 echo -e "${YELLOW}🚀 Đang thực hiện quy trình thiết lập trọn gói chuẩn nhà cung cấp...${NC}"
                 $COMPOSE exec -T backend php artisan key:generate --no-interaction || true
                 $COMPOSE exec -T backend php artisan migrate --force --no-interaction || true
@@ -1455,7 +1484,7 @@ menu_backend() {
         read -rp "👉 Chọn thao tác [0-8]: " sub
         sub="${sub//$'\r'/}"
         case "${sub// /}" in
-            1) do_service_cmd "backend" "restart"; do_service_cmd "backend_cron" "restart" ;;
+            1) ensure_backend_running; do_service_cmd "backend" "restart"; do_service_cmd "backend_cron" "restart" ;;
             2) do_clear_backend_cache ;;
             3) do_backend_artisan ;;
             4) do_composer install ;;
