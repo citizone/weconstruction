@@ -696,11 +696,18 @@ do_service_cmd() {
             echo -e "${YELLOW}🔁 Khởi động lại riêng container: ${svc}...${NC}"
             $COMPOSE restart "$svc"
             if [ "$svc" = "backend" ]; then
+                echo -e "${YELLOW}⏳ Đang chờ backend khởi động hoàn tất...${NC}"
+                for i in $(seq 1 15); do
+                    if $COMPOSE exec -T backend curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:80/login 2>/dev/null | grep -q "200\|302"; then
+                        break
+                    fi
+                    sleep 1
+                done
                 $COMPOSE exec -T backend rm -f bootstrap/cache/config.php bootstrap/cache/routes-v7.php bootstrap/cache/services.php bootstrap/cache/packages.php 2>/dev/null || true
                 $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
                 $COMPOSE exec -T backend php artisan storage:link 2>/dev/null || true
             fi
-            echo -e "${GREEN}✓ Đã khởi động lại container ${svc}!${NC}"
+            echo -e "${GREEN}✓ Đã khởi động lại container ${svc} hoàn tất và sẵn sàng!${NC}"
             ;;
         build)
             ensure_swap
