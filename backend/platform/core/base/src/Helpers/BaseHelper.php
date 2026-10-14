@@ -170,13 +170,7 @@ class BaseHelper
 
     public function getAdminPrefix(): ?string
     {
-        $prefix = config('core.base.general.admin_dir');
-
-        if (! $prefix && class_exists('Theme')) {
-            return 'admin';
-        }
-
-        return $prefix;
+        return (string) config('core.base.general.admin_dir', '');
     }
 
     public function getAdminMasterLayoutTemplate(): string

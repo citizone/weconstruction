@@ -695,6 +695,10 @@ do_service_cmd() {
         restart)
             echo -e "${YELLOW}🔁 Khởi động lại riêng container: ${svc}...${NC}"
             $COMPOSE restart "$svc"
+            if [ "$svc" = "backend" ]; then
+                $COMPOSE exec -T backend php artisan route:clear 2>/dev/null || true
+                $COMPOSE exec -T backend php artisan config:clear 2>/dev/null || true
+            fi
             echo -e "${GREEN}✓ Đã khởi động lại container ${svc}!${NC}"
             ;;
         build)
