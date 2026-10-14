@@ -12,6 +12,7 @@ services:
         NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-https://xaydungwecons.com}
         NUXT_PUBLIC_SITE_NAME: ${NUXT_PUBLIC_SITE_NAME:-WE Construction}
         NUXT_PUBLIC_MENU_SLUG: ${NUXT_PUBLIC_MENU_SLUG:-main-menu}
+        NUXT_PUBLIC_GTAG_ID: ${NUXT_PUBLIC_GTAG_ID:-G-XG637E91YR}
     container_name: weconstruction_frontend
     restart: unless-stopped
     environment:
@@ -22,6 +23,7 @@ services:
       NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-https://xaydungwecons.com}
       NUXT_PUBLIC_SITE_NAME: ${NUXT_PUBLIC_SITE_NAME:-WE Construction}
       NUXT_PUBLIC_MENU_SLUG: ${NUXT_PUBLIC_MENU_SLUG:-main-menu}
+      NUXT_PUBLIC_GTAG_ID: ${NUXT_PUBLIC_GTAG_ID:-G-XG637E91YR}
       BACKEND_API_INTERNAL_URL: ${BACKEND_API_INTERNAL_URL:-http://backend:80/api}
     networks:
       - we_network

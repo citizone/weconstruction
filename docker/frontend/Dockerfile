@@ -1,7 +1,7 @@
 # ==============================================================================
 # WE CONSTRUCTION FRONTEND DOCKERFILE (NUXT 3 SSR & DEV SUPPORT)
 # ==============================================================================
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 
 WORKDIR /app
 
@@ -12,7 +12,7 @@ RUN corepack enable && apk add --no-cache curl bash
 FROM base AS dependencies
 WORKDIR /app
 COPY frontend/package.json ./
-RUN yarn install --network-timeout 100000
+RUN yarn install --network-timeout 100000 --ignore-engines
 
 # Builder
 FROM base AS builder
@@ -25,12 +25,14 @@ ARG NUXT_PUBLIC_ADMIN_URL=https://admin.xaydungwecons.com
 ARG NUXT_PUBLIC_SITE_URL=https://xaydungwecons.com
 ARG NUXT_PUBLIC_SITE_NAME="WE Construction"
 ARG NUXT_PUBLIC_MENU_SLUG=main-menu
+ARG NUXT_PUBLIC_GTAG_ID=G-XG637E91YR
 
 ENV NUXT_PUBLIC_API_BASE=${NUXT_PUBLIC_API_BASE}
 ENV NUXT_PUBLIC_ADMIN_URL=${NUXT_PUBLIC_ADMIN_URL}
 ENV NUXT_PUBLIC_SITE_URL=${NUXT_PUBLIC_SITE_URL}
 ENV NUXT_PUBLIC_SITE_NAME=${NUXT_PUBLIC_SITE_NAME}
 ENV NUXT_PUBLIC_MENU_SLUG=${NUXT_PUBLIC_MENU_SLUG}
+ENV NUXT_PUBLIC_GTAG_ID=${NUXT_PUBLIC_GTAG_ID}
 ENV NODE_ENV=production
 
 RUN yarn build
