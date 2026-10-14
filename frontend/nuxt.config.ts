@@ -2,15 +2,26 @@ const gtagId = process.env.NUXT_PUBLIC_GTAG_ID || 'G-XG637E91YR'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
+
+  future: {
+    compatibilityVersion: 4
+  },
+
   devtools: { enabled: true },
 
   app: {
     head: {
+      htmlAttrs: {
+        lang: 'vi'
+      },
+      charset: 'utf-8',
+      viewport: 'width=device-width, initial-scale=1',
       title: 'WE Construction - Thiết Kế & Thi Công Xây Dựng Chuyên Nghiệp',
       meta: [
-        { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'WE Construction - Đơn vị hàng đầu trong lĩnh vực thiết kế kiến trúc, nội thất và thi công công trình xây dựng.' }
+        { name: 'description', content: 'WE Construction - Đơn vị hàng đầu trong lĩnh vực thiết kế kiến trúc, nội thất và thi công công trình xây dựng.' },
+        { property: 'og:title', content: 'WE Construction - Thiết Kế & Thi Công Xây Dựng Chuyên Nghiệp' },
+        { property: 'og:description', content: 'WE Construction - Đơn vị hàng đầu trong lĩnh vực thiết kế kiến trúc, nội thất và thi công công trình xây dựng.' },
+        { property: 'og:type', content: 'website' }
       ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }
@@ -21,7 +32,8 @@ export default defineNuxtConfig({
           async: true
         },
         {
-          innerHTML: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '${gtagId}');`
+          type: 'text/javascript',
+          children: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '${gtagId}');`
         }
       ]
     }
@@ -38,11 +50,9 @@ export default defineNuxtConfig({
     }
   },
 
-  nitro: {
-    routeRules: {
-      '/api/**': {
-        proxy: (process.env.BACKEND_API_INTERNAL_URL || 'http://backend:80/api') + '/**'
-      }
+  routeRules: {
+    '/api/**': {
+      proxy: (process.env.BACKEND_API_INTERNAL_URL || 'http://backend:80/api') + '/**'
     }
   }
 })
