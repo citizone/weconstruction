@@ -132,6 +132,7 @@ ensure_env() {
     fi
     if [ -f "$DIR/backend/.env" ]; then
         chmod 666 "$DIR/backend/.env" 2>/dev/null || true
+        sed -i -E 's/^ADMIN_DIR=.*/ADMIN_DIR=""/' "$DIR/backend/.env" 2>/dev/null || true
     fi
 
     # 3. Đồng bộ file frontend/.env từ frontend/.env.example

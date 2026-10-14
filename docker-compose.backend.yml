@@ -17,7 +17,7 @@ services:
       DB_PASSWORD: ${MYSQL_PASSWORD:-we_pass_mysql_2026!}
       APP_URL: ${BACKEND_APP_URL:-https://admin.xaydungwecons.com}
       APP_DEBUG: ${APP_DEBUG:-false}
-      ADMIN_DIR: "admin"
+      ADMIN_DIR: ""
       CMS_DISABLE_FRONT_THEME: "true"
       CMS_ENABLE_INSTALLER: "false"
       CMS_ENABLE_SYSTEM_UPDATER: "false"
@@ -48,7 +48,7 @@ services:
       DB_USERNAME: ${MYSQL_USER:-we_user}
       DB_PASSWORD: ${MYSQL_PASSWORD:-we_pass_mysql_2026!}
       APP_URL: ${BACKEND_APP_URL:-https://admin.xaydungwecons.com}
-      ADMIN_DIR: "admin"
+      ADMIN_DIR: ""
       CMS_DISABLE_FRONT_THEME: "true"
       CMS_ENABLE_INSTALLER: "false"
       CMS_ENABLE_SYSTEM_UPDATER: "false"
