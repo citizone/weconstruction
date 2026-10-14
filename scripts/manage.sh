@@ -942,6 +942,41 @@ do_git_reset_hard() {
     fi
 }
 
+do_sync_to_main() {
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${CYAN}🔀 ĐỒNG BỘ TOÀN DIỆN: NHÁNH DEVELOP -> NHÁNH MAIN (GIỐNG 100%)         ${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+    local confirm="${1:-}"
+    if [ "$confirm" != "-y" ] && [ "$confirm" != "--yes" ]; then
+        read -rp "👉 Bạn có chắc chắn muốn đồng bộ 100% mã nguồn từ develop sang main? (y/N): " confirm
+        if [[ ! "$confirm" =~ ^[yY]$ ]]; then
+            echo -e "${YELLOW}Đã hủy thao tác.${NC}"
+            return 0
+        fi
+    fi
+
+    echo -e "${YELLOW}→ [1/5] Đảm bảo cập nhật mới nhất từ origin/develop...${NC}"
+    git checkout develop
+    git pull origin develop
+
+    echo -e "${YELLOW}→ [2/5] Chuyển sang nhánh main và kéo mới nhất...${NC}"
+    git checkout main 2>/dev/null || git checkout -b main origin/main 2>/dev/null || git checkout -b main
+    git pull origin main 2>/dev/null || true
+
+    echo -e "${YELLOW}→ [3/5] Đồng bộ reset 100% nhánh main theo develop...${NC}"
+    git reset --hard develop
+
+    echo -e "${YELLOW}→ [4/5] Đẩy cập nhật lên origin/main...${NC}"
+    git push origin main --force-with-lease 2>/dev/null || git push origin main --force
+
+    echo -e "${YELLOW}→ [5/5] Chuyển lại về nhánh làm việc mặc định develop...${NC}"
+    git checkout develop
+
+    echo -e "${GREEN}========================================================================${NC}"
+    echo -e "${GREEN}🎉 ĐÃ ĐỒNG BỘ THÀNH CÔNG! NHÁNH MAIN HIỆN GIỐNG 100% NHÁNH DEVELOP!     ${NC}"
+    echo -e "${GREEN}========================================================================${NC}"
+}
+
 # 19. Dọn rác Docker
 do_clean_docker() {
     echo -e "${YELLOW}🧹 Đang dọn dẹp containers, images rác, build cache trên VPS...${NC}"
@@ -1509,9 +1544,10 @@ menu_system() {
         echo -e " [7] 🌿 Git Quản lý nhánh (Xem / Chuyển / Tạo branch)"
         echo -e " [8] ⚠️  Git Reset --hard (Hủy mọi sửa đổi cục bộ)"
         echo -e " [9] 🔄 Đồng bộ biến môi trường (.env từ .env.example)"
+        echo -e " [10] 🔀 Đồng bộ nhánh develop sang main (Giống 100%)"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
-        read -rp "👉 Chọn thao tác [0-9]: " sub
+        read -rp "👉 Chọn thao tác [0-10]: " sub
         sub="${sub//$'\r'/}"
         case "${sub// /}" in
             1) do_clean_docker ;;
@@ -1523,6 +1559,7 @@ menu_system() {
             7) do_git_branch ;;
             8) do_git_reset_hard ;;
             9) do_check_and_sync_all_env ;;
+            10) do_sync_to_main ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
         esac
@@ -1548,9 +1585,10 @@ show_menu() {
         echo -e " [7] 💾 Cơ Sở Dữ Liệu & Sao Lưu (MySQL 8.0, Redis 7, Backup, Import)"
         echo -e " [8] ⚙️  Hệ Thống, Tối Ưu VPS & Git (Dọn rác, Tắt aaPanel, Git Push/Pull)"
         echo -e " [9] 👑 Thiết Lập Chuẩn Backend CMS (Key, Migrate, Seed, Publish Assets, Admin)"
+        echo -e " [10] 🔀 Đồng bộ nhánh develop sang main (Giống 100%)"
         echo -e " [0] ❌ Thoát"
         echo -e "${BLUE}========================================================================${NC}"
-        read -rp "👉 Chọn nhóm chức năng [0-9]: " group_choice
+        read -rp "👉 Chọn nhóm chức năng [0-10]: " group_choice
         group_choice="${group_choice//$'\r'/}"
         group_choice="${group_choice// /}"
 
@@ -1564,12 +1602,13 @@ show_menu() {
             7) menu_database ;;
             8) menu_system ;;
             9) do_cms_standard_setup ;;
+            10) do_sync_to_main ;;
             0)
                 echo -e "${GREEN}Tạm biệt!${NC}"
                 exit 0
                 ;;
             *)
-                echo -e "${RED}Lựa chọn không hợp lệ! Vui lòng chọn số từ 0 đến 9.${NC}"
+                echo -e "${RED}Lựa chọn không hợp lệ! Vui lòng chọn số từ 0 đến 10.${NC}"
                 sleep 1
                 ;;
         esac
@@ -1747,6 +1786,10 @@ case "${1:-}" in
         ;;
     smart-pull|pull-smart|smart-update|fetch-pull)
         do_git_fetch_pull_smart_update
+        ;;
+    sync-main|main-sync|develop-to-main|sync-to-main)
+        shift
+        do_sync_to_main "$@"
         ;;
     cms|setup-cms)
         shift
