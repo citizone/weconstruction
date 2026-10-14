@@ -126,20 +126,58 @@ ensure_env() {
     # 1. Đồng bộ file .env gốc từ .env.example
     sync_env_file "$DIR/.env" "$DIR/.env.example"
 
-    # 2. Đồng bộ file backend/.env từ backend/.env.example nếu có
+    # 2. Đồng bộ file backend/.env từ backend/.env.example
     if [ -f "$DIR/backend/.env.example" ]; then
         sync_env_file "$DIR/backend/.env" "$DIR/backend/.env.example"
     fi
 
-    # 3. Nạp biến môi trường vào shell hiện tại
+    # 3. Đồng bộ file frontend/.env từ frontend/.env.example
+    if [ -f "$DIR/frontend/.env.example" ]; then
+        sync_env_file "$DIR/frontend/.env" "$DIR/frontend/.env.example"
+    fi
+
+    # 4. Nạp biến môi trường vào shell hiện tại
     if [ -f "$DIR/.env" ]; then
         set -a
         source "$DIR/.env"
         set +a
     fi
 
-    # 4. Đảm bảo cấu hình thư mục chuẩn
+    # 5. Đảm bảo cấu hình thư mục chuẩn
     mkdir -p "$DIR/docker/nginx/conf.d" "$DIR/docker/certbot/conf" "$DIR/docker/certbot/www" "$DIR/database/backups"
+}
+
+# Kiểm tra toàn diện trạng thái của tất cả các file .env
+do_check_and_sync_all_env() {
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${CYAN}🔍 KIỂM TRA & ĐỒNG BỘ CẬP NHẬT BIẾN MÔI TRƯỜNG (.ENV) TOÀN HỆ THỐNG       ${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+
+    echo -e "${YELLOW}1. Kiểm tra Root .env (.env <- .env.example)...${NC}"
+    sync_env_file "$DIR/.env" "$DIR/.env.example"
+    echo -e "${GREEN}   ✓ Root .env: OK${NC}"
+
+    echo -e "${YELLOW}2. Kiểm tra Backend .env (backend/.env <- backend/.env.example)...${NC}"
+    if [ -f "$DIR/backend/.env.example" ]; then
+        sync_env_file "$DIR/backend/.env" "$DIR/backend/.env.example"
+        echo -e "${GREEN}   ✓ Backend .env: OK${NC}"
+    fi
+
+    echo -e "${YELLOW}3. Kiểm tra Frontend .env (frontend/.env <- frontend/.env.example)...${NC}"
+    if [ -f "$DIR/frontend/.env.example" ]; then
+        sync_env_file "$DIR/frontend/.env" "$DIR/frontend/.env.example"
+        echo -e "${GREEN}   ✓ Frontend .env: OK${NC}"
+    fi
+
+    # Nạp biến
+    ensure_env
+
+    echo -e "${GREEN}========================================================================${NC}"
+    echo -e "${GREEN}✅ TẤT CẢ FILE .ENV ĐÃ TỒN TẠI VÀ ĐƯỢC ĐỒNG BỘ CẬP NHẬT MỚI NHẤT 100%!  ${NC}"
+    echo -e "   • Root:     $DIR/.env"
+    echo -e "   • Backend:  $DIR/backend/.env"
+    echo -e "   • Frontend: $DIR/frontend/.env"
+    echo -e "${GREEN}========================================================================${NC}"
 }
 
 # Đảm bảo phân giải DNS ổn định trên VPS tránh lỗi Temporary failure in name resolution
@@ -1484,7 +1522,7 @@ menu_system() {
             6) do_git_fetch_pull_smart_update ;;
             7) do_git_branch ;;
             8) do_git_reset_hard ;;
-            9) ensure_env; echo -e "${GREEN}✓ Đã đồng bộ file .env!${NC}" ;;
+            9) do_check_and_sync_all_env ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
         esac
@@ -1736,9 +1774,8 @@ case "${1:-}" in
     clean|prune)
         do_clean_docker
         ;;
-    env|sync-env|env-sync)
-        ensure_env
-        echo -e "${GREEN}✅ Đã kiểm tra và đồng bộ hoàn tất toàn bộ file .env từ .env.example!${NC}"
+    env|sync-env|env-sync|check-env)
+        do_check_and_sync_all_env
         ;;
     free-ports|free|kill-ports)
         do_free_ports
