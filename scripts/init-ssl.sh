@@ -65,8 +65,23 @@ $COMPOSE run --rm --entrypoint certbot certbot certonly \
     --agree-tos \
     --no-eff-email \
     --non-interactive \
+    --expand \
     --keep-until-expiring \
     "${DOMAINS_ARGS[@]}"
+
+if [ ! -f "${CERT_DIR}/fullchain.pem" ]; then
+    echo -e "${YELLOW}→ Thử cấp SSL cho các tên miền chính (${DOMAIN}, www, admin, api)...${NC}"
+    $COMPOSE run --rm --entrypoint certbot certbot certonly \
+        --webroot \
+        --webroot-path=/var/www/certbot \
+        --email "${SSL_EMAIL}" \
+        --agree-tos \
+        --no-eff-email \
+        --non-interactive \
+        --expand \
+        --keep-until-expiring \
+        -d "${DOMAIN}" -d "www.${DOMAIN}" -d "admin.${DOMAIN}" -d "api.${DOMAIN}" || true
+fi
 
 if [ -f "${CERT_DIR}/fullchain.pem" ]; then
     echo -e "${GREEN}✓ Đã nhận chứng chỉ SSL thật thành công!${NC}"
@@ -76,6 +91,6 @@ if [ -f "${CERT_DIR}/fullchain.pem" ]; then
     $COMPOSE exec nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
     echo -e "${GREEN}✅ Nạp chứng chỉ SSL vào Nginx Gateway thành công!${NC}"
 else
-    echo -e "${YELLOW}⚠️ Chưa thể cấp chứng chỉ Let's Encrypt (DNS chưa trỏ hoặc domain chưa kích hoạt).${NC}"
-    echo -e "${YELLOW}→ Hệ thống đang sử dụng chứng chỉ tự ký (Self-signed) để đảm bảo Nginx luôn hoạt động.${NC}"
+    echo -e "${YELLOW}⚠️ Chưa thể cấp chứng chỉ Let's Encrypt (DNS chưa kịp cập nhật hoặc cổng 80 bị chặn).${NC}"
+    echo -e "${YELLOW}→ Hệ thống đang sử dụng chứng chỉ tự ký đúng tên miền *.${DOMAIN} để đảm bảo Nginx luôn hoạt động an toàn.${NC}"
 fi
