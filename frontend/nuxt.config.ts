@@ -9,6 +9,8 @@ export default defineNuxtConfig({
     compatibilityVersion: 4
   },
 
+  css: ['~/assets/css/home.css'],
+
   alias: {
     '~/app': fileURLToPath(new URL('./app', import.meta.url)),
     '@/app': fileURLToPath(new URL('./app', import.meta.url))
@@ -23,11 +25,11 @@ export default defineNuxtConfig({
       },
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
-      title: 'WE Construction - Thiết Kế & Thi Công Xây Dựng Chuyên Nghiệp',
+      title: 'WE Construction | Thiết kế & thi công kiến trúc',
       meta: [
-        { name: 'description', content: 'WE Construction - Đơn vị hàng đầu trong lĩnh vực thiết kế kiến trúc, nội thất và thi công công trình xây dựng.' },
-        { property: 'og:title', content: 'WE Construction - Thiết Kế & Thi Công Xây Dựng Chuyên Nghiệp' },
-        { property: 'og:description', content: 'WE Construction - Đơn vị hàng đầu trong lĩnh vực thiết kế kiến trúc, nội thất và thi công công trình xây dựng.' },
+        { name: 'description', content: 'Giải pháp thiết kế và thi công nhà ở trọn gói, kết hợp thẩm mỹ kiến trúc, công năng tối ưu và chất lượng bền vững.' },
+        { property: 'og:title', content: 'WE Construction | Thiết kế & thi công kiến trúc' },
+        { property: 'og:description', content: 'Giải pháp thiết kế và thi công nhà ở trọn gói, kết hợp thẩm mỹ kiến trúc, công năng tối ưu và chất lượng bền vững.' },
         { property: 'og:type', content: 'website' }
       ],
       link: [

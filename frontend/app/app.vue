@@ -5,6 +5,7 @@
       <NuxtPage />
     </main>
     <AppFooter />
+    <AppScrollToTop />
   </div>
 </template>
 
@@ -13,6 +14,7 @@ import { onMounted } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import AppHeader from './components/AppHeader.vue'
 import AppFooter from './components/AppFooter.vue'
+import AppScrollToTop from './components/AppScrollToTop.vue'
 
 const { initLocale } = useI18n()
 
@@ -22,14 +24,19 @@ onMounted(() => {
 </script>
 
 <style>
-/* Global Resets & Theme Tokens */
 :root {
-  --primary: #d97706;
-  --primary-hover: #b45309;
-  --dark: #0f172a;
-  --gray: #64748b;
-  --light: #f8fafc;
-  --border: #e2e8f0;
+  --color-bg: #090909;
+  --color-bg-soft: #141414;
+  --color-surface: #1b1b1b;
+  --color-gold: #d6b36a;
+  --color-gold-hover: #e7c986;
+  --color-champagne: #e8d6ae;
+  --color-text: #f5f2eb;
+  --color-muted: #aaa7a0;
+  --color-subtle: #77746f;
+  --color-border: rgba(214, 179, 106, 0.2);
+  --font-sans: Inter, "Segoe UI", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
 }
 
 * {
@@ -38,11 +45,28 @@ onMounted(() => {
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 92px;
+}
+
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   color: #1e293b;
   background-color: #ffffff;
   line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
 .we-app {
@@ -53,11 +77,5 @@ body {
 
 .main-content {
   flex: 1;
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
 }
 </style>
