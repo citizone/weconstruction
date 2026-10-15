@@ -1,0 +1,103 @@
+<template>
+  <Transition name="scroll-top">
+    <button
+      v-if="isVisible"
+      class="scroll-top-button"
+      type="button"
+      aria-label="Cuộn lên đầu trang"
+      title="Lên đầu trang"
+      @click="scrollToTop"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 19V5m-7 7 7-7 7 7" />
+      </svg>
+    </button>
+  </Transition>
+</template>
+
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+
+const visibilityThreshold = 400
+const isVisible = ref(false)
+
+function updateVisibility(): void {
+  isVisible.value = window.scrollY > visibilityThreshold
+}
+
+function scrollToTop(): void {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  window.scrollTo({
+    top: 0,
+    behavior: reduceMotion ? 'auto' : 'smooth',
+  })
+}
+
+onMounted(() => {
+  updateVisibility()
+  window.addEventListener('scroll', updateVisibility, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateVisibility)
+})
+</script>
+
+<style scoped>
+.scroll-top-button {
+  position: fixed;
+  right: clamp(16px, 3vw, 36px);
+  bottom: clamp(16px, 3vw, 36px);
+  z-index: 40;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-soft);
+  color: var(--color-champagne);
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.scroll-top-button:hover {
+  border-color: var(--color-gold);
+  background: var(--color-gold);
+  color: var(--color-bg);
+}
+
+.scroll-top-button:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 3px;
+}
+
+.scroll-top-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.scroll-top-enter-active,
+.scroll-top-leave-active {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.scroll-top-enter-from,
+.scroll-top-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-top-button,
+  .scroll-top-enter-active,
+  .scroll-top-leave-active {
+    transition: none;
+  }
+}
+</style>

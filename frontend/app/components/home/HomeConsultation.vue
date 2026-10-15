@@ -1,0 +1,78 @@
+<template>
+  <section id="consultation" class="consultation-section">
+    <div class="consultation-backdrop" aria-hidden="true"></div>
+    <div class="consultation-inner">
+      <div class="consultation-copy">
+        <p class="eyebrow"><span></span> BẮT ĐẦU HÀNH TRÌNH</p>
+        <h2>Cùng hiện thực hóa<br><em>ngôi nhà bạn mong muốn</em></h2>
+        <p>Chia sẻ nhu cầu của bạn để bắt đầu với phương án phù hợp.</p>
+        <div class="contact-placeholders">
+          <span>ĐIỆN THOẠI <strong>Vui lòng cập nhật</strong></span>
+          <span>ZALO <strong>Vui lòng cập nhật</strong></span>
+          <span>EMAIL <strong>Vui lòng cập nhật</strong></span>
+        </div>
+      </div>
+
+      <form class="consultation-form" @submit.prevent="submitDemo">
+        <div class="form-heading"><span>01 / 02</span><p>ĐỂ LẠI THÔNG TIN</p></div>
+        <label for="consult-name">Họ và tên <i>*</i></label>
+        <input id="consult-name" v-model.trim="form.name" name="name" autocomplete="name" required minlength="2" placeholder="Tên của bạn">
+        <div class="form-row">
+          <div>
+            <label for="consult-phone">Số điện thoại <i>*</i></label>
+            <input id="consult-phone" v-model.trim="form.phone" name="phone" type="tel" autocomplete="tel" required @input="clearPhoneValidity" placeholder="Số điện thoại">
+          </div>
+          <div>
+            <label for="consult-type">Loại công trình</label>
+            <select id="consult-type" v-model="form.projectType" name="projectType">
+              <option value="" disabled>Chọn loại công trình</option>
+              <option>Nhà phố</option>
+              <option>Biệt thự</option>
+              <option>Nhà vườn</option>
+              <option>Khác</option>
+            </select>
+          </div>
+        </div>
+        <label for="consult-note">Nhu cầu hoặc ghi chú</label>
+        <textarea id="consult-note" v-model.trim="form.note" name="note" rows="3" placeholder="Chia sẻ ngắn về dự định của bạn"></textarea>
+        <button type="submit" class="button-gold form-submit">
+          ĐĂNG KÝ TƯ VẤN
+          <span class="cta-arrow" aria-hidden="true"><img src="/images/right-arrow.gif" alt=""></span>
+        </button>
+        <p v-if="submitted" class="demo-message" role="status" aria-live="polite">
+          Đây là bản demo giao diện. Thông tin chưa được gửi đến bất kỳ hệ thống nào.
+        </p>
+        <p v-else class="form-disclaimer">Biểu mẫu demo — chưa kết nối hệ thống tiếp nhận thông tin.</p>
+      </form>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { reactive, ref } from 'vue'
+
+const form = reactive({
+  name: '',
+  phone: '',
+  projectType: '',
+  note: '',
+})
+const submitted = ref(false)
+
+const clearPhoneValidity = (event: Event) => {
+  const input = event.currentTarget as HTMLInputElement
+  input.setCustomValidity('')
+}
+
+const submitDemo = (event: SubmitEvent) => {
+  const formElement = event.currentTarget as HTMLFormElement
+  const phoneInput = formElement.elements.namedItem('phone') as HTMLInputElement
+  if (!/^\+?[0-9\s().-]{9,20}$/.test(form.phone)) {
+    phoneInput.setCustomValidity('Vui lòng nhập số điện thoại hợp lệ.')
+    phoneInput.reportValidity()
+    return
+  }
+  phoneInput.setCustomValidity('')
+  submitted.value = true
+}
+</script>
