@@ -1902,15 +1902,6 @@ case "${1:-}" in
     stop-aapanel|aapanel-stop|kill-aapanel)
         do_stop_aapanel
         ;;
-    aapanel-proxy|proxy|aapanel)
-        bash scripts/aapanel-mode.sh proxy
-        ;;
-    aapanel-fix|fix-aapanel)
-        bash scripts/aapanel-mode.sh fix
-        ;;
-    standalone|docker-standalone|docker-ports)
-        bash scripts/aapanel-mode.sh standalone
-        ;;
     import-db|init-db)
         do_import_db
         ;;
