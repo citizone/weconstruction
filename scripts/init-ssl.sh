@@ -10,8 +10,6 @@ cd "$DIR"
 
 # Đọc cấu hình từ .env nếu có
 if [ -f .env ]; then
-    sed -i -E 's/^HTTP_PORT=(8080|8888)/HTTP_PORT=80/' .env 2>/dev/null || true
-    sed -i -E 's/^HTTPS_PORT=(8443|4433)/HTTPS_PORT=443/' .env 2>/dev/null || true
     set -a
     source .env
     set +a
@@ -63,75 +61,33 @@ else
     exit 1
 fi
 
-# Tự động giải phóng tiến trình chiếm cổng 80 & 443 trên host & docker
-echo -e "${YELLOW}→ [1/4] Kiểm tra và giải phóng cổng 80 & 443 nếu bị tiến trình host/docker khác chiếm...${NC}"
-systemctl stop nginx apache2 httpd 2>/dev/null || true
-docker stop adminmer_nginx adminmer_certbot mercms_nginx mercms_certbot 2>/dev/null || true
-for cid in $(docker ps -q --filter "publish=80" 2>/dev/null; docker ps -q --filter "publish=443" 2>/dev/null); do
-    cname=$(docker inspect --format '{{.Name}}' "$cid" 2>/dev/null | tr -d '/')
-    if [[ "$cname" != "weconstruction_nginx" && "$cname" != "weconstruction_certbot" ]]; then
-        echo -e "${YELLOW}  Dừng container khác đang chiếm cổng: $cname ($cid)...${NC}"
-        docker stop "$cid" 2>/dev/null || true
-    fi
-done
+# Đảm bảo Nginx & Certbot container hoạt động để xác thực Webroot qua Gateway
+echo -e "${YELLOW}→ [1/3] Khởi chạy Nginx & Certbot chuẩn bị xác thực SSL qua Webroot...${NC}"
+$COMPOSE up -d nginx certbot
+chmod -R 777 "docker/certbot/www" 2>/dev/null || true
+sleep 2
 
-# Phương án 1: Thử cấp chứng chỉ qua Standalone Mode (Dừng Nginx 5s, Certbot tự lắng nghe port 80 - 100% không bị 404)
-echo -e "${YELLOW}→ [2/4] Đang cấp chứng chỉ Let's Encrypt chế độ Standalone (Bảo đảm không lỗi 404)...${NC}"
-$COMPOSE stop nginx 2>/dev/null || true
-fuser -k 80/tcp 2>/dev/null || true
-
-$COMPOSE run --rm -p 80:80 --entrypoint certbot certbot certonly \
-    --standalone \
+echo -e "${YELLOW}→ [2/3] Yêu cầu Let's Encrypt cấp chứng chỉ qua chế độ Webroot...${NC}"
+$COMPOSE run --rm --entrypoint certbot certbot certonly \
+    --webroot \
+    --webroot-path=/var/www/certbot \
     --email "${SSL_EMAIL}" \
     --agree-tos \
     --no-eff-email \
     --non-interactive \
     --expand \
     --keep-until-expiring \
-    "${DOMAINS_ARGS[@]}"
-
-# Nếu chưa thành công, thử cấp cho các tên miền chính (loại trừ nếu có subdomain DNS chưa trỏ)
-if [ ! -f "${CERT_DIR}/fullchain.pem" ]; then
-    echo -e "${YELLOW}→ Thử Standalone cho các tên miền chính (${DOMAIN}, www, admin, api)...${NC}"
-    $COMPOSE run --rm -p 80:80 --entrypoint certbot certbot certonly \
-        --standalone \
-        --email "${SSL_EMAIL}" \
-        --agree-tos \
-        --no-eff-email \
-        --non-interactive \
-        --expand \
-        --keep-until-expiring \
-        "${MAIN_DOMAINS_ARGS[@]}" || true
-fi
-
-# Phương án 2: Nếu Standalone không được (do không bind được port 80), khởi chạy Nginx và dùng Webroot
-if [ ! -f "${CERT_DIR}/fullchain.pem" ]; then
-    echo -e "${YELLOW}→ [3/4] Chuyển sang chế độ Webroot qua Nginx Gateway...${NC}"
-    chmod -R 777 "docker/certbot/www" 2>/dev/null || true
-    $COMPOSE up -d nginx certbot
-    sleep 2
-
-    $COMPOSE run --rm --entrypoint certbot certbot certonly \
-        --webroot \
-        --webroot-path=/var/www/certbot \
-        --email "${SSL_EMAIL}" \
-        --agree-tos \
-        --no-eff-email \
-        --non-interactive \
-        --expand \
-        --keep-until-expiring \
-        "${DOMAINS_ARGS[@]}" || \
-    $COMPOSE run --rm --entrypoint certbot certbot certonly \
-        --webroot \
-        --webroot-path=/var/www/certbot \
-        --email "${SSL_EMAIL}" \
-        --agree-tos \
-        --no-eff-email \
-        --non-interactive \
-        --expand \
-        --keep-until-expiring \
-        "${MAIN_DOMAINS_ARGS[@]}" || true
-fi
+    "${DOMAINS_ARGS[@]}" || \
+$COMPOSE run --rm --entrypoint certbot certbot certonly \
+    --webroot \
+    --webroot-path=/var/www/certbot \
+    --email "${SSL_EMAIL}" \
+    --agree-tos \
+    --no-eff-email \
+    --non-interactive \
+    --expand \
+    --keep-until-expiring \
+    "${MAIN_DOMAINS_ARGS[@]}" || true
 
 # Đảm bảo Nginx khởi chạy lại
 $COMPOSE up -d nginx

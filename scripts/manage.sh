@@ -140,15 +140,13 @@ ensure_env() {
         sync_env_file "$DIR/frontend/.env" "$DIR/frontend/.env.example"
     fi
 
-    # 4. Tự động chuẩn hóa HTTP_PORT và HTTPS_PORT về cổng chuẩn 80 & 443 nếu bị kẹt 8080/8443
+    # 4. Giữ vững cổng nội bộ độc lập (8080 & 8440) tránh xung đột trên cùng VPS với adminMER (8088/8443)
     if [ -f "$DIR/.env" ]; then
-        if grep -qE '^HTTP_PORT=(8080|8888)' "$DIR/.env" 2>/dev/null; then
-            sed -i -E 's/^HTTP_PORT=.*/HTTP_PORT=80/' "$DIR/.env"
-            echo -e "${GREEN}✓ Đã chuẩn hóa HTTP_PORT=80 trong .env${NC}"
+        if ! grep -qE '^HTTP_PORT=' "$DIR/.env" 2>/dev/null; then
+            echo "HTTP_PORT=8080" >> "$DIR/.env"
         fi
-        if grep -qE '^HTTPS_PORT=(8443|4433)' "$DIR/.env" 2>/dev/null; then
-            sed -i -E 's/^HTTPS_PORT=.*/HTTPS_PORT=443/' "$DIR/.env"
-            echo -e "${GREEN}✓ Đã chuẩn hóa HTTPS_PORT=443 trong .env${NC}"
+        if ! grep -qE '^HTTPS_PORT=' "$DIR/.env" 2>/dev/null; then
+            echo "HTTPS_PORT=8440" >> "$DIR/.env"
         fi
     fi
 
@@ -210,36 +208,23 @@ ensure_dns() {
     fi
 }
 
-# Đảm bảo cổng 80 & 443 không bị tiến trình host (aaPanel Nginx/Apache) chiếm dụng
+# Đảm bảo cổng nội bộ (8080 & 8440) không bị chiếm dụng trái phép
 ensure_ports() {
     [ "$(uname -s)" != "Linux" ] && return 0
-    if [ "$(id -u)" -eq 0 ]; then
-        # 1. Dừng các container Docker khác (adminmer_nginx, mercms_nginx,...) đang chiếm cổng 80 & 443
-        docker stop adminmer_nginx adminmer_certbot mercms_nginx mercms_certbot 2>/dev/null || true
-        for cid in $(docker ps -q --filter "publish=80" 2>/dev/null; docker ps -q --filter "publish=443" 2>/dev/null); do
-            cname=$(docker inspect --format '{{.Name}}' "$cid" 2>/dev/null | tr -d '/')
-            if [[ "$cname" != "weconstruction_nginx" && "$cname" != "weconstruction_certbot" ]]; then
-                echo -e "${YELLOW}⚠️  Phát hiện container khác đang chiếm cổng 80/443: $cname ($cid). Đang dừng...${NC}"
-                docker stop "$cid" 2>/dev/null || true
-            fi
-        done
-
-        if ss -tulpn 2>/dev/null | grep -E ':80 |:443 ' | grep -qvE 'docker|dockerd'; then
-            echo -e "${YELLOW}⚠️  Phát hiện cổng 80/443 đang bị Nginx/Apache host chiếm. Đang tự động giải phóng...${NC}"
-            systemctl stop nginx apache2 httpd 2>/dev/null || true
-            systemctl mask nginx apache2 httpd 2>/dev/null || true
-            /etc/init.d/nginx stop 2>/dev/null || true
-            /etc/init.d/httpd stop 2>/dev/null || true
-            ss -lptn 'sport = :443' 2>/dev/null | grep -o 'pid=[0-9]*' | cut -d= -f2 | xargs -r kill -9 2>/dev/null || true
-            ss -lptn 'sport = :80' 2>/dev/null | grep -o 'pid=[0-9]*' | cut -d= -f2 | xargs -r kill -9 2>/dev/null || true
-            fuser -k 80/tcp 2>/dev/null || true
-            fuser -k 443/tcp 2>/dev/null || true
-            pkill -9 -f nginx 2>/dev/null || true
-            pkill -9 -f openresty 2>/dev/null || true
-            pkill -9 -f httpd 2>/dev/null || true
-            pkill -9 -f "docker-proxy.*443" 2>/dev/null || true
-            pkill -9 -f "docker-proxy.*80" 2>/dev/null || true
-            echo -e "${GREEN}✓ Đã giải phóng cổng 80/443 cho Docker!${NC}"
+    local p_http="${HTTP_PORT:-8080}"
+    local p_https="${HTTPS_PORT:-8440}"
+    
+    # Chỉ cảnh báo/kiểm tra nếu cổng nội bộ của WE Construction bị chiếm bởi tiến trình lạ
+    if [ "$p_http" != "80" ] && [ "$p_http" != "443" ]; then
+        if ss -tulpn 2>/dev/null | grep -E ":${p_http} " | grep -qvE 'docker|dockerd'; then
+            echo -e "${YELLOW}⚠️  Cổng ${p_http} đang bị tiến trình non-docker chiếm. Đang giải phóng...${NC}"
+            fuser -k "${p_http}/tcp" 2>/dev/null || true
+        fi
+    fi
+    if [ "$p_https" != "80" ] && [ "$p_https" != "443" ]; then
+        if ss -tulpn 2>/dev/null | grep -E ":${p_https} " | grep -qvE 'docker|dockerd'; then
+            echo -e "${YELLOW}⚠️  Cổng ${p_https} đang bị tiến trình non-docker chiếm. Đang giải phóng...${NC}"
+            fuser -k "${p_https}/tcp" 2>/dev/null || true
         fi
     fi
 }
