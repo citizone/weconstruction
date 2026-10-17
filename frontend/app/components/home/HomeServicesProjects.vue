@@ -17,8 +17,10 @@
         <div class="service-copy">
           <p class="card-kicker">{{ service.category }}</p>
           <h3>{{ service.title }}</h3>
-          <p>{{ service.detail }}</p>
-          <a class="text-link" href="/danh-muc-dich-vu">KHÁM PHÁ DỊCH VỤ <span aria-hidden="true">↗</span></a>
+          <p class="service-detail">{{ service.detail }}</p>
+          <a class="text-link" href="/danh-muc-dich-vu">
+            KHÁM PHÁ DỊCH VỤ <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </article>
     </div>
@@ -45,15 +47,13 @@
       >
         <a class="project-image" href="/du-an" :aria-label="`Xem dự án ${project.title}`">
           <img :src="project.image" :alt="project.alt" loading="lazy" width="1200" height="900">
-          <span class="project-view" aria-hidden="true">↗</span>
-        </a>
-        <div class="project-copy">
-          <div>
+          <div class="project-copy">
             <p class="card-kicker">{{ project.category }}</p>
             <h3>{{ project.title }}</h3>
+            <p class="project-detail">{{ project.detail }}</p>
           </div>
-          <p class="project-detail">{{ project.detail }}</p>
-        </div>
+          <span class="project-view" aria-hidden="true">↗</span>
+        </a>
       </article>
     </div>
   </section>

@@ -27,7 +27,7 @@ export const useRealEstate = () => {
     return await fetchApi('features')
   }
 
-  const submitConsult = async (data: { name: string; email: string; phone: string; content?: string; property_id?: number; project_id?: number }) => {
+  const submitConsult = async (data: { name: string; email?: string | null; phone: string; content?: string; property_id?: number; project_id?: number }) => {
     return await fetchApi('consult', {
       method: 'POST',
       body: data,

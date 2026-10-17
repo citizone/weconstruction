@@ -151,7 +151,7 @@ class ContentApiController extends BaseApiController
     {
         $validator = Validator::make($request->all(), [
             'name'        => 'required|string|max:120',
-            'email'       => 'required|email|max:120',
+            'email'       => 'nullable|email|max:120',
             'phone'       => 'required|string|max:20',
             'content'     => 'nullable|string|max:2000',
             'property_id' => 'nullable|integer',

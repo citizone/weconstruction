@@ -25,21 +25,21 @@
       </button>
 
       <nav id="primary-navigation" class="nav-links" :class="{ 'nav-open': isMobileMenuOpen }" aria-label="Điều hướng chính">
-        <a
+        <NuxtLink
           v-for="item in navItems"
           :key="item.href"
-          :href="item.href"
+          :to="item.href"
           class="nav-item"
           :class="{ 'is-active': isActivePage(item.href) }"
           :aria-current="isActivePage(item.href) ? 'page' : undefined"
           @click="closeMobileMenu"
         >
           {{ item.label }}
-        </a>
-        <a href="/#consultation" class="nav-quote" @click="closeMobileMenu">
+        </NuxtLink>
+        <NuxtLink to="/consultation#consultation-form" class="nav-quote" @click="closeMobileMenu">
           NHẬN BÁO GIÁ
           <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.gif" alt=""></span>
-        </a>
+        </NuxtLink>
       </nav>
     </div>
   </header>
@@ -54,16 +54,14 @@ const route = useRoute()
 const isHome = computed(() => route.path === '/')
 const navItems = [
   { label: 'TRANG CHỦ', href: '/' },
-  { label: 'GIỚI THIỆU', href: '/#about' },
-  { label: 'DỊCH VỤ', href: '/#services' },
-  { label: 'DỰ ÁN', href: '/#projects' },
-  { label: 'MẪU NHÀ', href: '/#collections' },
-  { label: 'QUY TRÌNH', href: '/#process' },
-  { label: 'TIN TỨC', href: '/#journal' },
-  { label: 'LIÊN HỆ', href: '/#consultation' },
+  { label: 'GIỚI THIỆU', href: '/about' },
+  { label: 'DỊCH VỤ', href: '/services' },
+  { label: 'DỰ ÁN', href: '/projects' },
+  { label: 'TIN TỨC', href: '/blog' },
+  { label: 'TƯ VẤN', href: '/consultation' },
 ]
 
-const isActivePage = (href: string) => href === '/' && route.path === '/'
+const isActivePage = (href: string) => href === '/' ? route.path === '/' : route.path === href
 
 const toggleMobileMenu = () => {
   isMobileMenuOpen.value = !isMobileMenuOpen.value
