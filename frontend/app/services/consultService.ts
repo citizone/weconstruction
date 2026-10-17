@@ -3,8 +3,10 @@ import { useRealEstate } from '~/composables/useRealEstate'
 export interface ConsultPayload {
   name: string
   phone: string
-  email: string
+  email?: string
+  projectType?: string
   serviceType?: string
+  location?: string
   budgetArea?: string
   content?: string
 }
@@ -22,13 +24,16 @@ export const submitConsultRequest = async (payload: ConsultPayload): Promise<Ser
   if (!payload.phone || payload.phone.trim().length < 9) {
     return { success: false, message: 'Số điện thoại không hợp lệ.' }
   }
-  if (!payload.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email.trim())) {
+  const email = payload.email?.trim()
+  if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120)) {
     return { success: false, message: 'Địa chỉ email không đúng định dạng.' }
   }
 
   // 2. Data transformation
   const combinedContent = [
+    payload.projectType ? `[Loại công trình: ${payload.projectType}]` : '',
     payload.serviceType ? `[Hạng mục: ${payload.serviceType}]` : '',
+    payload.location ? `[Địa điểm xây dựng: ${payload.location}]` : '',
     payload.budgetArea ? `[Quy mô/Ngân sách: ${payload.budgetArea}]` : '',
     payload.content || '',
   ].filter(Boolean).join('\n')
@@ -37,7 +42,7 @@ export const submitConsultRequest = async (payload: ConsultPayload): Promise<Ser
   const res = await submitConsult({
     name: payload.name.trim(),
     phone: payload.phone.trim(),
-    email: payload.email.trim(),
+    email: email || null,
     content: combinedContent,
   })
 

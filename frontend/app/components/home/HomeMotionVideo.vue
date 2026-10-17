@@ -1,15 +1,6 @@
 <template>
   <section id="work-in-motion" class="work-motion" aria-labelledby="work-motion-title">
-    <div class="work-motion-heading">
-      <div>
-        <p class="work-motion-eyebrow">OUR WORK IN MOTION</p>
-        <h2 id="work-motion-title">KIẾN TẠO KHÔNG GIAN SỐNG ĐẲNG CẤP</h2>
-      </div>
-      <p class="work-motion-description">
-        Khám phá chất lượng thi công và những không gian sống được kiến tạo từ tâm huyết và sự chỉn chu trong từng chi tiết.
-      </p>
-    </div>
-
+    <p class="work-motion-eyebrow">OUR WORK IN MOTION</p>
     <div class="work-motion-frame">
       <video
         ref="videoElement"
@@ -23,6 +14,14 @@
         aria-label="Video giới thiệu kiến trúc và không gian sống"
         @canplay="startPlayback"
       ></video>
+      <div class="work-motion-overlay">
+        <div class="work-motion-copy">
+          <h2 id="work-motion-title">KIẾN TẠO KHÔNG GIAN SỐNG ĐẲNG CẤP</h2>
+          <p class="work-motion-description">
+            Khám phá chất lượng thi công và những không gian sống được kiến tạo từ tâm huyết và sự chỉn chu trong từng chi tiết.
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -113,52 +112,9 @@ onBeforeUnmount(() => {
   padding: clamp(78px, 9vw, 128px) 0;
 }
 
-.work-motion-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.65fr);
-  align-items: end;
-  gap: clamp(32px, 7vw, 96px);
-  margin-bottom: 34px;
-}
-
-.work-motion-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--color-gold);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.8px;
-  line-height: 1.5;
-}
-
-.work-motion-eyebrow::before {
-  width: 30px;
-  height: 1px;
-  background: var(--color-gold);
-  content: '';
-}
-
-.work-motion-heading h2 {
-  max-width: 760px;
-  margin-top: 18px;
-  color: var(--color-text);
-  font-size: clamp(34px, 4.2vw, 58px);
-  font-weight: 500;
-  letter-spacing: -1.9px;
-  line-height: 1.13;
-  text-wrap: balance;
-}
-
-.work-motion-description {
-  max-width: 440px;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.9;
-}
-
 .work-motion-frame {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   aspect-ratio: 16 / 9;
   border: 1px solid rgba(214, 179, 106, 0.2);
@@ -167,17 +123,83 @@ onBeforeUnmount(() => {
 }
 
 .work-motion-video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+.work-motion-overlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(30px, 5.5vw, 76px);
+  background:
+    linear-gradient(90deg, rgba(9, 9, 9, 0.3), transparent 74%),
+    linear-gradient(0deg, rgba(9, 9, 9, 0.84) 0%, rgba(9, 9, 9, 0.54) 30%, rgba(9, 9, 9, 0.08) 76%);
+  pointer-events: none;
+}
+
+.work-motion-copy {
+  max-width: 760px;
+}
+
+.work-motion-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: var(--color-champagne);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  line-height: 1.5;
+}
+
+.work-motion > .work-motion-eyebrow {
+  margin-bottom: 16px;
+}
+
+.work-motion-eyebrow::before {
+  width: 30px;
+  flex: 0 0 30px;
+  height: 1px;
+  background: var(--color-champagne);
+  content: '';
+}
+
+.work-motion-copy h2 {
+  max-width: 720px;
+  margin: 0;
+  color: #f5f2eb;
+  font-size: clamp(34px, 4.2vw, 58px);
+  font-weight: 600;
+  letter-spacing: -1.9px;
+  line-height: 1.13;
+  text-wrap: balance;
+}
+
+.work-motion-description {
+  max-width: 520px;
+  margin-top: 16px;
+  color: rgba(245, 242, 235, 0.86);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
 @media (max-width: 820px) {
-  .work-motion-heading {
-    grid-template-columns: 1fr;
-    gap: 18px;
+  .work-motion-overlay {
+    padding: 38px;
+    background:
+      linear-gradient(90deg, rgba(9, 9, 9, 0.36), transparent 82%),
+      linear-gradient(0deg, rgba(9, 9, 9, 0.88) 0%, rgba(9, 9, 9, 0.56) 38%, rgba(9, 9, 9, 0.12) 82%);
   }
+
+  .work-motion-copy { max-width: 600px; }
 }
 
 @media (max-width: 600px) {
@@ -186,13 +208,23 @@ onBeforeUnmount(() => {
     padding-bottom: 78px;
   }
 
-  .work-motion-heading h2 {
-    font-size: clamp(32px, 9vw, 42px);
-    letter-spacing: -1.6px;
-  }
-
   .work-motion-frame {
     aspect-ratio: 4 / 3;
   }
+
+  .work-motion-overlay {
+    padding: 22px;
+    background:
+      linear-gradient(90deg, rgba(9, 9, 9, 0.4), transparent 95%),
+      linear-gradient(0deg, rgba(9, 9, 9, 0.92) 0%, rgba(9, 9, 9, 0.62) 45%, rgba(9, 9, 9, 0.14) 100%);
+  }
+
+  .work-motion > .work-motion-eyebrow { margin-bottom: 12px; font-size: 8px; }
+  .work-motion-copy h2 { font-size: clamp(26px, 7.8vw, 40px); letter-spacing: -1.2px; }
+  .work-motion-description { max-width: 430px; margin-top: 12px; font-size: 11px; line-height: 1.7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-motion-copy, .work-motion-video { animation: none; transition: none; }
 }
 </style>

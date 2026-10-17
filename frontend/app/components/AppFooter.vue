@@ -7,22 +7,24 @@
       </div>
       <div class="footer-column">
         <h2>KHÁM PHÁ</h2>
-        <a href="/#about">Giới thiệu</a>
-        <a href="/#services">Dịch vụ</a>
-        <a href="/#projects">Dự án</a>
-        <a href="/#journal">Kiến thức xây dựng</a>
+        <NuxtLink to="/about">Giới thiệu</NuxtLink>
+        <NuxtLink to="/services">Dịch vụ</NuxtLink>
+        <NuxtLink to="/house-models">Mẫu nhà</NuxtLink>
+        <NuxtLink to="/projects">Dự án</NuxtLink>
+        <NuxtLink to="/blog">Kiến thức xây dựng</NuxtLink>
       </div>
       <div class="footer-column">
         <h2>DỊCH VỤ</h2>
-        <a href="/#services">Thiết kế kiến trúc</a>
-        <a href="/#services">Thi công phần thô</a>
-        <a href="/#services">Xây nhà trọn gói</a>
-        <a href="/#process">Quy trình làm việc</a>
+        <NuxtLink to="/services">Thiết kế kiến trúc</NuxtLink>
+        <NuxtLink to="/services">Thi công phần thô</NuxtLink>
+        <NuxtLink to="/services">Xây nhà trọn gói</NuxtLink>
+        <NuxtLink to="/process">Quy trình làm việc</NuxtLink>
+        <NuxtLink to="/pricing">Dự toán tham khảo</NuxtLink>
       </div>
       <div class="footer-column footer-contact">
         <h2>KẾT NỐI</h2>
-        <span>Điện thoại: <a href="#consultation">Đang cập nhật</a></span>
-        <span>Email: <a href="#consultation">Đang cập nhật</a></span>
+        <span>Điện thoại: <NuxtLink to="/consultation">Đang cập nhật</NuxtLink></span>
+        <span>Email: <NuxtLink to="/consultation">Đang cập nhật</NuxtLink></span>
         <span>Khu vực phục vụ: vui lòng liên hệ</span>
         <span class="footer-social">Mạng xã hội: đang cập nhật</span>
       </div>
