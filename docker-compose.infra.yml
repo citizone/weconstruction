@@ -17,6 +17,7 @@ services:
       - ./docker/certbot/www:/var/www/certbot:ro
     networks:
       - we_network
+      - proxy_network
 
   # ============================================================================
   # 2. SSL AUTO-RENEW: Certbot Service
@@ -100,6 +101,9 @@ networks:
   we_network:
     name: we_network
     driver: bridge
+  proxy_network:
+    name: proxy_network
+    external: true
 
 volumes:
   we_mysql_data:
