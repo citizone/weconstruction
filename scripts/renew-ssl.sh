@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # WE CONSTRUCTION - TỰ ĐỘNG GIA HẠN CHỨNG CHỈ SSL LET'S ENCRYPT
+# Hỗ trợ đa tên miền đồng thời (xaydungwecons.com & wecons.vn) cùng toàn bộ subdomains
 # ==============================================================================
 
 set -e
@@ -15,7 +16,9 @@ if [ -f .env ]; then
     set +a
 fi
 
-DOMAIN="${DOMAIN:-xaydungwecons.com}"
+PRIMARY_DOMAIN="${DOMAIN:-xaydungwecons.com}"
+SECOND_DOMAIN="${SECONDARY_DOMAIN:-wecons.vn}"
+DOMAINS=("$PRIMARY_DOMAIN" "$SECOND_DOMAIN")
 
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -23,7 +26,7 @@ RED='\033[0;31m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-echo -e "${CYAN}🔄 Đang kiểm tra và gia hạn SSL Let's Encrypt cho ${DOMAIN}...${NC}"
+echo -e "${CYAN}🔄 Đang kiểm tra và gia hạn SSL Let's Encrypt cho: ${DOMAINS[*]}...${NC}"
 
 if docker compose version >/dev/null 2>&1; then
     COMPOSE="docker compose"
@@ -36,12 +39,12 @@ fi
 
 $COMPOSE run --rm --entrypoint certbot certbot renew --webroot -w /var/www/certbot || true
 
-CERT_DIR="docker/certbot/conf/live/${DOMAIN}"
-if [ -f "${CERT_DIR}/fullchain.pem" ]; then
-    mkdir -p "docker/ssl/dummy"
-    cp -L "${CERT_DIR}/fullchain.pem" "docker/ssl/dummy/fullchain.pem" 2>/dev/null || true
-    cp -L "${CERT_DIR}/privkey.pem" "docker/ssl/dummy/privkey.pem" 2>/dev/null || true
-fi
+for dom in "${DOMAINS[@]}"; do
+    CERT_DIR="docker/certbot/conf/live/${dom}"
+    if [ -f "${CERT_DIR}/fullchain.pem" ]; then
+        echo -e "${GREEN}✓ Chứng chỉ ${dom}: Hoạt động${NC}"
+    fi
+done
 
 echo -e "${YELLOW}🔄 Nạp lại Nginx Gateway...${NC}"
 $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx

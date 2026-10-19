@@ -366,13 +366,16 @@ do_deploy() {
 
     # Đảm bảo thư mục chứng chỉ SSL ban đầu
     echo -e "${YELLOW}→ [2/6] Đảm bảo thư mục & Chứng chỉ SSL ban đầu...${NC}"
-    mkdir -p docker/certbot/www docker/certbot/conf/live/${DOMAIN:-xaydungwecons.com} docker/ssl/dummy
-    if [ ! -f "docker/certbot/conf/live/${DOMAIN:-xaydungwecons.com}/fullchain.pem" ]; then
-        if [ -f "docker/ssl/dummy/fullchain.pem" ]; then
-            cp docker/ssl/dummy/fullchain.pem "docker/certbot/conf/live/${DOMAIN:-xaydungwecons.com}/fullchain.pem"
-            cp docker/ssl/dummy/privkey.pem "docker/certbot/conf/live/${DOMAIN:-xaydungwecons.com}/privkey.pem"
+    mkdir -p docker/certbot/www docker/ssl/dummy
+    for dom in "${DOMAIN:-xaydungwecons.com}" "${SECONDARY_DOMAIN:-wecons.vn}"; do
+        mkdir -p "docker/certbot/conf/live/${dom}"
+        if [ ! -f "docker/certbot/conf/live/${dom}/fullchain.pem" ]; then
+            if [ -f "docker/ssl/dummy/fullchain.pem" ]; then
+                cp docker/ssl/dummy/fullchain.pem "docker/certbot/conf/live/${dom}/fullchain.pem"
+                cp docker/ssl/dummy/privkey.pem "docker/certbot/conf/live/${dom}/privkey.pem"
+            fi
         fi
-    fi
+    done
 
     # Build các container ứng dụng
     echo -e "${YELLOW}→ [3/6] Build Docker Compose Images (Backend & Frontend Nuxt 3)...${NC}"
@@ -392,18 +395,20 @@ do_deploy() {
     $COMPOSE exec -T nginx nginx -t 2>/dev/null && $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || true
 
     # Tự động cấp SSL Let's Encrypt thật nếu đang dùng chứng chỉ Dummy
-    local cert_file="docker/certbot/conf/live/${DOMAIN:-xaydungwecons.com}/fullchain.pem"
-    local need_ssl=0
-    if [ ! -f "$cert_file" ]; then
-        need_ssl=1
-    elif openssl x509 -in "$cert_file" -noout -issuer 2>/dev/null | grep -qiE "dummy|self|Snakeoil|${DOMAIN:-xaydungwecons.com}"; then
-        need_ssl=1
-    fi
+    for dom in "${DOMAIN:-xaydungwecons.com}" "${SECONDARY_DOMAIN:-wecons.vn}"; do
+        local cert_file="docker/certbot/conf/live/${dom}/fullchain.pem"
+        local need_ssl=0
+        if [ ! -f "$cert_file" ]; then
+            need_ssl=1
+        elif openssl x509 -in "$cert_file" -noout -issuer 2>/dev/null | grep -qiE "dummy|self|Snakeoil|${dom}"; then
+            need_ssl=1
+        fi
 
-    if [ "$need_ssl" -eq 1 ]; then
-        echo -e "${YELLOW}🔐 Phát hiện chứng chỉ tạm thời (Self-signed Dummy). Đang tự động cấp SSL Let's Encrypt...${NC}"
-        bash scripts/init-ssl.sh || true
-    fi
+        if [ "$need_ssl" -eq 1 ]; then
+            echo -e "${YELLOW}🔐 Phát hiện chứng chỉ tạm thời cho ${dom}. Đang tự động cấp SSL Let's Encrypt...${NC}"
+            bash scripts/init-ssl.sh "$dom" || true
+        fi
+    done
 
     # Trạng thái hệ thống
     echo -e "${YELLOW}→ [6/6] Kiểm tra trạng thái containers...${NC}"
@@ -411,10 +416,10 @@ do_deploy() {
 
     echo -e "${GREEN}========================================================================${NC}"
     echo -e "${GREEN}🎉 DEPLOY HOÀN TẤT THÀNH CÔNG CHO HỆ THỐNG WE CONSTRUCTION!             ${NC}"
-    echo -e "${GREEN}🌐 Frontend Nuxt 3:  https://${DOMAIN:-xaydungwecons.com} (Port: ${HTTP_PORT:-80})${NC}"
-    echo -e "${GREEN}👑 Backend Admin:    https://${ADMIN_SUBDOMAIN:-admin.xaydungwecons.com}${NC}"
-    echo -e "${GREEN}⚡ RESTful API:      https://${API_SUBDOMAIN:-api.xaydungwecons.com}/api/v1${NC}"
-    echo -e "${GREEN}🐬 phpMyAdmin:       https://${PMA_SUBDOMAIN:-phpmyadmin.xaydungwecons.com} (Port: ${PMA_PORT:-8085})${NC}"
+    echo -e "${GREEN}🌐 [Tên miền 1] https://${DOMAIN:-xaydungwecons.com} | Admin: https://${ADMIN_SUBDOMAIN:-admin.xaydungwecons.com}${NC}"
+    echo -e "${GREEN}🌐 [Tên miền 2] https://${SECONDARY_DOMAIN:-wecons.vn} | Admin: https://${SECONDARY_ADMIN_SUBDOMAIN:-admin.wecons.vn}${NC}"
+    echo -e "${GREEN}⚡ API: https://${API_SUBDOMAIN:-api.xaydungwecons.com}/api/v1 | https://${SECONDARY_API_SUBDOMAIN:-api.wecons.vn}/api/v1${NC}"
+    echo -e "${GREEN}🐬 phpMyAdmin: https://${PMA_SUBDOMAIN:-phpmyadmin.xaydungwecons.com} | https://${SECONDARY_PMA_SUBDOMAIN:-phpmyadmin.wecons.vn}${NC}"
     echo -e "${GREEN}========================================================================${NC}"
 }
 
@@ -814,14 +819,17 @@ do_renew_ssl() {
 
 do_check_ssl() {
     ensure_env
-    local domain_name="${DOMAIN:-xaydungwecons.com}"
-    local cert_file="docker/certbot/conf/live/${domain_name}/fullchain.pem"
-    if [ -f "$cert_file" ]; then
-        echo -e "${CYAN}Thông tin chứng chỉ SSL hiện tại (${cert_file}):${NC}"
-        openssl x509 -in "$cert_file" -noout -subject -dates -issuer 2>/dev/null || cat "$cert_file" | head -n 15
-    else
-        echo -e "${RED}Chưa tìm thấy chứng chỉ tại $cert_file${NC}"
-    fi
+    local doms=("${DOMAIN:-xaydungwecons.com}" "${SECONDARY_DOMAIN:-wecons.vn}")
+    for dom in "${doms[@]}"; do
+        local cert_file="docker/certbot/conf/live/${dom}/fullchain.pem"
+        echo -e "${CYAN}------------------------------------------------------${NC}"
+        echo -e "${CYAN}Kiểm tra chứng chỉ SSL: ${dom}${NC}"
+        if [ -f "$cert_file" ]; then
+            openssl x509 -in "$cert_file" -noout -subject -dates -issuer 2>/dev/null || cat "$cert_file" | head -n 15
+        else
+            echo -e "${RED}Chưa tìm thấy chứng chỉ tại $cert_file${NC}"
+        fi
+    done
 }
 
 # 14. Nạp lại Nginx Gateway
