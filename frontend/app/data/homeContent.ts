@@ -27,6 +27,13 @@ export const services: HomeImageItem[] = [
     image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1100&q=82',
     alt: 'Ngôi nhà hiện đại hoàn thiện với không gian sống mở',
     detail: 'Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.'
+  },
+  {
+    title: 'Quản lý dự án',
+    category: '04 / QUẢN LÝ & GIÁM SÁT',
+    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1100&q=82',
+    alt: 'Không gian nội thất hiện đại với vật liệu tự nhiên',
+    detail: 'Theo dõi tiến độ và phối hợp các hạng mục trong suốt quá trình thực hiện công trình.'
   }
 ]
 
@@ -62,10 +69,12 @@ export const projects: HomeImageItem[] = [
 ]
 
 export const benefits = [
-  { title: 'Thiết kế tối ưu công năng', body: 'Phương án kiến trúc được phát triển từ thói quen sống, diện tích và ngân sách của gia chủ.' },
-  { title: 'Dự toán minh bạch', body: 'Phạm vi công việc, vật liệu và các hạng mục được trao đổi rõ trước khi triển khai.' },
-  { title: 'Kiểm soát chất lượng', body: 'Theo dõi tiến độ và chất lượng thi công qua các mốc nghiệm thu cụ thể.' },
-  { title: 'Tiến độ & bảo hành', body: 'Kế hoạch thực hiện và chính sách hậu mãi được xác nhận trong hồ sơ hợp đồng.' }
+  { title: 'Tiếp nhận & khảo sát', body: 'Lắng nghe nhu cầu, khảo sát hiện trạng và tư vấn phương án phù hợp ngân sách.' },
+  { title: 'Thiết kế sơ bộ', body: 'Phát triển mặt bằng và phối cảnh để gia chủ cùng xem xét, điều chỉnh.' },
+  { title: 'Báo giá & ký hợp đồng', body: 'Phạm vi, vật liệu, tiến độ và chi phí được trao đổi trước khi triển khai.' },
+  { title: 'Thi công', body: 'Theo dõi các giai đoạn thi công và nghiệm thu theo hồ sơ đã thống nhất.' },
+  { title: 'Bàn giao & nghiệm thu', body: 'Kiểm tra công trình, hoàn thiện hồ sơ và bàn giao cho gia chủ.' },
+  { title: 'Bảo hành', body: 'Chính sách bảo hành được xác nhận cụ thể trong hồ sơ và hợp đồng.' }
 ]
 
 export const pricingTiers = [
@@ -155,5 +164,12 @@ export const articles: HomeImageItem[] = [
     image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=82',
     alt: 'Nội thất nhà ở đương đại với tông màu tự nhiên',
     detail: 'Bắt đầu từ lối sống và nhu cầu sử dụng để tìm ngôn ngữ kiến trúc phù hợp.'
+  },
+  {
+    title: 'Những lưu ý khi chọn vật liệu hoàn thiện',
+    category: 'VẬT LIỆU & HOÀN THIỆN',
+    image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=82',
+    alt: 'Chi tiết hoàn thiện nội thất với vật liệu gỗ và ánh sáng tự nhiên',
+    detail: 'Cân nhắc công năng, độ bền và ngân sách để lựa chọn vật liệu phù hợp cho ngôi nhà.'
   }
 ]
