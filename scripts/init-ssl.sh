@@ -39,7 +39,8 @@ echo -e "${CYAN}======================================================${NC}"
 echo -e "Email đăng ký:     ${GREEN}${SSL_EMAIL}${NC}"
 echo -e "Danh sách domains: ${GREEN}${TARGET_DOMAINS[*]}${NC}"
 
-mkdir -p "docker/certbot/www"
+# Chuẩn bị thư mục Webroot cho ACME challenge với toàn quyền đọc ghi
+mkdir -p "docker/certbot/www/.well-known/acme-challenge"
 mkdir -p "docker/certbot/conf"
 chmod -R 777 "docker/certbot/www" 2>/dev/null || true
 
@@ -53,8 +54,8 @@ else
     exit 1
 fi
 
-# Đảm bảo Nginx & Certbot container hoạt động để xác thực Webroot qua Gateway
-echo -e "${YELLOW}→ [1/3] Khởi chạy Nginx & Certbot chuẩn bị xác thực SSL qua Webroot...${NC}"
+# Đảm bảo Nginx & Certbot container hoạt động với cấu hình mới nhất
+echo -e "${YELLOW}→ [1/3] Khởi động & nạp mới cấu hình Nginx Gateway...${NC}"
 for dom in "${TARGET_DOMAINS[@]}"; do
     mkdir -p "docker/certbot/conf/live/${dom}"
     if [ ! -f "docker/certbot/conf/live/${dom}/fullchain.pem" ]; then
@@ -66,8 +67,20 @@ for dom in "${TARGET_DOMAINS[@]}"; do
 done
 
 $COMPOSE up -d nginx certbot
+$COMPOSE restart nginx
 chmod -R 777 "docker/certbot/www" 2>/dev/null || true
-sleep 2
+sleep 3
+
+# Kiểm tra đường dẫn Webroot ACME nội bộ
+echo "acme-test-probe" > "docker/certbot/www/.well-known/acme-challenge/test-probe.txt"
+chmod 644 "docker/certbot/www/.well-known/acme-challenge/test-probe.txt"
+if $COMPOSE exec -T nginx wget -qO- http://127.0.0.1/.well-known/acme-challenge/test-probe.txt 2>/dev/null | grep -q "acme-test-probe"; then
+    echo -e "${GREEN}✓ Nginx Gateway và Webroot ACME challenge đã đồng bộ 100%!${NC}"
+else
+    echo -e "${YELLOW}ℹ️  Đang điều chỉnh quyền truy cập Webroot...${NC}"
+    chmod -R 777 "docker/certbot/www" 2>/dev/null || true
+fi
+rm -f "docker/certbot/www/.well-known/acme-challenge/test-probe.txt"
 
 echo -e "${YELLOW}→ [2/3] Yêu cầu Let's Encrypt cấp chứng chỉ qua chế độ Webroot...${NC}"
 SUCCESS_COUNT=0
@@ -75,6 +88,9 @@ SUCCESS_COUNT=0
 for dom in "${TARGET_DOMAINS[@]}"; do
     echo -e "${CYAN}>>> Đang cấp chứng chỉ cho: ${dom} và các subdomains (www, admin, api, phpmyadmin)...${NC}"
     
+    mkdir -p "docker/certbot/www/.well-known/acme-challenge"
+    chmod -R 777 "docker/certbot/www" 2>/dev/null || true
+
     DOMAINS_ARGS=(
         "-d" "${dom}"
         "-d" "www.${dom}"
@@ -97,6 +113,7 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         --agree-tos \
         --no-eff-email \
         --non-interactive \
+        --preferred-challenges http \
         --expand \
         --keep-until-expiring \
         --cert-name "${dom}" \
@@ -108,26 +125,29 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         --agree-tos \
         --no-eff-email \
         --non-interactive \
+        --preferred-challenges http \
         --expand \
         --keep-until-expiring \
         --cert-name "${dom}" \
         "${MAIN_DOMAINS_ARGS[@]}" || true
 
     CERT_DIR="docker/certbot/conf/live/${dom}"
-    if [ -f "${CERT_DIR}/fullchain.pem" ] && ! openssl x509 -in "${CERT_DIR}/fullchain.pem" -noout -issuer 2>/dev/null | grep -qiE "dummy|self|Snakeoil"; then
+    if [ -f "${CERT_DIR}/fullchain.pem" ] && openssl x509 -in "${CERT_DIR}/fullchain.pem" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG Root|R3|R10|R11|E1|E2"; then
         echo -e "${GREEN}✓ Đã cấp chứng chỉ SSL thật cho ${dom} thành công!${NC}"
         SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
     else
-        echo -e "${YELLOW}⚠️ Chưa thể hoàn tất kết nối với Let's Encrypt cho ${dom} (kiểm tra lại bản ghi DNS A record trỏ về IP máy chủ).${NC}"
-        echo -e "${GREEN}✓ Nginx vẫn tiếp tục chạy an toàn với chứng chỉ bảo vệ sẵn cho *.${dom}.${NC}"
+        echo -e "${RED}❌ Chưa thể hoàn tất kết nối với Let's Encrypt cho ${dom}.${NC}"
     fi
 done
 
-# Đảm bảo Nginx khởi chạy lại và reload cấu hình mới
+# Đảm bảo Nginx nạp lại chứng chỉ mới
 echo -e "${YELLOW}→ [3/3] Nạp lại chứng chỉ vào Nginx Gateway...${NC}"
-$COMPOSE up -d nginx
 $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
 
 echo -e "${GREEN}========================================================================${NC}"
-echo -e "${GREEN}✅ Hoàn tất xử lý SSL cho ${#TARGET_DOMAINS[@]} tên miền (Thành công: ${SUCCESS_COUNT}/${#TARGET_DOMAINS[@]})!${NC}"
+if [ "$SUCCESS_COUNT" -gt 0 ]; then
+    echo -e "${GREEN}✅ Hoàn tất xử lý SSL cho ${#TARGET_DOMAINS[@]} tên miền (Thành công: ${SUCCESS_COUNT}/${#TARGET_DOMAINS[@]})!${NC}"
+else
+    echo -e "${YELLOW}⚠️ Chưa nhận được chứng chỉ Let's Encrypt thật. Nginx vẫn chạy an toàn với chứng chỉ bảo vệ sẵn cho *.wecons.vn.${NC}"
+fi
 echo -e "${GREEN}========================================================================${NC}"
