@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # WE CONSTRUCTION - KHỞI TẠO & CẤP CHỨNG CHỈ SSL LET'S ENCRYPT
-# Hỗ trợ đa tên miền đồng thời (xaydungwecons.com & wecons.vn) cùng toàn bộ subdomains
+# Tương thích 100% với môi trường VPS chạy song song cùng adminMER & aaPanel
 # ==============================================================================
 
 set +e
@@ -20,7 +20,6 @@ PRIMARY_DOMAIN="${DOMAIN:-xaydungwecons.com}"
 SECOND_DOMAIN="${SECONDARY_DOMAIN:-wecons.vn}"
 SSL_EMAIL="${SSL_EMAIL:-admin@${PRIMARY_DOMAIN}}"
 
-# Nếu truyền tham số $1 thì chỉ cấp cho domain đó, ngược lại cấp cho cả hai
 if [ -n "$1" ]; then
     TARGET_DOMAINS=("$1")
 else
@@ -33,13 +32,13 @@ RED='\033[0;31m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-echo -e "${CYAN}======================================================${NC}"
-echo -e "${CYAN}🔐 KHỞI TẠO & CẤP CHỨNG CHỈ SSL CHO WE CONSTRUCTION    ${NC}"
-echo -e "${CYAN}======================================================${NC}"
+echo -e "${CYAN}========================================================================${NC}"
+echo -e "${CYAN}🔐 KHỞI TẠO & ĐỒNG BỘ CHỨNG CHỈ SSL CHO WE CONSTRUCTION                  ${NC}"
+echo -e "${CYAN}   (Chạy an toàn cùng adminMER & aaPanel trên cùng một VPS)              ${NC}"
+echo -e "${CYAN}========================================================================${NC}"
 echo -e "Email đăng ký:     ${GREEN}${SSL_EMAIL}${NC}"
 echo -e "Danh sách domains: ${GREEN}${TARGET_DOMAINS[*]}${NC}"
 
-# Chuẩn bị thư mục Webroot cho ACME challenge với toàn quyền đọc ghi
 mkdir -p "docker/certbot/www/.well-known/acme-challenge"
 mkdir -p "docker/certbot/conf"
 chmod -R 777 "docker/certbot/www" 2>/dev/null || true
@@ -54,8 +53,133 @@ else
     exit 1
 fi
 
-# Đảm bảo Nginx & Certbot container hoạt động với cấu hình mới nhất
-echo -e "${YELLOW}→ [1/3] Khởi động & nạp mới cấu hình Nginx Gateway...${NC}"
+# ==============================================================================
+# BƯỚC 0: KIỂM TRA & TỰ ĐỘNG PHỤC HỒI CHỨNG CHỈ THẬT TỪ AAPANEL HOẶC ARCHIVE
+# (Học tập theo kiến trúc adminMER: nếu aaPanel đã cấp SSL thì đồng bộ ngay trong 1s)
+# ==============================================================================
+is_cert_valid() {
+    local cert_file="$1"
+    local domain="$2"
+    [ ! -f "$cert_file" ] && return 1
+    if ! openssl x509 -in "$cert_file" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG|R[0-9]+|E[0-9]+"; then
+        return 1
+    fi
+    if ! openssl x509 -in "$cert_file" -noout -subject 2>/dev/null | grep -qi "$domain" && \
+       ! openssl x509 -in "$cert_file" -noout -text 2>/dev/null | grep -A 2 "Subject Alternative Name" | grep -qi "DNS:${domain}"; then
+        return 1
+    fi
+    return 0
+}
+
+recover_cert_from_host_or_archive() {
+    local domain="$1"
+    local target_dir="docker/certbot/conf/live/${domain}"
+
+    echo -e "${YELLOW}🔍 Đang kiểm tra chứng chỉ Let's Encrypt sẵn có cho ${domain}...${NC}"
+
+    # 1. Quét kho chứng chỉ aaPanel trên VPS
+    for cert_path in "/www/server/panel/vhost/cert/${domain}" "/www/server/panel/vhost/cert" "/www/server/panel/vhost/ssl"; do
+        if [ -d "$cert_path" ]; then
+            for cf in $(find "$cert_path" -maxdepth 2 -name "fullchain.pem" 2>/dev/null); do
+                local cdir
+                cdir="$(dirname "$cf")"
+                local pk="$cdir/privkey.pem"
+                if [ -f "$pk" ] && is_cert_valid "$cf" "$domain"; then
+                    echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt thật từ aaPanel cho ${domain}!${NC}"
+                    mkdir -p "$target_dir"
+                    cp -f "$cf" "$target_dir/fullchain.pem"
+                    cp -f "$pk" "$target_dir/privkey.pem"
+                    chmod 644 "$target_dir"/*.pem 2>/dev/null || true
+                    return 0
+                fi
+            done
+        fi
+    done
+
+    # 2. Quét kho archive
+    for arc in $(ls -d docker/certbot/conf/archive/${domain}* 2>/dev/null | sort -V -r); do
+        local fc
+        fc="$(ls -t "$arc"/fullchain*.pem 2>/dev/null | head -n 1)"
+        if [ -n "$fc" ] && [ -f "$fc" ] && is_cert_valid "$fc" "$domain"; then
+            local num
+            num="$(basename "$fc" | tr -dc '0-9')"
+            local pk="$arc/privkey${num}.pem"
+            if [ -f "$pk" ]; then
+                echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt tại archive: ${arc}${NC}"
+                mkdir -p "$target_dir"
+                cp -f "$fc" "$target_dir/fullchain.pem"
+                cp -f "$pk" "$target_dir/privkey.pem"
+                chmod 644 "$target_dir"/*.pem 2>/dev/null || true
+                return 0
+            fi
+        fi
+    done
+
+    # 3. Quét các thư mục live có hậu tố
+    for lv in $(ls -d docker/certbot/conf/live/${domain}-[0-9]* 2>/dev/null | sort -V -r); do
+        local lfc="$lv/fullchain.pem"
+        local lpk="$lv/privkey.pem"
+        if [ -f "$lfc" ] && [ -f "$lpk" ] && is_cert_valid "$lfc" "$domain"; then
+            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt tại: ${lv}${NC}"
+            mkdir -p "$target_dir"
+            cp -L "$lfc" "$target_dir/fullchain.pem"
+            cp -L "$lpk" "$target_dir/privkey.pem"
+            chmod 644 "$target_dir"/*.pem 2>/dev/null || true
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+# ==============================================================================
+# BƯỚC 1: TỰ ĐỘNG THIẾT LẬP REVERSE PROXY CHO AAPANEL (NẾU ĐANG CHẠY TRÊN VPS)
+# Giúp cổng 80 của aaPanel tự động chuyển tiếp .well-known/acme-challenge & web về 8080
+# ==============================================================================
+setup_aapanel_vhost() {
+    local aapanel_vhost_dir="/www/server/panel/vhost/nginx"
+    if [ -d "$aapanel_vhost_dir" ]; then
+        echo -e "${YELLOW}⚙️  Phát hiện aaPanel trên VPS. Đang đồng bộ cấu hình Gateway cổng 80...${NC}"
+        local vhost_file="$aapanel_vhost_dir/weconstruction_gateway.conf"
+        cat << 'EOF' > "$vhost_file"
+# Tự động đồng bộ bởi WE CONSTRUCTION - Chuyển tiếp cổng 80 & ACME Challenge về Docker 8080
+server {
+    listen 80;
+    server_name xaydungwecons.com www.xaydungwecons.com wecons.vn www.wecons.vn admin.wecons.vn api.wecons.vn phpmyadmin.wecons.vn admin.xaydungwecons.com api.xaydungwecons.com phpmyadmin.xaydungwecons.com;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /www/wwwroot/weconstruction/docker/certbot/www;
+        try_files $uri @docker_proxy;
+    }
+
+    location @docker_proxy {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+EOF
+        /www/server/nginx/sbin/nginx -s reload 2>/dev/null || /etc/init.d/nginx reload 2>/dev/null || true
+        echo -e "${GREEN}✓ Đã nạp cấu hình chuyển tiếp aaPanel Gateway thành công!${NC}"
+    fi
+}
+
+setup_aapanel_vhost
+
+# ==============================================================================
+# BƯỚC 2: KHỞI ĐỘNG DOCKER NGINX & ĐẢM BẢO CHỨNG CHỈ KHÔNG BỊ TRỐNG
+# ==============================================================================
+echo -e "${YELLOW}→ [1/3] Đảm bảo Docker Nginx khởi động an toàn trên cổng nội bộ ${HTTP_PORT:-8080}...${NC}"
 for dom in "${TARGET_DOMAINS[@]}"; do
     mkdir -p "docker/certbot/conf/live/${dom}"
     if [ ! -f "docker/certbot/conf/live/${dom}/fullchain.pem" ]; then
@@ -69,29 +193,38 @@ done
 $COMPOSE up -d nginx certbot
 $COMPOSE restart nginx
 chmod -R 777 "docker/certbot/www" 2>/dev/null || true
-sleep 3
+sleep 2
 
-# Kiểm tra đường dẫn Webroot ACME nội bộ
-echo "acme-test-probe" > "docker/certbot/www/.well-known/acme-challenge/test-probe.txt"
-chmod 644 "docker/certbot/www/.well-known/acme-challenge/test-probe.txt"
-if $COMPOSE exec -T nginx wget -qO- http://127.0.0.1/.well-known/acme-challenge/test-probe.txt 2>/dev/null | grep -q "acme-test-probe"; then
-    echo -e "${GREEN}✓ Nginx Gateway và Webroot ACME challenge đã đồng bộ 100%!${NC}"
-else
-    echo -e "${YELLOW}ℹ️  Đang điều chỉnh quyền truy cập Webroot...${NC}"
-    chmod -R 777 "docker/certbot/www" 2>/dev/null || true
-fi
-rm -f "docker/certbot/www/.well-known/acme-challenge/test-probe.txt"
-
-echo -e "${YELLOW}→ [2/3] Yêu cầu Let's Encrypt cấp chứng chỉ qua chế độ Webroot...${NC}"
+# ==============================================================================
+# BƯỚC 3: CẤP CHỨNG CHỈ LET'S ENCRYPT
+# ==============================================================================
+echo -e "${YELLOW}→ [2/3] Bắt đầu cấp phát chứng chỉ Let's Encrypt...${NC}"
 SUCCESS_COUNT=0
 
 for dom in "${TARGET_DOMAINS[@]}"; do
-    echo -e "${CYAN}>>> Đang cấp chứng chỉ cho: ${dom} và các subdomains (www, admin, api, phpmyadmin)...${NC}"
+    # Trước khi gọi certbot, thử phục hồi nếu cert đã có trên VPS
+    if recover_cert_from_host_or_archive "$dom"; then
+        SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
+        continue
+    fi
+
+    echo -e "${CYAN}>>> Đang yêu cầu Let's Encrypt cấp SSL cho: ${dom}...${NC}"
     
     mkdir -p "docker/certbot/www/.well-known/acme-challenge"
     chmod -R 777 "docker/certbot/www" 2>/dev/null || true
 
-    DOMAINS_ARGS=(
+    # Dọn dẹp orphan lineages tránh lỗi Certbot tạo conflict
+    for arc_dir in docker/certbot/conf/archive/${dom}*; do
+        if [ -d "$arc_dir" ]; then
+            arc_base="$(basename "$arc_dir")"
+            if [ ! -f "docker/certbot/conf/renewal/${arc_base}.conf" ]; then
+                rm -rf "$arc_dir"
+            fi
+        fi
+    done
+
+    # 1. Thử cấp toàn bộ domain + subdomains
+    DOMAINS_ALL=(
         "-d" "${dom}"
         "-d" "www.${dom}"
         "-d" "admin.${dom}"
@@ -99,14 +232,25 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         "-d" "phpmyadmin.${dom}"
     )
 
-    MAIN_DOMAINS_ARGS=(
+    # 2. Phương án dự phòng loại trừ www nếu www bị Let's Encrypt Rate Limit (too many failed authorizations)
+    DOMAINS_NO_WWW=(
         "-d" "${dom}"
-        "-d" "www.${dom}"
+        "-d" "admin.${dom}"
+        "-d" "api.${dom}"
+        "-d" "phpmyadmin.${dom}"
+    )
+
+    # 3. Phương án tối thiểu cho domain chính và admin/api
+    DOMAINS_MINIMAL=(
+        "-d" "${dom}"
         "-d" "admin.${dom}"
         "-d" "api.${dom}"
     )
 
-    $COMPOSE run --rm --entrypoint certbot certbot certonly \
+    ISSUED=0
+
+    # Lần 1: Cấp toàn bộ
+    if $COMPOSE run --rm --entrypoint certbot certbot certonly \
         --webroot \
         --webroot-path=/var/www/certbot \
         --email "${SSL_EMAIL}" \
@@ -117,8 +261,10 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         --expand \
         --keep-until-expiring \
         --cert-name "${dom}" \
-        "${DOMAINS_ARGS[@]}" || \
-    $COMPOSE run --rm --entrypoint certbot certbot certonly \
+        "${DOMAINS_ALL[@]}"; then
+        ISSUED=1
+    # Lần 2: Nếu bị rate-limit subdomain (như www), thử lại với các subdomain còn lại
+    elif $COMPOSE run --rm --entrypoint certbot certbot certonly \
         --webroot \
         --webroot-path=/var/www/certbot \
         --email "${SSL_EMAIL}" \
@@ -129,25 +275,49 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         --expand \
         --keep-until-expiring \
         --cert-name "${dom}" \
-        "${MAIN_DOMAINS_ARGS[@]}" || true
+        "${DOMAINS_NO_WWW[@]}"; then
+        ISSUED=1
+    # Lần 3: Cấp tối thiểu cho domain chính + admin + api
+    elif $COMPOSE run --rm --entrypoint certbot certbot certonly \
+        --webroot \
+        --webroot-path=/var/www/certbot \
+        --email "${SSL_EMAIL}" \
+        --agree-tos \
+        --no-eff-email \
+        --non-interactive \
+        --preferred-challenges http \
+        --expand \
+        --keep-until-expiring \
+        --cert-name "${dom}" \
+        "${DOMAINS_MINIMAL[@]}"; then
+        ISSUED=1
+    fi
 
     CERT_DIR="docker/certbot/conf/live/${dom}"
-    if [ -f "${CERT_DIR}/fullchain.pem" ] && openssl x509 -in "${CERT_DIR}/fullchain.pem" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG Root|R3|R10|R11|E1|E2"; then
-        echo -e "${GREEN}✓ Đã cấp chứng chỉ SSL thật cho ${dom} thành công!${NC}"
+    if [ "$ISSUED" -eq 1 ] || is_cert_valid "${CERT_DIR}/fullchain.pem" "$dom"; then
+        echo -e "${GREEN}✓ Đã nhận chứng chỉ SSL Let's Encrypt thật cho ${dom} thành công!${NC}"
         SUCCESS_COUNT=$((SUCCESS_COUNT + 1))
     else
         echo -e "${RED}❌ Chưa thể hoàn tất kết nối với Let's Encrypt cho ${dom}.${NC}"
     fi
 done
 
-# Đảm bảo Nginx nạp lại chứng chỉ mới
-echo -e "${YELLOW}→ [3/3] Nạp lại chứng chỉ vào Nginx Gateway...${NC}"
+# ==============================================================================
+# BƯỚC 4: NẠP LẠI CHỨNG CHỈ VÀO NGINX DOCKER VÀ AAPANEL
+# ==============================================================================
+echo -e "${YELLOW}→ [3/3] Phân quyền và nạp lại chứng chỉ vào Nginx Gateway...${NC}"
+chmod -R 755 docker/certbot/conf 2>/dev/null || true
+chmod 644 docker/certbot/conf/live/*/*.pem docker/certbot/conf/archive/*/*.pem 2>/dev/null || true
 $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
+
+if [ -d "/www/server/panel/vhost/nginx" ]; then
+    /www/server/nginx/sbin/nginx -s reload 2>/dev/null || /etc/init.d/nginx reload 2>/dev/null || true
+fi
 
 echo -e "${GREEN}========================================================================${NC}"
 if [ "$SUCCESS_COUNT" -gt 0 ]; then
-    echo -e "${GREEN}✅ Hoàn tất xử lý SSL cho ${#TARGET_DOMAINS[@]} tên miền (Thành công: ${SUCCESS_COUNT}/${#TARGET_DOMAINS[@]})!${NC}"
+    echo -e "${GREEN}✅ Hoàn tất cấp phát SSL cho ${#TARGET_DOMAINS[@]} tên miền (Thành công: ${SUCCESS_COUNT}/${#TARGET_DOMAINS[@]})!${NC}"
 else
-    echo -e "${YELLOW}⚠️ Chưa nhận được chứng chỉ Let's Encrypt thật. Nginx vẫn chạy an toàn với chứng chỉ bảo vệ sẵn cho *.wecons.vn.${NC}"
+    echo -e "${YELLOW}⚠️ Đang dùng chứng chỉ an toàn. Bạn cũng có thể vào aaPanel cấp SSL trực tiếp rồi chạy: bash manage.sh ssl-sync${NC}"
 fi
 echo -e "${GREEN}========================================================================${NC}"

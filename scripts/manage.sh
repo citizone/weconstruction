@@ -832,6 +832,66 @@ do_check_ssl() {
     done
 }
 
+do_ssl_sync() {
+    ensure_env
+    local doms=("${DOMAIN:-xaydungwecons.com}" "${SECONDARY_DOMAIN:-wecons.vn}")
+    for domain_name in "${doms[@]}"; do
+        local cert_dir="docker/certbot/conf/live/${domain_name}"
+        local found_real=0
+
+        # 0. Quét kho chứng chỉ thật của aaPanel trên host
+        for cert_path in "/www/server/panel/vhost/cert/${domain_name}" "/www/server/panel/vhost/cert" "/www/server/panel/vhost/ssl"; do
+            if [ -d "$cert_path" ]; then
+                for cf in $(find "$cert_path" -maxdepth 2 -name "fullchain.pem" 2>/dev/null); do
+                    local cdir
+                    cdir="$(dirname "$cf")"
+                    local pk="$cdir/privkey.pem"
+                    if [ -f "$pk" ]; then
+                        if openssl x509 -in "$cf" -noout -subject 2>/dev/null | grep -qi "$domain_name" || openssl x509 -in "$cf" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG"; then
+                            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt thật từ aaPanel cho ${domain_name}: ${cdir}${NC}"
+                            mkdir -p "$cert_dir"
+                            cp -f "$cf" "$cert_dir/fullchain.pem"
+                            cp -f "$pk" "$cert_dir/privkey.pem"
+                            chmod 644 "$cert_dir"/*.pem 2>/dev/null || true
+                            found_real=1
+                            break 2
+                        fi
+                    fi
+                done
+            fi
+        done
+
+        # 1. Quét kho archive tìm chứng chỉ Let's Encrypt thật
+        if [ "$found_real" -eq 0 ]; then
+            for arc in $(ls -d docker/certbot/conf/archive/${domain_name}* 2>/dev/null | sort -V -r); do
+                local fc
+                fc="$(ls -t "$arc"/fullchain*.pem 2>/dev/null | head -n 1)"
+                if [ -n "$fc" ] && [ -f "$fc" ]; then
+                    if openssl x509 -in "$fc" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG"; then
+                        local num
+                        num="$(basename "$fc" | tr -dc '0-9')"
+                        local pk="$arc/privkey${num}.pem"
+                        if [ -f "$pk" ]; then
+                            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt tại: ${arc} (#${num})${NC}"
+                            mkdir -p "$cert_dir"
+                            cp -f "$fc" "$cert_dir/fullchain.pem"
+                            cp -f "$pk" "$cert_dir/privkey.pem"
+                            found_real=1
+                            break
+                        fi
+                    fi
+                fi
+            done
+        fi
+    done
+
+    chmod -R 755 docker/certbot/conf 2>/dev/null || true
+    chmod 644 docker/certbot/conf/live/*/*.pem 2>/dev/null || true
+    echo -e "${YELLOW}🔄 Nạp lại Nginx...${NC}"
+    $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
+    echo -e "${GREEN}✅ Hoàn tất đồng bộ chứng chỉ SSL!${NC}"
+}
+
 # 14. Nạp lại Nginx Gateway
 do_reload_nginx() {
     echo -e "${YELLOW}⚡ Đang nạp lại cấu hình Nginx (0s downtime)...${NC}"
@@ -1843,6 +1903,9 @@ case "${1:-}" in
         ;;
     check-ssl|cert)
         do_check_ssl
+        ;;
+    ssl-sync|sync-ssl)
+        do_ssl_sync
         ;;
     db|test-db)
         do_test_db
