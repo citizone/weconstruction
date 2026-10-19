@@ -391,21 +391,24 @@ do_deploy() {
     ensure_backend_dependencies
 
     # Nạp lại Nginx Reverse Proxy
-    echo -e "${YELLOW}→ [5/6] Nạp lại Nginx Gateway...${NC}"
-    $COMPOSE exec -T nginx nginx -t 2>/dev/null && $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || true
+    echo -e "${YELLOW}→ [5/6] Nạp lại Nginx Gateway & đồng bộ SSL...${NC}"
+    do_ssl_sync
 
-    # Tự động cấp SSL Let's Encrypt thật nếu đang dùng chứng chỉ Dummy
+    # Tự động cấp SSL Let's Encrypt thật nếu đang thiếu hoặc dùng chứng chỉ Dummy/không khớp
     for dom in "${DOMAIN:-xaydungwecons.com}" "${SECONDARY_DOMAIN:-wecons.vn}"; do
         local cert_file="docker/certbot/conf/live/${dom}/fullchain.pem"
         local need_ssl=0
         if [ ! -f "$cert_file" ]; then
             need_ssl=1
-        elif openssl x509 -in "$cert_file" -noout -issuer 2>/dev/null | grep -qiE "dummy|self|Snakeoil|${dom}"; then
+        elif ! openssl x509 -in "$cert_file" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG|R[0-9]+|E[0-9]+"; then
+            need_ssl=1
+        elif ! openssl x509 -in "$cert_file" -noout -subject 2>/dev/null | grep -qi "$dom" && \
+             ! openssl x509 -in "$cert_file" -noout -text 2>/dev/null | grep -A 2 "Subject Alternative Name" | grep -qi "DNS:${dom}"; then
             need_ssl=1
         fi
 
         if [ "$need_ssl" -eq 1 ]; then
-            echo -e "${YELLOW}🔐 Phát hiện chứng chỉ tạm thời cho ${dom}. Đang tự động cấp SSL Let's Encrypt...${NC}"
+            echo -e "${YELLOW}🔐 Phát hiện chứng chỉ chưa chuẩn cho ${dom}. Đang tự động cấp SSL Let's Encrypt...${NC}"
             bash scripts/init-ssl.sh "$dom" || true
         fi
     done
@@ -832,6 +835,133 @@ do_check_ssl() {
     done
 }
 
+setup_aapanel_gateway() {
+    local aapanel_vhost_dir="/www/server/panel/vhost/nginx"
+    if [ ! -d "$aapanel_vhost_dir" ]; then
+        return 0
+    fi
+
+    echo -e "${YELLOW}⚙️  Phát hiện aaPanel trên VPS. Đang đồng bộ cấu hình Gateway cổng 80 & 443 SSL...${NC}"
+    local p_dom="${DOMAIN:-xaydungwecons.com}"
+    local s_dom="${SECONDARY_DOMAIN:-wecons.vn}"
+    local base_path="/www/wwwroot/weconstruction"
+    [ ! -d "$base_path" ] && base_path="$DIR"
+
+    # Đảm bảo các file cert tồn tại để Nginx host không bị lỗi cú pháp khi nạp
+    for d in "$p_dom" "$s_dom"; do
+        mkdir -p "$base_path/docker/certbot/conf/live/$d" 2>/dev/null || mkdir -p "docker/certbot/conf/live/$d"
+        local fc_path="docker/certbot/conf/live/$d/fullchain.pem"
+        local pk_path="docker/certbot/conf/live/$d/privkey.pem"
+        if [ ! -f "$fc_path" ] || [ ! -f "$pk_path" ]; then
+            if [ -f "docker/ssl/dummy/fullchain.pem" ]; then
+                cp -f "docker/ssl/dummy/fullchain.pem" "$fc_path" 2>/dev/null || true
+                cp -f "docker/ssl/dummy/privkey.pem" "$pk_path" 2>/dev/null || true
+            fi
+        fi
+        chmod 644 "$fc_path" "$pk_path" 2>/dev/null || true
+    done
+
+    local vhost_file="$aapanel_vhost_dir/weconstruction_gateway.conf"
+    cat << EOF > "$vhost_file"
+# ==============================================================================
+# Tự động đồng bộ bởi WE CONSTRUCTION - Reverse Proxy cổng 80 & 443 về Docker Nginx (8080)
+# ==============================================================================
+
+# 1. CỔNG 80 (HTTP) - Chuyển tiếp ACME Challenge và Web sang Docker Nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${p_dom} www.${p_dom} admin.${p_dom} api.${p_dom} phpmyadmin.${p_dom}
+                ${s_dom} www.${s_dom} admin.${s_dom} api.${s_dom} phpmyadmin.${s_dom};
+
+    location ^~ /.well-known/acme-challenge/ {
+        root ${base_path}/docker/certbot/www;
+        try_files \$uri @docker_http;
+    }
+
+    location @docker_http {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
+
+# 2. CỔNG 443 (HTTPS) - TÊN MIỀN 1: ${p_dom} & subdomains
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name ${p_dom} www.${p_dom} admin.${p_dom} api.${p_dom} phpmyadmin.${p_dom};
+
+    ssl_certificate ${base_path}/docker/certbot/conf/live/${p_dom}/fullchain.pem;
+    ssl_certificate_key ${base_path}/docker/certbot/conf/live/${p_dom}/privkey.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers off;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 180;
+        client_max_body_size 128M;
+    }
+}
+
+# 3. CỔNG 443 (HTTPS) - TÊN MIỀN 2: ${s_dom} & subdomains
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name ${s_dom} www.${s_dom} admin.${s_dom} api.${s_dom} phpmyadmin.${s_dom};
+
+    ssl_certificate ${base_path}/docker/certbot/conf/live/${s_dom}/fullchain.pem;
+    ssl_certificate_key ${base_path}/docker/certbot/conf/live/${s_dom}/privkey.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers off;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 180;
+        client_max_body_size 128M;
+    }
+}
+EOF
+
+    if /www/server/nginx/sbin/nginx -t >/dev/null 2>&1 || /usr/sbin/nginx -t >/dev/null 2>&1; then
+        /www/server/nginx/sbin/nginx -s reload 2>/dev/null || /etc/init.d/nginx reload 2>/dev/null || true
+        echo -e "${GREEN}✓ Đã nạp cấu hình Gateway aaPanel cổng 80 & 443 SSL thành công!${NC}"
+    else
+        echo -e "${YELLOW}⚠️ Cảnh báo: Cú pháp Nginx aaPanel chưa chuẩn. Đang giữ cấu hình trước đó.${NC}"
+    fi
+}
+
 do_ssl_sync() {
     ensure_env
     local doms=("${DOMAIN:-xaydungwecons.com}" "${SECONDARY_DOMAIN:-wecons.vn}")
@@ -923,6 +1053,9 @@ do_ssl_sync() {
     chmod 644 docker/certbot/conf/archive/*/*.pem 2>/dev/null || true
     echo -e "${YELLOW}🔄 Nạp lại Nginx Gateway...${NC}"
     $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
+
+    # Đồng bộ sang cấu hình host aaPanel (cổng 80 & 443 SSL)
+    setup_aapanel_gateway
     echo -e "${GREEN}✅ Hoàn tất đồng bộ chứng chỉ SSL an toàn!${NC}"
 }
 
