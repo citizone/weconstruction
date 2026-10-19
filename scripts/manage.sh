@@ -839,57 +839,91 @@ do_ssl_sync() {
         local cert_dir="docker/certbot/conf/live/${domain_name}"
         local found_real=0
 
-        # 0. Quét kho chứng chỉ thật của aaPanel trên host
-        for cert_path in "/www/server/panel/vhost/cert/${domain_name}" "/www/server/panel/vhost/cert" "/www/server/panel/vhost/ssl"; do
-            if [ -d "$cert_path" ]; then
-                for cf in $(find "$cert_path" -maxdepth 2 -name "fullchain.pem" 2>/dev/null); do
-                    local cdir
-                    cdir="$(dirname "$cf")"
-                    local pk="$cdir/privkey.pem"
-                    if [ -f "$pk" ]; then
-                        if openssl x509 -in "$cf" -noout -subject 2>/dev/null | grep -qi "$domain_name" || openssl x509 -in "$cf" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG"; then
-                            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt thật từ aaPanel cho ${domain_name}: ${cdir}${NC}"
-                            mkdir -p "$cert_dir"
-                            cp -f "$cf" "$cert_dir/fullchain.pem"
-                            cp -f "$pk" "$cert_dir/privkey.pem"
-                            chmod 644 "$cert_dir"/*.pem 2>/dev/null || true
-                            found_real=1
-                            break 2
-                        fi
-                    fi
-                done
+        # Hàm kiểm tra chứng chỉ khớp chuẩn domain và có chữ ký Let's Encrypt / CA thật
+        is_cert_matching() {
+            local cf="$1"
+            [ ! -f "$cf" ] && return 1
+            if ! openssl x509 -in "$cf" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG|R[0-9]+|E[0-9]+"; then
+                return 1
+            fi
+            if ! openssl x509 -in "$cf" -noout -subject 2>/dev/null | grep -qi "$domain_name" && \
+               ! openssl x509 -in "$cf" -noout -text 2>/dev/null | grep -A 2 "Subject Alternative Name" | grep -qi "DNS:${domain_name}"; then
+                return 1
+            fi
+            return 0
+        }
+
+        # 1. Quét thư mục live có version mới do Certbot tạo (vd: wecons.vn-0001, wecons.vn-0002)
+        for lv in $(ls -d docker/certbot/conf/live/${domain_name}-[0-9]* 2>/dev/null | sort -V -r); do
+            local lfc="$lv/fullchain.pem"
+            local lpk="$lv/privkey.pem"
+            if [ -f "$lfc" ] && [ -f "$lpk" ] && is_cert_matching "$lfc"; then
+                echo -e "${GREEN}✓ Đồng bộ chứng chỉ Let's Encrypt thật từ: ${lv} cho ${domain_name}!${NC}"
+                mkdir -p "$cert_dir"
+                cp -L "$lfc" "$cert_dir/fullchain.pem"
+                cp -L "$lpk" "$cert_dir/privkey.pem"
+                found_real=1
+                break
             fi
         done
 
-        # 1. Quét kho archive tìm chứng chỉ Let's Encrypt thật
+        # 2. Quét kho lưu trữ archive của chính Docker
         if [ "$found_real" -eq 0 ]; then
             for arc in $(ls -d docker/certbot/conf/archive/${domain_name}* 2>/dev/null | sort -V -r); do
                 local fc
                 fc="$(ls -t "$arc"/fullchain*.pem 2>/dev/null | head -n 1)"
-                if [ -n "$fc" ] && [ -f "$fc" ]; then
-                    if openssl x509 -in "$fc" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG"; then
-                        local num
-                        num="$(basename "$fc" | tr -dc '0-9')"
-                        local pk="$arc/privkey${num}.pem"
-                        if [ -f "$pk" ]; then
-                            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt tại: ${arc} (#${num})${NC}"
-                            mkdir -p "$cert_dir"
-                            cp -f "$fc" "$cert_dir/fullchain.pem"
-                            cp -f "$pk" "$cert_dir/privkey.pem"
-                            found_real=1
-                            break
-                        fi
+                if [ -n "$fc" ] && [ -f "$fc" ] && is_cert_matching "$fc"; then
+                    local num
+                    num="$(basename "$fc" | tr -dc '0-9')"
+                    local pk="$arc/privkey${num}.pem"
+                    if [ -f "$pk" ]; then
+                        echo -e "${GREEN}✓ Đồng bộ chứng chỉ Let's Encrypt từ archive: ${arc} (#${num}) cho ${domain_name}!${NC}"
+                        mkdir -p "$cert_dir"
+                        cp -f "$fc" "$cert_dir/fullchain.pem"
+                        cp -f "$pk" "$cert_dir/privkey.pem"
+                        found_real=1
+                        break
                     fi
                 fi
             done
+        fi
+
+        # 3. Quét kho chứng chỉ thật riêng của đúng domain này trên aaPanel (/www/server/panel/vhost/cert/${domain_name})
+        if [ "$found_real" -eq 0 ]; then
+            local host_cert="/www/server/panel/vhost/cert/${domain_name}"
+            if [ -d "$host_cert" ]; then
+                local hfc="$host_cert/fullchain.pem"
+                local hpk="$host_cert/privkey.pem"
+                if [ -f "$hfc" ] && [ -f "$hpk" ] && is_cert_matching "$hfc"; then
+                    echo -e "${GREEN}✓ Đồng bộ chứng chỉ thật từ aaPanel cho ${domain_name}!${NC}"
+                    mkdir -p "$cert_dir"
+                    cp -f "$hfc" "$cert_dir/fullchain.pem"
+                    cp -f "$hpk" "$cert_dir/privkey.pem"
+                    found_real=1
+                fi
+            fi
+        fi
+
+        # 4. Nếu không tìm thấy chứng chỉ thật, kiểm tra chứng chỉ hiện tại trong cert_dir
+        # Nếu cert_dir đang chứa chứng chỉ rác của domain khác (như saigonxedien), khôi phục ngay về dummy cert đúng domain
+        if [ "$found_real" -eq 0 ]; then
+            local current_fc="$cert_dir/fullchain.pem"
+            if [ -f "$current_fc" ] && ! is_cert_matching "$current_fc"; then
+                echo -e "${YELLOW}⚠️ Khôi phục chứng chỉ fallback dự phòng đúng tên miền cho ${domain_name}...${NC}"
+                if [ -f "docker/ssl/dummy/fullchain.pem" ]; then
+                    cp -f "docker/ssl/dummy/fullchain.pem" "$cert_dir/fullchain.pem"
+                    cp -f "docker/ssl/dummy/privkey.pem" "$cert_dir/privkey.pem"
+                fi
+            fi
         fi
     done
 
     chmod -R 755 docker/certbot/conf 2>/dev/null || true
     chmod 644 docker/certbot/conf/live/*/*.pem 2>/dev/null || true
-    echo -e "${YELLOW}🔄 Nạp lại Nginx...${NC}"
+    chmod 644 docker/certbot/conf/archive/*/*.pem 2>/dev/null || true
+    echo -e "${YELLOW}🔄 Nạp lại Nginx Gateway...${NC}"
     $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
-    echo -e "${GREEN}✅ Hoàn tất đồng bộ chứng chỉ SSL!${NC}"
+    echo -e "${GREEN}✅ Hoàn tất đồng bộ chứng chỉ SSL an toàn!${NC}"
 }
 
 # 14. Nạp lại Nginx Gateway

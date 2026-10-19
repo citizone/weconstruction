@@ -77,26 +77,21 @@ recover_cert_from_host_or_archive() {
 
     echo -e "${YELLOW}🔍 Đang kiểm tra chứng chỉ Let's Encrypt sẵn có cho ${domain}...${NC}"
 
-    # 1. Quét kho chứng chỉ aaPanel trên VPS
-    for cert_path in "/www/server/panel/vhost/cert/${domain}" "/www/server/panel/vhost/cert" "/www/server/panel/vhost/ssl"; do
-        if [ -d "$cert_path" ]; then
-            for cf in $(find "$cert_path" -maxdepth 2 -name "fullchain.pem" 2>/dev/null); do
-                local cdir
-                cdir="$(dirname "$cf")"
-                local pk="$cdir/privkey.pem"
-                if [ -f "$pk" ] && is_cert_valid "$cf" "$domain"; then
-                    echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt thật từ aaPanel cho ${domain}!${NC}"
-                    mkdir -p "$target_dir"
-                    cp -f "$cf" "$target_dir/fullchain.pem"
-                    cp -f "$pk" "$target_dir/privkey.pem"
-                    chmod 644 "$target_dir"/*.pem 2>/dev/null || true
-                    return 0
-                fi
-            done
+    # 1. Quét các thư mục live có hậu tố do Certbot tạo (vd: wecons.vn-0001)
+    for lv in $(ls -d docker/certbot/conf/live/${domain}-[0-9]* 2>/dev/null | sort -V -r); do
+        local lfc="$lv/fullchain.pem"
+        local lpk="$lv/privkey.pem"
+        if [ -f "$lfc" ] && [ -f "$lpk" ] && is_cert_valid "$lfc" "$domain"; then
+            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt thật tại: ${lv} cho ${domain}!${NC}"
+            mkdir -p "$target_dir"
+            cp -L "$lfc" "$target_dir/fullchain.pem"
+            cp -L "$lpk" "$target_dir/privkey.pem"
+            chmod 644 "$target_dir"/*.pem 2>/dev/null || true
+            return 0
         fi
     done
 
-    # 2. Quét kho archive
+    # 2. Quét kho archive của chính Docker
     for arc in $(ls -d docker/certbot/conf/archive/${domain}* 2>/dev/null | sort -V -r); do
         local fc
         fc="$(ls -t "$arc"/fullchain*.pem 2>/dev/null | head -n 1)"
@@ -105,7 +100,7 @@ recover_cert_from_host_or_archive() {
             num="$(basename "$fc" | tr -dc '0-9')"
             local pk="$arc/privkey${num}.pem"
             if [ -f "$pk" ]; then
-                echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt tại archive: ${arc}${NC}"
+                echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt tại archive: ${arc} cho ${domain}!${NC}"
                 mkdir -p "$target_dir"
                 cp -f "$fc" "$target_dir/fullchain.pem"
                 cp -f "$pk" "$target_dir/privkey.pem"
@@ -115,19 +110,20 @@ recover_cert_from_host_or_archive() {
         fi
     done
 
-    # 3. Quét các thư mục live có hậu tố
-    for lv in $(ls -d docker/certbot/conf/live/${domain}-[0-9]* 2>/dev/null | sort -V -r); do
-        local lfc="$lv/fullchain.pem"
-        local lpk="$lv/privkey.pem"
-        if [ -f "$lfc" ] && [ -f "$lpk" ] && is_cert_valid "$lfc" "$domain"; then
-            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt tại: ${lv}${NC}"
+    # 3. Quét kho chứng chỉ thật đúng tên miền trên aaPanel (/www/server/panel/vhost/cert/${domain})
+    local host_cert="/www/server/panel/vhost/cert/${domain}"
+    if [ -d "$host_cert" ]; then
+        local cf="$host_cert/fullchain.pem"
+        local pk="$host_cert/privkey.pem"
+        if [ -f "$cf" ] && [ -f "$pk" ] && is_cert_valid "$cf" "$domain"; then
+            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt thật từ aaPanel cho ${domain}!${NC}"
             mkdir -p "$target_dir"
-            cp -L "$lfc" "$target_dir/fullchain.pem"
-            cp -L "$lpk" "$target_dir/privkey.pem"
+            cp -f "$cf" "$target_dir/fullchain.pem"
+            cp -f "$pk" "$target_dir/privkey.pem"
             chmod 644 "$target_dir"/*.pem 2>/dev/null || true
             return 0
         fi
-    done
+    fi
 
     return 1
 }
