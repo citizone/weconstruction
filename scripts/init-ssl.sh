@@ -293,6 +293,14 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         ISSUED=1
     fi
 
+    # Đồng bộ nếu certbot tạo thư mục version mới (vd: wecons.vn-0001)
+    LATEST_DIR="$(ls -d docker/certbot/conf/live/${dom}-[0-9]* 2>/dev/null | sort -V | tail -n 1)"
+    if [ -n "$LATEST_DIR" ] && [ -f "$LATEST_DIR/fullchain.pem" ]; then
+        echo -e "${GREEN}✓ Đồng bộ chứng chỉ mới từ: ${LATEST_DIR}${NC}"
+        mkdir -p "$CERT_DIR"
+        cp -L "$LATEST_DIR"/*.pem "$CERT_DIR/" 2>/dev/null || true
+    fi
+
     CERT_DIR="docker/certbot/conf/live/${dom}"
     if [ "$ISSUED" -eq 1 ] || is_cert_valid "${CERT_DIR}/fullchain.pem" "$dom"; then
         echo -e "${GREEN}✓ Đã nhận chứng chỉ SSL Let's Encrypt thật cho ${dom} thành công!${NC}"
