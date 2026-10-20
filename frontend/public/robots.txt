@@ -1,2 +1,7 @@
-User-Agent: *
-Disallow:
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://wecons.vn/sitemap.xml
+Sitemap: https://xaydungwecons.com/sitemap.xml
+

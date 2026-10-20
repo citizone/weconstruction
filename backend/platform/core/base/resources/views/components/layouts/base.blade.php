@@ -45,6 +45,11 @@
         property="og:description"
         content="{{ $copyright }}"
     >
+    <meta name="author" content="WE Construction">
+    <meta property="og:site_name" content="WE Construction">
+    <meta name="distribution" content="Global">
+    <meta name="geo.region" content="VN">
+    <meta name="geo.placename" content="Ho Chi Minh City">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-1JMDD7P3N3"></script>
