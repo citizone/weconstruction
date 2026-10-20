@@ -2,7 +2,6 @@
   <section id="pricing" class="section home-estimate-section" aria-labelledby="home-estimate-title">
     <div class="section-heading">
       <div>
-        <p class="eyebrow"><span></span> CÔNG CỤ THAM KHẢO</p>
         <h2 id="home-estimate-title">Dự toán xây nhà</h2>
       </div>
     </div>
@@ -20,16 +19,16 @@
         </div>
 
         <div class="home-estimate-field">
-          <label for="home-floor-count">Số tầng (không tính tum/mái)</label>
-          <select id="home-floor-count" v-model.number="floorCount">
-            <option v-for="floors in floorOptions" :key="floors" :value="floors">{{ floors }} tầng</option>
+          <label for="home-foundation">Loại móng</label>
+          <select id="home-foundation" v-model="foundation">
+            <option v-for="option in foundationOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </div>
 
         <div class="home-estimate-field">
-          <label for="home-foundation">Loại móng</label>
-          <select id="home-foundation" v-model="foundation">
-            <option v-for="option in foundationOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          <label for="home-floor-count">Số tầng (không tính tum/mái)</label>
+          <select id="home-floor-count" v-model.number="floorCount">
+            <option v-for="floors in floorOptions" :key="floors" :value="floors">{{ floors }} tầng</option>
           </select>
         </div>
 
@@ -59,7 +58,7 @@
       </div>
 
       <aside class="home-estimate-summary" aria-live="polite">
-        <h3>Chi phí ước tính</h3>
+        <h3>Tổng Giá Trị Ước Tính</h3>
         <p class="home-estimate-total"><strong>{{ formatNumber(mockEstimate) }}</strong><span>đồng</span></p>
         <dl>
           <div><dt>Diện tích đất</dt><dd>{{ formatArea(landArea) }}</dd></div>
@@ -68,7 +67,7 @@
           <div><dt>Đơn giá áp dụng</dt><dd>{{ formatNumber(selectedPackage.rate) }} đ/m²</dd></div>
         </dl>
         <p class="home-estimate-disclaimer">Kết quả mang tính tham khảo theo cách tính diện tích quy đổi phổ biến. Chi phí ép cọc (nếu có) tính riêng. Để nhận bảng dự toán chi tiết từng hạng mục, hãy gửi thông tin cho chúng tôi.</p>
-        <a class="home-estimate-cta" href="/consultation#consultation-form">Nhận dự toán chi tiết miễn phí <span aria-hidden="true">→</span></a>
+        <a class="home-estimate-cta" href="/consultation#consultation-form">Nhận dự toán chi tiết miễn phí <span aria-hidden="true">↗</span></a>
         <p class="home-estimate-mock-note">Dữ liệu và phép tính chỉ dùng minh họa giao diện, chưa phải báo giá chính thức.</p>
       </aside>
     </div>
