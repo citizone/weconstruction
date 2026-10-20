@@ -2,8 +2,8 @@
   <section id="services" class="section services-section">
     <div class="section-heading">
       <div>
-        <p class="eyebrow"><span></span> DỊCH VỤ CỦA CHÚNG TÔI</p>
-        <h2>Giải pháp toàn diện<br><em>cho ngôi nhà của bạn</em></h2>
+        <p class="eyebrow"><span></span> GIẢI PHÁP KIẾN TẠO KHÔNG GIAN SỐNG</p>
+        <h2>Các dịch vụ tại Wecons</h2>
       </div>
       <p class="section-intro">Từ ý tưởng kiến trúc đến ngày bàn giao, mỗi giai đoạn được kết nối trong một hành trình rõ ràng và phù hợp với gia chủ.</p>
     </div>
@@ -26,11 +26,34 @@
     </div>
   </section>
 
+  <section class="completed-project-section" aria-labelledby="completed-project-title">
+    <div class="completed-project-image">
+      <video
+        class="completed-project-video"
+        src="https://demo.awaikenthemes.com/assets/videos/livora-intro-video.mp4"
+        :poster="projects[0].image"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-label="Video giới thiệu công trình"
+      ></video>
+    </div>
+    <div class="completed-project-copy">
+      <p class="eyebrow"><span></span> DỰ ÁN THỰC TẾ ĐÃ TRIỂN KHAI</p>
+      <h2 id="completed-project-title">{{ projects[0].title }}</h2>
+      <p>{{ projects[0].detail }}</p>
+      <a class="text-link" href="/du-an">KHÁM PHÁ DỰ ÁN <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="completed-project-note">Hình ảnh tham khảo — thông tin công trình cần được xác nhận trước khi công bố.</p>
+  </section>
+
   <section id="projects" class="section projects-section">
     <div class="section-heading projects-heading">
       <div>
-        <p class="eyebrow"><span></span> CÔNG TRÌNH TIÊU BIỂU</p>
-        <h2>Những không gian được<br><em>tạo nên để trường tồn</em></h2>
+        <p class="eyebrow"><span></span> TUYỂN CHỌN CÔNG TRÌNH</p>
+        <h2>Các công trình tiêu biểu</h2>
       </div>
       <div class="projects-heading-side">
         <p class="section-intro">Một tuyển chọn hình ảnh kiến trúc truyền cảm hứng. Thông tin địa điểm và diện tích sẽ được cập nhật theo hồ sơ dự án thực tế.</p>
@@ -38,27 +61,92 @@
       </div>
     </div>
 
-    <div class="project-grid">
-      <article
-        v-for="(project, index) in projects"
-        :key="project.title"
-        class="project-card"
-        :class="`project-card-${index + 1}`"
-      >
-        <a class="project-image" href="/du-an" :aria-label="`Xem dự án ${project.title}`">
-          <img :src="project.image" :alt="project.alt" loading="lazy" width="1200" height="900">
+    <div class="project-slider">
+      <button class="project-slider-button project-slider-button-prev" type="button" aria-label="Xem dự án trước" @click="scrollProjects(-1)">
+        <span aria-hidden="true">‹</span>
+      </button>
+      <div ref="projectTrack" class="project-slider-track" @scroll.passive="onProjectScroll">
+        <article
+          v-for="(project, index) in loopedProjects"
+          :key="`${project.title}-${index}`"
+          class="project-card"
+          :class="`project-card-${index % projects.length + 1}`"
+        >
+          <a class="project-image" href="/du-an" :aria-label="`Xem dự án ${project.title}`">
+            <img :src="project.image" :alt="project.alt" loading="lazy" width="1200" height="900">
+            <span class="project-view" aria-hidden="true">↗</span>
+          </a>
           <div class="project-copy">
             <p class="card-kicker">{{ project.category }}</p>
             <h3>{{ project.title }}</h3>
             <p class="project-detail">{{ project.detail }}</p>
           </div>
-          <span class="project-view" aria-hidden="true">↗</span>
-        </a>
-      </article>
+        </article>
+      </div>
+      <button class="project-slider-button project-slider-button-next" type="button" aria-label="Xem dự án tiếp" @click="scrollProjects(1)">
+        <span aria-hidden="true">›</span>
+      </button>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { projects, services } from '~/data/homeContent'
+
+const projectTrack = ref<HTMLElement | null>(null)
+const loopedProjects = computed(() => [...projects, ...projects, ...projects])
+let projectScrollEndTimer: ReturnType<typeof setTimeout> | undefined
+
+const scrollProjects = (direction: number) => {
+  const track = projectTrack.value
+  if (!track) return
+
+  const firstCard = track.querySelector<HTMLElement>('.project-card')
+  const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0
+  const offset = firstCard ? firstCard.getBoundingClientRect().width + gap : 360
+
+  track.scrollBy({
+    left: direction * offset,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  })
+}
+
+const getProjectSetWidth = (track: HTMLElement) => {
+  const cards = track.querySelectorAll<HTMLElement>('.project-card')
+  const firstCard = cards[0]
+  const nextSetFirstCard = cards[projects.length]
+  if (!firstCard || !nextSetFirstCard) return 0
+
+  return nextSetFirstCard.getBoundingClientRect().left - firstCard.getBoundingClientRect().left
+}
+
+const recenterProjectTrack = () => {
+  const track = projectTrack.value
+  if (!track) return
+
+  const setWidth = getProjectSetWidth(track)
+  if (!setWidth) return
+
+  if (track.scrollLeft < setWidth / 2) {
+    track.scrollLeft += setWidth
+  } else if (track.scrollLeft >= setWidth * 1.5) {
+    track.scrollLeft -= setWidth
+  }
+}
+
+const onProjectScroll = () => {
+  if (projectScrollEndTimer) clearTimeout(projectScrollEndTimer)
+  projectScrollEndTimer = setTimeout(recenterProjectTrack, 120)
+}
+
+onMounted(async () => {
+  await nextTick()
+  const track = projectTrack.value
+  if (track) track.scrollLeft = getProjectSetWidth(track)
+})
+
+onBeforeUnmount(() => {
+  if (projectScrollEndTimer) clearTimeout(projectScrollEndTimer)
+})
 </script>

@@ -1,24 +1,22 @@
 <template>
   <div ref="homePage" class="home-page" :class="{ 'motion-reveal-enabled': revealEnabled }">
     <HomeHero />
-    <HomeTrustIntro />
-    <HomeServicesProjects />
     <HomeBenefitsPricingProcess />
-    <HomeGalleryJournal />
-    <HomeMotionVideo />
-    <HomeConsultation />
+    <HomeServicesProjects />
+    <div class="home-journal-estimate">
+      <HomeGalleryJournal />
+      <HomeEstimateCalculator />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import HomeHero from '~/components/home/HomeHero.vue'
-import HomeTrustIntro from '~/components/home/HomeTrustIntro.vue'
-import HomeServicesProjects from '~/components/home/HomeServicesProjects.vue'
 import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
+import HomeServicesProjects from '~/components/home/HomeServicesProjects.vue'
 import HomeGalleryJournal from '~/components/home/HomeGalleryJournal.vue'
-import HomeMotionVideo from '~/components/home/HomeMotionVideo.vue'
-import HomeConsultation from '~/components/home/HomeConsultation.vue'
+import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
 
 const homePage = ref<HTMLElement | null>(null)
 const revealEnabled = ref(false)
@@ -31,7 +29,7 @@ function setupSectionReveal(): void {
 
   revealObserver?.disconnect()
   const targets = page.querySelectorAll<HTMLElement>(
-    '.trust-strip, .section:not(.hero-section), .work-motion, .consultation-section',
+    '.section:not(.hero-section)',
   )
 
   targets.forEach(target => target.classList.remove('is-revealed'))
