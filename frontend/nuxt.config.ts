@@ -36,44 +36,44 @@ export default defineNuxtConfig({
       },
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=1',
-      title: 'WE Construction | Thiết kế & thi công kiến trúc, xây dựng trọn gói',
+      title: 'WECONS | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS - Thiết Kế & Thi Công Trọn Gói',
       meta: [
         { 'http-equiv': 'Content-Type', content: 'text/html; charset=utf-8' },
         { 'http-equiv': 'Cache-control', content: 'public' },
         { name: 'robots', content: 'index,follow' },
         { name: 'googlebot', content: 'index,follow' },
-        { name: 'author', content: 'WE Construction' },
-        { name: 'keywords', content: 'thiết kế kiến trúc, thi công xây dựng, xây nhà trọn gói, thiết kế nội thất, thi công biệt thự, WE Construction, wecons.vn, xaydungwecons.com' },
-        { name: 'description', content: 'WE Construction - Giải pháp thiết kế kiến trúc và thi công xây dựng trọn gói hàng đầu tại Việt Nam. Cam kết chất lượng, thẩm mỹ hiện đại và bền vững.' },
+        { name: 'author', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' },
+        { name: 'keywords', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS, WECONS, WECONS JSC, WECONS CONSTRUCTION INVESTMENT JOINT STOCK COMPANY, 0305361561, Phan Văn Chánh, thiết kế kiến trúc, thi công xây dựng, xây nhà trọn gói, tổng thầu xây dựng, thi công biệt thự, thiết kế nội thất nhà phố, xây dựng quận 1, xây dựng TP.HCM, wecons.vn, xaydungwecons.com' },
+        { name: 'description', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS (MST: 0305361561 - thành lập từ năm 2007) - Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp tại Việt Nam. Uy tín, minh bạch, chất lượng bền vững.' },
 
         // Open Graph
-        { property: 'og:site_name', content: 'wecons.vn' },
+        { property: 'og:site_name', content: 'WECONS JSC - wecons.vn' },
         { property: 'og:type', content: 'website' },
         { property: 'og:locale', content: 'vi_VN' },
-        { property: 'og:title', content: 'WE Construction | Thiết kế & thi công kiến trúc, xây dựng trọn gói' },
-        { property: 'og:description', content: 'WE Construction - Giải pháp thiết kế kiến trúc và thi công xây dựng trọn gói hàng đầu tại Việt Nam. Cam kết chất lượng, thẩm mỹ hiện đại và bền vững.' },
+        { property: 'og:title', content: 'WECONS | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' },
+        { property: 'og:description', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS (MST: 0305361561) - Đơn vị tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói hàng đầu tại Việt Nam.' },
         { property: 'og:url', content: 'https://wecons.vn/' },
         { property: 'og:image', content: 'https://wecons.vn/images/logo.png' },
         { property: 'og:image:secure_url', content: 'https://wecons.vn/images/logo.png' },
 
         // Itemprop / Schema Microdata
-        { itemprop: 'name', content: 'WE Construction | Thiết kế & thi công kiến trúc, xây dựng trọn gói' },
-        { itemprop: 'description', content: 'WE Construction - Giải pháp thiết kế kiến trúc và thi công xây dựng trọn gói hàng đầu tại Việt Nam.' },
+        { itemprop: 'name', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' },
+        { itemprop: 'description', content: 'Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp hàng đầu Việt Nam.' },
         { itemprop: 'image', content: 'https://wecons.vn/images/logo.png' },
 
         // Twitter Cards
         { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:title', content: 'WE Construction | Thiết kế & thi công kiến trúc, xây dựng trọn gói' },
-        { name: 'twitter:description', content: 'WE Construction - Giải pháp thiết kế kiến trúc và thi công xây dựng trọn gói hàng đầu tại Việt Nam.' },
+        { name: 'twitter:title', content: 'WECONS | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' },
+        { name: 'twitter:description', content: 'Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp hàng đầu Việt Nam.' },
         { name: 'twitter:image', content: 'https://wecons.vn/images/logo.png' },
 
-        // Geo Location & Classification
+        // Geo Location & Classification (14B-C Cống Quỳnh, P. Nguyễn Cư Trinh, Q.1, TP.HCM)
         { name: 'distribution', content: 'Global' },
         { name: 'RATING', content: 'GENERAL' },
-        { name: 'geo.region', content: 'VN' },
-        { name: 'geo.placename', content: 'Ho Chi Minh City' },
-        { name: 'geo.position', content: '10.775844;106.701756' },
-        { name: 'ICBM', content: '10.775844, 106.701756' }
+        { name: 'geo.region', content: 'VN-SG' },
+        { name: 'geo.placename', content: 'Quận 1, Thành phố Hồ Chí Minh' },
+        { name: 'geo.position', content: '10.7678;106.6859' },
+        { name: 'ICBM', content: '10.7678, 106.6859' }
       ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
@@ -94,21 +94,35 @@ export default defineNuxtConfig({
           type: 'application/ld+json',
           children: JSON.stringify({
             '@context': 'https://schema.org',
-            '@type': 'HomeAndConstructionBusiness',
-            name: 'WE Construction',
+            '@type': ['Corporation', 'HomeAndConstructionBusiness'],
+            name: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS',
+            legalName: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS',
+            alternateName: [
+              'WECONS CONSTRUCTION INVESTMENT JOINT STOCK COMPANY',
+              'WECONS JSC',
+              'WE Construction'
+            ],
+            taxID: '0305361561',
+            foundingDate: '2007-11-28',
             url: 'https://wecons.vn',
             logo: 'https://wecons.vn/images/logo.png',
             image: 'https://wecons.vn/images/logo.png',
-            description: 'Giải pháp thiết kế kiến trúc và thi công xây dựng trọn gói hàng đầu tại Việt Nam.',
+            description: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS - Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp hàng đầu tại Việt Nam.',
+            telephone: '+84903006985',
+            faxNumber: '+842839208137',
+            email: 'info@wecons.vn',
             address: {
               '@type': 'PostalAddress',
-              addressLocality: 'Ho Chi Minh City',
+              streetAddress: 'Tầng 3, 14B-C Cống Quỳnh, Phường Nguyễn Cư Trinh',
+              addressLocality: 'Quận 1',
+              addressRegion: 'Thành phố Hồ Chí Minh',
+              postalCode: '700000',
               addressCountry: 'VN'
             },
             geo: {
               '@type': 'GeoCoordinates',
-              latitude: '10.775844',
-              longitude: '106.701756'
+              latitude: '10.7678',
+              longitude: '106.6859'
             },
             sameAs: [
               'https://xaydungwecons.com'
@@ -126,7 +140,7 @@ export default defineNuxtConfig({
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://api.wecons.vn/api/v1',
       adminUrl: process.env.NUXT_PUBLIC_ADMIN_URL || 'https://admin.wecons.vn',
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://wecons.vn',
-      siteName: process.env.NUXT_PUBLIC_SITE_NAME || 'WE Construction',
+      siteName: process.env.NUXT_PUBLIC_SITE_NAME || 'WECONS JSC',
       menuSlug: process.env.NUXT_PUBLIC_MENU_SLUG || 'main-menu'
     }
   },

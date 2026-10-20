@@ -45,11 +45,13 @@
         property="og:description"
         content="{{ $copyright }}"
     >
-    <meta name="author" content="WE Construction">
-    <meta property="og:site_name" content="WE Construction">
+    <meta name="author" content="CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS">
+    <meta property="og:site_name" content="WECONS JSC">
     <meta name="distribution" content="Global">
-    <meta name="geo.region" content="VN">
-    <meta name="geo.placename" content="Ho Chi Minh City">
+    <meta name="geo.region" content="VN-SG">
+    <meta name="geo.placename" content="Quận 1, Thành phố Hồ Chí Minh">
+    <meta name="geo.position" content="10.7678;106.6859">
+    <meta name="ICBM" content="10.7678, 106.6859">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-1JMDD7P3N3"></script>

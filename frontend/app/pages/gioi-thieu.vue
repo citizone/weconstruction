@@ -2,15 +2,15 @@
   <main class="editorial-page">
     <EditorialPageHero
       title-id="about-title"
-      eyebrow="ABOUT WE CONSTRUCTION"
+      eyebrow="ABOUT WECONS JSC"
       title="Thiết kế có chiều sâu"
       title-accent="thi công bằng trách nhiệm"
-      description="WE Construction đồng hành cùng gia chủ trong hành trình định hình không gian sống — từ định hướng kiến trúc đến quá trình triển khai công trình."
+      description="CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS (MST: 0305361561 - thành lập từ năm 2007) đồng hành cùng gia chủ kiến tạo không gian sống đỉnh cao — từ định hướng kiến trúc đến thi công xây dựng trọn gói."
       image="/images/pg.png"
       image-alt="Biệt thự đương đại với mặt kính rộng và ánh sáng kiến trúc ấm"
       cta-label="BẮT ĐẦU TRAO ĐỔI"
       cta-to="/consultation#consultation-form"
-      caption="WE CONSTRUCTION · ARCHITECTURE · BUILD · LIVING"
+      caption="WECONS JSC · ARCHITECTURE · BUILD · LIVING"
     />
 
     <section class="about-story" aria-labelledby="about-story-title">
@@ -62,8 +62,8 @@ import { useNavigation } from '~/composables/useNavigation'
 definePageMeta({ alias: ['/about'] })
 
 const { siteUrl } = useNavigation()
-const title = 'Giới thiệu WE Construction | Kiến tạo không gian sống'
-const description = 'Tìm hiểu cách tiếp cận của WE Construction trong thiết kế kiến trúc và thi công nhà ở.'
+const title = 'Giới thiệu WECONS | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS'
+const description = 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS (MST: 0305361561) - Hơn 17 năm kinh nghiệm thiết kế kiến trúc và thi công xây dựng trọn gói uy tín hàng đầu.'
 
 useHead({
   title,

@@ -7,9 +7,10 @@
         <h2>Cùng hiện thực hóa<br><em>ngôi nhà bạn mong muốn</em></h2>
         <p>Chia sẻ nhu cầu của bạn để bắt đầu với phương án phù hợp.</p>
         <div class="contact-placeholders">
-          <span>ĐIỆN THOẠI <strong>Vui lòng cập nhật</strong></span>
-          <span>ZALO <strong>Vui lòng cập nhật</strong></span>
-          <span>EMAIL <strong>Vui lòng cập nhật</strong></span>
+          <span>HOTLINE <strong><a href="tel:0903006985">0903 006 985</a></strong></span>
+          <span>ZALO <strong><a href="https://zalo.me/0903006985" target="_blank" rel="noopener">0903 006 985</a></strong></span>
+          <span>EMAIL <strong><a href="mailto:info@wecons.vn">info@wecons.vn</a></strong></span>
+          <span>TRỤ SỞ <strong>14B-C Cống Quỳnh, Q.1, TP.HCM</strong></span>
         </div>
       </div>
 

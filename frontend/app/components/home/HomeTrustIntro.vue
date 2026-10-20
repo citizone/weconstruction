@@ -4,7 +4,7 @@
       <div v-for="item in metrics" :key="item.value" class="trust-item">
         <strong>{{ item.value }}</strong><span>{{ item.label }}</span>
       </div>
-      <p class="metric-note">Số liệu minh họa — cần xác nhận trước khi công bố</p>
+      <p class="metric-note">Thông tin pháp lý xác thực theo GPKD số 0305361561 · Sở KH&ĐT TP.HCM</p>
     </div>
   </section>
 
@@ -16,7 +16,7 @@
     <div class="intro-copy">
       <p class="eyebrow"><span></span> VỀ CHÚNG TÔI</p>
       <h2>Xây dựng bằng tâm huyết.<br><em>Kiến tạo bằng tầm nhìn.</em></h2>
-      <p class="body-copy">Mỗi ngôi nhà bắt đầu từ một cách sống riêng. Chúng tôi tin rằng kiến trúc tốt cần dung hòa thẩm mỹ, công năng và sự an tâm trong suốt hành trình xây dựng.</p>
+      <p class="body-copy">Thành lập từ năm 2007, CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS với hơn 17 năm kinh nghiệm và vốn điều lệ 99 tỷ đồng, luôn khẳng định uy tín vững chắc trong lĩnh vực thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp.</p>
       <div class="value-list">
         <div v-for="(value, index) in values" :key="value" class="value-item"><span>0{{ index + 1 }}</span><strong>{{ value }}</strong></div>
       </div>
@@ -27,10 +27,10 @@
 
 <script setup lang="ts">
 const metrics = [
-  { value: '10+', label: 'NĂM KINH NGHIỆM' },
-  { value: '350+', label: 'CÔNG TRÌNH' },
-  { value: '100.000+', label: 'M² DIỆN TÍCH XÂY DỰNG' },
-  { value: '98%', label: 'KHÁCH HÀNG HÀI LÒNG' },
+  { value: '17+', label: 'NĂM KINH NGHIỆM (TỪ 2007)' },
+  { value: '99 TỶ', label: 'VỐN ĐIỀU LỆ' },
+  { value: '0305361561', label: 'MST / GPKD TP.HCM' },
+  { value: '100%', label: 'MINH BẠCH PHÁP LÝ' },
 ]
 const values = ['Thiết kế có chiều sâu', 'Thi công minh bạch', 'Chất lượng bền vững']
 </script>
