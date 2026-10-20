@@ -46,6 +46,17 @@
         content="{{ $copyright }}"
     >
 
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1JMDD7P3N3"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-1JMDD7P3N3');
+        gtag('config', 'G-XG637E91YR');
+    </script>
+
     @include('core/base::components.layouts.header')
 
     @yield('head')

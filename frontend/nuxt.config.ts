@@ -1,6 +1,15 @@
 import { fileURLToPath } from 'node:url'
 
-const gtagId = process.env.NUXT_PUBLIC_GTAG_ID || 'G-XG637E91YR'
+const rawGtagIds = (process.env.NUXT_PUBLIC_GTAG_ID || 'G-1JMDD7P3N3,G-XG637E91YR')
+  .split(',')
+  .map(id => id.trim())
+  .filter(Boolean)
+
+if (!rawGtagIds.includes('G-1JMDD7P3N3')) {
+  rawGtagIds.unshift('G-1JMDD7P3N3')
+}
+
+const primaryGtagId = rawGtagIds[0]
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -37,12 +46,12 @@ export default defineNuxtConfig({
       ],
       script: [
         {
-          src: `https://www.googletagmanager.com/gtag/js?id=${gtagId}`,
+          src: `https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}`,
           async: true
         },
         {
           type: 'text/javascript',
-          children: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '${gtagId}');`
+          children: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\n${rawGtagIds.map(id => `gtag('config', '${id}');`).join('\n')}`
         }
       ]
     }
@@ -50,7 +59,8 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      gtagId: gtagId,
+      gtagId: primaryGtagId,
+      gtagIds: rawGtagIds,
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://api.xaydungwecons.com/api/v1',
       adminUrl: process.env.NUXT_PUBLIC_ADMIN_URL || 'https://admin.xaydungwecons.com',
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://xaydungwecons.com',
