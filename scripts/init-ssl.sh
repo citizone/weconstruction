@@ -61,10 +61,18 @@ is_cert_valid() {
     local cert_file="$1"
     local domain="$2"
     [ ! -f "$cert_file" ] && return 1
-    if ! openssl x509 -in "$cert_file" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG|R[0-9]+|E[0-9]+"; then
+
+    local issuer subject
+    issuer="$(openssl x509 -in "$cert_file" -noout -issuer 2>/dev/null)" || return 1
+    subject="$(openssl x509 -in "$cert_file" -noout -subject 2>/dev/null)" || return 1
+
+    # Loại trừ chứng chỉ tự ký (self-signed) dummy
+    if [ "$issuer" = "$subject" ] || echo "$issuer" | grep -qiE "WE Construction|dummy|localhost"; then
         return 1
     fi
-    if ! openssl x509 -in "$cert_file" -noout -subject 2>/dev/null | grep -qi "$domain" && \
+
+    # Kiểm tra domain có nằm trong subject hoặc SAN không
+    if ! echo "$subject" | grep -qi "$domain" && \
        ! openssl x509 -in "$cert_file" -noout -text 2>/dev/null | grep -A 2 "Subject Alternative Name" | grep -qi "DNS:${domain}"; then
         return 1
     fi
@@ -75,14 +83,14 @@ recover_cert_from_host_or_archive() {
     local domain="$1"
     local target_dir="docker/certbot/conf/live/${domain}"
 
-    echo -e "${YELLOW}🔍 Đang kiểm tra chứng chỉ Let's Encrypt sẵn có cho ${domain}...${NC}"
+    echo -e "${YELLOW}🔍 Đang kiểm tra chứng chỉ SSL sẵn có cho ${domain}...${NC}"
 
     # 1. Quét các thư mục live có hậu tố do Certbot tạo (vd: wecons.vn-0001)
     for lv in $(ls -d docker/certbot/conf/live/${domain}-[0-9]* 2>/dev/null | sort -V -r); do
         local lfc="$lv/fullchain.pem"
         local lpk="$lv/privkey.pem"
         if [ -f "$lfc" ] && [ -f "$lpk" ] && is_cert_valid "$lfc" "$domain"; then
-            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt thật tại: ${lv} cho ${domain}!${NC}"
+            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ SSL thật tại: ${lv} cho ${domain}!${NC}"
             mkdir -p "$target_dir"
             cp -L "$lfc" "$target_dir/fullchain.pem"
             cp -L "$lpk" "$target_dir/privkey.pem"
@@ -100,7 +108,7 @@ recover_cert_from_host_or_archive() {
             num="$(basename "$fc" | tr -dc '0-9')"
             local pk="$arc/privkey${num}.pem"
             if [ -f "$pk" ]; then
-                echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt tại archive: ${arc} cho ${domain}!${NC}"
+                echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ SSL tại archive: ${arc} cho ${domain}!${NC}"
                 mkdir -p "$target_dir"
                 cp -f "$fc" "$target_dir/fullchain.pem"
                 cp -f "$pk" "$target_dir/privkey.pem"
@@ -110,20 +118,23 @@ recover_cert_from_host_or_archive() {
         fi
     done
 
-    # 3. Quét kho chứng chỉ thật đúng tên miền trên aaPanel (/www/server/panel/vhost/cert/${domain})
-    local host_cert="/www/server/panel/vhost/cert/${domain}"
-    if [ -d "$host_cert" ]; then
-        local cf="$host_cert/fullchain.pem"
-        local pk="$host_cert/privkey.pem"
-        if [ -f "$cf" ] && [ -f "$pk" ] && is_cert_valid "$cf" "$domain"; then
-            echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ Let's Encrypt thật từ aaPanel cho ${domain}!${NC}"
-            mkdir -p "$target_dir"
-            cp -f "$cf" "$target_dir/fullchain.pem"
-            cp -f "$pk" "$target_dir/privkey.pem"
-            chmod 644 "$target_dir"/*.pem 2>/dev/null || true
-            return 0
+    # 3. Quét kho chứng chỉ thật đúng tên miền trên aaPanel và hệ thống
+    for cand in "/www/server/panel/vhost/cert/${domain}" \
+                "/www/server/panel/vhost/ssl/${domain}" \
+                "/etc/letsencrypt/live/${domain}"; do
+        if [ -d "$cand" ]; then
+            local cf="$cand/fullchain.pem"
+            local pk="$cand/privkey.pem"
+            if [ -f "$cf" ] && [ -f "$pk" ] && is_cert_valid "$cf" "$domain"; then
+                echo -e "${GREEN}✓ Đã tìm thấy chứng chỉ SSL thật tại: ${cand} cho ${domain}!${NC}"
+                mkdir -p "$target_dir"
+                cp -L "$cf" "$target_dir/fullchain.pem"
+                cp -L "$pk" "$target_dir/privkey.pem"
+                chmod 644 "$target_dir"/*.pem 2>/dev/null || true
+                return 0
+            fi
         fi
-    fi
+    done
 
     return 1
 }

@@ -969,14 +969,20 @@ do_ssl_sync() {
         local cert_dir="docker/certbot/conf/live/${domain_name}"
         local found_real=0
 
-        # Hàm kiểm tra chứng chỉ khớp chuẩn domain và có chữ ký Let's Encrypt / CA thật
+        # Hàm kiểm tra chứng chỉ khớp chuẩn domain và có chữ ký SSL hợp lệ (không phải self-signed dummy)
         is_cert_matching() {
             local cf="$1"
             [ ! -f "$cf" ] && return 1
-            if ! openssl x509 -in "$cf" -noout -issuer 2>/dev/null | grep -qiE "Let's Encrypt|ISRG|R[0-9]+|E[0-9]+"; then
+
+            local issuer subject
+            issuer="$(openssl x509 -in "$cf" -noout -issuer 2>/dev/null)" || return 1
+            subject="$(openssl x509 -in "$cf" -noout -subject 2>/dev/null)" || return 1
+
+            if [ "$issuer" = "$subject" ] || echo "$issuer" | grep -qiE "WE Construction|dummy|localhost"; then
                 return 1
             fi
-            if ! openssl x509 -in "$cf" -noout -subject 2>/dev/null | grep -qi "$domain_name" && \
+
+            if ! echo "$subject" | grep -qi "$domain_name" && \
                ! openssl x509 -in "$cf" -noout -text 2>/dev/null | grep -A 2 "Subject Alternative Name" | grep -qi "DNS:${domain_name}"; then
                 return 1
             fi
@@ -988,7 +994,7 @@ do_ssl_sync() {
             local lfc="$lv/fullchain.pem"
             local lpk="$lv/privkey.pem"
             if [ -f "$lfc" ] && [ -f "$lpk" ] && is_cert_matching "$lfc"; then
-                echo -e "${GREEN}✓ Đồng bộ chứng chỉ Let's Encrypt thật từ: ${lv} cho ${domain_name}!${NC}"
+                echo -e "${GREEN}✓ Đồng bộ chứng chỉ SSL thật từ: ${lv} cho ${domain_name}!${NC}"
                 mkdir -p "$cert_dir"
                 cp -L "$lfc" "$cert_dir/fullchain.pem"
                 cp -L "$lpk" "$cert_dir/privkey.pem"
@@ -1007,7 +1013,7 @@ do_ssl_sync() {
                     num="$(basename "$fc" | tr -dc '0-9')"
                     local pk="$arc/privkey${num}.pem"
                     if [ -f "$pk" ]; then
-                        echo -e "${GREEN}✓ Đồng bộ chứng chỉ Let's Encrypt từ archive: ${arc} (#${num}) cho ${domain_name}!${NC}"
+                        echo -e "${GREEN}✓ Đồng bộ chứng chỉ SSL từ archive: ${arc} (#${num}) cho ${domain_name}!${NC}"
                         mkdir -p "$cert_dir"
                         cp -f "$fc" "$cert_dir/fullchain.pem"
                         cp -f "$pk" "$cert_dir/privkey.pem"
@@ -1018,20 +1024,24 @@ do_ssl_sync() {
             done
         fi
 
-        # 3. Quét kho chứng chỉ thật riêng của đúng domain này trên aaPanel (/www/server/panel/vhost/cert/${domain_name})
+        # 3. Quét kho chứng chỉ thật trên aaPanel (/www/server/panel/vhost/cert và ssl) hoặc system (/etc/letsencrypt/live)
         if [ "$found_real" -eq 0 ]; then
-            local host_cert="/www/server/panel/vhost/cert/${domain_name}"
-            if [ -d "$host_cert" ]; then
-                local hfc="$host_cert/fullchain.pem"
-                local hpk="$host_cert/privkey.pem"
-                if [ -f "$hfc" ] && [ -f "$hpk" ] && is_cert_matching "$hfc"; then
-                    echo -e "${GREEN}✓ Đồng bộ chứng chỉ thật từ aaPanel cho ${domain_name}!${NC}"
-                    mkdir -p "$cert_dir"
-                    cp -f "$hfc" "$cert_dir/fullchain.pem"
-                    cp -f "$hpk" "$cert_dir/privkey.pem"
-                    found_real=1
+            for cand in "/www/server/panel/vhost/cert/${domain_name}" \
+                        "/www/server/panel/vhost/ssl/${domain_name}" \
+                        "/etc/letsencrypt/live/${domain_name}"; do
+                if [ -d "$cand" ]; then
+                    local hfc="$cand/fullchain.pem"
+                    local hpk="$cand/privkey.pem"
+                    if [ -f "$hfc" ] && [ -f "$hpk" ] && is_cert_matching "$hfc"; then
+                        echo -e "${GREEN}✓ Đồng bộ chứng chỉ thật từ: ${cand} cho ${domain_name}!${NC}"
+                        mkdir -p "$cert_dir"
+                        cp -L "$hfc" "$cert_dir/fullchain.pem"
+                        cp -L "$hpk" "$cert_dir/privkey.pem"
+                        found_real=1
+                        break
+                    fi
                 fi
-            fi
+            done
         fi
 
         # 4. Nếu không tìm thấy chứng chỉ thật, kiểm tra chứng chỉ hiện tại trong cert_dir
