@@ -22,12 +22,10 @@ export const useI18n = () => {
   }
 
   const initLocale = () => {
+    currentLocale.value = 'vi'
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem('we_locale') as Locale
-        if (saved && dictionaries[saved]) {
-          currentLocale.value = saved
-        }
+        localStorage.setItem('we_locale', 'vi')
       } catch {
         // Fallback to default
       }
