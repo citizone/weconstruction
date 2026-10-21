@@ -106,16 +106,24 @@
 import { computed, ref } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import { useNavigation } from '~/composables/useNavigation'
-import {
+import pricingData from '~/data/pricingEstimate.json'
+import type { BuildingType, ConstructionPackage, ConstructionPackageOption } from '~/types/content'
+
+const {
   buildingTypes,
   constructionPackages,
   designServiceRate,
   floorCountOptions,
   optionalServices,
   pricingEstimateNotice,
-  type BuildingType,
-  type ConstructionPackage,
-} from '~/data/pricingEstimate'
+} = pricingData as {
+  buildingTypes: Array<{ value: BuildingType; label: string }>
+  constructionPackages: ConstructionPackageOption[]
+  designServiceRate: number
+  floorCountOptions: number[]
+  optionalServices: Array<{ id: string; label: string; ratePerSqm: number }>
+  pricingEstimateNotice: string
+}
 
 definePageMeta({ alias: ['/bao-gia'] })
 

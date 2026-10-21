@@ -1,12 +1,12 @@
 import { ref, computed } from 'vue'
-import {
-  constructionPackages,
-  foundationOptions,
-  roofOptions,
-  yardOptions,
-  floorCountOptions,
-  type ConstructionPackage
-} from '~/data/pricingEstimate'
+import pricingData from '~/data/pricingEstimate.json'
+import type {
+  ConstructionPackage,
+  FoundationOption,
+  RoofOption,
+  YardOption,
+  ConstructionPackageOption
+} from '~/types/content'
 
 export const useEstimateCalculator = () => {
   const landWidth = ref(5)
@@ -16,6 +16,12 @@ export const useEstimateCalculator = () => {
   const roof = ref('reinforced')
   const yard = ref('none')
   const packageType = ref<ConstructionPackage>('standard')
+
+  const packages = pricingData.constructionPackages as ConstructionPackageOption[]
+  const foundationOptions = pricingData.foundationOptions as FoundationOption[]
+  const roofOptions = pricingData.roofOptions as RoofOption[]
+  const yardOptions = pricingData.yardOptions as YardOption[]
+  const floorOptions = pricingData.floorCountOptions as number[]
 
   const landArea = computed(() => {
     const width = Number(landWidth.value) || 0
@@ -40,7 +46,7 @@ export const useEstimateCalculator = () => {
   })
 
   const selectedPackage = computed(() => {
-    return constructionPackages.find(opt => opt.value === packageType.value) || constructionPackages[1]
+    return packages.find(opt => opt.value === packageType.value) || packages[1]
   })
 
   const equivalentArea = computed(() => {
@@ -78,11 +84,11 @@ export const useEstimateCalculator = () => {
     roof,
     yard,
     packageType,
-    packages: constructionPackages,
+    packages,
     foundationOptions,
     roofOptions,
     yardOptions,
-    floorOptions: floorCountOptions,
+    floorOptions,
     landArea,
     floorArea,
     equivalentArea,

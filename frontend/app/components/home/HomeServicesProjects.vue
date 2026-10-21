@@ -147,12 +147,16 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { projects, services, type HomeImageItem } from '~/data/homeContent'
+import homeData from '~/data/homeContent.json'
+import type { HomeImageItem } from '~/types/content'
 import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 import SectionHeading from '~/components/common/SectionHeading.vue'
 
 const { t } = useI18n()
+
+const projects = homeData.projects as HomeImageItem[]
+const services = homeData.services as HomeImageItem[]
 
 const projectTrack = ref<HTMLElement | null>(null)
 const projectVideo = ref<HTMLVideoElement | null>(null)

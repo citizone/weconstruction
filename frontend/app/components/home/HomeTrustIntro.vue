@@ -34,9 +34,11 @@
 </template>
 
 <script setup lang="ts">
-import { metrics, values } from '~/data/homeContent'
+import homeData from '~/data/homeContent.json'
 import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 
 const { t } = useI18n()
+const metrics = homeData.metrics
+const values = homeData.values
 </script>

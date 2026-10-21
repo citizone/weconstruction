@@ -31,10 +31,12 @@
 </template>
 
 <script setup lang="ts">
-import { articles } from '~/data/homeContent'
+import homeData from '~/data/homeContent.json'
+import type { HomeImageItem } from '~/types/content'
 import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 import SectionHeading from '~/components/common/SectionHeading.vue'
 
 const { t } = useI18n()
+const articles = homeData.articles as HomeImageItem[]
 </script>

@@ -43,10 +43,13 @@
 
 <script setup lang="ts">
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
-import { collections } from '~/data/homeContent'
+import homeData from '~/data/homeContent.json'
+import type { HomeImageItem } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
 
 definePageMeta({ alias: ['/house-models'] })
+
+const collections = homeData.collections as HomeImageItem[]
 
 const { siteUrl } = useNavigation()
 const title = 'Mẫu nhà và cảm hứng kiến trúc | WE Construction'

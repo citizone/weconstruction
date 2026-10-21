@@ -39,8 +39,11 @@
 
 <script setup lang="ts">
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
-import { processDetails } from '~/data/pageContent'
+import pageData from '~/data/pageContent.json'
+import type { ProcessDetail } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
+
+const processDetails = pageData.processDetails as ProcessDetail[]
 
 const { siteUrl } = useNavigation()
 const title = 'Quy trình thiết kế và thi công | WE Construction'

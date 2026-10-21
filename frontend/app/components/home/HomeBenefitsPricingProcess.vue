@@ -15,9 +15,10 @@
 </template>
 
 <script setup lang="ts">
-import { benefits } from '~/data/homeContent'
+import homeData from '~/data/homeContent.json'
 import { useI18n } from '~/composables/useI18n'
 
 const { t } = useI18n()
+const benefits = homeData.benefits
 const icons = ['⌕', '✎', '₫', '▤', '◇', '♡']
 </script>

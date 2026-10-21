@@ -64,9 +64,12 @@
 
 <script setup lang="ts">
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
-import { companyValues } from '~/data/pageContent'
+import pageData from '~/data/pageContent.json'
+import type { CompanyValue } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
 import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
+
+const companyValues = pageData.companyValues as CompanyValue[]
 
 definePageMeta({ alias: ['/about'] })
 

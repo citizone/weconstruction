@@ -48,10 +48,13 @@
 
 <script setup lang="ts">
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
-import { serviceHighlights } from '~/data/pageContent'
+import pageData from '~/data/pageContent.json'
+import type { ServiceHighlight } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
 
 definePageMeta({ alias: ['/services'] })
+
+const serviceHighlights = pageData.serviceHighlights as ServiceHighlight[]
 
 const serviceDeliverables: Record<string, string[]> = {
   'Thiết kế kiến trúc': ['Định hướng ý tưởng và phong cách', 'Bố trí mặt bằng công năng', 'Phối cảnh kiến trúc theo phạm vi thống nhất'],
