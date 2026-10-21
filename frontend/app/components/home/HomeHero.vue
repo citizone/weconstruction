@@ -35,7 +35,6 @@
                 :key="`first-${wordIndex}`"
                 class="hero-heading-word"
               >
-                {{ wordIndex ? " " : "" }}
                 <span
                   v-for="character in word.characters"
                   :key="character.index"
@@ -51,7 +50,6 @@
                 :key="`second-${wordIndex}`"
                 class="hero-heading-word"
               >
-                {{ wordIndex ? " " : "" }}
                 <span
                   v-for="character in word.characters"
                   :key="character.index"
@@ -85,9 +83,8 @@ const animationActive = ref(false);
 const createHeadingWords = (text: string, initialIndex = 0) => {
   let characterIndex = initialIndex;
 
-  return text.split("").map((word, wordIndex) => {
+  return text.split(' ').map((word, wordIndex) => {
     if (wordIndex) characterIndex += 1;
-
     return {
       characters: Array.from(word, (value) => ({
         value,

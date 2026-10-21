@@ -58,7 +58,7 @@ import { useRoute } from 'vue-router'
 import ArticleContent from '~/components/blog/ArticleContent.vue'
 import ArticleRelated from '~/components/blog/ArticleRelated.vue'
 import type { RelatedArticle } from '~/components/blog/ArticleRelated.vue'
-import { useBlog } from '~/composables/useBlog'
+import { useBlog, type BlogPost } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { articleContentToBlocks } from '~/utils/articleContent'
@@ -123,17 +123,20 @@ const keywords = computed(() => {
 })
 const robots = computed(() => matchedSeo.value?.robots || 'index,follow')
 
-function normalizeArticle(item: any): Article {
+function normalizeArticle(item: BlogPost): Article {
   const imageValue = item.image || item.thumbnail || item.feature_image
   const categories = item.categories
   const author = item.author
+  const imagePath = typeof imageValue === 'string'
+    ? imageValue
+    : imageValue?.url || imageValue?.thumb || ''
   return {
     id: item.id,
     slug: item.slugable?.key || item.slug || slug.value,
     title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
     excerpt: truncateText(item.description || item.excerpt || '', 220),
     content: item.content || item.body || '',
-    image: typeof imageValue === 'string' ? getImageUrl(imageValue, '') : getImageUrl(imageValue?.url || imageValue?.thumb, ''),
+    image: getImageUrl(imagePath, ''),
     category: Array.isArray(categories) ? categories[0]?.name || '' : '',
     date: item.created_at || item.published_at || '',
     author: typeof author === 'string' ? author : author?.name || '',
