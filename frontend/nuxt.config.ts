@@ -146,6 +146,12 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    '/sitemap.xml': {
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600, s-maxage=14400'
+      }
+    },
     '/api/**': {
       proxy: (process.env.BACKEND_API_INTERNAL_URL || 'http://backend:80/api') + '/**'
     }

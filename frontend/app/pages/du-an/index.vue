@@ -6,7 +6,7 @@
       title="Không gian định hình"
       title-accent="từ nhu cầu thực"
       description="Tuyển chọn công trình được công bố trong danh mục dự án WE Construction."
-      image="/images/pg.png"
+      image="/images/pg.webp"
       image-alt="Biệt thự đương đại với mặt kính và hình khối kiến trúc"
       cta-label="TRAO ĐỔI VỀ DỰ ÁN CỦA BẠN"
       cta-to="/consultation#consultation-form"

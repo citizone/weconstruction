@@ -10,7 +10,15 @@
     <div class="journal-grid">
       <article v-for="article in articles" :key="article.title" class="journal-card">
         <a class="journal-image" href="/bai-viet">
-          <img :src="article.image" :alt="article.alt" loading="lazy" width="900" height="620">
+          <img
+            :src="getOptimizedImageUrl(article.image, 600)"
+            :srcset="getImageSrcset(article.image, [360, 600, 900])"
+            sizes="(max-width: 768px) 100vw, 400px"
+            :alt="article.alt"
+            loading="lazy"
+            width="900"
+            height="620"
+          >
           <span aria-hidden="true">↗</span>
         </a>
         <div class="journal-meta"><span>{{ article.category }}</span><span>GÓC KIẾN TRÚC</span></div>
@@ -24,4 +32,5 @@
 
 <script setup lang="ts">
 import { articles } from '~/data/homeContent'
+import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
 </script>

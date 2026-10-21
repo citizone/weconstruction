@@ -10,7 +10,7 @@
         loop
         playsinline
         preload="none"
-        poster="/images/pg.png"
+        poster="/images/pg.webp"
         aria-label="Video giới thiệu kiến trúc và không gian sống"
         @canplay="startPlayback"
       ></video>

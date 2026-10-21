@@ -10,7 +10,15 @@
 
   <section id="about" class="section intro-section">
     <div class="intro-image-wrap">
-      <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1300&q=85" alt="Không gian kiến trúc hiện đại kết nối phòng khách với cảnh quan" loading="lazy" width="1300" height="960">
+      <img
+        :src="getOptimizedImageUrl('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d', 900)"
+        :srcset="getImageSrcset('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d', [480, 800, 1200])"
+        sizes="(max-width: 768px) 100vw, 650px"
+        alt="Không gian kiến trúc hiện đại kết nối phòng khách với cảnh quan"
+        loading="lazy"
+        width="1300"
+        height="960"
+      >
       <span class="image-index">01 <i>/</i> TƯ DUY KIẾN TRÚC</span>
     </div>
     <div class="intro-copy">
@@ -26,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
 const metrics = [
   { value: '17+', label: 'NĂM KINH NGHIỆM (TỪ 2007)' },
   { value: '99 TỶ', label: 'VỐN ĐIỀU LỆ' },

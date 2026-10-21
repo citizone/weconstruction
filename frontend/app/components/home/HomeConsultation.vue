@@ -38,7 +38,7 @@
         <textarea id="consult-note" v-model.trim="form.note" name="note" rows="3" placeholder="Chia sẻ ngắn về dự định của bạn"></textarea>
         <button type="submit" class="button-gold form-submit">
           ĐĂNG KÝ TƯ VẤN
-          <span class="cta-arrow" aria-hidden="true"><img src="/images/right-arrow.gif" alt=""></span>
+          <span class="cta-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
         </button>
         <p v-if="submitted" class="demo-message" role="status" aria-live="polite">
           Đây là bản demo giao diện. Thông tin chưa được gửi đến bất kỳ hệ thống nào.

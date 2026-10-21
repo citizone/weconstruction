@@ -2,7 +2,7 @@
   <header class="site-header" :class="{ 'site-header-home': isHome }">
     <div class="nav-container">
       <NuxtLink to="/" class="brand-link" aria-label="WE Construction - Trang chủ" @click="closeMobileMenu">
-        <img class="brand-logo" src="/images/logo.png" alt="">
+        <img class="brand-logo" src="/images/logo.png" alt="WE Construction Logo" width="187" height="46">
       </NuxtLink>
 
       <nav id="primary-navigation" class="nav-links" :class="{ 'nav-open': isMobileMenuOpen }" aria-label="Điều hướng chính">
@@ -19,13 +19,13 @@
         </NuxtLink>
         <NuxtLink to="/consultation#consultation-form" class="nav-quote nav-quote-mobile" @click="closeMobileMenu">
           LIÊN HỆ TƯ VẤN
-          <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.gif" alt=""></span>
+          <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
         </NuxtLink>
       </nav>
 
       <NuxtLink to="/consultation#consultation-form" class="nav-quote" @click="closeMobileMenu">
         LIÊN HỆ TƯ VẤN
-        <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.gif" alt=""></span>
+        <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
       </NuxtLink>
 
       <button

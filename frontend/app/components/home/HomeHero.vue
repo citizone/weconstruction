@@ -4,14 +4,19 @@
     :class="{ 'hero-animation-active': animationActive }"
     aria-labelledby="hero-title"
   >
-    <img
-      class="hero-image"
-      src="/images/pg.png"
-      alt="Biệt thự đương đại với mặt kính rộng và ánh sáng kiến trúc ấm"
-      fetchpriority="high"
-      width="768"
-      height="768"
-    />
+    <picture>
+      <source media="(max-width: 768px)" srcset="/images/pg-mobile.webp" type="image/webp">
+      <source media="(min-width: 769px)" srcset="/images/pg.webp" type="image/webp">
+      <img
+        class="hero-image"
+        src="/images/pg.webp"
+        alt="Biệt thự đương đại với mặt kính rộng và ánh sáng kiến trúc ấm"
+        fetchpriority="high"
+        width="1920"
+        height="1080"
+        decoding="async"
+      />
+    </picture>
     <div class="hero-shade"></div>
     <div class="hero-content-sticky">
       <div class="hero-content-container">

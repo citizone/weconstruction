@@ -1,14 +1,19 @@
 <template>
   <main class="consultation-page">
     <section class="consultation-hero" aria-labelledby="consultation-hero-title">
-      <img
-        class="consultation-hero-image"
-        src="/images/pg.png"
-        alt="Không gian kiến trúc đương đại với ánh sáng tự nhiên"
-        fetchpriority="high"
-        width="768"
-        height="768"
-      >
+      <picture>
+        <source media="(max-width: 768px)" srcset="/images/pg-mobile.webp" type="image/webp">
+        <source media="(min-width: 769px)" srcset="/images/pg.webp" type="image/webp">
+        <img
+          class="consultation-hero-image"
+          src="/images/pg.webp"
+          alt="Không gian kiến trúc đương đại với ánh sáng tự nhiên"
+          fetchpriority="high"
+          width="1920"
+          height="1080"
+          decoding="async"
+        >
+      </picture>
       <div class="consultation-hero-shade" aria-hidden="true"></div>
       <div class="consultation-hero-content">
         <p class="consultation-eyebrow"><span></span> LET'S BUILD YOUR FUTURE</p>

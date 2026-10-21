@@ -41,7 +41,7 @@ export const projects: HomeImageItem[] = [
   {
     title: 'Biệt thự hiện đại',
     category: 'BIỆT THỰ · THIẾT KẾ & THI CÔNG',
-    image: '/images/pg.png',
+    image: '/images/pg.webp',
     alt: 'Biệt thự hiện đại với mặt đứng kính và các khối kiến trúc tối màu',
     detail: 'Vị trí và diện tích: cập nhật theo hồ sơ dự án'
   },
@@ -123,7 +123,7 @@ export const collections: HomeImageItem[] = [
   {
     title: 'Biệt thự hiện đại',
     category: 'ĐƯỜNG NÉT TINH GIẢN',
-    image: '/images/pg.png',
+    image: '/images/pg.webp',
     alt: 'Biệt thự hiện đại với mái đua và mặt kính lớn',
     detail: 'Khám phá ý tưởng'
   },

@@ -6,7 +6,7 @@
       title="Thiết kế có chiều sâu"
       title-accent="thi công bằng trách nhiệm"
       description="CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS (MST: 0305361561 - thành lập từ năm 2007) đồng hành cùng gia chủ kiến tạo không gian sống đỉnh cao — từ định hướng kiến trúc đến thi công xây dựng trọn gói."
-      image="/images/pg.png"
+      image="/images/pg.webp"
       image-alt="Biệt thự đương đại với mặt kính rộng và ánh sáng kiến trúc ấm"
       cta-label="BẮT ĐẦU TRAO ĐỔI"
       cta-to="/consultation#consultation-form"
@@ -15,7 +15,15 @@
 
     <section class="about-story" aria-labelledby="about-story-title">
       <div class="about-story-image">
-        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1100&q=82" alt="Không gian nhà ở đương đại kết nối với cảnh quan xanh" loading="lazy" width="1100" height="1200">
+        <img
+          :src="getOptimizedImageUrl('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c', 800)"
+          :srcset="getImageSrcset('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c', [480, 800, 1100])"
+          sizes="(max-width: 768px) 100vw, 600px"
+          alt="Không gian nhà ở đương đại kết nối với cảnh quan xanh"
+          loading="lazy"
+          width="1100"
+          height="1200"
+        >
         <span>01 <i>/</i> KHÔNG GIAN SỐNG</span>
       </div>
       <div class="about-story-copy">
@@ -58,6 +66,7 @@
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import { companyValues } from '~/data/pageContent'
 import { useNavigation } from '~/composables/useNavigation'
+import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
 
 definePageMeta({ alias: ['/about'] })
 
@@ -72,7 +81,7 @@ useHead({
     { property: 'og:title', content: title },
     { property: 'og:description', content: description },
   ],
-  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/about` }],
+  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/gioi-thieu` }],
 })
 </script>
 

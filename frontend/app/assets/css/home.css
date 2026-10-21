@@ -556,19 +556,23 @@
 .hero-animation-active .hero-character {
   animation: hero-character-reveal 720ms cubic-bezier(.22, 1, .36, 1) both;
   animation-delay: calc(240ms + var(--character-index) * 25ms);
+  will-change: transform, opacity;
 }
 .hero-animation-active .hero-description {
   animation: hero-copy-reveal 620ms cubic-bezier(.22, 1, .36, 1) both 720ms;
+  will-change: transform, opacity;
 }
 .hero-animation-active .hero-intro-button {
   animation: hero-copy-reveal 620ms cubic-bezier(.22, 1, .36, 1) both 1050ms;
+  will-change: transform, opacity;
 }
 .hero-animation-active .hero-intro-button > span {
   animation: hero-arrow-reveal 560ms cubic-bezier(.22, 1, .36, 1) both 1190ms;
+  will-change: transform, opacity;
 }
 @keyframes hero-character-reveal {
-  from { opacity: 0; filter: blur(4px); transform: translateY(35px); }
-  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes hero-copy-reveal {
   from { opacity: 0; transform: translateY(14px); }

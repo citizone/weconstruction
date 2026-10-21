@@ -1,6 +1,15 @@
 <template>
   <section class="editorial-hero" :aria-labelledby="titleId">
-    <img class="editorial-hero-image" :src="image" :alt="imageAlt" fetchpriority="high" width="1600" height="900">
+    <img
+      class="editorial-hero-image"
+      :src="getOptimizedImageUrl(image, 1600)"
+      :srcset="getImageSrcset(image, [640, 1024, 1600])"
+      sizes="100vw"
+      :alt="imageAlt"
+      fetchpriority="high"
+      width="1600"
+      height="900"
+    >
     <div class="editorial-hero-shade" aria-hidden="true"></div>
     <div class="editorial-hero-copy">
       <p class="editorial-eyebrow"><span></span>{{ eyebrow }}</p>
@@ -15,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
 withDefaults(defineProps<{
   eyebrow: string
   title: string

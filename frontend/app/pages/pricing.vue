@@ -6,7 +6,7 @@
       title="Định hình phạm vi"
       title-accent="cho công trình của bạn"
       description="Điều chỉnh các lựa chọn để xem cách cấu hình công trình ảnh hưởng tới một ước tính tham khảo."
-      image="/images/pg.png"
+      image="/images/pg.webp"
       image-alt="Không gian biệt thự đương đại với ánh sáng kiến trúc"
       cta-label="TRAO ĐỔI VỚI CHÚNG TÔI"
       cta-to="/consultation#consultation-form"

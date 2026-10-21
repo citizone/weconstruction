@@ -11,7 +11,15 @@
     <div class="service-grid">
       <article v-for="(service, index) in services" :key="service.title" class="service-card">
         <a class="service-image" href="/danh-muc-dich-vu" :aria-label="`Khám phá dịch vụ ${service.title}`">
-          <img :src="service.image" :alt="service.alt" loading="lazy" width="1100" height="740">
+          <img
+            :src="getOptimizedImageUrl(service.image, 768)"
+            :srcset="getImageSrcset(service.image, [480, 768, 1100])"
+            sizes="(max-width: 768px) 100vw, 550px"
+            :alt="service.alt"
+            loading="lazy"
+            width="1100"
+            height="740"
+          >
           <span class="service-number">0{{ index + 1 }}</span>
         </a>
         <div class="service-copy">
@@ -55,21 +63,23 @@
       <img
         v-if="showProjectImage"
         class="completed-project-poster"
-        :src="selectedProject.image"
+        :src="getOptimizedImageUrl(selectedProject.image, 1000)"
+        :srcset="getImageSrcset(selectedProject.image, [640, 960, 1200])"
+        sizes="(max-width: 768px) 100vw, 900px"
         :alt="selectedProject.alt"
         width="1200"
         height="675"
+        loading="lazy"
       >
       <video
         ref="projectVideo"
         class="completed-project-video"
         src="https://demo.awaikenthemes.com/assets/videos/livora-intro-video.mp4"
-        :poster="selectedProject.image"
-        autoplay
+        :poster="getOptimizedImageUrl(selectedProject.image, 900)"
         muted
         loop
         playsinline
-        preload="metadata"
+        preload="none"
         :aria-label="`Video giới thiệu dự án ${selectedProject.title}`"
         @play="videoIsPlaying = true"
         @pause="videoIsPlaying = false"
@@ -115,7 +125,15 @@
           :class="`project-card-${index % projects.length + 1}`"
         >
           <a class="project-image" href="/du-an" :aria-label="`Xem dự án ${project.title}`">
-            <img :src="project.image" :alt="project.alt" loading="lazy" width="1200" height="900">
+            <img
+              :src="getOptimizedImageUrl(project.image, 800)"
+              :srcset="getImageSrcset(project.image, [480, 800, 1100])"
+              sizes="(max-width: 768px) 100vw, 840px"
+              :alt="project.alt"
+              loading="lazy"
+              width="1200"
+              height="900"
+            >
             <span class="project-view" aria-hidden="true">↗</span>
           </a>
           <div class="project-copy">
@@ -135,6 +153,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { projects, services, type HomeImageItem } from '~/data/homeContent'
+import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
 
 const projectTrack = ref<HTMLElement | null>(null)
 const projectVideo = ref<HTMLVideoElement | null>(null)
@@ -208,13 +227,29 @@ const onProjectScroll = () => {
   projectScrollEndTimer = setTimeout(recenterProjectTrack, 120)
 }
 
+let videoObserver: IntersectionObserver | null = null
+
 onMounted(async () => {
   await nextTick()
   const track = projectTrack.value
   if (track) track.scrollLeft = getProjectSetWidth(track)
+
+  if (typeof window !== 'undefined' && 'IntersectionObserver' in window && projectVideo.value) {
+    videoObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && projectVideo.value) {
+          projectVideo.value.play().catch(() => {})
+        } else if (projectVideo.value && !projectVideo.value.paused) {
+          projectVideo.value.pause()
+        }
+      })
+    }, { threshold: 0.25 })
+    videoObserver.observe(projectVideo.value)
+  }
 })
 
 onBeforeUnmount(() => {
   if (projectScrollEndTimer) clearTimeout(projectScrollEndTimer)
+  videoObserver?.disconnect()
 })
 </script>

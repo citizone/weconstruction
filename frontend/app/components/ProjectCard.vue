@@ -1,7 +1,7 @@
 <template>
   <NuxtLink :to="`/du-an/${project.slug || project.id}`" class="card">
     <div class="card-media">
-      <img :src="getImageUrl(project.image)" :alt="project.name" loading="lazy" />
+      <img :src="getImageUrl(project.image)" :alt="project.name" loading="lazy" width="600" height="400" />
       <span class="card-badge">{{ project.status || 'Đang thi công' }}</span>
     </div>
     <div class="card-body">
