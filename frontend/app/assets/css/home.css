@@ -554,9 +554,15 @@
   white-space: nowrap;
 }
 .hero-animation-active .hero-character {
-  animation: hero-character-reveal 720ms cubic-bezier(.22, 1, .36, 1) both;
-  animation-delay: calc(240ms + var(--character-index) * 25ms);
+  animation: hero-character-reveal 480ms cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(80ms + var(--character-index) * 12ms);
   will-change: transform, opacity;
+}
+@media (max-width: 768px) {
+  .hero-animation-active .hero-character {
+    animation-duration: 360ms;
+    animation-delay: calc(40ms + var(--character-index) * 8ms);
+  }
 }
 .hero-animation-active .hero-description {
   animation: hero-copy-reveal 620ms cubic-bezier(.22, 1, .36, 1) both 720ms;

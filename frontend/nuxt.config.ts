@@ -79,16 +79,28 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'icon', type: 'image/png', href: '/images/logo.png' },
         { rel: 'canonical', href: 'https://wecons.vn/' },
-        { itemprop: 'url', href: 'https://wecons.vn/' }
+        { itemprop: 'url', href: 'https://wecons.vn/' },
+        {
+          rel: 'preload',
+          as: 'image',
+          type: 'image/webp',
+          href: '/images/pg-mobile.webp',
+          media: '(max-width: 768px)',
+          fetchpriority: 'high'
+        },
+        {
+          rel: 'preload',
+          as: 'image',
+          type: 'image/webp',
+          href: '/images/pg.webp',
+          media: '(min-width: 769px)',
+          fetchpriority: 'high'
+        }
       ],
       script: [
         {
-          src: `https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}`,
-          async: true
-        },
-        {
           type: 'text/javascript',
-          children: `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\n${rawGtagIds.map(id => `gtag('config', '${id}');`).join('\n')}`
+          children: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);${rawGtagIds.map(id => `gtag('config', '${id}');`).join('')}}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:2000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,1000);});}`
         },
         {
           type: 'application/ld+json',
@@ -145,11 +157,25 @@ export default defineNuxtConfig({
     }
   },
 
+  nitro: {
+    compressPublicAssets: true
+  },
+
   routeRules: {
     '/sitemap.xml': {
       headers: {
         'Content-Type': 'application/xml; charset=utf-8',
         'Cache-Control': 'public, max-age=3600, s-maxage=14400'
+      }
+    },
+    '/_nuxt/**': {
+      headers: {
+        'Cache-Control': 'public, max-age=31536000, immutable'
+      }
+    },
+    '/images/**': {
+      headers: {
+        'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400'
       }
     },
     '/api/**': {
