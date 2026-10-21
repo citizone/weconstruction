@@ -21,6 +21,7 @@ class DatabaseSeeder extends BaseSeeder
         $this->call(MenuSeeder::class);
         $this->call(ThemeOptionSeeder::class);
         $this->call(BlogSeeder::class);
+        $this->call(SeoArticlesSeeder::class);
         $this->call(CurrencySeeder::class);
         $this->call(AccountSeeder::class);
         $this->call(PackageSeeder::class);

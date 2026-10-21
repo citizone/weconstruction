@@ -64,7 +64,14 @@ import { useI18n } from '~/composables/useI18n'
 import { articleContentToBlocks } from '~/utils/articleContent'
 import { formatDate, getImageUrl, truncateText } from '~/utils/formatters'
 
-definePageMeta({ alias: ['/blog/:slug'] })
+import seoArticlesData from '~/data/seoArticles.json'
+
+definePageMeta({
+  alias: [
+    '/blog/:slug',
+    '/:slug(thi-cong-toa-nha-van-phong-5-20-tang-tong-thau-boq|cai-tao-tham-my-vien-nhieu-tang-tphcm-khao-sat-thi-cong|quan-ly-tien-do-gantt-toa-nha-10-tang-wbs|xay-biet-thu-tron-goi-tphcm-thiet-ke-vat-tu-ngan-sach|cach-danh-gia-chon-nha-thau-xay-dung-tphcm-uy-tin|hoan-thien-nha-lien-ke-moi-ban-giao-tphcm-checklist-du-toan|hoan-thien-nha-tho-tphcm-khao-sat-boq|thiet-ke-thi-cong-nha-hang-tphcm-cong-nang-bep-mep|so-sanh-tong-thau-thiet-ke-thi-cong-va-chia-goi-thau|thiet-ke-khach-san-cao-tang-tphcm|boc-tach-boq-du-toan-khach-san-10-tang|khao-sat-dat-truoc-khi-xay-nha-tphcm|thu-tuc-xin-giay-phep-xay-dung-nha-o-tphcm|quy-trinh-xay-nha-tron-goi|hop-dong-xay-nha-tron-goi|kinh-nghiem-chon-nha-thau-xay-nha-tron-goi|thiet-ke-nha-pho-tphcm|bang-vat-tu-xay-nha-tron-goi|xay-nha-tron-goi-tphcm|chi-phi-xay-nha-tron-goi-tphcm|don-gia-xay-dung-phan-tho-tphcm)'
+  ]
+})
 
 interface Article {
   id: number | string
@@ -91,13 +98,30 @@ const errorMessage = ref('')
 
 const slug = computed(() => String(route.params.slug || ''))
 const contentBlocks = computed(() => articleContentToBlocks(post.value?.content))
-const pageTitle = computed(() =>
-  post.value
+
+const matchedSeo = computed(() => {
+  const current = slug.value.replace(/^\/|\/$/g, '')
+  return seoArticlesData.find(item => item.clean_slug === current || item.slug.replace(/^\/|\/$/g, '') === current)
+})
+
+const pageTitle = computed(() => {
+  if (matchedSeo.value?.meta_title) return matchedSeo.value.meta_title
+  return post.value
     ? `${post.value.title} | ${t('article_detail.meta_title_suffix')}`
     : `${t('article_detail.breadcrumb_fallback')} | ${t('article_detail.meta_title_suffix')}`
-)
-const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/blog/${encodeURIComponent(slug.value)}`)
-const description = computed(() => post.value?.excerpt || t('article_detail.meta_desc_default'))
+})
+const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/${encodeURIComponent(slug.value)}`)
+const description = computed(() => {
+  if (matchedSeo.value?.meta_description) return matchedSeo.value.meta_description
+  return post.value?.excerpt || t('article_detail.meta_desc_default')
+})
+const keywords = computed(() => {
+  if (matchedSeo.value) {
+    return [matchedSeo.value.focus_keyword, ...(matchedSeo.value.secondary_keywords || [])].filter(Boolean).join(', ')
+  }
+  return ''
+})
+const robots = computed(() => matchedSeo.value?.robots || 'index,follow')
 
 function normalizeArticle(item: any): Article {
   const imageValue = item.image || item.thumbnail || item.feature_image
@@ -160,6 +184,8 @@ useHead({
   title: pageTitle,
   meta: [
     { name: 'description', content: description },
+    { name: 'keywords', content: keywords },
+    { name: 'robots', content: robots },
     { property: 'og:title', content: pageTitle },
     { property: 'og:description', content: description },
     { property: 'og:type', content: 'article' },
