@@ -27,24 +27,66 @@
   </section>
 
   <section class="completed-project-section" aria-labelledby="completed-project-title">
-    <div class="completed-project-image">
+    <div class="completed-project-list">
+      <h2 id="completed-project-title">Dự án thực tế<br>đã triển khai</h2>
+      <div class="completed-project-items" aria-label="Danh sách dự án">
+        <button
+          v-for="project in projects"
+          :key="project.title"
+          class="completed-project-item"
+          :class="{ 'is-active': selectedProject === project }"
+          type="button"
+          :aria-pressed="selectedProject === project"
+          @click="selectProject(project)"
+        >
+          <img :src="project.image" :alt="project.alt" loading="lazy" width="64" height="38">
+          <span class="completed-project-item-copy">
+            <span class="completed-project-item-title">{{ project.title }}</span>
+            <span class="completed-project-item-detail">{{ project.detail }}</span>
+          </span>
+        </button>
+      </div>
+      <a class="completed-project-all-link" href="/du-an">
+        Xem tất cả <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <div class="completed-project-preview">
+      <img
+        v-if="showProjectImage"
+        class="completed-project-poster"
+        :src="selectedProject.image"
+        :alt="selectedProject.alt"
+        width="1200"
+        height="675"
+      >
       <video
+        ref="projectVideo"
         class="completed-project-video"
         src="https://demo.awaikenthemes.com/assets/videos/livora-intro-video.mp4"
-        :poster="projects[0].image"
+        :poster="selectedProject.image"
         autoplay
         muted
         loop
         playsinline
         preload="metadata"
-        aria-label="Video giới thiệu công trình"
+        :aria-label="`Video giới thiệu dự án ${selectedProject.title}`"
+        @play="videoIsPlaying = true"
+        @pause="videoIsPlaying = false"
       ></video>
-    </div>
-    <div class="completed-project-copy">
-      <p class="eyebrow"><span></span> DỰ ÁN THỰC TẾ ĐÃ TRIỂN KHAI</p>
-      <h2 id="completed-project-title">{{ projects[0].title }}</h2>
-      <p>{{ projects[0].detail }}</p>
-      <a class="text-link" href="/du-an">KHÁM PHÁ DỰ ÁN <span aria-hidden="true">↗</span></a>
+      <button
+        class="completed-project-play"
+        type="button"
+        :aria-label="videoIsPlaying ? 'Tạm dừng video dự án' : 'Phát video dự án'"
+        @click="toggleVideoPlayback"
+      >
+        <svg v-if="videoIsPlaying" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5h3v14H8zm5 0h3v14h-3z" />
+        </svg>
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </button>
     </div>
     <p class="completed-project-note">Hình ảnh tham khảo — thông tin công trình cần được xác nhận trước khi công bố.</p>
   </section>
@@ -92,11 +134,37 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { projects, services } from '~/data/homeContent'
+import { projects, services, type HomeImageItem } from '~/data/homeContent'
 
 const projectTrack = ref<HTMLElement | null>(null)
+const projectVideo = ref<HTMLVideoElement | null>(null)
+const selectedProject = ref<HomeImageItem>(projects[0])
+const videoIsPlaying = ref(false)
+const showProjectImage = ref(false)
 const loopedProjects = computed(() => [...projects, ...projects, ...projects])
 let projectScrollEndTimer: ReturnType<typeof setTimeout> | undefined
+
+const selectProject = (project: HomeImageItem) => {
+  selectedProject.value = project
+  projectVideo.value?.pause()
+  showProjectImage.value = true
+}
+
+const toggleVideoPlayback = () => {
+  const video = projectVideo.value
+  if (!video) return
+
+  if (video.paused) {
+    showProjectImage.value = false
+    void video.play().catch((error: unknown) => {
+      showProjectImage.value = true
+      console.error('[HomeServicesProjects] Unable to play project video:', error)
+    })
+  } else {
+    video.pause()
+    showProjectImage.value = true
+  }
+}
 
 const scrollProjects = (direction: number) => {
   const track = projectTrack.value

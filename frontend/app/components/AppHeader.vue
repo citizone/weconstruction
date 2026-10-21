@@ -9,7 +9,7 @@
         <NuxtLink
           v-for="item in navItems"
           :key="item.href"
-          :to="isHome ? item.homeHref : item.pageHref"
+          :to="item.pageHref"
           class="nav-item"
           :class="{ 'is-active': isActivePage(item.pageHref) }"
           :aria-current="isActivePage(item.pageHref) ? 'page' : undefined"
@@ -52,12 +52,12 @@ const isMobileMenuOpen = ref(false)
 const route = useRoute()
 const isHome = computed(() => route.path === '/')
 const navItems = [
-  { label: 'Giới thiệu', pageHref: '/about', homeHref: '/gioi-thieu' },
-  { label: 'Dịch vụ', pageHref: '/services', homeHref: '#services' },
-  { label: 'Mẫu nhà đẹp', pageHref: '/house-models', homeHref: '/house-models' },
-  { label: 'Báo giá', pageHref: '/pricing', homeHref: '#pricing' },
-  { label: 'Tin tức', pageHref: '/blog', homeHref: '#journal' },
-  { label: 'Liên hệ', pageHref: '/consultation', homeHref: '/consultation' },
+  { label: 'Giới thiệu', pageHref: '/about'},
+  { label: 'Dịch vụ', pageHref: '/services'},
+  { label: 'Mẫu nhà đẹp', pageHref: '/house-models'},
+  { label: 'Báo giá', pageHref: '/pricing',},
+  { label: 'Tin tức', pageHref: '/blog',},
+  { label: 'Liên hệ', pageHref: '/consultation',},
 ]
 
 const isActivePage = (href: string) => route.path === href
@@ -93,15 +93,12 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .site-header-home .nav-container { max-width: 1440px; min-height: 76px; border-bottom: 0; }
-.site-header-home .nav-links { gap: 0; }
-.site-header-home .nav-item { color: rgba(255, 255, 255, 0.94); font-size: 10px; letter-spacing: 0.15px; }
-.site-header-home .nav-quote { padding: 12px 16px; font-size: 9px; letter-spacing: 0.15px; }
 
 .nav-container {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  min-height: 88px;
+  min-height: 76px;
   max-width: 1440px;
   margin: 0 auto;
   padding: 0 clamp(20px, 5vw, 76px);
@@ -119,7 +116,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 .brand-logo { display: block; width: 148px; height: auto; }
 
 .nav-links { display: flex; align-items: center; justify-self: center; }
-.nav-item { position: relative; padding: 12px clamp(8px, 1vw, 14px); color: rgba(245, 242, 235, 0.76); font-size: 9px; font-weight: 500; letter-spacing: 1.1px; text-decoration: none; white-space: nowrap; transition: color 0.2s; }
+.nav-item { position: relative; padding: 12px clamp(8px, 1vw, 14px); color: rgba(245, 242, 235, 0.76); font-size: 14px; font-weight: 500; letter-spacing: 1.1px; text-decoration: none; white-space: nowrap; transition: color 0.2s; }
+.site-header .nav-item,
+.site-header .nav-quote { font-size: 14px !important; }
 .nav-item + .nav-item::before { position: absolute; top: 50%; left: 0; color: rgba(245, 242, 235, 0.45); content: "|"; font-weight: 400; transform: translateY(-50%); }
 .nav-item::after { content: ""; position: absolute; right: 100%; bottom: 5px; left: 0; height: 1px; background: #d6b36a; transition: right 0.2s ease; }
 .nav-item:hover, .nav-item:focus-visible, .nav-item.is-active { color: #e8d6ae; }
@@ -133,8 +132,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 .mobile-toggle { display: none; }
 
 @media (max-width: 1180px) and (min-width: 993px) {
-  .nav-item { padding-right: 7px; padding-left: 7px; font-size: 8px; letter-spacing: 0.4px; }
-  .nav-quote { padding: 12px 10px; font-size: 8px; }
+  .nav-item { padding-right: 7px; padding-left: 7px; }
+  .nav-quote { padding: 12px 10px; }
 }
 
 @media (max-width: 992px) {
@@ -148,10 +147,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   .mobile-toggle.is-active .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
   .nav-links { position: absolute; top: calc(100% + 1px); right: 20px; left: 20px; display: flex; flex-direction: column; align-items: stretch; padding: 12px 20px 20px; border: 1px solid rgba(214, 179, 106, 0.2); background: rgba(20, 20, 20, 0.98); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
   .nav-links.nav-open { opacity: 1; visibility: visible; transform: translateY(0); }
-  .nav-item { padding: 13px 4px; border-bottom: 1px solid rgba(245, 242, 235, 0.08); font-size: 10px; }
+  .nav-item { padding: 13px 4px; border-bottom: 1px solid rgba(245, 242, 235, 0.08); }
   .nav-item::after, .nav-item + .nav-item::before { display: none; }
   .nav-quote { display: none; }
-  .nav-quote-mobile { display: inline-flex; justify-content: center; margin-top: 16px; text-align: center; font-size: 10px; }
+  .nav-quote-mobile { display: inline-flex; justify-content: center; margin-top: 16px; text-align: center; }
 }
 
 @media (max-width: 380px) {
