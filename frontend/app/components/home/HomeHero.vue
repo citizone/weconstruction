@@ -22,54 +22,52 @@
       <div class="hero-content-container">
         <div class="hero-content-top">
           <p class="eyebrow hero-eyebrow">
-            <span></span
-            ><span class="hero-eyebrow-copy"
-              >WECONS JSC · CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS</span
-            >
+            <span></span>
+            <span class="hero-eyebrow-copy">{{ t('home.hero.eyebrow') }}</span>
           </p>
           <h1
             id="hero-title"
-            aria-label="Kiến tạo không gian sống hiện đại, cao cấp"
+            :aria-label="`${t('home.hero.title_1')} ${t('home.hero.title_2')}`"
           >
-            <span aria-hidden="true"
-              ><span
+            <span aria-hidden="true">
+              <span
                 v-for="(word, wordIndex) in headingFirstLine"
                 :key="`first-${wordIndex}`"
                 class="hero-heading-word"
-                >{{ wordIndex ? " " : ""
-                }}<span
+              >
+                {{ wordIndex ? " " : "" }}
+                <span
                   v-for="character in word.characters"
                   :key="character.index"
                   class="hero-character"
                   :style="{ '--character-index': character.index }"
-                  >{{ character.value }}</span
-                ></span
-              ></span
-            ><br /><em aria-hidden="true"
-              ><span
+                >{{ character.value }}</span>
+              </span>
+            </span>
+            <br />
+            <em aria-hidden="true">
+              <span
                 v-for="(word, wordIndex) in headingSecondLine"
                 :key="`second-${wordIndex}`"
                 class="hero-heading-word"
-                >{{ wordIndex ? " " : ""
-                }}<span
+              >
+                {{ wordIndex ? " " : "" }}
+                <span
                   v-for="character in word.characters"
                   :key="character.index"
                   class="hero-character"
                   :style="{ '--character-index': character.index }"
-                  >{{ character.value }}</span
-                ></span
-              ></em
-            >
+                >{{ character.value }}</span>
+              </span>
+            </em>
           </h1>
         </div>
         <div class="hero-content-bottom">
-          <a class="button-line hero-intro-button" href="/gioi-thieu"
-            >GIỚI THIỆU <span aria-hidden="true">↗</span></a
-          >
+          <NuxtLink class="button-line hero-intro-button" to="/gioi-thieu">
+            {{ t('home.hero.btn_intro') }} <span aria-hidden="true">↗</span>
+          </NuxtLink>
           <p class="hero-description">
-            WECONS (MST: 0305361561) là đơn vị tổng thầu thiết kế kiến trúc và
-            thi công xây dựng trọn gói uy tín hàng đầu với hơn 17 năm kinh
-            nghiệm — khẳng định chất lượng vững bền và thẩm mỹ đẳng cấp.
+            {{ t('home.hero.desc') }}
           </p>
         </div>
       </div>
@@ -78,9 +76,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { useI18n } from "~/composables/useI18n";
 
+const { t } = useI18n();
 const animationActive = ref(false);
+
 const createHeadingWords = (text: string, initialIndex = 0) => {
   let characterIndex = initialIndex;
 
@@ -95,10 +96,13 @@ const createHeadingWords = (text: string, initialIndex = 0) => {
     };
   });
 };
-const headingFirstLine = createHeadingWords("Kiến tạo không gian");
-const headingSecondLine = createHeadingWords(
-  "sống hiện đại, cao cấp",
-  Array.from("Kiến tạo không gian ").length,
+
+const headingFirstLine = computed(() => createHeadingWords(t('home.hero.title_1')));
+const headingSecondLine = computed(() =>
+  createHeadingWords(
+    t('home.hero.title_2'),
+    Array.from(t('home.hero.title_1') + " ").length
+  )
 );
 
 onMounted(() => {

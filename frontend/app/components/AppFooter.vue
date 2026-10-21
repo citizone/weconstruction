@@ -2,47 +2,53 @@
   <footer class="site-footer">
     <div class="footer-main">
       <div class="footer-brand">
-        <a href="/" class="footer-wordmark"><span class="footer-monogram">WE</span><span>WECONS JSC</span></a>
-        <h3 class="company-legal-name">CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS</h3>
-        <p class="company-en-name">WECONS CONSTRUCTION INVESTMENT JOINT STOCK COMPANY</p>
+        <NuxtLink to="/" class="footer-wordmark"><span class="footer-monogram">WE</span><span>WECONS JSC</span></NuxtLink>
+        <h3 class="company-legal-name">{{ t('footer.legal_name') }}</h3>
+        <p class="company-en-name">{{ t('footer.en_name') }}</p>
         <div class="company-license-info">
-          <span><strong>Mã số doanh nghiệp:</strong> 0305361561</span>
-          <span><strong>Cấp ngày:</strong> 28/11/2007 tại Sở KH&ĐT TP. Hồ Chí Minh</span>
-          <span><strong>Đại diện pháp luật:</strong> Phan Văn Chánh — Tổng giám đốc</span>
-          <span><strong>Vốn điều lệ:</strong> 99.000.000.000 VNĐ</span>
+          <span><strong>{{ t('footer.mst_label') }}</strong> 0305361561</span>
+          <span><strong>{{ t('footer.license_date_label') }}</strong> {{ t('footer.license_date_val') }}</span>
+          <span><strong>{{ t('footer.representative_label') }}</strong> {{ t('footer.representative_val') }}</span>
+          <span><strong>{{ t('footer.capital_label') }}</strong> {{ t('footer.capital_val') }}</span>
         </div>
       </div>
       <div class="footer-column">
-        <h3>KHÁM PHÁ</h3>
-        <NuxtLink to="/gioi-thieu">Giới thiệu</NuxtLink>
-        <NuxtLink to="/dich-vu">Dịch vụ</NuxtLink>
-        <NuxtLink to="/san-pham">Mẫu nhà đẹp</NuxtLink>
-        <NuxtLink to="/du-an">Dự án thực tế</NuxtLink>
-        <NuxtLink to="/bai-viet">Kiến thức xây dựng</NuxtLink>
+        <h3>{{ t('footer.explore_title') }}</h3>
+        <NuxtLink to="/gioi-thieu">{{ t('nav.about') }}</NuxtLink>
+        <NuxtLink to="/dich-vu">{{ t('nav.services') }}</NuxtLink>
+        <NuxtLink to="/san-pham">{{ t('nav.products') }}</NuxtLink>
+        <NuxtLink to="/du-an">{{ t('nav.projects') }}</NuxtLink>
+        <NuxtLink to="/bai-viet">{{ t('nav.news') }}</NuxtLink>
       </div>
       <div class="footer-column">
-        <h3>DỊCH VỤ CHÍNH</h3>
-        <NuxtLink to="/dich-vu">Thiết kế kiến trúc</NuxtLink>
-        <NuxtLink to="/dich-vu">Thi công phần thô</NuxtLink>
-        <NuxtLink to="/dich-vu">Xây nhà trọn gói</NuxtLink>
-        <NuxtLink to="/process">Quy trình làm việc</NuxtLink>
-        <NuxtLink to="/pricing">Báo giá & dự toán</NuxtLink>
+        <h3>{{ t('footer.services_title') }}</h3>
+        <NuxtLink to="/dich-vu">{{ t('services.design_title') }}</NuxtLink>
+        <NuxtLink to="/dich-vu">{{ t('services.build_title') }}</NuxtLink>
+        <NuxtLink to="/dich-vu">{{ t('nav.quote') }}</NuxtLink>
+        <NuxtLink to="/process">{{ t('nav.process') }}</NuxtLink>
+        <NuxtLink to="/pricing">{{ t('nav.pricing') }}</NuxtLink>
       </div>
       <div class="footer-column footer-contact">
-        <h3>TRỤ SỞ & LIÊN HỆ</h3>
-        <span class="contact-address"><strong>Trụ sở chính:</strong> Tầng 3, 14B-C Cống Quỳnh, Phường Nguyễn Cư Trinh, Quận 1, TP. Hồ Chí Minh, Việt Nam</span>
-        <span><strong>Hotline:</strong> <a href="tel:0903006985">0903 006 985</a></span>
-        <span><strong>Fax:</strong> (028) 3920 8137</span>
-        <span><strong>Email:</strong> <a href="mailto:info@wecons.vn">info@wecons.vn</a></span>
-        <span><strong>Website:</strong> <a href="https://wecons.vn">wecons.vn</a> · <a href="https://xaydungwecons.com">xaydungwecons.com</a></span>
+        <h3>{{ t('footer.contact_title') }}</h3>
+        <span class="contact-address"><strong>{{ t('footer.address_label') }}</strong> {{ t('footer.address_val') }}</span>
+        <span><strong>{{ t('footer.hotline_label') }}</strong> <a href="tel:0903006985">0903 006 985</a></span>
+        <span><strong>{{ t('footer.fax_label') }}</strong> (028) 3920 8137</span>
+        <span><strong>{{ t('footer.email_label') }}</strong> <a href="mailto:info@wecons.vn">info@wecons.vn</a></span>
+        <span><strong>{{ t('footer.website_label') }}</strong> <a href="https://wecons.vn">wecons.vn</a> · <a href="https://xaydungwecons.com">xaydungwecons.com</a></span>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© {{ new Date().getFullYear() }} WECONS JSC (CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS). All rights reserved.</span>
-      <span>GPKD/MST: 0305361561 · Tầng 3, 14B-C Cống Quỳnh, P. Nguyễn Cư Trinh, Q.1, TP.HCM</span>
+      <span>© {{ new Date().getFullYear() }} WECONS JSC ({{ t('footer.legal_name') }}). {{ t('footer.rights') }}</span>
+      <span>GPKD/MST: 0305361561 · {{ t('footer.address_val') }}</span>
     </div>
   </footer>
 </template>
+
+<script setup lang="ts">
+import { useI18n } from '~/composables/useI18n'
+
+const { t } = useI18n()
+</script>
 
 <style scoped>
 .site-footer { padding: 74px max(24px, calc((100vw - 1280px) / 2)) 22px; border-top: 1px solid rgba(214, 179, 106, 0.2); background: #070707; color: #aaa7a0; }

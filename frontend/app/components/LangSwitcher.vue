@@ -1,23 +1,25 @@
 <template>
-  <div class="lang-switcher">
+  <div class="lang-switcher" role="group" aria-label="Language selector">
     <button
       type="button"
       class="lang-btn"
       :class="{ active: locale === 'vi' }"
-      @click="setLocale('vi')"
+      :aria-pressed="locale === 'vi'"
       title="Tiếng Việt"
+      @click="setLocale('vi')"
     >
-      🇻🇳 VI
+      VI
     </button>
-    <span class="divider">/</span>
+    <span class="divider" aria-hidden="true">/</span>
     <button
       type="button"
       class="lang-btn"
       :class="{ active: locale === 'en' }"
-      @click="setLocale('en')"
+      :aria-pressed="locale === 'en'"
       title="English"
+      @click="setLocale('en')"
     >
-      🇬🇧 EN
+      EN
     </button>
   </div>
 </template>
@@ -32,33 +34,37 @@ const { locale, setLocale } = useI18n()
 .lang-switcher {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: #f1f5f9;
-  padding: 4px 8px;
-  border-radius: 20px;
-  border: 1px solid #e2e8f0;
+  gap: 2px;
+  background: #141414;
+  padding: 3px 6px;
+  border-radius: 16px;
+  border: 1px solid rgba(214, 179, 106, 0.25);
 }
 
 .lang-btn {
   background: none;
   border: none;
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #aaa7a0;
   cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 12px;
-  transition: all 0.2s;
+  padding: 2px 7px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.lang-btn:hover {
+  color: #f5f2eb;
 }
 
 .lang-btn.active {
-  background: #ffffff;
-  color: #d97706;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: #d6b36a;
+  color: #090909;
 }
 
 .divider {
-  font-size: 12px;
-  color: #cbd5e1;
+  font-size: 10px;
+  color: rgba(214, 179, 106, 0.3);
 }
 </style>

@@ -1,15 +1,15 @@
 <template>
   <section id="journal" class="section journal-section" aria-labelledby="journal-title">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow"><span></span> GÓC CHIA SẺ WECONS</p>
-        <h2 id="journal-title">Kiến thức & kinh nghiệm</h2>
-      </div>
-      <a class="text-link" href="/bai-viet">XEM TẤT CẢ BÀI VIẾT <span aria-hidden="true">↗</span></a>
-    </div>
+    <SectionHeading
+      :eyebrow="t('home.journal.eyebrow')"
+      :title="t('home.journal.title')"
+      heading-id="journal-title"
+      link-href="/bai-viet"
+      :link-text="t('home.journal.view_all')"
+    />
     <div class="journal-grid">
       <article v-for="article in articles" :key="article.title" class="journal-card">
-        <a class="journal-image" href="/bai-viet">
+        <NuxtLink class="journal-image" to="/bai-viet">
           <img
             :src="getOptimizedImageUrl(article.image, 600)"
             :srcset="getImageSrcset(article.image, [360, 600, 900])"
@@ -20,11 +20,11 @@
             height="620"
           >
           <span aria-hidden="true">↗</span>
-        </a>
-        <div class="journal-meta"><span>{{ article.category }}</span><span>GÓC KIẾN TRÚC</span></div>
-        <h3><a href="/bai-viet">{{ article.title }}</a></h3>
+        </NuxtLink>
+        <div class="journal-meta"><span>{{ article.category }}</span><span>WECONS JOURNAL</span></div>
+        <h3><NuxtLink to="/bai-viet">{{ article.title }}</NuxtLink></h3>
         <p>{{ article.detail }}</p>
-        <a class="read-link" href="/bai-viet">ĐỌC BÀI VIẾT <span aria-hidden="true">→</span></a>
+        <NuxtLink class="read-link" to="/bai-viet">{{ t('home.journal.read_article') }} <span aria-hidden="true">→</span></NuxtLink>
       </article>
     </div>
   </section>
@@ -33,4 +33,8 @@
 <script setup lang="ts">
 import { articles } from '~/data/homeContent'
 import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
+import { useI18n } from '~/composables/useI18n'
+import SectionHeading from '~/components/common/SectionHeading.vue'
+
+const { t } = useI18n()
 </script>

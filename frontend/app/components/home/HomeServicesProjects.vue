@@ -1,12 +1,10 @@
 <template>
   <section id="services" class="section services-section">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow"><span></span> GIẢI PHÁP KIẾN TẠO KHÔNG GIAN SỐNG</p>
-        <h2>Các dịch vụ tại Wecons</h2>
-      </div>
-      <p class="section-intro">Từ ý tưởng kiến trúc đến ngày bàn giao, mỗi giai đoạn được kết nối trong một hành trình rõ ràng và phù hợp với gia chủ.</p>
-    </div>
+    <SectionHeading
+      :eyebrow="t('home.services.eyebrow')"
+      :title="t('home.services.title')"
+      :intro="t('home.services.intro')"
+    />
 
     <div class="service-grid">
       <article v-for="(service, index) in services" :key="service.title" class="service-card">
@@ -26,9 +24,9 @@
           <p class="card-kicker">{{ service.category }}</p>
           <h3>{{ service.title }}</h3>
           <p class="service-detail">{{ service.detail }}</p>
-          <a class="text-link" href="/danh-muc-dich-vu">
-            KHÁM PHÁ DỊCH VỤ <span aria-hidden="true">↗</span>
-          </a>
+          <NuxtLink class="text-link" to="/danh-muc-dich-vu">
+            {{ t('home.services.explore') }} <span aria-hidden="true">↗</span>
+          </NuxtLink>
         </div>
       </article>
     </div>
@@ -36,7 +34,7 @@
 
   <section class="completed-project-section" aria-labelledby="completed-project-title">
     <div class="completed-project-list">
-      <h2 id="completed-project-title">Dự án thực tế<br>đã triển khai</h2>
+      <h2 id="completed-project-title">{{ t('home.projects.completed_title_1') }}<br>{{ t('home.projects.completed_title_2') }}</h2>
       <div class="completed-project-items" aria-label="Danh sách dự án">
         <button
           v-for="project in projects"
@@ -54,9 +52,9 @@
           </span>
         </button>
       </div>
-      <a class="completed-project-all-link" href="/du-an">
-        Xem tất cả <span aria-hidden="true">↗</span>
-      </a>
+      <NuxtLink class="completed-project-all-link" to="/du-an">
+        {{ t('common.view_all') }} <span aria-hidden="true">↗</span>
+      </NuxtLink>
     </div>
 
     <div class="completed-project-preview">
@@ -98,20 +96,17 @@
         </svg>
       </button>
     </div>
-    <p class="completed-project-note">Hình ảnh tham khảo — thông tin công trình cần được xác nhận trước khi công bố.</p>
+    <p class="completed-project-note">{{ t('home.projects.completed_note') }}</p>
   </section>
 
   <section id="projects" class="section projects-section">
-    <div class="section-heading projects-heading">
-      <div>
-        <p class="eyebrow"><span></span> TUYỂN CHỌN CÔNG TRÌNH</p>
-        <h2>Các công trình tiêu biểu</h2>
-      </div>
-      <div class="projects-heading-side">
-        <p class="section-intro">Một tuyển chọn hình ảnh kiến trúc truyền cảm hứng. Thông tin địa điểm và diện tích sẽ được cập nhật theo hồ sơ dự án thực tế.</p>
-        <a class="text-link" href="/du-an">XEM TẤT CẢ DỰ ÁN <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
+    <SectionHeading
+      :eyebrow="t('home.projects.eyebrow')"
+      :title="t('home.projects.title')"
+      :intro="t('home.projects.intro')"
+      link-href="/du-an"
+      :link-text="t('home.projects.view_all')"
+    />
 
     <div class="project-slider">
       <button class="project-slider-button project-slider-button-prev" type="button" aria-label="Xem dự án trước" @click="scrollProjects(-1)">
@@ -154,6 +149,10 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { projects, services, type HomeImageItem } from '~/data/homeContent'
 import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
+import { useI18n } from '~/composables/useI18n'
+import SectionHeading from '~/components/common/SectionHeading.vue'
+
+const { t } = useI18n()
 
 const projectTrack = ref<HTMLElement | null>(null)
 const projectVideo = ref<HTMLVideoElement | null>(null)

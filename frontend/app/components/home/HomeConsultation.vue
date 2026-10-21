@@ -3,9 +3,9 @@
     <div class="consultation-backdrop" aria-hidden="true"></div>
     <div class="consultation-inner">
       <div class="consultation-copy">
-        <p class="eyebrow"><span></span> BẮT ĐẦU HÀNH TRÌNH</p>
-        <h2>Cùng hiện thực hóa<br><em>ngôi nhà bạn mong muốn</em></h2>
-        <p>Chia sẻ nhu cầu của bạn để bắt đầu với phương án phù hợp.</p>
+        <p class="eyebrow"><span></span> {{ t('home.consultation.eyebrow') }}</p>
+        <h2>{{ t('home.consultation.title_1') }}<br><em>{{ t('home.consultation.title_2') }}</em></h2>
+        <p>{{ t('home.consultation.desc') }}</p>
         <div class="contact-placeholders">
           <span>HOTLINE <strong><a href="tel:0903006985">0903 006 985</a></strong></span>
           <span>ZALO <strong><a href="https://zalo.me/0903006985" target="_blank" rel="noopener">0903 006 985</a></strong></span>
@@ -15,18 +15,18 @@
       </div>
 
       <form class="consultation-form" @submit.prevent="submitDemo">
-        <div class="form-heading"><span>01 / 02</span><p>ĐỂ LẠI THÔNG TIN</p></div>
-        <label for="consult-name">Họ và tên <i>*</i></label>
-        <input id="consult-name" v-model.trim="form.name" name="name" autocomplete="name" required minlength="2" placeholder="Tên của bạn">
+        <div class="form-heading"><span>01 / 02</span><p>{{ t('consult_form.title') }}</p></div>
+        <label for="consult-name">{{ t('home.consultation.form_name') }} <i>*</i></label>
+        <input id="consult-name" v-model.trim="form.name" name="name" autocomplete="name" required minlength="2" :placeholder="t('home.consultation.form_name_placeholder')">
         <div class="form-row">
           <div>
-            <label for="consult-phone">Số điện thoại <i>*</i></label>
-            <input id="consult-phone" v-model.trim="form.phone" name="phone" type="tel" autocomplete="tel" required @input="clearPhoneValidity" placeholder="Số điện thoại">
+            <label for="consult-phone">{{ t('home.consultation.form_phone') }} <i>*</i></label>
+            <input id="consult-phone" v-model.trim="form.phone" name="phone" type="tel" autocomplete="tel" required @input="clearPhoneValidity" :placeholder="t('home.consultation.form_phone_placeholder')">
           </div>
           <div>
-            <label for="consult-type">Loại công trình</label>
+            <label for="consult-type">{{ t('home.consultation.form_type') }}</label>
             <select id="consult-type" v-model="form.projectType" name="projectType">
-              <option value="" disabled>Chọn loại công trình</option>
+              <option value="" disabled>{{ t('home.consultation.form_type') }}</option>
               <option>Nhà phố</option>
               <option>Biệt thự</option>
               <option>Nhà vườn</option>
@@ -34,16 +34,16 @@
             </select>
           </div>
         </div>
-        <label for="consult-note">Nhu cầu hoặc ghi chú</label>
-        <textarea id="consult-note" v-model.trim="form.note" name="note" rows="3" placeholder="Chia sẻ ngắn về dự định của bạn"></textarea>
+        <label for="consult-note">{{ t('home.consultation.form_note') }}</label>
+        <textarea id="consult-note" v-model.trim="form.note" name="note" rows="3" :placeholder="t('home.consultation.form_note_placeholder')"></textarea>
         <button type="submit" class="button-gold form-submit">
-          ĐĂNG KÝ TƯ VẤN
+          {{ t('home.consultation.btn_submit') }}
           <span class="cta-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
         </button>
         <p v-if="submitted" class="demo-message" role="status" aria-live="polite">
-          Đây là bản demo giao diện. Thông tin chưa được gửi đến bất kỳ hệ thống nào.
+          {{ t('home.consultation.disclaimer') }}
         </p>
-        <p v-else class="form-disclaimer">Biểu mẫu demo — chưa kết nối hệ thống tiếp nhận thông tin.</p>
+        <p v-else class="form-disclaimer">{{ t('home.consultation.disclaimer') }}</p>
       </form>
     </div>
   </section>
@@ -51,6 +51,9 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { useI18n } from '~/composables/useI18n'
+
+const { t } = useI18n()
 
 const form = reactive({
   name: '',

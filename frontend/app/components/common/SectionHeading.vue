@@ -1,0 +1,64 @@
+<template>
+  <div class="section-heading" :class="customClass">
+    <div>
+      <p v-if="eyebrow" class="eyebrow">
+        <span></span> {{ eyebrow }}
+      </p>
+      <h2 :id="headingId">
+        {{ title }}<br v-if="titleBreak"><em v-if="titleAccent"> {{ titleAccent }}</em>
+      </h2>
+    </div>
+    <div v-if="intro || linkHref" class="section-heading-side">
+      <p v-if="intro" class="section-intro">{{ intro }}</p>
+      <NuxtLink v-if="linkHref && linkText" class="text-link" :to="linkHref">
+        {{ linkText }} <span aria-hidden="true">↗</span>
+      </NuxtLink>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+defineProps<{
+  eyebrow?: string
+  title: string
+  titleBreak?: boolean
+  titleAccent?: string
+  headingId?: string
+  intro?: string
+  linkHref?: string
+  linkText?: string
+  customClass?: string
+}>()
+</script>
+
+<style scoped>
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+
+.section-heading-side {
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  .section-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .section-heading-side {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+</style>

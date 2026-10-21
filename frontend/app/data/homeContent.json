@@ -1,0 +1,141 @@
+{
+  "metrics": [
+    { "value": "17+", "label": "NĂM KINH NGHIỆM (TỪ 2007)" },
+    { "value": "99 TỶ", "label": "VỐN ĐIỀU LỆ" },
+    { "value": "0305361561", "label": "MST / GPKD TP.HCM" },
+    { "value": "100%", "label": "MINH BẠCH PHÁP LÝ" }
+  ],
+  "values": [
+    "Thiết kế có chiều sâu",
+    "Thi công minh bạch",
+    "Chất lượng bền vững"
+  ],
+  "services": [
+    {
+      "title": "Thiết kế kiến trúc",
+      "category": "01 / Ý TƯỞNG & THIẾT KẾ",
+      "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+      "alt": "Không gian kiến trúc nhà ở hiện đại với ánh sáng tự nhiên",
+      "detail": "Từ ý tưởng, mặt bằng công năng đến phối cảnh 3D — mỗi chi tiết được cân nhắc theo nhu cầu sống riêng."
+    },
+    {
+      "title": "Thi công phần thô",
+      "category": "02 / KẾT CẤU & GIÁM SÁT",
+      "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e",
+      "alt": "Công trình nhà ở đang trong giai đoạn thi công",
+      "detail": "Tổ chức thi công và kiểm soát từng giai đoạn, tạo nền tảng vững chắc cho chất lượng công trình."
+    },
+    {
+      "title": "Xây nhà trọn gói",
+      "category": "03 / HOÀN THIỆN & BÀN GIAO",
+      "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
+      "alt": "Ngôi nhà hiện đại hoàn thiện với không gian sống mở",
+      "detail": "Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định."
+    },
+    {
+      "title": "Quản lý dự án",
+      "category": "04 / QUẢN LÝ & GIÁM SÁT",
+      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "alt": "Không gian nội thất hiện đại với vật liệu tự nhiên",
+      "detail": "Theo dõi tiến độ và phối hợp các hạng mục trong suốt quá trình thực hiện công trình."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Biệt thự hiện đại",
+      "category": "BIỆT THỰ · THIẾT KẾ & THI CÔNG",
+      "image": "/images/pg.webp",
+      "alt": "Biệt thự hiện đại với mặt đứng kính và các khối kiến trúc tối màu",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },
+    {
+      "title": "Nhà phố đương đại",
+      "category": "NHÀ PHỐ · KIẾN TRÚC ĐƯƠNG ĐẠI",
+      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "alt": "Mặt tiền nhà ở đương đại với cây xanh và vật liệu tự nhiên",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },
+    {
+      "title": "Biệt thự nghỉ dưỡng",
+      "category": "BIỆT THỰ · KHÔNG GIAN NGHỈ DƯỠNG",
+      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "alt": "Kiến trúc biệt thự nghỉ dưỡng hòa cùng cảnh quan xanh",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },
+    {
+      "title": "Nhà ở tối giản",
+      "category": "NHÀ Ở · NGÔN NGỮ TỐI GIẢN",
+      "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
+      "alt": "Không gian nhà ở tối giản với chất liệu gỗ và ánh sáng dịu",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    }
+  ],
+  "benefits": [
+    { "title": "Tiếp nhận & khảo sát", "body": "Lắng nghe nhu cầu, khảo sát hiện trạng và tư vấn phương án phù hợp ngân sách." },
+    { "title": "Thiết kế sơ bộ", "body": "Phát triển mặt bằng và phối cảnh để gia chủ cùng xem xét, điều chỉnh." },
+    { "title": "Báo giá & ký hợp đồng", "body": "Phạm vi, vật liệu, tiến độ và chi phí được trao đổi trước khi triển khai." },
+    { "title": "Thi công", "body": "Theo dõi các giai đoạn thi công và nghiệm thu theo hồ sơ đã thống nhất." },
+    { "title": "Bàn giao & nghiệm thu", "body": "Kiểm tra công trình, hoàn thiện hồ sơ và bàn giao cho gia chủ." },
+    { "title": "Bảo hành", "body": "Chính sách bảo hành được xác nhận cụ thể trong hồ sơ và hợp đồng." }
+  ],
+  "collections": [
+    {
+      "title": "Nhà phố",
+      "category": "TỐI ƯU TRÊN TỪNG MÉT VUÔNG",
+      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "alt": "Nhà phố hiện đại với mặt tiền nhiều lớp",
+      "detail": "Khám phá ý tưởng"
+    },
+    {
+      "title": "Biệt thự hiện đại",
+      "category": "ĐƯỜNG NÉT TINH GIẢN",
+      "image": "/images/pg.webp",
+      "alt": "Biệt thự hiện đại với mái đua và mặt kính lớn",
+      "detail": "Khám phá ý tưởng"
+    },
+    {
+      "title": "Biệt thự tân cổ điển",
+      "category": "NÉT THANH LỊCH VƯỢT THỜI GIAN",
+      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "alt": "Mặt đứng biệt thự sang trọng trong khung cảnh xanh",
+      "detail": "Khám phá ý tưởng"
+    },
+    {
+      "title": "Nhà vườn",
+      "category": "SỐNG GẦN THIÊN NHIÊN",
+      "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
+      "alt": "Ngôi nhà mở ra khu vườn xanh yên tĩnh",
+      "detail": "Khám phá ý tưởng"
+    }
+  ],
+  "articles": [
+    {
+      "title": "Kinh nghiệm chuẩn bị ngân sách xây nhà",
+      "category": "LẬP KẾ HOẠCH",
+      "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
+      "alt": "Bản vẽ kiến trúc và vật liệu trong quá trình chuẩn bị thiết kế",
+      "detail": "Những khoản mục cần trao đổi sớm để dự trù ngân sách sát với nhu cầu."
+    },
+    {
+      "title": "Các yếu tố ảnh hưởng đến chi phí thi công",
+      "category": "CHI PHÍ & VẬT LIỆU",
+      "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e",
+      "alt": "Chi tiết công trình xây dựng trong quá trình thi công",
+      "detail": "Quy mô, hiện trạng khu đất và lựa chọn hoàn thiện đều tác động đến dự toán."
+    },
+    {
+      "title": "Cách lựa chọn phong cách kiến trúc",
+      "category": "CẢM HỨNG THIẾT KẾ",
+      "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+      "alt": "Nội thất nhà ở đương đại với tông màu tự nhiên",
+      "detail": "Bắt đầu từ lối sống và nhu cầu sử dụng để tìm ngôn ngữ kiến trúc phù hợp."
+    },
+    {
+      "title": "Những lưu ý khi chọn vật liệu hoàn thiện",
+      "category": "VẬT LIỆU & HOÀN THIỆN",
+      "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
+      "alt": "Chi tiết hoàn thiện nội thất với vật liệu gỗ và ánh sáng tự nhiên",
+      "detail": "Cân nhắc công năng, độ bền và ngân sách để lựa chọn vật liệu phù hợp cho ngôi nhà."
+    }
+  ]
+}

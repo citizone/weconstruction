@@ -18,13 +18,15 @@
           {{ item.label }}
         </NuxtLink>
         <NuxtLink to="/consultation#consultation-form" class="nav-quote nav-quote-mobile" @click="closeMobileMenu">
-          LIÊN HỆ TƯ VẤN
+          {{ t('nav.consult') }}
           <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
         </NuxtLink>
       </nav>
 
+      <LangSwitcher class="header-lang-switcher" />
+
       <NuxtLink to="/consultation#consultation-form" class="nav-quote" @click="closeMobileMenu">
-        LIÊN HỆ TƯ VẤN
+        {{ t('nav.consult') }}
         <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
       </NuxtLink>
 
@@ -47,18 +49,22 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from '~/composables/useI18n'
+import LangSwitcher from '~/components/LangSwitcher.vue'
 
+const { t } = useI18n()
 const isMobileMenuOpen = ref(false)
 const route = useRoute()
 const isHome = computed(() => route.path === '/')
-const navItems = [
-  { label: 'Giới thiệu', pageHref: '/about'},
-  { label: 'Dịch vụ', pageHref: '/services'},
-  { label: 'Mẫu nhà đẹp', pageHref: '/house-models'},
-  { label: 'Báo giá', pageHref: '/pricing',},
-  { label: 'Tin tức', pageHref: '/blog',},
-  { label: 'Liên hệ', pageHref: '/consultation',},
-]
+
+const navItems = computed(() => [
+  { label: t('nav.about'), pageHref: '/gioi-thieu' },
+  { label: t('nav.services'), pageHref: '/dich-vu' },
+  { label: t('nav.products'), pageHref: '/san-pham' },
+  { label: t('nav.quote'), pageHref: '/pricing' },
+  { label: t('nav.news'), pageHref: '/bai-viet' },
+  { label: t('nav.contact'), pageHref: '/consultation' },
+])
 
 const isActivePage = (href: string) => route.path === href
 
@@ -128,6 +134,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 .nav-quote:hover { background: #e7c986; }
 .nav-arrow { position: relative; display: inline-block; width: 24px; height: 16px; overflow: hidden; flex: 0 0 24px; }
 .nav-arrow img { position: absolute; top: 1px; left: 0; width: 24px; max-width: none; height: 13.5px; }
+
+.header-lang-switcher {
+  justify-self: end;
+  margin-right: 12px;
+}
 
 .mobile-toggle { display: none; }
 

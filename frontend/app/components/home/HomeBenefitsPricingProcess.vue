@@ -1,8 +1,8 @@
 <template>
   <section id="benefits" class="section benefits-section" aria-labelledby="benefits-title">
     <div class="benefits-heading">
-      <p class="eyebrow"><span></span> GIÁ TRỊ KHÁC BIỆT</p>
-      <h2 id="benefits-title">Vì sao chọn WECONS</h2>
+      <p class="eyebrow"><span></span> {{ t('home.benefits.eyebrow') }}</p>
+      <h2 id="benefits-title">{{ t('home.benefits.title') }}</h2>
     </div>
     <div class="benefit-grid">
       <article v-for="(benefit, index) in benefits" :key="benefit.title" class="benefit-item">
@@ -16,6 +16,8 @@
 
 <script setup lang="ts">
 import { benefits } from '~/data/homeContent'
+import { useI18n } from '~/composables/useI18n'
 
+const { t } = useI18n()
 const icons = ['⌕', '✎', '₫', '▤', '◇', '♡']
 </script>
