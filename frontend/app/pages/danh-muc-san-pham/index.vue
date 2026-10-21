@@ -37,7 +37,6 @@
 </template>
 
 <script setup lang="ts">
-import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ModelCard from '~/components/catalog/ModelCard.vue'
 import homeData from '~/data/homeContent.json'
 import type { HomeImageItem } from '~/types/content'

@@ -1,47 +1,197 @@
 <template>
-  <div>
-    <UnderConstruction
-      :title="`Danh Mục Bài Viết: ${slug}`"
-      :endpoint="`posts?category=${slug}`"
-      :loading="loading"
-      :api-loaded="apiLoaded"
-      :api-data="posts"
-      :items="posts"
+  <main class="category-blog-page">
+    <EditorialPageHero
+      title-id="cat-blog-title"
+      :eyebrow="t('blog_page.section_eyebrow')"
+      :title="categoryTitle"
+      :title-accent="t('blog_page.section_title_accent')"
+      :description="t('blog_page.hero_desc')"
+      image="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85"
+      :image-alt="categoryTitle"
+      :caption="t('blog_page.hero_caption')"
     />
-  </div>
+
+    <section class="category-blog-content">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <NuxtLink to="/">{{ t('article_detail.breadcrumb_home') }}</NuxtLink>
+        <span aria-hidden="true">/</span>
+        <NuxtLink to="/blog">{{ t('article_detail.breadcrumb_blog') }}</NuxtLink>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ slug }}</span>
+      </nav>
+
+      <p v-if="loading" class="blog-state" role="status">
+        {{ t('blog_page.loading') }}
+      </p>
+      <div v-else-if="posts.length" class="article-grid">
+        <BlogCard
+          v-for="post in formattedPosts"
+          :key="post.id"
+          :post="post"
+        />
+      </div>
+      <div v-else class="blog-state">
+        <h2>{{ t('blog_page.empty_title') }}</h2>
+        <p>{{ t('blog_page.empty_desc') }}</p>
+        <NuxtLink class="text-link" to="/blog">
+          {{ t('article_detail.back_to_blog') }} <span aria-hidden="true">↗</span>
+        </NuxtLink>
+      </div>
+    </section>
+  </main>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import EditorialPageHero from '~/components/EditorialPageHero.vue'
+import BlogCard from '~/components/blog/BlogCard.vue'
+import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import { useBlog } from '~/composables/useBlog'
+import { useNavigation } from '~/composables/useNavigation'
+import { useI18n } from '~/composables/useI18n'
+import { getImageUrl, truncateText } from '~/utils/formatters'
 
 const route = useRoute()
-const slug = computed(() => String(route.params.slug || ''))
-
-useHead({
-  title: computed(() => `Danh Mục Bài Viết ${slug.value} - WE Construction`),
-  meta: [
-    { name: 'description', content: 'Tổng hợp bài viết theo chuyên mục' }
-  ]
-})
-
+const { t } = useI18n()
 const { getPosts } = useBlog()
+const { siteUrl } = useNavigation()
+
+const slug = computed(() => String(route.params.slug || ''))
+const categoryTitle = computed(() => slug.value.replace(/-/g, ' ').toUpperCase())
+
 const loading = ref(true)
-const apiLoaded = ref(false)
 const posts = ref<any[]>([])
+
+function normalizePost(item: any): ArticleSummary {
+  const imageValue = item.image || item.thumbnail || item.feature_image
+  return {
+    id: item.id,
+    slug: item.slugable?.key || item.slug || String(item.id),
+    title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
+    excerpt: truncateText(item.description || item.excerpt || '', 180),
+    image: typeof imageValue === 'string' ? getImageUrl(imageValue, '') : getImageUrl(imageValue?.url || imageValue?.thumb, ''),
+    category: item.categories?.[0]?.name || slug.value,
+    date: item.created_at || item.published_at || '',
+  }
+}
+
+const formattedPosts = computed(() => posts.value.map(normalizePost))
 
 const fetchData = async () => {
   loading.value = true
-  const res = await getPosts({ category: slug.value, per_page: 10 })
-  if (res && res.success) {
-    apiLoaded.value = true
-    posts.value = res.data || []
+  try {
+    const res = await getPosts({ category: slug.value, per_page: 12 })
+    if (res && res.success && Array.isArray(res.data)) {
+      posts.value = res.data
+    }
+  } catch (error) {
+    console.error('[Category blog] Failed to load posts:', error)
+  } finally {
+    loading.value = false
   }
-  loading.value = false
 }
 
+const metaTitle = computed(() => `${categoryTitle.value} | ${t('blog_page.meta_title')}`)
+const metaDesc = computed(() => `${t('blog_page.meta_desc')} - ${categoryTitle.value}`)
+
+useHead({
+  title: metaTitle,
+  meta: [
+    { name: 'description', content: metaDesc },
+    { property: 'og:title', content: metaTitle },
+    { property: 'og:description', content: metaDesc },
+  ],
+  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/danh-muc-bai-viet/${encodeURIComponent(slug.value)}` }],
+})
+
 onMounted(() => {
-  fetchData()
+  void fetchData()
 })
 </script>
+
+<style scoped>
+.category-blog-page {
+  --page-gutter: clamp(22px, 5.4vw, 78px);
+  overflow: clip;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.category-blog-content {
+  width: min(1280px, calc(100% - var(--page-gutter) * 2));
+  margin: 0 auto;
+  padding: 40px 0 110px;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-subtle);
+  font-size: 8px;
+  letter-spacing: 1.1px;
+  margin-bottom: 45px;
+}
+
+.breadcrumb a {
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-gold);
+}
+
+.breadcrumb span[aria-current='page'] {
+  color: var(--color-gold);
+  text-transform: capitalize;
+}
+
+.article-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px 22px;
+}
+
+.blog-state {
+  padding: 42px 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.blog-state h2 {
+  color: var(--color-text);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.blog-state .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  color: var(--color-gold);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-decoration: none;
+}
+
+@media (max-width: 800px) {
+  .article-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .article-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+}
+</style>
