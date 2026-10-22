@@ -91,6 +91,7 @@ services:
       PMA_HOST: mysql
       PMA_PORT: 3306
       PMA_VERBOSE: "MySQL 8.0 (weconstruction)"
+      PMA_ABSOLUTE_URI: https://${PMA_SUBDOMAIN:-phpmyadmin.wecons.vn}/
       UPLOAD_LIMIT: 128M
       MEMORY_LIMIT: 256M
     networks:
