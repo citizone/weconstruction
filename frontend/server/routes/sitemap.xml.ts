@@ -81,7 +81,7 @@ export default defineEventHandler(async (event) => {
       fetchWithTimeout(`${apiBase}/post-categories`),
       fetchWithTimeout(`${apiBase}/projects?per_page=100`),
       fetchWithTimeout(`${apiBase}/properties?per_page=100`),
-      fetchWithTimeout(`${apiBase}/categories`)
+      fetchWithTimeout('https://admin.xaydungwecons.com/api/v1/categories')
     ])
 
     // 1. Posts (/bai-viet/:slug)

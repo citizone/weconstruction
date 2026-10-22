@@ -2,6 +2,12 @@
 
 Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
 
+## Environment
+
+Copy `.env.example` to `.env` and set `KEY_API` to the API key for
+`https://admin.xaydungwecons.com/api/v1/posts`. The key is only used by the
+server-side blog API proxy and is not exposed to the browser.
+
 ## Setup
 
 Make sure to install dependencies:

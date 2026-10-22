@@ -553,6 +553,9 @@
   display: inline-block;
   white-space: nowrap;
 }
+.hero-content-top h1 .hero-heading-word + .hero-heading-word {
+  margin-left: 0.2em;
+}
 .hero-animation-active .hero-character {
   animation: hero-character-reveal 480ms cubic-bezier(.22, 1, .36, 1) both;
   animation-delay: calc(80ms + var(--character-index) * 12ms);
@@ -560,8 +563,8 @@
 }
 @media (max-width: 768px) {
   .hero-animation-active .hero-character {
-    animation-duration: 360ms;
-    animation-delay: calc(40ms + var(--character-index) * 8ms);
+    animation-duration: 420ms;
+    animation-delay: calc(60ms + var(--character-index) * 12ms);
   }
 }
 .hero-animation-active .hero-description {
@@ -1075,11 +1078,50 @@
 }
 
 @media (max-width: 600px) {
-  .hero-section { min-height: max(1100px, 155svh); padding: 0; }
-  .hero-content-sticky { padding-right: 22px; padding-left: 22px; }
+  .hero-section { display: block; min-height: max(1100px, 155svh); padding: 0; }
+  .hero-content-sticky {
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 100%;
+    height: 100svh;
+    padding-right: 22px;
+    padding-left: 22px;
+    transform: none;
+  }
+  .hero-content-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-content-top {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    text-align: center;
+    transform: translateY(-50%);
+  }
   .hero-content-top > .eyebrow { font-size: 8px; letter-spacing: 1.4px; }
-  .hero-content-top h1 { font-size: clamp(42px, 10.8vw, 60px); letter-spacing: -2px; }
-  .hero-content-bottom { align-items: center; flex-direction: column; gap: 20px; margin-top: 23px; }
+  .hero-content-top h1 {
+    max-width: 100%;
+    margin-right: auto;
+    margin-left: auto;
+    font-size: clamp(24px, 7.7vw, 46px);
+    letter-spacing: -1.5px;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .hero-content-bottom {
+    position: absolute;
+    top: calc(50% + clamp(70px, 18vw, 100px));
+    right: 0;
+    left: 0;
+    align-items: center;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 0;
+  }
   .hero-description { max-width: 420px; font-size: 12px; text-align: center; }
   .benefits-section { padding: 65px 22px; }
   .benefit-grid { grid-template-columns: 1fr; }
@@ -1111,6 +1153,22 @@
   .journal-grid { gap: 26px 12px; }
   .journal-card h3 { font-size: 13px; }
   .journal-card > p { min-height: 0; }
+  .projects-section .project-slider {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    padding: 0;
+  }
+  .projects-section .project-slider-track {
+    gap: 0;
+    scroll-snap-type: x mandatory;
+  }
+  .projects-section .project-card {
+    flex: 0 0 100vw;
+  }
+  .projects-section .project-copy {
+    padding-right: var(--home-gutter);
+    padding-left: var(--home-gutter);
+  }
   .home-estimate-section { padding: 38px 22px 64px; }
   .home-estimate-panel { grid-template-columns: 1fr; gap: 24px; padding: 24px 20px; }
   .home-estimate-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; padding: 0; }

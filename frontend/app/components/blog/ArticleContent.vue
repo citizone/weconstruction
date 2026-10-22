@@ -4,6 +4,19 @@
     <template v-for="(block, index) in blocks" :key="`${block.kind}-${index}`">
       <h2 v-if="block.kind === 'heading'">{{ block.text }}</h2>
       <blockquote v-else-if="block.kind === 'quote'">{{ block.text }}</blockquote>
+      <div v-else-if="block.kind === 'video'" class="article-video">
+        <iframe
+          :src="block.text"
+          :title="t('article_detail.video_title')"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        />
+      </div>
+      <figure v-else-if="block.kind === 'image'" class="article-inline-image">
+        <img :src="block.text" :alt="block.alt || ''" loading="lazy">
+      </figure>
       <p v-else>{{ block.text }}</p>
     </template>
     <NuxtLink class="text-link article-consult-cta" to="/consultation#consultation-form">
@@ -14,11 +27,11 @@
 
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
-import type { ContentBlock } from '~/utils/articleContent'
+import type { ArticleBlock } from '~/utils/articleContent'
 
 defineProps<{
   lead?: string
-  blocks: ContentBlock[]
+  blocks: ArticleBlock[]
 }>()
 
 const { t } = useI18n()
@@ -64,6 +77,30 @@ const { t } = useI18n()
 
 .article-body p {
   margin: 0;
+}
+
+.article-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.article-video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.article-inline-image {
+  width: 100%;
+  margin: 0;
+}
+
+.article-inline-image img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .article-consult-cta {
