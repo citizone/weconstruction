@@ -6,6 +6,7 @@
     </main>
     <AppFooter />
     <AppScrollToTop />
+    <CustomCursor />
   </div>
 </template>
 
@@ -15,6 +16,7 @@ import { useI18n } from '~/composables/useI18n'
 import AppHeader from './components/AppHeader.vue'
 import AppFooter from './components/AppFooter.vue'
 import AppScrollToTop from './components/AppScrollToTop.vue'
+import CustomCursor from './components/CustomCursor.vue'
 
 const { initLocale } = useI18n()
 
