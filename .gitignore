@@ -60,3 +60,7 @@ docker/certbot/conf/.orphaned*
 .codex
 .codex*
 .codex/*
+
+# Local AI instructions
+/AGENTS.md
+/frontend/.github/copilot-instructions.md
