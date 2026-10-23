@@ -7,8 +7,16 @@
     />
 
     <div class="service-grid">
-      <article v-for="(service, index) in services" :key="service.title" class="service-card">
-        <a class="service-image" href="/danh-muc-dich-vu" :aria-label="`Khám phá dịch vụ ${service.title}`">
+      <article
+        v-for="(service, index) in services"
+        :key="service.title"
+        class="service-card"
+      >
+        <NuxtLink
+          class="service-image"
+          to="/danh-muc-dich-vu"
+          :aria-label="`Khám phá dịch vụ ${service.title}`"
+        >
           <img
             :src="getOptimizedImageUrl(service.image, 768)"
             :srcset="getImageSrcset(service.image, [480, 768, 1100])"
@@ -17,24 +25,31 @@
             loading="lazy"
             width="1100"
             height="740"
-          >
+          />
           <span class="service-number">0{{ index + 1 }}</span>
-        </a>
-        <div class="service-copy">
-          <p class="card-kicker">{{ service.category }}</p>
-          <h3>{{ service.title }}</h3>
-          <p class="service-detail">{{ service.detail }}</p>
-          <NuxtLink class="text-link" to="/danh-muc-dich-vu">
-            {{ t('home.services.explore') }} <span aria-hidden="true">↗</span>
-          </NuxtLink>
-        </div>
+          <div class="service-copy">
+            <p class="card-kicker">{{ service.category }}</p>
+            <h3>{{ service.title }}</h3>
+            <p class="service-detail">{{ service.detail }}</p>
+            <span class="text-link">
+              {{ t("home.services.explore") }} <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+        </NuxtLink>
       </article>
     </div>
   </section>
 
-  <section class="completed-project-section" aria-labelledby="completed-project-title">
+  <section
+    class="completed-project-section"
+    aria-labelledby="completed-project-title"
+  >
     <div class="completed-project-list">
-      <h2 id="completed-project-title">{{ t('home.projects.completed_title_1') }}<br>{{ t('home.projects.completed_title_2') }}</h2>
+      <h2 id="completed-project-title">
+        {{ t("home.projects.completed_title_1") }}<br />{{
+          t("home.projects.completed_title_2")
+        }}
+      </h2>
       <div class="completed-project-items" aria-label="Danh sách dự án">
         <button
           v-for="project in projects"
@@ -45,15 +60,25 @@
           :aria-pressed="selectedProject === project"
           @click="selectProject(project)"
         >
-          <img :src="project.image" :alt="project.alt" loading="lazy" width="64" height="38">
+          <img
+            :src="project.image"
+            :alt="project.alt"
+            loading="lazy"
+            width="64"
+            height="38"
+          />
           <span class="completed-project-item-copy">
-            <span class="completed-project-item-title">{{ project.title }}</span>
-            <span class="completed-project-item-detail">{{ project.detail }}</span>
+            <span class="completed-project-item-title">{{
+              project.title
+            }}</span>
+            <span class="completed-project-item-detail">{{
+              project.detail
+            }}</span>
           </span>
         </button>
       </div>
       <NuxtLink class="completed-project-all-link" to="/du-an">
-        {{ t('common.view_all') }} <span aria-hidden="true">↗</span>
+        {{ t("common.view_all") }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </div>
 
@@ -68,10 +93,11 @@
         width="1200"
         height="675"
         loading="lazy"
-      >
+      />
       <video
         ref="projectVideo"
         class="completed-project-video"
+        v-show="!showProjectImage"
         src="https://demo.awaikenthemes.com/assets/videos/livora-intro-video.mp4"
         :poster="getOptimizedImageUrl(selectedProject.image, 900)"
         muted
@@ -85,7 +111,9 @@
       <button
         class="completed-project-play"
         type="button"
-        :aria-label="videoIsPlaying ? 'Tạm dừng video dự án' : 'Phát video dự án'"
+        :aria-label="
+          videoIsPlaying ? 'Tạm dừng video dự án' : 'Phát video dự án'
+        "
         @click="toggleVideoPlayback"
       >
         <svg v-if="videoIsPlaying" viewBox="0 0 24 24" aria-hidden="true">
@@ -96,163 +124,233 @@
         </svg>
       </button>
     </div>
-    <p class="completed-project-note">{{ t('home.projects.completed_note') }}</p>
+    <p class="completed-project-note">
+      {{ t("home.projects.completed_note") }}
+    </p>
   </section>
 
-  <section id="projects" class="section projects-section">
-    <SectionHeading
-      :eyebrow="t('home.projects.eyebrow')"
-      :title="t('home.projects.title')"
-      :intro="t('home.projects.intro')"
-      link-href="/du-an"
-      :link-text="t('home.projects.view_all')"
-    />
+  <section
+    id="projects"
+    class="projects-section"
+    aria-labelledby="featured-projects-title"
+  >
+    <h2 id="featured-projects-title">{{ t("home.projects.title") }}</h2>
 
-    <div class="project-slider">
-      <button class="project-slider-button project-slider-button-prev" type="button" aria-label="Xem dự án trước" @click="scrollProjects(-1)">
+    <div
+      class="project-slider"
+      role="region"
+      aria-label="Các công trình tiêu biểu"
+    >
+      <button
+        class="project-slider-button project-slider-button-prev"
+        type="button"
+        aria-label="Xem dự án trước"
+        @click="scrollProjects(-1)"
+      >
         <span aria-hidden="true">‹</span>
       </button>
-      <div ref="projectTrack" class="project-slider-track" @scroll.passive="onProjectScroll">
+      <div
+        ref="projectTrack"
+        class="project-slider-track"
+        tabindex="0"
+        aria-label="Trượt để xem các công trình"
+        @keydown.left.prevent="scrollProjects(-1)"
+        @keydown.right.prevent="scrollProjects(1)"
+        @scroll.passive="onProjectScroll"
+      >
         <article
           v-for="(project, index) in loopedProjects"
           :key="`${project.title}-${index}`"
           class="project-card"
-          :class="`project-card-${index % projects.length + 1}`"
+          :class="{ 'is-active': index === activeProjectCard }"
+          :aria-hidden="Math.abs(index - activeProjectCard) > 1"
         >
-          <a class="project-image" href="/du-an" :aria-label="`Xem dự án ${project.title}`">
+          <NuxtLink
+            class="project-image"
+            to="/du-an"
+            :tabindex="Math.abs(index - activeProjectCard) <= 1 ? 0 : -1"
+            :aria-label="`Xem dự án ${project.title}`"
+          >
             <img
-              :src="getOptimizedImageUrl(project.image, 800)"
+              :src="getOptimizedImageUrl(project.image, 900)"
               :srcset="getImageSrcset(project.image, [480, 800, 1100])"
-              sizes="(max-width: 768px) 100vw, 840px"
+              sizes="(max-width: 767px) 78vw, (max-width: 1023px) min(40.6vw, 350px), min(48.52vw, 786px)"
               :alt="project.alt"
-              loading="lazy"
+              :loading="index === projects.length ? 'eager' : 'lazy'"
+              :fetchpriority="index === projects.length ? 'high' : 'auto'"
               width="1200"
               height="900"
-            >
-            <span class="project-view" aria-hidden="true">↗</span>
-          </a>
-          <div class="project-copy">
-            <p class="card-kicker">{{ project.category }}</p>
-            <h3>{{ project.title }}</h3>
-            <p class="project-detail">{{ project.detail }}</p>
-          </div>
+            />
+            <div class="project-copy">
+              <p class="card-kicker">{{ project.category }}</p>
+              <h3>{{ project.title }}</h3>
+            </div>
+          </NuxtLink>
         </article>
       </div>
-      <button class="project-slider-button project-slider-button-next" type="button" aria-label="Xem dự án tiếp" @click="scrollProjects(1)">
+      <button
+        class="project-slider-button project-slider-button-next"
+        type="button"
+        aria-label="Xem dự án tiếp"
+        @click="scrollProjects(1)"
+      >
         <span aria-hidden="true">›</span>
       </button>
     </div>
+
+    <NuxtLink class="projects-cta" to="/du-an">
+      {{ t("common.view_all") }} <span aria-hidden="true">↗</span>
+    </NuxtLink>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import homeData from '~/data/homeContent.json'
-import type { HomeImageItem } from '~/types/content'
-import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
-import { useI18n } from '~/composables/useI18n'
-import SectionHeading from '~/components/common/SectionHeading.vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import homeData from "~/data/homeContent.json";
+import type { HomeImageItem } from "~/types/content";
+import { getOptimizedImageUrl, getImageSrcset } from "~/utils/imageHelper";
+import { useI18n } from "~/composables/useI18n";
+import SectionHeading from "~/components/common/SectionHeading.vue";
 
-const { t } = useI18n()
+const { t } = useI18n();
 
-const projects = homeData.projects as HomeImageItem[]
-const services = homeData.services as HomeImageItem[]
+const projects = homeData.projects as HomeImageItem[];
+const services = homeData.services as HomeImageItem[];
 
-const projectTrack = ref<HTMLElement | null>(null)
-const projectVideo = ref<HTMLVideoElement | null>(null)
-const selectedProject = ref<HomeImageItem>(projects[0])
-const videoIsPlaying = ref(false)
-const showProjectImage = ref(false)
-const loopedProjects = computed(() => [...projects, ...projects, ...projects])
-let projectScrollEndTimer: ReturnType<typeof setTimeout> | undefined
+const projectTrack = ref<HTMLElement | null>(null);
+const projectVideo = ref<HTMLVideoElement | null>(null);
+const selectedProject = ref<HomeImageItem>(projects[0]);
+const videoIsPlaying = ref(false);
+const showProjectImage = ref(false);
+const loopedProjects = computed(() => [...projects, ...projects, ...projects]);
+const activeProjectCard = ref(projects.length);
 
 const selectProject = (project: HomeImageItem) => {
-  selectedProject.value = project
-  projectVideo.value?.pause()
-  showProjectImage.value = true
-}
+  selectedProject.value = project;
+  projectVideo.value?.pause();
+  showProjectImage.value = true;
+};
 
 const toggleVideoPlayback = () => {
-  const video = projectVideo.value
-  if (!video) return
+  const video = projectVideo.value;
+  if (!video) return;
 
   if (video.paused) {
-    showProjectImage.value = false
+    showProjectImage.value = false;
     void video.play().catch((error: unknown) => {
-      showProjectImage.value = true
-      console.error('[HomeServicesProjects] Unable to play project video:', error)
-    })
+      showProjectImage.value = true;
+      console.error(
+        "[HomeServicesProjects] Unable to play project video:",
+        error,
+      );
+    });
   } else {
-    video.pause()
-    showProjectImage.value = true
+    video.pause();
+    showProjectImage.value = true;
   }
-}
+};
 
 const scrollProjects = (direction: number) => {
-  const track = projectTrack.value
-  if (!track) return
+  const track = projectTrack.value;
+  if (!track) return;
 
-  const firstCard = track.querySelector<HTMLElement>('.project-card')
-  const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0
-  const offset = firstCard ? firstCard.getBoundingClientRect().width + gap : 360
+  const firstCard = track.querySelector<HTMLElement>(".project-card");
+  const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+  const offset = firstCard
+    ? firstCard.getBoundingClientRect().width + gap
+    : 360;
 
   track.scrollBy({
     left: direction * offset,
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-  })
-}
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth",
+  });
+
+  requestAnimationFrame(() => {
+    updateActiveProject(track);
+  });
+};
+
+const updateActiveProject = (track: HTMLElement) => {
+  const cards = track.querySelectorAll<HTMLElement>(".project-card");
+  const trackCenter =
+    track.getBoundingClientRect().left + track.clientWidth / 2;
+  let closestIndex = activeProjectCard.value;
+  let closestDistance = Number.POSITIVE_INFINITY;
+
+  cards.forEach((card, index) => {
+    const cardCenter =
+      card.getBoundingClientRect().left +
+      card.getBoundingClientRect().width / 2;
+    const distance = Math.abs(trackCenter - cardCenter);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closestIndex = index;
+    }
+  });
+
+  activeProjectCard.value = closestIndex;
+};
 
 const getProjectSetWidth = (track: HTMLElement) => {
-  const cards = track.querySelectorAll<HTMLElement>('.project-card')
-  const firstCard = cards[0]
-  const nextSetFirstCard = cards[projects.length]
-  if (!firstCard || !nextSetFirstCard) return 0
+  const cards = track.querySelectorAll<HTMLElement>(".project-card");
+  const firstCard = cards[0];
+  const nextSetFirstCard = cards[projects.length];
+  if (!firstCard || !nextSetFirstCard) return 0;
 
-  return nextSetFirstCard.getBoundingClientRect().left - firstCard.getBoundingClientRect().left
-}
-
-const recenterProjectTrack = () => {
-  const track = projectTrack.value
-  if (!track) return
-
-  const setWidth = getProjectSetWidth(track)
-  if (!setWidth) return
-
-  if (track.scrollLeft < setWidth / 2) {
-    track.scrollLeft += setWidth
-  } else if (track.scrollLeft >= setWidth * 1.5) {
-    track.scrollLeft -= setWidth
-  }
-}
+  return (
+    nextSetFirstCard.getBoundingClientRect().left -
+    firstCard.getBoundingClientRect().left
+  );
+};
 
 const onProjectScroll = () => {
-  if (projectScrollEndTimer) clearTimeout(projectScrollEndTimer)
-  projectScrollEndTimer = setTimeout(recenterProjectTrack, 120)
-}
+  if (projectTrack.value) updateActiveProject(projectTrack.value);
+};
 
-let videoObserver: IntersectionObserver | null = null
+let videoObserver: IntersectionObserver | null = null;
 
 onMounted(async () => {
-  await nextTick()
-  const track = projectTrack.value
-  if (track) track.scrollLeft = getProjectSetWidth(track)
-
-  if (typeof window !== 'undefined' && 'IntersectionObserver' in window && projectVideo.value) {
-    videoObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting && projectVideo.value) {
-          projectVideo.value.play().catch(() => {})
-        } else if (projectVideo.value && !projectVideo.value.paused) {
-          projectVideo.value.pause()
-        }
-      })
-    }, { threshold: 0.25 })
-    videoObserver.observe(projectVideo.value)
+  await nextTick();
+  const track = projectTrack.value;
+  if (track) {
+    track.scrollLeft = getProjectSetWidth(track);
+    updateActiveProject(track);
   }
-})
+
+  if (
+    typeof window !== "undefined" &&
+    "IntersectionObserver" in window &&
+    projectVideo.value
+  ) {
+    videoObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && projectVideo.value) {
+            projectVideo.value.play().catch(() => {});
+          } else if (projectVideo.value && !projectVideo.value.paused) {
+            projectVideo.value.pause();
+          }
+        });
+      },
+      { threshold: 0.25 },
+    );
+    videoObserver.observe(projectVideo.value);
+  }
+});
 
 onBeforeUnmount(() => {
-  if (projectScrollEndTimer) clearTimeout(projectScrollEndTimer)
-  videoObserver?.disconnect()
-})
+  videoObserver?.disconnect();
+});
 </script>
+
+<style scoped>
+#projects > h2 {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 28px;
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+</style>
