@@ -58,7 +58,7 @@ import { useRoute } from 'vue-router'
 import ArticleContent from '~/components/blog/ArticleContent.vue'
 import ArticleRelated from '~/components/blog/ArticleRelated.vue'
 import type { RelatedArticle } from '~/components/blog/ArticleRelated.vue'
-import { useBlog, type BlogPost } from '~/composables/useBlog'
+import { useBlog, getDefaultPostImage, type BlogPost } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { articleContentToBlocks } from '~/utils/articleContent'
@@ -130,13 +130,14 @@ function normalizeArticle(item: BlogPost): Article {
   const imagePath = typeof imageValue === 'string'
     ? imageValue
     : imageValue?.url || imageValue?.thumb || ''
+  const seed = item.id || item.slugable?.key || item.slug || slug.value || ''
   return {
     id: item.id,
     slug: item.slugable?.key || item.slug || slug.value,
     title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
     excerpt: truncateText(item.description || item.excerpt || '', 220),
     content: item.content || item.body || '',
-    image: getImageUrl(imagePath, ''),
+    image: getImageUrl(imagePath, '') || getDefaultPostImage(seed),
     category: Array.isArray(categories) ? categories[0]?.name || '' : '',
     date: item.created_at || item.published_at || '',
     author: typeof author === 'string' ? author : author?.name || '',

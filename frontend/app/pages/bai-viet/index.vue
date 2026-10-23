@@ -65,7 +65,7 @@ import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogFeaturedCard from '~/components/blog/BlogFeaturedCard.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
-import { useBlog } from '~/composables/useBlog'
+import { useBlog, getDefaultPostImage } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { getImageUrl, truncateText } from '~/utils/formatters'
@@ -89,12 +89,20 @@ const remainingPosts = computed(() => posts.value.slice(1))
 
 function normalizePost(item: any): ArticleSummary {
   const imageValue = item.image || item.thumbnail || item.feature_image
+  const seed = item.id || item.slugable?.key || item.slug || item.name || ''
+  let resolvedImage = ''
+  if (typeof imageValue === 'string' && imageValue.trim()) {
+    resolvedImage = getImageUrl(imageValue.trim(), '')
+  } else if (typeof imageValue === 'object' && imageValue !== null) {
+    resolvedImage = getImageUrl(imageValue.url || imageValue.thumb || '', '')
+  }
+
   return {
     id: item.id,
     slug: item.slugable?.key || item.slug || String(item.id),
     title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
     excerpt: truncateText(item.description || item.excerpt || '', 180),
-    image: typeof imageValue === 'string' ? getImageUrl(imageValue, '') : getImageUrl(imageValue?.url || imageValue?.thumb, ''),
+    image: resolvedImage || getDefaultPostImage(seed),
     category: item.categories?.[0]?.name || '',
     date: item.created_at || item.published_at || '',
   }

@@ -10,6 +10,35 @@ use Illuminate\Http\Request;
 
 class BlogApiController extends BaseApiController
 {
+    public const DEFAULT_POST_IMAGES = [
+        'https://admin.wecons.vn/storage/baiviet/492536886-1291188203016092-6311466195178556235-n.jpg',
+        'https://admin.wecons.vn/storage/baiviet/476461538-2154135418338671-205613224683527185-n.jpg',
+        'https://admin.wecons.vn/storage/baiviet/476313331-2154135671671979-2585084009610320091-n.jpg',
+        'https://admin.wecons.vn/storage/baiviet/476282480-2154135778338635-7678392319224563497-n.jpg',
+        'https://admin.wecons.vn/storage/baiviet/123242820-1098150883937135-7732433185182210545-n.jpg',
+    ];
+
+    /**
+     * Resolve default image for post if image is empty
+     */
+    protected function assignDefaultImage($post)
+    {
+        if (! $post) {
+            return $post;
+        }
+
+        if (empty($post->image)) {
+            $seed = (int) ($post->id ?? 0);
+            if ($seed <= 0 && !empty($post->slug)) {
+                $seed = crc32((string) $post->slug);
+            }
+            $index = abs($seed) % count(self::DEFAULT_POST_IMAGES);
+            $post->image = self::DEFAULT_POST_IMAGES[$index];
+        }
+
+        return $post;
+    }
+
     /**
      * Get posts list with pagination & category filter
      */
@@ -45,7 +74,11 @@ class BlogApiController extends BaseApiController
         $perPage = min((int) $request->input('per_page', 10), 50);
         $paginator = $query->latest('id')->paginate($perPage);
 
-        return $this->respondSuccess($paginator->items(), 'Posts retrieved successfully', $this->paginationMeta($paginator));
+        $items = collect($paginator->items())->map(function ($post) {
+            return $this->assignDefaultImage($post);
+        });
+
+        return $this->respondSuccess($items, 'Posts retrieved successfully', $this->paginationMeta($paginator));
     }
 
     /**
@@ -70,6 +103,8 @@ class BlogApiController extends BaseApiController
 
         // Increase views count
         $post->increment('views');
+
+        $this->assignDefaultImage($post);
 
         return $this->respondSuccess($post, 'Post retrieved successfully');
     }
