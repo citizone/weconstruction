@@ -1,6 +1,6 @@
 services:
   # ============================================================================
-  # 1. FRONTEND: Nuxt 3 Web Application (weconstruction.vn)
+  # 1. FRONTEND: Nuxt 3 Web Application (wecons.vn)
   # ============================================================================
   frontend:
     build:

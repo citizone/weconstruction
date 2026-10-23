@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3'
 
-const postsApiUrl = 'https://admin.xaydungwecons.com/api/v1/posts'
+const postsApiUrl = 'https://admin.wecons.vn/api/v1/posts'
 const allowedQueryParams = ['per_page', 'page', 'category']
 
 export async function fetchAdminPosts(event: H3Event, postId?: string) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # WE CONSTRUCTION - TỰ ĐỘNG GIA HẠN CHỨNG CHỈ SSL LET'S ENCRYPT
-# Hỗ trợ đa tên miền đồng thời (xaydungwecons.com & wecons.vn) cùng toàn bộ subdomains
+# Hỗ trợ đa tên miền đồng thời (wecons.vn & xaydungwecons.com) cùng toàn bộ subdomains
 # ==============================================================================
 
 set -e
@@ -16,8 +16,8 @@ if [ -f .env ]; then
     set +a
 fi
 
-PRIMARY_DOMAIN="${DOMAIN:-xaydungwecons.com}"
-SECOND_DOMAIN="${SECONDARY_DOMAIN:-wecons.vn}"
+PRIMARY_DOMAIN="${DOMAIN:-wecons.vn}"
+SECOND_DOMAIN="${SECONDARY_DOMAIN:-xaydungwecons.com}"
 DOMAINS=("$PRIMARY_DOMAIN" "$SECOND_DOMAIN")
 
 GREEN='\033[0;32m'

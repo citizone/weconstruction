@@ -14,9 +14,9 @@ export const useNavigation = () => {
   const config = useRuntimeConfig()
   const { getMenus } = useContent()
 
-  const apiBase = config.public.apiBase || 'https://api.xaydungwecons.com/api/v1'
-  const adminUrl = config.public.adminUrl || 'https://admin.xaydungwecons.com'
-  const siteUrl = config.public.siteUrl || 'https://xaydungwecons.com'
+  const apiBase = config.public.apiBase || 'https://api.wecons.vn/api/v1'
+  const adminUrl = config.public.adminUrl || 'https://admin.wecons.vn'
+  const siteUrl = config.public.siteUrl || 'https://wecons.vn'
   const siteName = config.public.siteName || 'WE Construction'
   const menuSlug = config.public.menuSlug || 'main-menu'
 

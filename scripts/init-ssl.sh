@@ -16,8 +16,8 @@ if [ -f .env ]; then
     set +a
 fi
 
-PRIMARY_DOMAIN="${DOMAIN:-xaydungwecons.com}"
-SECOND_DOMAIN="${SECONDARY_DOMAIN:-wecons.vn}"
+PRIMARY_DOMAIN="${DOMAIN:-wecons.vn}"
+SECOND_DOMAIN="${SECONDARY_DOMAIN:-xaydungwecons.com}"
 SSL_EMAIL="${SSL_EMAIL:-admin@${PRIMARY_DOMAIN}}"
 
 if [ -n "$1" ]; then
@@ -150,8 +150,8 @@ setup_aapanel_vhost() {
     fi
 
     echo -e "${YELLOW}⚙️  Phát hiện aaPanel trên VPS. Đang đồng bộ cấu hình Gateway cổng 80 & 443 SSL...${NC}"
-    local p_dom="${PRIMARY_DOMAIN:-xaydungwecons.com}"
-    local s_dom="${SECOND_DOMAIN:-wecons.vn}"
+    local p_dom="${PRIMARY_DOMAIN:-wecons.vn}"
+    local s_dom="${SECOND_DOMAIN:-xaydungwecons.com}"
     local base_path="/www/wwwroot/weconstruction"
     [ ! -d "$base_path" ] && base_path="$DIR"
 

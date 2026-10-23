@@ -105,7 +105,7 @@ class ContentApiController extends BaseApiController
             'admin_logo'        => setting('admin_logo') ? rv_media_url(setting('admin_logo')) : null,
             'admin_favicon'     => setting('admin_favicon') ? rv_media_url(setting('admin_favicon')) : null,
             'hotline'           => setting('hotline', '0901 234 567'),
-            'contact_email'     => setting('email_support', 'contact@weconstruction.vn'),
+            'contact_email'     => setting('email_support', 'contact@wecons.vn'),
             'address'           => setting('address', 'Việt Nam'),
             'social_facebook'   => setting('social_facebook', ''),
             'social_youtube'    => setting('social_youtube', ''),

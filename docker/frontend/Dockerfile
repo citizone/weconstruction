@@ -20,9 +20,9 @@ WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY frontend ./
 
-ARG NUXT_PUBLIC_API_BASE=https://api.xaydungwecons.com/api/v1
-ARG NUXT_PUBLIC_ADMIN_URL=https://admin.xaydungwecons.com
-ARG NUXT_PUBLIC_SITE_URL=https://xaydungwecons.com
+ARG NUXT_PUBLIC_API_BASE=https://api.wecons.vn/api/v1
+ARG NUXT_PUBLIC_ADMIN_URL=https://admin.wecons.vn
+ARG NUXT_PUBLIC_SITE_URL=https://wecons.vn
 ARG NUXT_PUBLIC_SITE_NAME="WE Construction"
 ARG NUXT_PUBLIC_MENU_SLUG=main-menu
 ARG NUXT_PUBLIC_GTAG_ID=G-XG637E91YR

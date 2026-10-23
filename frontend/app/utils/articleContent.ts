@@ -4,7 +4,7 @@ export interface ArticleBlock {
   alt?: string
 }
 
-const adminStorageUrl = 'https://admin.xaydungwecons.com'
+const adminStorageUrl = 'https://admin.wecons.vn'
 
 function getYouTubeEmbedUrl(value: string): string | null {
   try {

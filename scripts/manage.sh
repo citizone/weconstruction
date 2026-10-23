@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BỘ ĐIỀU KHIỂN QUẢN TRỊ DOCKER & HỆ THỐNG TOÀN DIỆN CHO WE CONSTRUCTION
-# Website: xaydungwecons.com | Admin: admin.xaydungwecons.com | API: api.xaydungwecons.com
+# Website: wecons.vn | Admin: admin.wecons.vn | API: api.wecons.vn
 # Kiến trúc: Frontend Web + Headless Backend CMS (RESTful API)
 # Tương thích phong cách manage.sh chuẩn hệ thống Anh Mập
 # Dùng: bash manage.sh [lệnh] hoặc chạy không tham số để mở Menu tương tác
@@ -367,7 +367,7 @@ do_deploy() {
     # Đảm bảo thư mục chứng chỉ SSL ban đầu
     echo -e "${YELLOW}→ [2/6] Đảm bảo thư mục & Chứng chỉ SSL ban đầu...${NC}"
     mkdir -p docker/certbot/www docker/ssl/dummy
-    for dom in "${DOMAIN:-xaydungwecons.com}" "${SECONDARY_DOMAIN:-wecons.vn}"; do
+    for dom in "${DOMAIN:-wecons.vn}" "${SECONDARY_DOMAIN:-xaydungwecons.com}"; do
         mkdir -p "docker/certbot/conf/live/${dom}"
         if [ ! -f "docker/certbot/conf/live/${dom}/fullchain.pem" ]; then
             if [ -f "docker/ssl/dummy/fullchain.pem" ]; then
@@ -395,7 +395,7 @@ do_deploy() {
     do_ssl_sync
 
     # Tự động cấp SSL Let's Encrypt thật nếu đang thiếu hoặc dùng chứng chỉ Dummy/không khớp
-    for dom in "${DOMAIN:-xaydungwecons.com}" "${SECONDARY_DOMAIN:-wecons.vn}"; do
+    for dom in "${DOMAIN:-wecons.vn}" "${SECONDARY_DOMAIN:-xaydungwecons.com}"; do
         local cert_file="docker/certbot/conf/live/${dom}/fullchain.pem"
         local need_ssl=0
         if [ ! -f "$cert_file" ]; then
@@ -419,10 +419,10 @@ do_deploy() {
 
     echo -e "${GREEN}========================================================================${NC}"
     echo -e "${GREEN}🎉 DEPLOY HOÀN TẤT THÀNH CÔNG CHO HỆ THỐNG WE CONSTRUCTION!             ${NC}"
-    echo -e "${GREEN}🌐 [Tên miền 1] https://${DOMAIN:-xaydungwecons.com} | Admin: https://${ADMIN_SUBDOMAIN:-admin.xaydungwecons.com}${NC}"
-    echo -e "${GREEN}🌐 [Tên miền 2] https://${SECONDARY_DOMAIN:-wecons.vn} | Admin: https://${SECONDARY_ADMIN_SUBDOMAIN:-admin.wecons.vn}${NC}"
-    echo -e "${GREEN}⚡ API: https://${API_SUBDOMAIN:-api.xaydungwecons.com}/api/v1 | https://${SECONDARY_API_SUBDOMAIN:-api.wecons.vn}/api/v1${NC}"
-    echo -e "${GREEN}🐬 phpMyAdmin: https://${PMA_SUBDOMAIN:-phpmyadmin.xaydungwecons.com} | https://${SECONDARY_PMA_SUBDOMAIN:-phpmyadmin.wecons.vn}${NC}"
+    echo -e "${GREEN}🌐 [Tên miền 1] https://${DOMAIN:-wecons.vn} | Admin: https://${ADMIN_SUBDOMAIN:-admin.wecons.vn}${NC}"
+    echo -e "${GREEN}🌐 [Tên miền 2] https://${SECONDARY_DOMAIN:-xaydungwecons.com} | Admin: https://${SECONDARY_ADMIN_SUBDOMAIN:-admin.xaydungwecons.com}${NC}"
+    echo -e "${GREEN}⚡ API: https://${API_SUBDOMAIN:-api.wecons.vn}/api/v1 | https://${SECONDARY_API_SUBDOMAIN:-api.xaydungwecons.com}/api/v1${NC}"
+    echo -e "${GREEN}🐬 phpMyAdmin: https://${PMA_SUBDOMAIN:-phpmyadmin.wecons.vn} | https://${SECONDARY_PMA_SUBDOMAIN:-phpmyadmin.xaydungwecons.com}${NC}"
     echo -e "${GREEN}========================================================================${NC}"
 }
 
@@ -822,7 +822,7 @@ do_renew_ssl() {
 
 do_check_ssl() {
     ensure_env
-    local doms=("${DOMAIN:-xaydungwecons.com}" "${SECONDARY_DOMAIN:-wecons.vn}")
+    local doms=("${DOMAIN:-wecons.vn}" "${SECONDARY_DOMAIN:-xaydungwecons.com}")
     for dom in "${doms[@]}"; do
         local cert_file="docker/certbot/conf/live/${dom}/fullchain.pem"
         echo -e "${CYAN}------------------------------------------------------${NC}"
@@ -842,8 +842,8 @@ setup_aapanel_gateway() {
     fi
 
     echo -e "${YELLOW}⚙️  Phát hiện aaPanel trên VPS. Đang đồng bộ cấu hình Gateway cổng 80 & 443 SSL...${NC}"
-    local p_dom="${DOMAIN:-xaydungwecons.com}"
-    local s_dom="${SECONDARY_DOMAIN:-wecons.vn}"
+    local p_dom="${DOMAIN:-wecons.vn}"
+    local s_dom="${SECONDARY_DOMAIN:-xaydungwecons.com}"
     local base_path="/www/wwwroot/weconstruction"
     [ ! -d "$base_path" ] && base_path="$DIR"
 
@@ -964,7 +964,7 @@ EOF
 
 do_ssl_sync() {
     ensure_env
-    local doms=("${DOMAIN:-xaydungwecons.com}" "${SECONDARY_DOMAIN:-wecons.vn}")
+    local doms=("${DOMAIN:-wecons.vn}" "${SECONDARY_DOMAIN:-xaydungwecons.com}")
     for domain_name in "${doms[@]}"; do
         local cert_dir="docker/certbot/conf/live/${domain_name}"
         local found_real=0
@@ -1576,11 +1576,11 @@ show_cms_credentials() {
     echo ""
     echo -e "${CYAN}========================================================================${NC}"
     echo -e "${GREEN}👑 THÔNG TIN TRUY CẬP HỆ QUẢN TRỊ BACKEND CMS:                          ${NC}"
-    echo -e "   • Admin Panel URL: https://${ADMIN_SUBDOMAIN:-admin.xaydungwecons.com} hoặc http://localhost:8000/admin"
+    echo -e "   • Admin Panel URL: https://${ADMIN_SUBDOMAIN:-admin.wecons.vn} hoặc http://localhost:8000/admin"
     echo -e "   • Tài khoản mẫu (nếu chạy db:seed): ${YELLOW}admin${NC}"
     echo -e "   • Mật khẩu mặc định:                ${YELLOW}12345678${NC}"
-    echo -e "   • RESTful API Base:  https://${API_SUBDOMAIN:-api.xaydungwecons.com}/api/v1"
-    echo -e "   • Frontend Web:      https://${DOMAIN:-xaydungwecons.com}"
+    echo -e "   • RESTful API Base:  https://${API_SUBDOMAIN:-api.wecons.vn}/api/v1"
+    echo -e "   • Frontend Web:      https://${DOMAIN:-wecons.vn}"
     echo -e "${CYAN}========================================================================${NC}"
 }
 
@@ -1592,7 +1592,7 @@ menu_all_in_one() {
     while true; do
         echo ""
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
-        echo -e "${CYAN}  🚀 TOÀN BỘ HỆ THỐNG ALL-IN-ONE (${DOMAIN:-xaydungwecons.com})           ${NC}"
+        echo -e "${CYAN}  🚀 TOÀN BỘ HỆ THỐNG ALL-IN-ONE (${DOMAIN:-wecons.vn})           ${NC}"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
         echo -e " [1] 🚀 Deploy Toàn Diện All-in-One (Git Pull + SSL + Build + Run All)"
         echo -e " [2] 🔄 Cập nhật code thông minh (Smart Update - Chỉ cập nhật phần đổi)"
@@ -1880,7 +1880,7 @@ show_menu() {
         ensure_env
         echo ""
         echo -e "${BLUE}========================================================================${NC}"
-        echo -e "${CYAN}    🏗️  TRÌNH ĐIỀU KHIỂN HỆ THỐNG WE CONSTRUCTION (${DOMAIN:-xaydungwecons.com}) ${NC}"
+        echo -e "${CYAN}    🏗️  TRÌNH ĐIỀU KHIỂN HỆ THỐNG WE CONSTRUCTION (${DOMAIN:-wecons.vn}) ${NC}"
         echo -e "${BLUE}========================================================================${NC}"
         echo -e " [1] ⚡ NHÓM 2: Code & App (Backend CMS, Frontend Web)"
         echo -e " [2] 🌐 NHÓM 1: Hạ Tầng Cố Định (MySQL, Redis, Nginx, phpMyAdmin, SSL)"

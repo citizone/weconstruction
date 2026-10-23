@@ -46,7 +46,7 @@ function normalizePostImage(post: BlogPost): BlogPost {
   const path = post.image.replace(/^\/+/, '').replace(/^storage\//, '')
   return {
     ...post,
-    image: `https://admin.xaydungwecons.com/storage/${path}`,
+    image: `https://admin.wecons.vn/storage/${path}`,
   }
 }
 

@@ -36,7 +36,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const config = useRuntimeConfig()
-const apiBase = config.public.apiBase || 'https://api.xaydungwecons.com/api/v1'
+const apiBase = config.public.apiBase || 'https://api.wecons.vn/api/v1'
 
 const fullApiUrl = computed(() => {
   return `${apiBase.replace(/\/$/, '')}/${props.endpoint.replace(/^\//, '')}`

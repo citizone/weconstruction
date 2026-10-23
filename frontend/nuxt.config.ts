@@ -43,7 +43,7 @@ export default defineNuxtConfig({
         { name: 'robots', content: 'index,follow' },
         { name: 'googlebot', content: 'index,follow' },
         { name: 'author', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' },
-        { name: 'keywords', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS, WECONS, WECONS JSC, 0305361561, xây nhà trọn gói tphcm, thi công tòa nhà văn phòng 5-20 tầng tphcm, tổng thầu tòa nhà văn phòng, xây biệt thự trọn gói tphcm, bóc tách BOQ dự toán, đơn giá xây dựng phần thô tphcm, hoàn thiện nhà thô tphcm, cải tạo thẩm mỹ viện tphcm, thiết kế khách sạn 5-15 tầng tphcm, thiết kế thi công nhà hàng tphcm, hoàn thiện nhà liền kề tphcm, thiết kế nhà phố tphcm, thủ tục xin giấy phép xây dựng nhà ở tphcm, quản lý tiến độ tòa nhà 10 tầng, bảng vật tư xây nhà trọn gói, kinh nghiệm chọn nhà thầu xây dựng tphcm, tổng thầu thiết kế thi công D&B, wecons.vn, xaydungwecons.com' },
+        { name: 'keywords', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS, WECONS, WECONS JSC, 0305361561, xây nhà trọn gói tphcm, thi công tòa nhà văn phòng 5-20 tầng tphcm, tổng thầu tòa nhà văn phòng, xây biệt thự trọn gói tphcm, bóc tách BOQ dự toán, đơn giá xây dựng phần thô tphcm, hoàn thiện nhà thô tphcm, cải tạo thẩm mỹ viện tphcm, thiết kế khách sạn 5-15 tầng tphcm, thiết kế thi công nhà hàng tphcm, hoàn thiện nhà liền kề tphcm, thiết kế nhà phố tphcm, thủ tục xin giấy phép xây dựng nhà ở tphcm, quản lý tiến độ tòa nhà 10 tầng, bảng vật tư xây nhà trọn gói, kinh nghiệm chọn nhà thầu xây dựng tphcm, tổng thầu thiết kế thi công D&B, wecons.vn' },
         { name: 'description', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS (MST: 0305361561) - Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp TPHCM chuyên Biệt thự, Tòa nhà văn phòng, Khách sạn 5–20 tầng (5–20+ tỷ). Dự toán BOQ BIM 5D minh bạch, cam kết không phát sinh.' },
 
         // Open Graph
@@ -136,9 +136,7 @@ export default defineNuxtConfig({
               latitude: '10.7678',
               longitude: '106.6859'
             },
-            sameAs: [
-              'https://xaydungwecons.com'
-            ]
+            sameAs: []
           })
         }
       ]

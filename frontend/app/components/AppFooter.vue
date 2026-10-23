@@ -34,7 +34,7 @@
         <span><strong>{{ t('footer.hotline_label') }}</strong> <a href="tel:0903006985">0903 006 985</a></span>
         <span><strong>{{ t('footer.fax_label') }}</strong> (028) 3920 8137</span>
         <span><strong>{{ t('footer.email_label') }}</strong> <a href="mailto:info@wecons.vn">info@wecons.vn</a></span>
-        <span><strong>{{ t('footer.website_label') }}</strong> <a href="https://wecons.vn">wecons.vn</a> · <a href="https://xaydungwecons.com">xaydungwecons.com</a></span>
+        <span><strong>{{ t('footer.website_label') }}</strong> <a href="https://wecons.vn">wecons.vn</a></span>
       </div>
     </div>
     <div class="footer-bottom">
