@@ -56,3 +56,7 @@ docker/certbot/conf/archive/
 docker/certbot/conf/renewal/
 docker/certbot/conf/accounts/
 docker/certbot/conf/.orphaned*
+
+.codex
+.codex*
+.codex/*
