@@ -1,5 +1,5 @@
 <template>
-  <header class="site-header" :class="{ 'site-header-home': isHome }">
+  <header class="site-header site-header-home">
     <div class="nav-container">
       <NuxtLink to="/" class="brand-link" aria-label="WE Construction - Trang chủ" @click="closeMobileMenu">
         <img class="brand-logo" src="/images/logo.png" alt="WE Construction Logo" width="187" height="46">
@@ -83,15 +83,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 <style scoped>
 .site-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 30;
-  background: #090909;
+  /* background: #090909; */
 }
 
 .site-header-home {
-  position: absolute;
-  inset: 0 0 auto;
   background: linear-gradient(180deg, rgba(9, 9, 9, 0.88), rgba(9, 9, 9, 0));
 }
 
