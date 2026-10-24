@@ -1,7 +1,7 @@
 <template>
   <section class="editorial-hero" :class="{ 'editorial-hero--compact': compact }" :aria-labelledby="titleId">
     <picture class="editorial-hero-picture">
-      <source v-if="imageMobile" media="(max-width: 768px)" :srcset="imageMobile" type="image/webp">
+      <source v-if="imageMobile" media="(max-width: 768px)" :srcset="imageMobile">
       <img
         class="editorial-hero-image"
         :src="getOptimizedImageUrl(image, 1600)"

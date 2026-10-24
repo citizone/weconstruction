@@ -13,7 +13,7 @@ export const cmsPageIds = {
   serviceCategoryDetail: 9999,
   productCategories: 9999,
   productCategoryDetail: 9999,
-  services: 18,
+  services: 21,
   serviceDetail: 9999,
   projects: 9999,
   projectDetail: 9999,

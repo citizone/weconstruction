@@ -1,10 +1,12 @@
 import { computed, shallowRef, watch } from 'vue'
+import type { ComputedRef } from 'vue'
 import type { CmsPageKey } from '~/data/cmsPageIds'
 import { cmsPageIds } from '~/data/cmsPageIds'
 
 interface CmsPage {
   description?: string | null
   content?: string | null
+  image?: string | null
 }
 
 interface CmsPageResponse {
@@ -45,15 +47,12 @@ function getMetaContent(content: string, key: string): string {
   return match?.[1]?.trim() || ''
 }
 
-export function useCmsPageMeta(pageKey: CmsPageKey): Promise<void> {
-  const config = useRuntimeConfig()
+export function useCmsPageMeta(pageKey: CmsPageKey): Promise<ComputedRef<CmsPage | null>> {
   const { locale } = useI18n()
   const configuredPageId = cmsPageIds[pageKey]
   const pageId = computed(() => typeof configuredPageId === 'number'
     ? configuredPageId
     : configuredPageId[locale.value])
-  const apiBase = String(config.public.apiBase || '').replace(/\/$/, '')
-  const apiKey = String(config.blogApiKey || '')
   const pageResponse = shallowRef<CmsPageResponse | null>(null)
 
   useHead(() => {
@@ -79,12 +78,7 @@ export function useCmsPageMeta(pageKey: CmsPageKey): Promise<void> {
 
   return useAsyncData(
     `cms-page-meta-${pageKey}-${locale.value}`,
-    () => $fetch<CmsPageResponse>(`${apiBase}/pages/${pageId.value}`, {
-      headers: {
-        Accept: 'application/json',
-        'X-API-KEY': apiKey,
-      },
-    }),
+    () => $fetch<CmsPageResponse>(`/cms-page-api/pages/${pageId.value}`),
     { server: true, watch: [locale] },
   ).then(({ data, error }) => {
     const reportResult = () => {
@@ -99,5 +93,6 @@ export function useCmsPageMeta(pageKey: CmsPageKey): Promise<void> {
 
     reportResult()
     watch([data, error], reportResult)
+    return computed(() => pageResponse.value?.data || null)
   })
 }

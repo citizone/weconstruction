@@ -8,8 +8,8 @@
       :eyebrow="t('services_page.hero_eyebrow')"
       :title="t('services_page.banner_title')"
       :description="t('services_page.hero_desc')"
-      image="/images/pg.webp"
-      image-mobile="/images/pg-mobile.webp"
+      :image="cmsPage?.image || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image ? undefined : '/images/pg-mobile.webp'"
       :image-alt="t('services_page.hero_image_alt')"
       :cta-label="t('services_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
@@ -75,7 +75,7 @@ useHead({
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/services` }],
 })
 
-await useCmsPageMeta('services')
+const cmsPage = await useCmsPageMeta('services')
 </script>
 
 <style scoped>
