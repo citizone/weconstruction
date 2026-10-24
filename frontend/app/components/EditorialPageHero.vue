@@ -1,25 +1,33 @@
 <template>
-  <section class="editorial-hero" :aria-labelledby="titleId">
-    <img
-      class="editorial-hero-image"
-      :src="getOptimizedImageUrl(image, 1600)"
-      :srcset="getImageSrcset(image, [640, 1024, 1600])"
-      sizes="100vw"
-      :alt="imageAlt"
-      fetchpriority="high"
-      width="1600"
-      height="900"
-    >
+  <section class="editorial-hero" :class="{ 'editorial-hero--compact': compact }" :aria-labelledby="titleId">
+    <picture class="editorial-hero-picture">
+      <source v-if="imageMobile" media="(max-width: 768px)" :srcset="imageMobile" type="image/webp">
+      <img
+        class="editorial-hero-image"
+        :src="getOptimizedImageUrl(image, 1600)"
+        :srcset="getImageSrcset(image, [640, 1024, 1600])"
+        sizes="100vw"
+        :alt="imageAlt"
+        fetchpriority="high"
+        width="1600"
+        height="900"
+      >
+    </picture>
     <div class="editorial-hero-shade" aria-hidden="true"></div>
     <div class="editorial-hero-copy">
-      <p class="editorial-eyebrow"><span></span>{{ eyebrow }}</p>
+      <nav v-if="compact && breadcrumbLabel" class="editorial-breadcrumb" aria-label="Breadcrumb">
+        <NuxtLink to="/">{{ breadcrumbHome }}</NuxtLink>
+        <span aria-hidden="true">·</span>
+        <span aria-current="page">{{ breadcrumbLabel }}</span>
+      </nav>
+      <p v-if="!compact" class="editorial-eyebrow"><span></span>{{ eyebrow }}</p>
       <h1 :id="titleId">{{ title }}<em v-if="titleAccent">{{ titleAccent }}</em></h1>
-      <p class="editorial-hero-description">{{ description }}</p>
-      <NuxtLink v-if="ctaLabel" class="editorial-hero-cta" :to="ctaTo">
+      <p v-if="!compact" class="editorial-hero-description">{{ description }}</p>
+      <NuxtLink v-if="ctaLabel && !compact" class="editorial-hero-cta" :to="ctaTo">
         {{ ctaLabel }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </div>
-    <p v-if="caption" class="editorial-hero-caption">{{ caption }}</p>
+    <p v-if="caption && !compact" class="editorial-hero-caption">{{ caption }}</p>
   </section>
 </template>
 
@@ -31,7 +39,11 @@ withDefaults(defineProps<{
   titleAccent?: string
   description: string
   image: string
+  imageMobile?: string
   imageAlt: string
+  compact?: boolean
+  breadcrumbHome?: string
+  breadcrumbLabel?: string
   ctaLabel?: string
   ctaTo?: string
   caption?: string
@@ -41,6 +53,9 @@ withDefaults(defineProps<{
   ctaLabel: '',
   ctaTo: '/lien-he',
   caption: '',
+  compact: false,
+  breadcrumbHome: 'Trang chủ',
+  breadcrumbLabel: '',
 })
 </script>
 
@@ -64,6 +79,8 @@ withDefaults(defineProps<{
   height: 100%;
 }
 
+.editorial-hero-picture { position: absolute; z-index: -1; inset: 0; display: block; }
+.editorial-hero-picture .editorial-hero-image { position: absolute; }
 .editorial-hero-image { object-fit: cover; object-position: center 52%; }
 .editorial-hero-shade {
   background: linear-gradient(90deg, rgba(7,7,7,.78), rgba(7,7,7,.24) 75%), linear-gradient(0deg, rgba(7,7,7,.88), transparent 78%);
@@ -133,11 +150,75 @@ withDefaults(defineProps<{
 .editorial-hero-cta:focus-visible { outline: 2px solid var(--color-champagne); outline-offset: 4px; }
 .editorial-hero-caption { position: absolute; right: clamp(22px,5.4vw,78px); bottom: 22px; color: rgba(245,242,235,.65); font-size: 8px; letter-spacing: 1.3px; }
 
+.editorial-hero--compact {
+  min-height: clamp(440px, 42vw, 640px);
+}
+
+.editorial-hero--compact .editorial-hero-image { object-position: center 54%; }
+
+.editorial-hero--compact .editorial-hero-shade {
+  background:
+    linear-gradient(90deg, rgba(7, 7, 7, .3), rgba(7, 7, 7, .12) 75%),
+    linear-gradient(0deg, rgba(7, 7, 7, .7), transparent 58%);
+}
+
+.editorial-hero--compact .editorial-hero-copy {
+  padding: 110px clamp(22px, 8.5vw, 120px) 62px;
+}
+
+.editorial-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: rgba(255, 255, 255, .86);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.editorial-breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.editorial-breadcrumb a:hover,
+.editorial-breadcrumb a:focus-visible {
+  color: var(--color-gold);
+}
+
+.editorial-breadcrumb [aria-current="page"] { color: #fff; }
+
+.editorial-hero--compact h1 {
+  max-width: 1000px;
+  margin-top: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(48px, 6vw, 82px);
+  font-weight: 400;
+  letter-spacing: -2.2px;
+  line-height: 1.08;
+}
+
 @media (max-width: 600px) {
   .editorial-hero { min-height: min(650px, 78svh); }
   .editorial-hero-copy { padding-bottom: 70px; }
   .editorial-hero h1 { font-size: clamp(40px, 10vw, 58px); letter-spacing: -1.8px; }
   .editorial-hero-description { font-size: 12px; }
+
+  .editorial-hero--compact {
+    min-height: clamp(380px, 62svh, 520px);
+  }
+
+  .editorial-hero--compact .editorial-hero-copy {
+    padding: 105px 24px 48px;
+  }
+
+  .editorial-hero--compact h1 {
+    font-size: clamp(40px, 10vw, 58px);
+    letter-spacing: -1.5px;
+    text-wrap: balance;
+  }
+
+  .editorial-breadcrumb { margin-bottom: 10px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

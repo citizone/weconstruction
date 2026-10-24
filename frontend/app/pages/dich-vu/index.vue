@@ -2,11 +2,14 @@
   <main class="services-page">
     <EditorialPageHero
       title-id="services-title"
+      compact
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-label="t('services_page.banner_title')"
       :eyebrow="t('services_page.hero_eyebrow')"
-      :title="t('services_page.hero_title')"
-      :title-accent="t('services_page.hero_title_accent')"
+      :title="t('services_page.banner_title')"
       :description="t('services_page.hero_desc')"
-      image="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1800&q=85"
+      image="/images/pg.webp"
+      image-mobile="/images/pg-mobile.webp"
       :image-alt="t('services_page.hero_image_alt')"
       :cta-label="t('services_page.hero_cta')"
       cta-to="/lien-he#consultation-form"

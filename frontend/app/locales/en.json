@@ -272,6 +272,7 @@
     "meta_desc_default": "Architecture and construction insights from WE Construction."
   },
   "about_page": {
+    "banner_title": "About Us",
     "hero_eyebrow": "ABOUT WECONS JSC",
     "hero_title": "Design with Depth",
     "hero_title_accent": "Built with Integrity",
@@ -299,6 +300,7 @@
     "meta_desc": "WECONS CONSTRUCTION INVESTMENT JSC (Tax ID: 0305361561) - Over 17 years of excellence in high-end architectural design and turnkey construction."
   },
   "services_page": {
+    "banner_title": "Services",
     "hero_eyebrow": "DESIGN & BUILD",
     "hero_title": "Architectural Solutions",
     "hero_title_accent": "for Your Building Journey",
@@ -317,6 +319,7 @@
     "meta_desc": "Explore our architectural design, general contracting, and bespoke turnkey construction services by WE Construction."
   },
   "pricing_page": {
+    "banner_title": "Estimate & Quotation",
     "hero_eyebrow": "PROJECT ESTIMATOR",
     "hero_title": "Define Your Scope",
     "hero_title_accent": "for Your Build",
@@ -351,6 +354,7 @@
     "meta_desc": "Configure parameters to view an indicative cost estimation for your architectural build with WE Construction."
   },
   "consultation_page": {
+    "banner_title": "Contact",
     "hero_eyebrow": "LET'S BUILD YOUR FUTURE",
     "hero_title_1": "Begin the Journey",
     "hero_title_2": "to Shape Your Dream Home",

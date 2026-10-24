@@ -2,11 +2,14 @@
   <main class="editorial-page">
     <EditorialPageHero
       title-id="about-title"
+      compact
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-label="t('about_page.banner_title')"
       :eyebrow="t('about_page.hero_eyebrow')"
-      :title="t('about_page.hero_title')"
-      :title-accent="t('about_page.hero_title_accent')"
+      :title="t('about_page.banner_title')"
       :description="t('about_page.hero_desc')"
       image="/images/pg.webp"
+      image-mobile="/images/pg-mobile.webp"
       :image-alt="t('about_page.hero_image_alt')"
       :cta-label="t('about_page.hero_cta')"
       cta-to="/lien-he#consultation-form"

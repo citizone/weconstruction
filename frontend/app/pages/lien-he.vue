@@ -1,6 +1,17 @@
 <template>
   <main class="consultation-page">
-    <ConsultationHero />
+    <EditorialPageHero
+      title-id="contact-title"
+      compact
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-label="t('consultation_page.banner_title')"
+      :eyebrow="t('consultation_page.hero_eyebrow')"
+      :title="t('consultation_page.banner_title')"
+      :description="t('consultation_page.hero_desc')"
+      image="/images/pg.webp"
+      image-mobile="/images/pg-mobile.webp"
+      :image-alt="t('consultation_page.hero_title_1')"
+    />
 
     <ConsultationValues />
 
@@ -31,7 +42,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import ConsultationHero from '~/components/consultation/ConsultationHero.vue'
+import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ConsultationValues from '~/components/consultation/ConsultationValues.vue'
 import ConsultationSteps from '~/components/consultation/ConsultationSteps.vue'
 import ConsultationClosing from '~/components/consultation/ConsultationClosing.vue'

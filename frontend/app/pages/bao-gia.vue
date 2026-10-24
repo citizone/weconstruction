@@ -2,11 +2,14 @@
   <main class="pricing-page">
     <EditorialPageHero
       title-id="pricing-title"
+      compact
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-label="t('pricing_page.banner_title')"
       :eyebrow="t('pricing_page.hero_eyebrow')"
-      :title="t('pricing_page.hero_title')"
-      :title-accent="t('pricing_page.hero_title_accent')"
+      :title="t('pricing_page.banner_title')"
       :description="t('pricing_page.hero_desc')"
       image="/images/pg.webp"
+      image-mobile="/images/pg-mobile.webp"
       :image-alt="t('pricing_page.hero_image_alt')"
       :cta-label="t('pricing_page.hero_cta')"
       cta-to="/lien-he#consultation-form"

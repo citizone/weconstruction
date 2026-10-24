@@ -272,6 +272,7 @@
     "meta_desc_default": "Bài viết kiến trúc và xây dựng từ WE Construction."
   },
   "about_page": {
+    "banner_title": "Về chúng tôi",
     "hero_eyebrow": "ABOUT WECONS JSC",
     "hero_title": "Thiết kế có chiều sâu",
     "hero_title_accent": "thi công bằng trách nhiệm",
@@ -299,6 +300,7 @@
     "meta_desc": "CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS (MST: 0305361561) - Hơn 17 năm kinh nghiệm thiết kế kiến trúc và thi công xây dựng trọn gói uy tín hàng đầu."
   },
   "services_page": {
+    "banner_title": "Dịch vụ",
     "hero_eyebrow": "DESIGN & BUILD",
     "hero_title": "Giải pháp kiến trúc",
     "hero_title_accent": "cho hành trình xây nhà",
@@ -317,6 +319,7 @@
     "meta_desc": "Khám phá các dịch vụ thiết kế kiến trúc, thi công xây dựng và hoàn thiện trọn gói từ WE Construction."
   },
   "pricing_page": {
+    "banner_title": "Khái toán - Báo giá",
     "hero_eyebrow": "PROJECT ESTIMATOR",
     "hero_title": "Định hình phạm vi",
     "hero_title_accent": "cho công trình của bạn",
@@ -351,6 +354,7 @@
     "meta_desc": "Điều chỉnh quy mô và hạng mục để xem ước tính demo cho công trình. Kết quả không phải đơn giá chính thức hoặc báo giá."
   },
   "consultation_page": {
+    "banner_title": "Liên hệ",
     "hero_eyebrow": "LET'S BUILD YOUR FUTURE",
     "hero_title_1": "Bắt đầu hành trình",
     "hero_title_2": "kiến tạo ngôi nhà của bạn",
