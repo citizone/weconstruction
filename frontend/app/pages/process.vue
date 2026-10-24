@@ -50,6 +50,8 @@ useHead({
   meta: [{ name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description }],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/process` }],
 })
+
+await useCmsPageMeta('process')
 </script>
 
 <style scoped>

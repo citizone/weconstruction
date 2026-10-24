@@ -98,7 +98,7 @@
         ref="projectVideo"
         class="completed-project-video"
         v-show="!showProjectImage"
-        src="https://demo.awaikenthemes.com/assets/videos/livora-intro-video.mp4"
+        src="https://admin.xaydungwecons.com/storage/introwecons.mp4"
         :poster="getOptimizedImageUrl(selectedProject.image, 900)"
         muted
         loop

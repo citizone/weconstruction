@@ -44,4 +44,6 @@ const fetchData = async () => {
 onMounted(() => {
   fetchData()
 })
+
+await useCmsPageMeta('productCategoryDetail')
 </script>

@@ -162,7 +162,7 @@
   background: #090909;
 }
 
-.hero-section > picture,
+.hero-section > .hero-image,
 .hero-image,
 .hero-shade {
   position: absolute;
@@ -171,7 +171,7 @@
   height: 100%;
 }
 
-.hero-section > picture { z-index: 0; display: block; }
+.hero-section > .hero-image { z-index: 0; display: block; }
 .hero-image { object-fit: cover; object-position: center 54%; }
 .hero-shade { z-index: 1; background: linear-gradient(90deg, rgba(7, 7, 7, 0.76) 0%, rgba(7, 7, 7, 0.46) 42%, rgba(7, 7, 7, 0.1) 100%), linear-gradient(0deg, rgba(7, 7, 7, 0.68), transparent 48%); }
 .hero-content { width: min(820px, 76%); padding-top: 35px; }

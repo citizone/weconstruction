@@ -1,16 +1,29 @@
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import vi from '../locales/vi.json'
 import en from '../locales/en.json'
 
 export type Locale = 'vi' | 'en'
 
 const dictionaries: Record<Locale, any> = { vi, en }
-const currentLocale = ref<Locale>('vi')
+
+function isLocale(value: unknown): value is Locale {
+  return value === 'vi' || value === 'en'
+}
 
 export const useI18n = () => {
+  const localeCookie = useCookie<Locale | null>('we_locale', {
+    default: () => null,
+    path: '/',
+    sameSite: 'lax',
+  })
+  const currentLocale = useState<Locale>('we-locale', () =>
+    isLocale(localeCookie.value) ? localeCookie.value : 'vi',
+  )
+
   const setLocale = (lang: Locale) => {
     if (dictionaries[lang]) {
       currentLocale.value = lang
+      localeCookie.value = lang
       if (typeof window !== 'undefined') {
         try {
           localStorage.setItem('we_locale', lang)
@@ -22,12 +35,20 @@ export const useI18n = () => {
   }
 
   const initLocale = () => {
-    currentLocale.value = 'vi'
+    if (isLocale(localeCookie.value)) {
+      currentLocale.value = localeCookie.value
+      return
+    }
+
     if (typeof window !== 'undefined') {
       try {
-        localStorage.setItem('we_locale', 'vi')
+        const storedLocale = localStorage.getItem('we_locale')
+        if (isLocale(storedLocale)) {
+          currentLocale.value = storedLocale
+          localeCookie.value = storedLocale
+        }
       } catch {
-        // Fallback to default
+        currentLocale.value = 'vi'
       }
     }
   }

@@ -37,4 +37,6 @@ onMounted(async () => {
   }
   loading.value = false
 })
+
+await useCmsPageMeta('productDetail')
 </script>

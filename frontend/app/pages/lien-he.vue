@@ -62,6 +62,8 @@ useHead({
   ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/lien-he` }],
 })
+
+await useCmsPageMeta('contact')
 </script>
 
 <style scoped>

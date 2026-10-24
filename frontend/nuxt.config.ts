@@ -144,7 +144,7 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    blogApiKey: process.env.KEY_API || 'NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7',
+    blogApiKey: process.env.KEY_API || '',
     public: {
       gtagId: primaryGtagId,
       gtagIds: rawGtagIds,

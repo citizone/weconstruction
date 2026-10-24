@@ -59,6 +59,8 @@ useHead({
     { rel: 'canonical', href: canonicalUrl },
   ],
 })
+
+await useCmsPageMeta('consultation')
 </script>
 
 <style scoped>

@@ -113,6 +113,8 @@ useHead({
 })
 
 onMounted(loadProjects)
+
+await useCmsPageMeta('projects')
 </script>
 
 <style scoped>

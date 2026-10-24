@@ -60,6 +60,8 @@ useHead({
   ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/house-models` }],
 })
+
+await useCmsPageMeta('productCategories')
 </script>
 
 <style scoped>

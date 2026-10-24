@@ -8,9 +8,7 @@
       <span aria-current="page">{{ post?.title || t('article_detail.breadcrumb_fallback') }}</span>
     </nav>
 
-    <p v-if="loading" class="article-state" role="status">
-      {{ t('article_detail.loading') }}
-    </p>
+    <BlogLoadingState v-if="loading" :label="t('article_detail.loading')" />
     <section v-else-if="notFound" class="article-state article-not-found" role="alert">
       <p class="eyebrow"><span></span> {{ t('article_detail.not_found_eyebrow') }}</p>
       <h1>{{ t('article_detail.not_found_title') }}</h1>
@@ -57,6 +55,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ArticleContent from '~/components/blog/ArticleContent.vue'
 import ArticleRelated from '~/components/blog/ArticleRelated.vue'
+import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import type { RelatedArticle } from '~/components/blog/ArticleRelated.vue'
 import { useBlog, getDefaultPostImage, type BlogPost } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
@@ -205,6 +204,8 @@ watch(() => route.params.slug, () => {
 onMounted(() => {
   void loadArticle()
 })
+
+await useCmsPageMeta('articleDetail')
 </script>
 
 <style scoped>

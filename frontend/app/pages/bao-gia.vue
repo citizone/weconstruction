@@ -64,6 +64,8 @@ const { t } = useI18n()
 useHead({
   title: 'Báo Giá & Dự Toán Chi Phí - WE Construction',
 })
+
+await useCmsPageMeta('quote')
 </script>
 
 <style scoped>

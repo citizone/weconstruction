@@ -143,6 +143,8 @@ useHead({
   ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/pricing` }],
 })
+
+await useCmsPageMeta('pricing')
 </script>
 
 <style scoped>

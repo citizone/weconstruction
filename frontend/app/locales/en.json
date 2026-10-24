@@ -174,20 +174,21 @@
     "meta_desc_default": "Detailed architectural and construction project by WE Construction."
   },
   "house_models_page": {
-    "hero_eyebrow": "HOUSE MODELS",
-    "hero_title": "Discover Inspiration",
-    "hero_title_accent": "for Living Spaces",
-    "hero_desc": "Explore architectural concepts and initial visualizations tailored to your lifestyle.",
+    "hero_eyebrow": "BEAUTIFUL HOUSE MODELS",
+    "hero_title": "Beautiful House Models",
+    "hero_title_accent": "for the way you live",
+    "hero_desc": "Explore house models and architectural inspiration to envision a home suited to your needs and lifestyle.",
+    "hero_image_alt": "Contemporary townhouse with a layered facade and greenery",
     "hero_cta": "DISCUSS YOUR FUTURE HOME",
     "hero_caption": "DESIGN INSPIRATION · CONCEPT REFERENCES",
     "section_eyebrow": "FIND YOUR DIRECTION",
     "section_title": "Architectural Styles",
     "section_title_accent": "to Envision Your Build",
-    "section_desc": "These references are intended as conceptual inspiration, not fixed technical blueprints or firm quotes.",
+    "section_desc": "These illustrative house models offer inspiration, not technical plans or fixed quotations.",
     "cta_discuss": "DISCUSS THIS STYLE",
     "aria_discuss": "Discuss style {name}",
-    "meta_title": "House Models & Architectural Inspirations | WE Construction",
-    "meta_desc": "Explore inspiring residential designs and architectural directions for your project."
+    "meta_title": "Beautiful House Models & Design Ideas | WE Construction",
+    "meta_desc": "Explore beautiful house models and architectural inspiration for your home."
   },
   "process_page": {
     "hero_eyebrow": "HOW WE WORK",
