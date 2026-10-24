@@ -213,7 +213,7 @@ await useCmsPageMeta('articleDetail', {
   overflow: clip;
   background: var(--color-bg);
   color: var(--color-text);
-  padding: 42px 0 110px;
+  padding: 120px 0 110px;
 }
 
 .article-breadcrumb {
