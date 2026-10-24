@@ -160,6 +160,8 @@ useHead({
 
 onMounted(loadProject)
 watch(slug, loadProject)
+
+await useCmsPageMeta('projectDetail')
 </script>
 
 <style scoped>

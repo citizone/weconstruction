@@ -79,4 +79,6 @@ useHead({
     }
   ]
 })
+
+await useCmsPageMeta('home')
 </script>

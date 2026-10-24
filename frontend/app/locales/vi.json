@@ -174,20 +174,21 @@
     "meta_desc_default": "Chi tiết công trình kiến trúc và thi công từ WE Construction."
   },
   "house_models_page": {
-    "hero_eyebrow": "HOUSE MODELS",
-    "hero_title": "Tìm cảm hứng",
+    "hero_eyebrow": "MẪU NHÀ ĐẸP",
+    "hero_title": "Mẫu nhà đẹp",
     "hero_title_accent": "cho không gian sống",
-    "hero_desc": "Khám phá một vài hướng kiến trúc và hình dung ban đầu cho ngôi nhà phù hợp với lối sống của bạn.",
+    "hero_desc": "Khám phá các mẫu nhà và cảm hứng kiến trúc để hình dung tổ ấm phù hợp với nhu cầu, lối sống của bạn.",
+    "hero_image_alt": "Mẫu nhà phố hiện đại với mặt tiền nhiều lớp và cây xanh",
     "hero_cta": "TRAO ĐỔI VỀ NGÔI NHÀ CỦA BẠN",
     "hero_caption": "GỢI Ý PHONG CÁCH · THAM KHẢO Ý TƯỞNG",
     "section_eyebrow": "FIND YOUR DIRECTION",
     "section_title": "Những phong cách",
     "section_title_accent": "để bắt đầu hình dung",
-    "section_desc": "Đây là các hướng tham khảo để mở đầu cuộc trao đổi, không phải hồ sơ mẫu nhà có thông số kỹ thuật hoặc đơn giá cố định.",
+    "section_desc": "Các mẫu nhà dưới đây là dữ liệu minh họa để tham khảo ý tưởng, không phải hồ sơ kỹ thuật hoặc báo giá cố định.",
     "cta_discuss": "TRAO ĐỔI VỀ PHONG CÁCH",
     "aria_discuss": "Trao đổi về phong cách {name}",
-    "meta_title": "Mẫu nhà và cảm hứng kiến trúc | WE Construction",
-    "meta_desc": "Tham khảo các phong cách nhà ở và định hướng kiến trúc để bắt đầu lên ý tưởng cho công trình."
+    "meta_title": "Mẫu nhà đẹp, cảm hứng kiến trúc | WE Construction",
+    "meta_desc": "Tham khảo các mẫu nhà đẹp và cảm hứng kiến trúc cho công trình của bạn."
   },
   "process_page": {
     "hero_eyebrow": "HOW WE WORK",

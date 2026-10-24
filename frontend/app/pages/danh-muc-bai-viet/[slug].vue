@@ -20,9 +20,7 @@
         <span aria-current="page">{{ slug }}</span>
       </nav>
 
-      <p v-if="loading" class="blog-state" role="status">
-        {{ t('blog_page.loading') }}
-      </p>
+      <BlogLoadingState v-if="loading" :label="t('blog_page.loading')" />
       <div v-else-if="posts.length" class="article-grid">
         <BlogCard
           v-for="post in formattedPosts"
@@ -46,6 +44,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
+import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import { useBlog } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
@@ -108,6 +107,8 @@ useHead({
 onMounted(() => {
   void fetchData()
 })
+
+await useCmsPageMeta('articleCategory')
 </script>
 
 <style scoped>

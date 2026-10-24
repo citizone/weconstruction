@@ -5,21 +5,20 @@
       class="hero-section"
       aria-labelledby="hero-title"
     >
-      <picture>
-        <source media="(max-width: 768px)" srcset="/images/pg-mobile.webp" type="image/webp">
-        <source media="(min-width: 769px)" srcset="/images/pg.webp" type="image/webp">
-        <!-- <img
-          class="hero-image"
-          src="/images/pg.webp"
-          alt="Biệt thự đương đại với mặt kính rộng và ánh sáng kiến trúc ấm"
-          fetchpriority="high"
-          width="1920"
-          height="1080"
-          decoding="async"
-        /> -->
-        <video class="hero-image" autoplay="true" src="https://demo.awaikenthemes.com/assets/videos/livora-intro-video.mp4" width="1920"
-          height="1080"></video>
-      </picture>
+      <video
+        class="hero-image"
+        :src="heroVideoUrl"
+        poster="/images/pg.webp"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        aria-hidden="true"
+        tabindex="-1"
+        width="1920"
+        height="1080"
+      ></video>
       <div class="hero-shade"></div>
       <div class="hero-content-container">
         <div class="hero-content-group">
@@ -63,7 +62,16 @@
           </div>
           <div class="hero-content-bottom" :inert="!detailVisible">
             <p class="hero-description">
-              {{ t('home.hero.desc') }}
+              <span
+                v-for="(word, wordIndex) in descriptionWords"
+                :key="`description-${wordIndex}`"
+                class="hero-description-word"
+              ><span
+                  v-for="character in word.characters"
+                  :key="character.index"
+                  class="hero-description-char"
+                  :style="getDescriptionCharStyle(character.index)"
+                >{{ character.value }}</span></span>
             </p>
             <NuxtLink class="button-line hero-intro-button" to="/gioi-thieu" :inert="!buttonVisible">
               {{ t('home.hero.btn_intro') }} <span aria-hidden="true">↗</span>
@@ -80,6 +88,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 
 const { t } = useI18n()
+const heroVideoUrl = 'https://admin.xaydungwecons.com/storage/introwecons.mp4'
 const heroScrollTrack = ref<HTMLElement | null>(null)
 const heroViewport = ref<HTMLElement | null>(null)
 const detailVisible = ref(false)
@@ -87,6 +96,17 @@ const buttonVisible = ref(false)
 let scrollFrame = 0
 let motionPreference: MediaQueryList | undefined
 let prefersReducedMotion = false
+
+useHead({
+  link: [
+    {
+      rel: 'preload',
+      as: 'video',
+      href: heroVideoUrl,
+      type: 'video/mp4',
+    },
+  ],
+})
 
 const createHeadingWords = (text: string, initialIndex = 0) => {
   let characterIndex = initialIndex
@@ -109,6 +129,22 @@ const headingSecondLine = computed(() =>
     Array.from(t('home.hero.title_1') + ' ').length,
   ),
 )
+const descriptionText = computed(() => t('home.hero.desc'))
+const descriptionWords = computed(() => createHeadingWords(descriptionText.value))
+const descriptionCharacters = computed(() => Array.from(descriptionText.value))
+const scrollProgress = ref(0)
+
+const getDescriptionCharStyle = (index: number) => {
+  const characterProgress = scrollProgress.value * descriptionCharacters.value.length - index
+  const revealProgress = clampProgress(characterProgress)
+
+  return {
+    opacity: prefersReducedMotion ? 1 : 0.6 + revealProgress * 0.3,
+    // transform: prefersReducedMotion
+    //   ? 'none'
+    //   : `translate3d(0, ${(1 - revealProgress) * 12}px, 0)`,
+  }
+}
 
 const clampProgress = (value: number) => Math.max(0, Math.min(1, value))
 
@@ -122,6 +158,7 @@ const updateScrollProgress = () => {
   const progress = prefersReducedMotion || scrollDistance === 0
     ? 0
     : clampProgress(-track.getBoundingClientRect().top / scrollDistance)
+  scrollProgress.value = progress
   const detailProgress = clampProgress(progress / 0.3)
   const buttonProgress = clampProgress((progress - 0.18) / 0.3)
 

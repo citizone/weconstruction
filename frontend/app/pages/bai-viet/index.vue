@@ -20,9 +20,7 @@
         </h2>
       </div>
 
-      <p v-if="loading" class="blog-state" role="status">
-        {{ t('blog_page.loading') }}
-      </p>
+      <BlogLoadingState v-if="loading" :label="t('blog_page.loading')" />
       <div v-else-if="errorMessage" class="blog-state" role="alert">
         <p>{{ errorMessage }}</p>
         <button type="button" @click="loadPosts(true)">
@@ -64,6 +62,7 @@ import { computed, onMounted, ref } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogFeaturedCard from '~/components/blog/BlogFeaturedCard.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
+import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import { useBlog, getDefaultPostImage } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
@@ -156,6 +155,8 @@ useHead({
 })
 
 onMounted(() => loadPosts(true))
+
+await useCmsPageMeta('articles')
 </script>
 
 <style scoped>

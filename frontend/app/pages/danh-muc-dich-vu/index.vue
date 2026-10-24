@@ -40,4 +40,6 @@ const fetchData = async () => {
 onMounted(() => {
   fetchData()
 })
+
+await useCmsPageMeta('serviceCategories')
 </script>

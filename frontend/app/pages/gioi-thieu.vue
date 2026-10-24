@@ -50,6 +50,8 @@ useHead({
   ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/gioi-thieu` }],
 })
+
+await useCmsPageMeta('about')
 </script>
 
 <style scoped>
