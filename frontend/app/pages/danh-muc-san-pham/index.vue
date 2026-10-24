@@ -13,14 +13,8 @@ const title = t('house_models_page.meta_title')
 const description = t('house_models_page.meta_desc')
 
 useHead({
-  title,
-  meta: [
-    { name: 'description', content: description },
-    { property: 'og:title', content: title },
-    { property: 'og:description', content: description },
-  ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/danh-muc-san-pham` }],
 })
 
-await useCmsPageMeta('productCategories')
+await useCmsPageMeta('productCategories', { title, description })
 </script>

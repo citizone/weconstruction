@@ -66,16 +66,13 @@ const pageTitle = computed(() => t('services_page.meta_title'))
 const pageDescription = computed(() => t('services_page.meta_desc'))
 
 useHead({
-  title: pageTitle,
-  meta: [
-    { name: 'description', content: pageDescription },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: pageDescription },
-  ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/services` }],
 })
 
-const cmsPage = await useCmsPageMeta('services')
+const cmsPage = await useCmsPageMeta('services', {
+  title: pageTitle,
+  description: pageDescription,
+})
 </script>
 
 <style scoped>

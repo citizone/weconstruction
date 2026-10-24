@@ -19,13 +19,6 @@ import { useRealEstate } from '~/composables/useRealEstate'
 const route = useRoute()
 const slug = computed(() => String(route.params.slug || ''))
 
-useHead({
-  title: computed(() => `Chi Tiết Dịch Vụ ${slug.value} - WE Construction`),
-  meta: [
-    { name: 'description', content: 'Chi tiết quy trình thiết kế, thi công và đơn giá tham khảo theo dịch vụ' }
-  ]
-})
-
 const { getProjects } = useRealEstate()
 const loading = ref(true)
 const apiLoaded = ref(false)
@@ -45,5 +38,8 @@ onMounted(() => {
   fetchData()
 })
 
-await useCmsPageMeta('serviceCategoryDetail')
+await useCmsPageMeta('serviceCategoryDetail', {
+  title: computed(() => `Chi Tiết Dịch Vụ ${slug.value} - WE Construction`),
+  description: 'Chi tiết quy trình thiết kế, thi công và đơn giá tham khảo theo dịch vụ',
+})
 </script>

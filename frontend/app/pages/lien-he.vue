@@ -58,11 +58,7 @@ const pageTitle = computed(() => t('consultation_page.meta_title'))
 const pageDescription = computed(() => t('consultation_page.meta_desc'))
 
 useHead({
-  title: pageTitle,
   meta: [
-    { name: 'description', content: pageDescription },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: pageDescription },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: canonicalUrl },
   ],
@@ -71,7 +67,10 @@ useHead({
   ],
 })
 
-await useCmsPageMeta('consultation')
+await useCmsPageMeta('consultation', {
+  title: pageTitle,
+  description: pageDescription,
+})
 </script>
 
 <style scoped>

@@ -95,12 +95,6 @@ const metaTitle = computed(() => `${categoryTitle.value} | ${t('blog_page.meta_t
 const metaDesc = computed(() => `${t('blog_page.meta_desc')} - ${categoryTitle.value}`)
 
 useHead({
-  title: metaTitle,
-  meta: [
-    { name: 'description', content: metaDesc },
-    { property: 'og:title', content: metaTitle },
-    { property: 'og:description', content: metaDesc },
-  ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/danh-muc-bai-viet/${encodeURIComponent(slug.value)}` }],
 })
 
@@ -108,7 +102,10 @@ onMounted(() => {
   void fetchData()
 })
 
-await useCmsPageMeta('articleCategory')
+await useCmsPageMeta('articleCategory', {
+  title: metaTitle,
+  description: metaDesc,
+})
 </script>
 
 <style scoped>

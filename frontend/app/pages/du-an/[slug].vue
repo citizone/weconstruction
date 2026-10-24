@@ -145,11 +145,7 @@ async function loadProject(): Promise<void> {
 }
 
 useHead({
-  title: pageTitle,
   meta: [
-    { name: 'description', content: description },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: description },
     { property: 'og:type', content: 'article' },
     { property: 'og:url', content: canonicalUrl },
     { property: 'og:image', content: computed(() => project.value?.image || '') },
@@ -161,7 +157,10 @@ useHead({
 onMounted(loadProject)
 watch(slug, loadProject)
 
-await useCmsPageMeta('projectDetail')
+await useCmsPageMeta('projectDetail', {
+  title: pageTitle,
+  description,
+})
 </script>
 
 <style scoped>

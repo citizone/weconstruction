@@ -136,16 +136,13 @@ const pageTitle = computed(() => t('pricing_page.meta_title'))
 const pageDescription = computed(() => t('pricing_page.meta_desc'))
 
 useHead({
-  title: pageTitle,
-  meta: [
-    { name: 'description', content: pageDescription },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: pageDescription },
-  ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/bao-gia` }],
 })
 
-await useCmsPageMeta('pricing')
+await useCmsPageMeta('pricing', {
+  title: pageTitle,
+  description: pageDescription,
+})
 </script>
 
 <style scoped>

@@ -45,16 +45,13 @@ const pageTitle = computed(() => t('about_page.meta_title'))
 const pageDescription = computed(() => t('about_page.meta_desc'))
 
 useHead({
-  title: pageTitle,
-  meta: [
-    { name: 'description', content: pageDescription },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: pageDescription },
-  ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/gioi-thieu` }],
 })
 
-await useCmsPageMeta('about')
+await useCmsPageMeta('about', {
+  title: pageTitle,
+  description: pageDescription,
+})
 </script>
 
 <style scoped>

@@ -70,15 +70,8 @@ onBeforeUnmount(() => {
   motionPreference?.removeEventListener('change', updateMotionPreference)
 })
 
-useHead({
+await useCmsPageMeta('home', {
   title: 'WE Construction | Thiết kế & thi công kiến trúc',
-  meta: [
-    {
-      name: 'description',
-      content: 'Giải pháp thiết kế và thi công nhà ở trọn gói, kết hợp thẩm mỹ kiến trúc, công năng tối ưu và chất lượng bền vững.'
-    }
-  ]
+  description: 'Giải pháp thiết kế và thi công nhà ở trọn gói, kết hợp thẩm mỹ kiến trúc, công năng tối ưu và chất lượng bền vững.',
 })
-
-await useCmsPageMeta('home')
 </script>

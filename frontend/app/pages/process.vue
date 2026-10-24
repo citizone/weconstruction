@@ -46,12 +46,10 @@ const { siteUrl } = useNavigation()
 const title = t('process_page.meta_title')
 const description = t('process_page.meta_desc')
 useHead({
-  title,
-  meta: [{ name: 'description', content: description }, { property: 'og:title', content: title }, { property: 'og:description', content: description }],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/process` }],
 })
 
-await useCmsPageMeta('process')
+await useCmsPageMeta('process', { title, description })
 </script>
 
 <style scoped>

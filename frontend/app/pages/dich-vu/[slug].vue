@@ -19,10 +19,6 @@ import { useRealEstate } from '~/composables/useRealEstate'
 const route = useRoute()
 const slug = computed(() => String(route.params.slug || ''))
 
-useHead({
-  title: computed(() => `Dịch Vụ ${slug.value} - WE Construction`),
-})
-
 const { getProjects } = useRealEstate()
 const loading = ref(true)
 const apiLoaded = ref(false)
@@ -37,5 +33,7 @@ onMounted(async () => {
   loading.value = false
 })
 
-await useCmsPageMeta('serviceDetail')
+await useCmsPageMeta('serviceDetail', {
+  title: computed(() => `Dịch Vụ ${slug.value} - WE Construction`),
+})
 </script>

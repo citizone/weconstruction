@@ -147,7 +147,7 @@ function changePage(page: number): void {
 .models-hero {
   position: relative;
   display: flex;
-  min-height: clamp(350px, 43vw, 540px);
+  min-height: clamp(440px, 42vw, 640px);
   align-items: flex-end;
   overflow: hidden;
   isolation: isolate;
@@ -307,7 +307,7 @@ function changePage(page: number): void {
 }
 
 @media (max-width: 600px) {
-  .models-hero { min-height: min(470px, 68svh); }
+  .models-hero { min-height: clamp(380px, 62svh, 520px); }
   .hero-content { padding-bottom: 34px; }
   .breadcrumb { margin-bottom: 20px; }
   .hero-content h1 { letter-spacing: -1.2px; }

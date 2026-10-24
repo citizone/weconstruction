@@ -1,7 +1,13 @@
-import { computed, shallowRef, watch } from 'vue'
+import { computed, shallowRef, toValue, watch } from 'vue'
 import type { ComputedRef } from 'vue'
+import type { MaybeRefOrGetter } from 'vue'
 import type { CmsPageKey } from '~/data/cmsPageIds'
 import { cmsPageIds } from '~/data/cmsPageIds'
+
+interface CmsPageMetaFallback {
+  title?: MaybeRefOrGetter<string>
+  description?: MaybeRefOrGetter<string>
+}
 
 interface CmsPage {
   description?: string | null
@@ -47,7 +53,10 @@ function getMetaContent(content: string, key: string): string {
   return match?.[1]?.trim() || ''
 }
 
-export function useCmsPageMeta(pageKey: CmsPageKey): Promise<ComputedRef<CmsPage | null>> {
+export function useCmsPageMeta(
+  pageKey: CmsPageKey,
+  fallback: CmsPageMetaFallback = {},
+): Promise<ComputedRef<CmsPage | null>> {
   const { locale } = useI18n()
   const configuredPageId = cmsPageIds[pageKey]
   const pageId = computed(() => typeof configuredPageId === 'number'
@@ -57,21 +66,21 @@ export function useCmsPageMeta(pageKey: CmsPageKey): Promise<ComputedRef<CmsPage
 
   useHead(() => {
     const page = pageResponse.value?.data
-    if (!page) return {}
-
-    const content = page.content || ''
-    const pageTitle = page.description || ''
+    const content = page?.content || ''
+    const fallbackTitle = toValue(fallback.title) || ''
+    const fallbackDescription = toValue(fallback.description) || ''
+    const pageTitle = page?.description || fallbackTitle
     const plainContent = stripHtml(content)
-    const pageDescription = getMetaContent(content, 'description') || plainContent
+    const pageDescription = getMetaContent(content, 'description') || plainContent || fallbackDescription
     const ogTitle = getMetaContent(content, 'og:title') || pageTitle
-    const ogDescription = getMetaContent(content, 'og:description') || pageDescription
+    const ogDescription = getMetaContent(content, 'og:description') || pageDescription || fallbackDescription
 
     return {
       title: pageTitle || undefined,
       meta: [
-        { name: 'description', content: pageDescription },
-        { property: 'og:title', content: ogTitle },
-        { property: 'og:description', content: ogDescription },
+        ...(pageDescription ? [{ name: 'description', content: pageDescription }] : []),
+        ...(ogTitle ? [{ property: 'og:title', content: ogTitle }] : []),
+        ...(ogDescription ? [{ property: 'og:description', content: ogDescription }] : []),
       ],
     }
   })

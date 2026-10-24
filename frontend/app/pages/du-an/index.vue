@@ -103,18 +103,12 @@ const { siteUrl } = useNavigation()
 const title = t('projects_page.meta_title')
 const description = t('projects_page.meta_desc')
 useHead({
-  title,
-  meta: [
-    { name: 'description', content: description },
-    { property: 'og:title', content: title },
-    { property: 'og:description', content: description },
-  ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/projects` }],
 })
 
 onMounted(loadProjects)
 
-await useCmsPageMeta('projects')
+await useCmsPageMeta('projects', { title, description })
 </script>
 
 <style scoped>

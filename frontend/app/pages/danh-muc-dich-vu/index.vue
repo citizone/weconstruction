@@ -15,13 +15,6 @@
 import { ref, onMounted } from 'vue'
 import { useRealEstate } from '~/composables/useRealEstate'
 
-useHead({
-  title: 'Danh Mục Dịch Vụ - WE Construction',
-  meta: [
-    { name: 'description', content: 'Các gói dịch vụ thiết kế kiến trúc, xây dựng trọn gói và cải tạo công trình' }
-  ]
-})
-
 const { getFeatures } = useRealEstate()
 const loading = ref(true)
 const apiLoaded = ref(false)
@@ -41,5 +34,8 @@ onMounted(() => {
   fetchData()
 })
 
-await useCmsPageMeta('serviceCategories')
+await useCmsPageMeta('serviceCategories', {
+  title: 'Danh Mục Dịch Vụ - WE Construction',
+  description: 'Các gói dịch vụ thiết kế kiến trúc, xây dựng trọn gói và cải tạo công trình',
+})
 </script>

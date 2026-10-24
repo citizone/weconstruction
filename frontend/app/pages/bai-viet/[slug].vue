@@ -184,13 +184,9 @@ async function loadArticle(): Promise<void> {
 }
 
 useHead({
-  title: pageTitle,
   meta: [
-    { name: 'description', content: description },
     { name: 'keywords', content: keywords },
     { name: 'robots', content: robots },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: description },
     { property: 'og:type', content: 'article' },
     { property: 'og:image', content: computed(() => post.value?.image || `${siteUrl}/images/logo.png`) },
   ],
@@ -205,7 +201,10 @@ onMounted(() => {
   void loadArticle()
 })
 
-await useCmsPageMeta('articleDetail')
+await useCmsPageMeta('articleDetail', {
+  title: pageTitle,
+  description,
+})
 </script>
 
 <style scoped>
