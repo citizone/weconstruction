@@ -57,13 +57,13 @@ const isHome = computed(() => route.path === '/')
 const navItems = computed(() => [
   { label: t('nav.about'), pageHref: '/gioi-thieu' },
   { label: t('nav.services'), pageHref: '/dich-vu' },
-  { label: t('nav.products'), pageHref: '/san-pham' },
+  { label: t('nav.products'), pageHref: '/danh-muc-san-pham' },
   { label: t('nav.quote'), pageHref: '/pricing' },
   { label: t('nav.news'), pageHref: '/bai-viet' },
   { label: t('nav.contact'), pageHref: '/consultation' },
 ])
 
-const isActivePage = (href: string) => route.path === href
+const isActivePage = (href: string) => route.path === href || route.path.startsWith(`${href}/`)
 
 const toggleMobileMenu = () => {
   isMobileMenuOpen.value = !isMobileMenuOpen.value
