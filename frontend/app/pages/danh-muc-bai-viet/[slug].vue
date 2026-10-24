@@ -15,7 +15,7 @@
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <NuxtLink to="/">{{ t('article_detail.breadcrumb_home') }}</NuxtLink>
         <span aria-hidden="true">/</span>
-        <NuxtLink to="/blog">{{ t('article_detail.breadcrumb_blog') }}</NuxtLink>
+        <NuxtLink to="/bai-viet">{{ t('article_detail.breadcrumb_blog') }}</NuxtLink>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{{ slug }}</span>
       </nav>
@@ -31,7 +31,7 @@
       <div v-else class="blog-state">
         <h2>{{ t('blog_page.empty_title') }}</h2>
         <p>{{ t('blog_page.empty_desc') }}</p>
-        <NuxtLink class="text-link" to="/blog">
+        <NuxtLink class="text-link" to="/bai-viet">
           {{ t('article_detail.back_to_blog') }} <span aria-hidden="true">↗</span>
         </NuxtLink>
       </div>

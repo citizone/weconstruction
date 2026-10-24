@@ -2,7 +2,7 @@
   <article class="article-card">
     <NuxtLink
       class="article-image"
-      :to="`/blog/${post.slug}`"
+      :to="`/bai-viet/${post.slug}`"
       :aria-label="t('blog_page.read_article_aria', { title: post.title })"
     >
       <img
@@ -13,19 +13,20 @@
         width="900"
         height="620"
       >
-      <span aria-hidden="true">↗</span>
     </NuxtLink>
     <div class="article-card-copy">
-      <p class="article-meta">
-        <span>{{ post.category || t('blog_page.default_category') }}</span>
-        <time v-if="post.date" :datetime="post.date">{{ formatDate(post.date) }}</time>
+      <p v-if="post.date" class="article-meta">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <rect x="3" y="5" width="14" height="12" rx="1.5" />
+          <path d="M6.5 3v4M13.5 3v4M3 8.5h14M6.5 11.5h.01M10 11.5h.01M13.5 11.5h.01" />
+        </svg>
+        <time :datetime="post.date">{{ formatDate(post.date) }}</time>
       </p>
       <h3>
-        <NuxtLink :to="`/blog/${post.slug}`">{{ post.title }}</NuxtLink>
+        <NuxtLink :to="`/bai-viet/${post.slug}`">{{ post.title }}</NuxtLink>
       </h3>
-      <p>{{ post.excerpt }}</p>
-      <NuxtLink class="text-link" :to="`/blog/${post.slug}`">
-        {{ t('blog_page.read_article') }} <span aria-hidden="true">↗</span>
+      <NuxtLink class="text-link" :to="`/bai-viet/${post.slug}`">
+        {{ t('blog_page.read_link') }} <span aria-hidden="true">›</span>
       </NuxtLink>
     </div>
   </article>
@@ -54,8 +55,8 @@ const { t } = useI18n()
   position: relative;
   display: block;
   overflow: hidden;
-  background: var(--color-surface);
-  aspect-ratio: 1.42;
+  background: #222;
+  aspect-ratio: 1.48;
 }
 
 .article-image img {
@@ -69,37 +70,18 @@ const { t } = useI18n()
   transform: scale(1.025);
 }
 
-.article-image > span {
-  position: absolute;
-  right: 11px;
-  bottom: 11px;
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  background: var(--color-gold);
-  color: #090909;
-  font-size: 15px;
-  transition: background 0.25s ease, transform 0.25s ease;
-}
-
-.article-image:hover > span {
-  background: var(--color-champagne);
-  transform: translateY(-2px);
-}
-
 .article-card-copy {
-  padding-top: 16px;
+  padding-top: 12px;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
 }
 
 .article-card h3 {
-  margin-top: 12px;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.5;
+  margin-top: 7px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.55;
 }
 
 .article-card h3 a {
@@ -112,53 +94,52 @@ const { t } = useI18n()
   color: var(--color-gold);
 }
 
-.article-card-copy > p:not(.article-meta) {
-  min-height: 48px;
-  margin-top: 8px;
-  color: var(--color-muted);
-  font-size: 10px;
-  line-height: 1.8;
-}
-
 .article-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  color: var(--color-gold);
-  font-size: 7px;
-  font-weight: 600;
-  letter-spacing: 1.15px;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #b7bbc0;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
-.article-meta time {
-  color: var(--color-subtle);
+.article-meta svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
 }
 
 .article-card .text-link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 16px;
-  font-size: 8px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  color: var(--color-gold);
+  align-self: flex-start;
+  gap: 7px;
+  margin-top: 17px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(245, 242, 235, .75);
+  color: #f5f2eb;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 400;
   text-decoration: none;
-  transition: gap 0.25s ease, color 0.25s ease;
+  transition: gap 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 .article-card .text-link:hover {
-  gap: 8px;
+  gap: 10px;
+  border-color: var(--color-gold);
   color: var(--color-champagne);
 }
 
 @media (max-width: 600px) {
   .article-image {
-    aspect-ratio: 1.4;
-  }
-
-  .article-card-copy > p:not(.article-meta) {
-    min-height: 0;
+    aspect-ratio: 1.5;
   }
 }
 
