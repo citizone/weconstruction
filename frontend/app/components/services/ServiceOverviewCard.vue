@@ -12,7 +12,7 @@
       </ul>
       <NuxtLink
         class="text-link"
-        :to="{ path: '/consultation', hash: '#consultation-form', query: { service: service.title } }"
+        :to="{ path: '/lien-he', hash: '#consultation-form', query: { service: service.title } }"
       >
         {{ t('services_page.cta_discuss') }} <span aria-hidden="true">↗</span>
       </NuxtLink>

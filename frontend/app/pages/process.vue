@@ -9,7 +9,7 @@
       image="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1800&q=85"
       image-alt="Công trình nhà ở trong quá trình thi công"
       :cta-label="t('process_page.hero_cta')"
-      cta-to="/consultation#consultation-form"
+      cta-to="/lien-he#consultation-form"
       :caption="t('process_page.hero_caption')"
     />
 
@@ -24,7 +24,7 @@
 
     <section class="process-end">
       <p>{{ t('process_page.end_text') }}</p>
-      <NuxtLink class="text-link" to="/consultation#consultation-form">
+      <NuxtLink class="text-link" to="/lien-he#consultation-form">
         {{ t('process_page.end_cta') }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </section>

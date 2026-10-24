@@ -1,57 +1,50 @@
 <template>
-  <main class="contact-page">
-    <EditorialPageHero
-      title-id="contact-title"
-      :eyebrow="t('contact_page.hero_eyebrow')"
-      :title="t('contact_page.hero_title')"
-      :title-accent="t('contact_page.hero_title_accent')"
-      :description="t('contact_page.hero_desc')"
-      image="/images/pg.webp"
-      :image-alt="t('contact_page.hero_image_alt')"
-      :cta-label="t('contact_page.hero_cta')"
-      cta-to="#contact-form-section"
-      :caption="t('contact_page.hero_caption')"
-    />
+  <main class="consultation-page">
+    <ConsultationHero />
 
-    <section class="contact-section" aria-labelledby="contact-heading">
-      <div class="contact-intro">
-        <p class="eyebrow"><span></span> {{ t('contact_page.section_eyebrow') }}</p>
-        <h2 id="contact-heading">
-          {{ t('contact_page.section_title') }}<br>
-          <em>{{ t('contact_page.section_title_accent') }}</em>
-        </h2>
-      </div>
+    <ConsultationValues />
 
-      <div class="contact-layout">
-        <ContactInfoCards />
-
-        <div id="contact-form-section" class="contact-form-wrapper">
-          <div class="form-header">
-            <p class="eyebrow"><span></span> {{ t('contact_page.form_eyebrow') }}</p>
-            <h3>{{ t('contact_page.form_title') }}</h3>
-          </div>
-          <ConsultForm :show-detailed-fields="false" />
+    <section id="consultation-form" class="consultation-form-section" aria-labelledby="consultation-form-title">
+      <div class="consultation-form-layout">
+        <div class="consultation-form-copy">
+          <p class="consultation-eyebrow"><span></span> {{ t('consultation_page.form_eyebrow') }}</p>
+          <h2 id="consultation-form-title">
+            {{ t('consultation_page.form_title_1') }}<br>
+            <em>{{ t('consultation_page.form_title_2') }}</em>
+          </h2>
+          <p class="consultation-form-intro">
+            {{ t('consultation_page.form_intro') }}
+          </p>
+          <a class="consultation-form-backlink" href="#consultation-steps">
+            {{ t('consultation_page.form_backlink') }} <span aria-hidden="true">↗</span>
+          </a>
         </div>
+        <ConsultationLeadForm />
       </div>
     </section>
+
+    <ConsultationSteps />
+
+    <ConsultationClosing />
   </main>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import EditorialPageHero from '~/components/EditorialPageHero.vue'
-import ContactInfoCards from '~/components/contact/ContactInfoCards.vue'
-import ConsultForm from '~/components/ConsultForm.vue'
+import ConsultationHero from '~/components/consultation/ConsultationHero.vue'
+import ConsultationValues from '~/components/consultation/ConsultationValues.vue'
+import ConsultationSteps from '~/components/consultation/ConsultationSteps.vue'
+import ConsultationClosing from '~/components/consultation/ConsultationClosing.vue'
+import ConsultationLeadForm from '~/components/consultation/ConsultationLeadForm.vue'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
-
-definePageMeta({ alias: ['/contact'] })
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 
-const pageTitle = computed(() => t('contact_page.meta_title'))
-const pageDescription = computed(() => t('contact_page.meta_desc'))
+const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/lien-he`
+const pageTitle = computed(() => t('consultation_page.meta_title'))
+const pageDescription = computed(() => t('consultation_page.meta_desc'))
 
 useHead({
   title: pageTitle,
@@ -59,90 +52,100 @@ useHead({
     { name: 'description', content: pageDescription },
     { property: 'og:title', content: pageTitle },
     { property: 'og:description', content: pageDescription },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:url', content: canonicalUrl },
   ],
-  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/lien-he` }],
+  link: [
+    { rel: 'canonical', href: canonicalUrl },
+  ],
 })
 
-await useCmsPageMeta('contact')
+await useCmsPageMeta('consultation')
 </script>
 
 <style scoped>
-.contact-page {
-  --page-gutter: clamp(22px, 5.4vw, 78px);
+.consultation-page {
+  --consultation-gutter: clamp(22px, 5.4vw, 78px);
   overflow: clip;
   background: var(--color-bg);
   color: var(--color-text);
 }
 
-.contact-section {
-  width: min(1280px, calc(100% - var(--page-gutter) * 2));
-  margin: 0 auto;
-  padding: clamp(80px, 9vw, 130px) 0;
+.consultation-form-section {
+  padding: clamp(75px, 9vw, 130px) 0;
+  background: #0d0d0d;
+  border-bottom: 1px solid var(--color-border);
 }
 
-.eyebrow {
+.consultation-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(40px, 6vw, 90px);
+  width: min(1320px, calc(100% - var(--consultation-gutter) * 2));
+  margin: 0 auto;
+  align-items: start;
+}
+
+.consultation-eyebrow {
   display: flex;
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
   font-size: 9px;
   font-weight: 600;
-  letter-spacing: 1.7px;
+  letter-spacing: 1.8px;
 }
 
-.eyebrow > span {
-  width: 30px;
+.consultation-eyebrow > span {
+  width: 32px;
   height: 1px;
-  background: var(--color-gold);
+  background: currentColor;
 }
 
-.contact-intro {
-  margin-bottom: 45px;
-}
-
-.contact-intro h2 {
+.consultation-form-copy h2 {
   margin-top: 18px;
   color: var(--color-text);
-  font-size: clamp(36px, 4.4vw, 58px);
-  font-weight: 500;
-  letter-spacing: -1.8px;
-  line-height: 1.13;
+  font-size: clamp(34px, 4.2vw, 56px);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -1.4px;
 }
 
-.contact-intro h2 em {
+.consultation-form-copy h2 em {
   color: var(--color-champagne);
   font-family: var(--font-serif);
+  font-style: italic;
   font-weight: 400;
 }
 
-.contact-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
-  gap: clamp(40px, 6vw, 80px);
-  align-items: start;
+.consultation-form-intro {
+  margin-top: 20px;
+  color: var(--color-muted);
+  font-size: clamp(14px, 1.2vw, 16px);
+  line-height: 1.8;
 }
 
-.contact-form-wrapper {
-  padding: 36px 32px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+.consultation-form-backlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+  color: var(--color-gold);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-decoration: none;
+  transition: gap 0.25s ease;
 }
 
-.form-header {
-  margin-bottom: 24px;
-}
-
-.form-header h3 {
-  margin-top: 12px;
-  color: var(--color-text);
-  font-size: 20px;
-  font-weight: 500;
+.consultation-form-backlink:hover {
+  gap: 12px;
 }
 
 @media (max-width: 900px) {
-  .contact-layout {
+  .consultation-form-layout {
     grid-template-columns: 1fr;
-    gap: 45px;
+    gap: 40px;
   }
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <section class="services-note">
     <p>{{ t('services_page.note_text') }}</p>
-    <NuxtLink class="button-gold" to="/consultation#consultation-form">
+    <NuxtLink class="button-gold" to="/lien-he#consultation-form">
       {{ t('services_page.note_cta') }} <span aria-hidden="true">↗</span>
     </NuxtLink>
   </section>

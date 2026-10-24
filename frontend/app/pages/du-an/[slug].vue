@@ -56,7 +56,7 @@
           {{ t('project_detail.cta_title_1') }}<br>
           <em>{{ t('project_detail.cta_title_2') }}</em>
         </h2>
-        <NuxtLink class="text-link" to="/consultation#consultation-form">
+        <NuxtLink class="text-link" to="/lien-he#consultation-form">
           {{ t('project_detail.cta_btn') }} <span aria-hidden="true">↗</span>
         </NuxtLink>
       </aside>

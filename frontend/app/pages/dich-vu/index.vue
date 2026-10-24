@@ -9,7 +9,7 @@
       image="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1800&q=85"
       :image-alt="t('services_page.hero_image_alt')"
       :cta-label="t('services_page.hero_cta')"
-      cta-to="/consultation#consultation-form"
+      cta-to="/lien-he#consultation-form"
       :caption="t('services_page.hero_caption')"
     />
 

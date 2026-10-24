@@ -17,13 +17,13 @@
         >
           {{ item.label }}
         </NuxtLink>
-        <NuxtLink to="/consultation#consultation-form" class="nav-quote nav-quote-mobile" @click="closeMobileMenu">
+        <NuxtLink to="/lien-he#consultation-form" class="nav-quote nav-quote-mobile" @click="closeMobileMenu">
           {{ t('nav.consult') }}
           <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
         </NuxtLink>
       </nav>
 
-      <NuxtLink to="/consultation#consultation-form" class="nav-quote" @click="closeMobileMenu">
+      <NuxtLink to="/lien-he#consultation-form" class="nav-quote" @click="closeMobileMenu">
         {{ t('nav.consult') }}
         <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
       </NuxtLink>
@@ -58,9 +58,9 @@ const navItems = computed(() => [
   { label: t('nav.about'), pageHref: '/gioi-thieu' },
   { label: t('nav.services'), pageHref: '/dich-vu' },
   { label: t('nav.products'), pageHref: '/danh-muc-san-pham' },
-  { label: t('nav.quote'), pageHref: '/pricing' },
+  { label: t('nav.quote'), pageHref: '/bao-gia' },
   { label: t('nav.news'), pageHref: '/bai-viet' },
-  { label: t('nav.contact'), pageHref: '/consultation' },
+  { label: t('nav.contact'), pageHref: '/lien-he' },
 ])
 
 const isActivePage = (href: string) => route.path === href || route.path.startsWith(`${href}/`)

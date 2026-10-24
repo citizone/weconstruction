@@ -39,7 +39,7 @@ withDefaults(defineProps<{
 }>(), {
   titleAccent: '',
   ctaLabel: '',
-  ctaTo: '/consultation',
+  ctaTo: '/lien-he',
   caption: '',
 })
 </script>

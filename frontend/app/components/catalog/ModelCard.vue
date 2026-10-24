@@ -2,7 +2,7 @@
   <article class="model-card">
     <NuxtLink
       class="model-image"
-      :to="{ path: '/consultation', hash: '#consultation-form', query: { model: model.title } }"
+      :to="{ path: '/lien-he', hash: '#consultation-form', query: { model: model.title } }"
       :aria-label="t('house_models_page.aria_discuss', { name: model.title })"
     >
       <img :src="model.image" :alt="model.alt" loading="lazy" width="900" height="620">

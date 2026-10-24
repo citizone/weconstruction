@@ -9,7 +9,7 @@
       image="/images/pg.webp"
       :image-alt="t('about_page.hero_image_alt')"
       :cta-label="t('about_page.hero_cta')"
-      cta-to="/consultation#consultation-form"
+      cta-to="/lien-he#consultation-form"
       :caption="t('about_page.hero_caption')"
     />
 

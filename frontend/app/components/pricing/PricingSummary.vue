@@ -21,7 +21,7 @@
     <button class="calculator-reset" type="button" @click="$emit('reset')">
       {{ t('pricing_page.btn_reset') }} <span aria-hidden="true">↺</span>
     </button>
-    <NuxtLink class="estimate-cta" to="/consultation#consultation-form">
+    <NuxtLink class="estimate-cta" to="/lien-he#consultation-form">
       {{ t('pricing_page.cta_discuss') }} <span aria-hidden="true">↗</span>
     </NuxtLink>
     <p class="estimate-disclaimer">{{ t('pricing_page.disclaimer') }}</p>

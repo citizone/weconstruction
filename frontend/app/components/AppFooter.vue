@@ -38,10 +38,9 @@
 
       <nav class="footer-column" :aria-label="t('footer.services_title')">
         <h2>{{ t('footer.services_title') }}</h2>
-        <NuxtLink to="/pricing">{{ t('nav.pricing') }}</NuxtLink>
-        <NuxtLink to="/bao-gia">{{ t('nav.quote') }}</NuxtLink>
+        <NuxtLink to="/bao-gia">{{ t('nav.pricing') }}</NuxtLink>
         <NuxtLink to="/process">{{ t('nav.process') }}</NuxtLink>
-        <NuxtLink to="/consultation#consultation-form">{{ t('nav.consult') }}</NuxtLink>
+        <NuxtLink to="/lien-he#consultation-form">{{ t('nav.consult') }}</NuxtLink>
         <NuxtLink to="/dich-vu">{{ t('services.design_title') }}</NuxtLink>
       </nav>
 

@@ -7,7 +7,7 @@
         <em>{{ t('about_page.cta_title_accent') }}</em>
       </h2>
     </div>
-    <NuxtLink class="button-gold" to="/consultation#consultation-form">
+    <NuxtLink class="button-gold" to="/lien-he#consultation-form">
       {{ t('about_page.cta_btn') }} <span aria-hidden="true">↗</span>
     </NuxtLink>
   </section>
