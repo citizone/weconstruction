@@ -1,6 +1,6 @@
 <template>
   <main class="house-models-page">
-    <section class="models-hero" aria-labelledby="models-title">
+    <!-- <section class="models-hero" aria-labelledby="models-title">
       <img class="hero-image" src="/images/pg.webp" :alt="t('house_models_page.hero_image_alt')" fetchpriority="high" width="1600" height="900">
       <div class="hero-shade"></div>
       <div class="hero-content">
@@ -8,7 +8,19 @@
         <p class="hero-eyebrow">{{ t('house_models_page.hero_eyebrow') }}</p>
         <h1 id="models-title">{{ t('house_models_page.hero_title') }}</h1>
       </div>
-    </section>
+    </section> -->
+    <EditorialPageHero
+      title-id="models-title"
+      compact
+      :breadcrumb-home="t('house_models_page.breadcrumb_home')"
+      :breadcrumb-label="t('house_models_page.breadcrumb_current')"
+      :eyebrow="t('house_models_page.hero_eyebrow')"
+      :title="t('house_models_page.hero_title')"
+      :description="t('house_models_page.collection_desc')"
+      image="/images/pg.webp"
+      image-mobile="/images/pg-mobile.webp"
+      :image-alt="t('house_models_page.hero_image_alt')"
+    />
 
     <FeaturedProjectsSlider :projects="featuredProjects" />
 
@@ -58,6 +70,7 @@ import { computed, ref } from 'vue'
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import AppPagination from '~/components/common/AppPagination.vue'
 import ModelCard from '~/components/catalog/ModelCard.vue'
+import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import homeData from '~/data/homeContent.json'
 import type { HomeImageItem } from '~/types/content'
@@ -119,65 +132,11 @@ function changePage(page: number): void {
   color: var(--color-text);
 }
 
-.models-hero {
-  position: relative;
-  display: flex;
-  min-height: clamp(440px, 42vw, 640px);
-  align-items: flex-end;
-  overflow: hidden;
-  isolation: isolate;
-  background: #090909;
-}
-
-.hero-image,
-.hero-shade {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.hero-image { object-fit: cover; object-position: center 54%; }
-.hero-shade {
-  background: linear-gradient(90deg, rgba(5, 5, 5, .62), rgba(5, 5, 5, .12) 80%), linear-gradient(0deg, rgba(5, 5, 5, .74), rgba(5, 5, 5, .15) 80%);
-}
-
-.hero-content {
-  width: min(1320px, 100%);
-  margin: 0 auto;
-  padding: 110px var(--page-gutter) 48px;
-}
-
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 28px;
-  color: rgba(255, 255, 255, .84);
-  font-size: 11px;
-}
-
-.breadcrumb a { color: inherit; text-decoration: none; }
-.breadcrumb a:hover { color: var(--color-gold); }
-.breadcrumb [aria-current="page"] { color: var(--color-gold); }
-
-.hero-eyebrow,
 .section-kicker {
   color: var(--color-gold);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 1.8px;
-}
-
-.hero-content h1 {
-  margin-top: 8px;
-  color: #f5f2eb;
-  font-family: var(--font-serif);
-  font-size: clamp(48px, 7vw, 82px);
-  font-weight: 400;
-  letter-spacing: -2px;
-  line-height: 1.08;
 }
 
 .collection-section {
@@ -252,10 +211,6 @@ function changePage(page: number): void {
 }
 
 @media (max-width: 600px) {
-  .models-hero { min-height: clamp(380px, 62svh, 520px); }
-  .hero-content { padding-bottom: 34px; }
-  .breadcrumb { margin-bottom: 20px; }
-  .hero-content h1 { letter-spacing: -1.2px; }
   .collection-section { padding-top: 52px; }
   .models-grid { grid-template-columns: 1fr; gap: 22px; }
   .category-tabs { margin-right: calc(var(--page-gutter) * -1); margin-left: calc(var(--page-gutter) * -1); padding: 0 var(--page-gutter); }
