@@ -2,18 +2,33 @@
   "companyValues": [
     {
       "number": "01",
-      "title": "Lắng nghe trước khi thiết kế",
-      "description": "Mỗi phương án bắt đầu từ nhu cầu sử dụng, thói quen sinh hoạt và mong muốn riêng của gia chủ."
+      "title": "Kiến thức, kinh nghiệm, trải nghiệm thi công chất lượng cao",
+      "description": ""
     },
     {
       "number": "02",
-      "title": "Cân bằng thẩm mỹ và công năng",
-      "description": "Không gian được định hướng để hài hòa giữa hình thức kiến trúc, trải nghiệm sống và điều kiện công trình."
+      "title": "Tư vấn chuẩn nhu cầu, bố trí công năng chuyên nghiệp",
+      "description": ""
     },
     {
       "number": "03",
-      "title": "Đồng hành trong từng giai đoạn",
-      "description": "Từ tư vấn, thiết kế đến thi công, các bước tiếp theo được trao đổi rõ ràng theo phạm vi đã thống nhất."
+      "title": "Tinh tế trong giao tiếp các tình huống xảy ra khi thi công",
+      "description": ""
+    },
+    {
+      "number": "04",
+      "title": "Bảo hành, bảo trì nhiệt tình, cấp bách khi có yêu cầu",
+      "description": ""
+    },
+    {
+      "number": "05",
+      "title": "Tiết kiệm các chi phí không thật sự cần thiết",
+      "description": ""
+    },
+    {
+      "number": "06",
+      "title": "Định hướng sản phẩm theo phong cách khách hàng",
+      "description": ""
     }
   ],
   "serviceHighlights": [

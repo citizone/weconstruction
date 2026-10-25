@@ -16,7 +16,10 @@
     <div class="editorial-hero-shade" aria-hidden="true"></div>
     <div class="editorial-hero-copy">
       <nav v-if="compact && breadcrumbLabel" class="editorial-breadcrumb" :aria-label="t('common.breadcrumb_label', 'Điều hướng trang')">
-        <NuxtLink to="/">{{ resolvedBreadcrumbHome }}</NuxtLink>
+        <NuxtLink to="/">
+          <i class="fa-solid fa-house" aria-hidden="true"></i>
+          {{ breadcrumbHome }}
+        </NuxtLink>
         <span aria-hidden="true">·</span>
         <span aria-current="page">{{ breadcrumbLabel }}</span>
       </nav>
@@ -94,8 +97,8 @@ const resolvedBreadcrumbHome = computed(() => props.breadcrumbHome || t('nav.hom
 }
 
 .editorial-hero-copy {
-  width: min(1320px, 100%);
-  margin: 0 auto;
+  /* width: min(1320px, 100%);
+  margin: 0 auto; */
   padding: 118px clamp(22px, 5.4vw, 78px) 78px;
 }
 
@@ -184,8 +187,15 @@ const resolvedBreadcrumbHome = computed(() => props.breadcrumbHome || t('nav.hom
 }
 
 .editorial-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   color: inherit;
   text-decoration: none;
+}
+
+.editorial-breadcrumb a .fa-house {
+  font-size: 10px;
 }
 
 .editorial-breadcrumb a:hover,

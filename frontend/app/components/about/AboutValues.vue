@@ -1,20 +1,17 @@
 <template>
   <section class="about-values" aria-labelledby="about-values-title">
     <div class="section-heading">
-      <div>
-        <p class="eyebrow"><span></span> {{ t('about_page.values_eyebrow') }}</p>
-        <h2 id="about-values-title">
-          {{ t('about_page.values_title') }}<br>
-          <em>{{ t('about_page.values_title_accent') }}</em>
-        </h2>
-      </div>
-      <p class="section-intro">{{ t('about_page.values_intro') }}</p>
+      <h2 id="about-values-title">
+        {{ t('about_page.values_title') }} {{ t('about_page.values_title_accent') }}
+      </h2>
     </div>
     <ol class="about-value-list">
-      <li v-for="value in values" :key="value.number">
-        <span>{{ value.number }}</span>
+      <li v-for="(value, index) in values" :key="value.number">
+        <span class="about-value-icon" aria-hidden="true">
+          <i :class="valueIcons[index]" aria-hidden="true"></i>
+        </span>
         <h3>{{ value.title }}</h3>
-        <p>{{ value.description }}</p>
+        <p v-if="value.description">{{ value.description }}</p>
       </li>
     </ol>
   </section>
@@ -29,93 +26,89 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
+const valueIcons = [
+  'fa-solid fa-award',
+  'fa-solid fa-compass-drafting',
+  'fa-solid fa-comments',
+  'fa-solid fa-screwdriver-wrench',
+  'fa-solid fa-piggy-bank',
+  'fa-solid fa-house-circle-check',
+]
 </script>
 
 <style scoped>
 .about-values {
-  width: min(1280px, calc(100% - var(--page-gutter) * 2));
-  margin: 0 auto;
-  padding: 70px 0 120px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(36px, 5vw, 72px) 0;
+  background: #292929;
+}
+
+.about-values > .section-heading {
+  justify-content: center;
 }
 
 .section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 40px;
-  margin-bottom: 48px;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--color-gold);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.7px;
-}
-
-.eyebrow > span {
-  width: 30px;
-  height: 1px;
-  background: var(--color-gold);
+  margin: 0 auto 26px;
+  text-align: center;
 }
 
 .section-heading h2 {
-  margin-top: 18px;
+  margin: 0;
   color: var(--color-text);
-  font-size: clamp(36px, 4.4vw, 58px);
-  font-weight: 500;
-  letter-spacing: -1.8px;
-  line-height: 1.13;
-  text-wrap: balance;
-}
-
-.section-heading h2 em {
-  color: var(--color-champagne);
   font-family: var(--font-serif);
+  font-size: clamp(30px, 3.5vw, 60px);
   font-weight: 400;
-}
-
-.section-intro {
-  max-width: 410px;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.9;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  text-wrap: balance;
+  padding: 15px;
 }
 
 .about-value-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  width: min(var(--about-content-width, 1515px), 100%);
+  margin: 0 auto;
   list-style: none;
   padding: 0;
-  margin: 0;
-  border-top: 1px solid var(--color-border);
+  border: 1px solid rgba(214, 179, 106, .26);
+  background: #141414;
 }
 
 .about-value-list li {
-  min-height: 210px;
-  padding: 22px 25px 18px 0;
-  border-bottom: 1px solid var(--color-border);
+  position: relative;
+  min-height: 175px;
+  padding: 22px 26px 18px;
+  border-right: 1px solid rgba(214, 179, 106, .2);
+  border-bottom: 1px solid rgba(214, 179, 106, .2);
 }
 
-.about-value-list li + li {
-  padding-left: 25px;
-  border-left: 1px solid var(--color-border);
+.about-value-list li:nth-child(3n) {
+  border-right: 0;
 }
 
-.about-value-list li > span {
-  color: var(--color-gold);
-  font-family: var(--font-serif);
-  font-size: 25px;
+.about-value-list li:nth-last-child(-n + 3) {
+  border-bottom: 0;
+}
+
+.about-value-icon {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  color: rgba(245, 242, 235, .9);
+  font-size: 32px;
 }
 
 .about-value-list h3 {
-  margin-top: 29px;
+  max-width: 340px;
+  margin-top: 12px;
   color: var(--color-text);
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
 }
 
 .about-value-list p {
@@ -127,9 +120,29 @@ const { t } = useI18n()
 }
 
 @media (max-width: 760px) {
-  .section-heading {
-    align-items: flex-start;
-    flex-direction: column;
+  .about-values {
+    padding-right: var(--page-gutter);
+    padding-left: var(--page-gutter);
+  }
+
+  .about-value-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-value-list li:nth-child(3n) {
+    border-right: 1px solid rgba(214, 179, 106, .2);
+  }
+
+  .about-value-list li:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .about-value-list li:nth-last-child(-n + 3) {
+    border-bottom: 1px solid rgba(214, 179, 106, .2);
+  }
+
+  .about-value-list li:nth-last-child(-n + 2) {
+    border-bottom: 0;
   }
 }
 
@@ -141,12 +154,25 @@ const { t } = useI18n()
   .about-value-list li,
   .about-value-list li + li {
     min-height: 0;
-    padding: 18px 0;
+    padding: 18px;
     border-left: 0;
+    border-right: 0 !important;
   }
 
-  .about-value-list h3 {
-    margin-top: 13px;
+  .about-value-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 28px;
   }
+
+  .about-value-list li:nth-last-child(-n + 2) {
+    border-bottom: 1px solid rgba(214, 179, 106, .2);
+  }
+
+  .about-value-list li:last-child {
+    border-bottom: 0;
+  }
+
+  .about-value-list h3 { margin-top: 10px; }
 }
 </style>

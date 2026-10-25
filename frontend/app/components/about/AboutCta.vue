@@ -25,7 +25,7 @@ const { t } = useI18n()
   justify-content: space-between;
   align-items: flex-end;
   gap: 30px;
-  padding: 75px max(var(--page-gutter), calc((100vw - 1280px) / 2));
+  padding: 75px max(0px, calc((100vw - var(--about-content-width, 1515px)) / 2));
   border-top: 1px solid var(--color-border);
   background: #141414;
 }
@@ -91,7 +91,9 @@ const { t } = useI18n()
     align-items: flex-start;
     flex-direction: column;
     padding-top: 65px;
+    padding-right: var(--page-gutter);
     padding-bottom: 65px;
+    padding-left: var(--page-gutter);
   }
 }
 </style>
