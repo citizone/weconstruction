@@ -12,6 +12,17 @@
 #   bash manage.sh update frontend     -> Cập nhật & Build riêng Frontend Web
 #   bash manage.sh update app          -> Cập nhật toàn bộ Nhóm 2 (App: Backend & Frontend)
 #
+# -- CHẠY DOCKER COMPOSE DƯỚI LOCALHOST (MÁY TÍNH CÁ NHÂN / DEV STACK) --
+#   bash manage.sh local               -> Mở Menu điều khiển Localhost Dev Stack (Backend, Frontend, API, Swagger)
+#   bash manage.sh local up            -> Khởi chạy trọn gói Localhost (Backend, Frontend, API, Swagger, DB)
+#   bash manage.sh local down          -> Dừng toàn bộ Localhost
+#   bash manage.sh local restart       -> Khởi động lại toàn bộ Localhost
+#   bash manage.sh local backend       -> Chạy riêng Backend CMS + RESTful API + DB
+#   bash manage.sh local frontend      -> Chạy riêng Frontend Nuxt 3 (Cổng 3000)
+#   bash manage.sh local swagger       -> Chạy riêng Swagger UI API Docs (Cổng 8088)
+#   bash manage.sh urls                -> Xem toàn bộ cổng & link truy cập Localhost
+#
+
 # -- ĐIỀU KHIỂN THEO NHÓM DỊCH VỤ --
 #   * NHÓM 1: HẠ TẦNG & BASE (Gần như không đổi, luôn chạy, bảo toàn dữ liệu):
 #       mysql, redis, nginx, certbot, phpmyadmin

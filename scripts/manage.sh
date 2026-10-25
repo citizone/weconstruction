@@ -52,7 +52,8 @@ DEFAULT_BRANCH="develop"
 # ĐỊNH NGHĨA CÁC NHÓM DỊCH VỤ DOCKER COMPOSE
 # ==============================================================================
 # Nhóm 1: Hạ tầng / Base Services (gần như cố định, luôn luôn chạy, bảo toàn dữ liệu)
-INFRA_SERVICES="mysql redis nginx certbot phpmyadmin"
+INFRA_SERVICES="mysql redis nginx certbot phpmyadmin swagger"
+
 
 # Nhóm 2: Ứng dụng / App Services (thay đổi thường xuyên theo commit)
 BACKEND_SERVICES="backend backend_cron"
@@ -1671,14 +1672,14 @@ menu_single_service() {
         echo -e "${CYAN}  🎯 ĐIỀU KHIỂN 1 DOCKER CONTAINER RIÊNG LẺ                             ${NC}"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
         echo -e " [Nhóm 1 - Infra/Base (Cố định)]:"
-        echo -e "   1. mysql        2. redis        3. nginx        4. phpmyadmin   5. certbot"
+        echo -e "   1. mysql        2. redis        3. nginx        4. phpmyadmin   5. certbot   6. swagger"
         echo -e " [Nhóm 2 - Code/App (Động)]:"
-        echo -e "   6. backend      7. backend_cron 8. frontend"
+        echo -e "   7. backend      8. backend_cron 9. frontend"
         echo -e " [Khác]:"
-        echo -e "   9. Tự nhập tên container khác"
+        echo -e "   10. Tự nhập tên container khác"
         echo -e "   0. Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
-        read -rp "👉 Chọn container [0-9]: " c_pick
+        read -rp "👉 Chọn container [0-10]: " c_pick
         c_pick="${c_pick//$'\r'/}"
         c_pick="${c_pick// /}"
         local target_c=""
@@ -1688,10 +1689,11 @@ menu_single_service() {
             3) target_c="nginx" ;;
             4) target_c="phpmyadmin" ;;
             5) target_c="certbot" ;;
-            6) target_c="backend" ;;
-            7) target_c="backend_cron" ;;
-            8) target_c="frontend" ;;
-            9)
+            6) target_c="swagger" ;;
+            7) target_c="backend" ;;
+            8) target_c="backend_cron" ;;
+            9) target_c="frontend" ;;
+            10)
                 read -rp "Nhập tên container: " target_c
                 target_c="${target_c//$'\r'/}"
                 target_c="${target_c// /}"
@@ -1699,6 +1701,7 @@ menu_single_service() {
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}"; continue ;;
         esac
+
 
         if [ -n "$target_c" ]; then
             echo ""
@@ -1874,6 +1877,141 @@ menu_system() {
     done
 }
 
+# ==============================================================================
+# NHÓM LOCALHOST: CHẠY DOCKER COMPOSE DƯỚI MÁY TÍNH CỤC BỘ (DEV STACK)
+# ==============================================================================
+ensure_local_network() {
+    if ! docker network inspect proxy_network >/dev/null 2>&1; then
+        echo -e "${YELLOW}⚙️  Khởi tạo docker network proxy_network cho localhost...${NC}"
+        docker network create proxy_network >/dev/null 2>&1 || true
+    fi
+}
+
+show_local_urls() {
+    echo ""
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${GREEN}  🔗 DANH SÁCH ĐƯỜNG DẪN TRUY CẬP LOCALHOST (PORT MAPPING GUIDE)         ${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "  🌐 ${CYAN}Frontend Nuxt 3 (Trang chủ):${NC}       ${GREEN}http://localhost:3000${NC} (hoặc http://localhost:${HTTP_PORT:-8080})"
+    echo -e "  ⚙️  ${CYAN}Backend CMS & Admin Panel:${NC}         ${GREEN}http://localhost:${HTTP_PORT:-8080}${NC} (hoặc http://localhost:${BACKEND_PORT:-8000})"
+    echo -e "  📡 ${CYAN}RESTful API Base Endpoint:${NC}         ${GREEN}http://localhost:${HTTP_PORT:-8080}/api/v1${NC}"
+    echo -e "  📖 ${CYAN}Swagger UI (API Docs Explorer):${NC}    ${GREEN}http://localhost:${SWAGGER_PORT:-8088}${NC}"
+    echo -e "  🗄️  ${CYAN}phpMyAdmin Database GUI:${NC}           ${GREEN}http://localhost:${PMA_PORT:-8085}${NC}"
+    echo -e "  🗃️  ${CYAN}MySQL 8.0 Port:${NC}                    ${GREEN}localhost:${MYSQL_HOST_PORT:-13308}${NC}"
+    echo -e "     - Tài khoản Root: ${YELLOW}root${NC} / ${YELLOW}${MYSQL_ROOT_PASSWORD:-we_root_mysql_2026!}${NC}"
+    echo -e "     - Tài khoản User: ${YELLOW}${MYSQL_USER:-we_user}${NC} / ${YELLOW}${MYSQL_PASSWORD:-we_pass_mysql_2026!}${NC}"
+    echo -e "     - Database Name : ${YELLOW}${MYSQL_DATABASE:-weconstruction_db}${NC}"
+    echo -e "  ⚡ ${CYAN}Redis 7 Port:${NC}                      ${GREEN}localhost:${REDIS_HOST_PORT:-16380}${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+}
+
+do_local_up_all() {
+    ensure_env
+    ensure_local_network
+    echo -e "${GREEN}🚀 Khởi chạy toàn bộ dịch vụ Localhost (Backend, Frontend, API, Swagger, DB)...${NC}"
+    $COMPOSE up -d mysql redis nginx phpmyadmin backend backend_cron frontend swagger
+    echo -e "${GREEN}✅ Toàn bộ dịch vụ Localhost đã được khởi chạy thành công!${NC}"
+    show_local_urls
+}
+
+do_local_up_backend() {
+    ensure_env
+    ensure_local_network
+    echo -e "${GREEN}🌐 Khởi chạy Backend CMS, RESTful API & Cơ sở dữ liệu (MySQL, Redis)...${NC}"
+    $COMPOSE up -d mysql redis nginx backend backend_cron
+    echo -e "${GREEN}✅ Backend CMS & RESTful API sẵn sàng tại: http://localhost:${HTTP_PORT:-8080}${NC}"
+    echo -e "${CYAN}📡 API URL: http://localhost:${HTTP_PORT:-8080}/api/v1${NC}"
+}
+
+do_local_up_frontend() {
+    ensure_env
+    ensure_local_network
+    echo -e "${GREEN}🎨 Khởi chạy Frontend Nuxt 3 Web...${NC}"
+    $COMPOSE up -d frontend
+    echo -e "${GREEN}✅ Frontend sẵn sàng tại: http://localhost:3000${NC}"
+}
+
+do_local_up_swagger() {
+    ensure_env
+    ensure_local_network
+    echo -e "${GREEN}📖 Khởi chạy Swagger UI (API Docs Explorer)...${NC}"
+    $COMPOSE up -d swagger
+    echo -e "${GREEN}✅ Swagger UI sẵn sàng tại: http://localhost:${SWAGGER_PORT:-8088}${NC}"
+}
+
+do_local_up_phpmyadmin() {
+    ensure_env
+    ensure_local_network
+    echo -e "${GREEN}🗄️ Khởi chạy phpMyAdmin & MySQL...${NC}"
+    $COMPOSE up -d mysql phpmyadmin
+    echo -e "${GREEN}✅ phpMyAdmin sẵn sàng tại: http://localhost:${PMA_PORT:-8085}${NC}"
+}
+
+do_local_restart_all() {
+    ensure_env
+    echo -e "${YELLOW}🔁 Khởi động lại toàn bộ dịch vụ Localhost...${NC}"
+    $COMPOSE restart mysql redis nginx phpmyadmin backend backend_cron frontend swagger
+    echo -e "${GREEN}✅ Đã khởi động lại thành công!${NC}"
+    show_local_urls
+}
+
+do_local_stop_all() {
+    echo -e "${YELLOW}⏹️ Dừng toàn bộ dịch vụ Localhost...${NC}"
+    $COMPOSE stop mysql redis nginx phpmyadmin backend backend_cron frontend swagger
+    echo -e "${GREEN}✅ Đã dừng toàn bộ dịch vụ Localhost.${NC}"
+}
+
+do_local_rebuild() {
+    ensure_env
+    ensure_local_network
+    echo -e "${YELLOW}🔨 Rebuild images Backend, Frontend & Swagger...${NC}"
+    $COMPOSE build backend frontend
+    $COMPOSE up -d backend backend_cron frontend swagger
+    echo -e "${GREEN}✅ Rebuild hoàn tất!${NC}"
+    show_local_urls
+}
+
+menu_local_dev() {
+    while true; do
+        echo ""
+        echo -e "${BLUE}========================================================================${NC}"
+        echo -e "${CYAN}  💻 DOCKER COMPOSE LOCALHOST (BACKEND, FRONTEND, API, SWAGGER, DB)     ${NC}"
+        echo -e "${BLUE}========================================================================${NC}"
+        echo -e " [1] 🚀 Khởi chạy TOÀN BỘ Localhost (Backend + Frontend + API + Swagger + DB + Nginx)"
+        echo -e " [2] 🌐 Khởi chạy riêng Backend CMS & RESTful API (Kèm MySQL 8.0 & Redis 7)"
+        echo -e " [3] 🎨 Khởi chạy riêng Frontend Nuxt 3 Web (Cổng 3000)"
+        echo -e " [4] 📖 Khởi chạy riêng Swagger UI - Tài liệu API tương tác (Cổng 8088)"
+        echo -e " [5] 🗄️  Khởi chạy phpMyAdmin Quản trị Database (Cổng 8085)"
+        echo -e " [6] 🔁 Khởi động lại (Restart) Toàn Bộ Dịch Vụ Localhost"
+        echo -e " [7] ⏹️  Dừng (Stop) Toàn Bộ Dịch Vụ Localhost"
+        echo -e " [8] 🔨 Rebuild & Update Localhost (Backend + Frontend + Swagger)"
+        echo -e " [9] 📊 Kiểm tra trạng thái Container Localhost (docker compose ps)"
+        echo -e " [10] 📜 Xem Logs tổng hợp thời gian thực"
+        echo -e " [11] 🔗 Xem Danh Sách Cổng & URLs Localhost (Port Mapping Guide)"
+        echo -e " [0] ↩️  Quay lại menu chính"
+        echo -e "${BLUE}------------------------------------------------------------------------${NC}"
+        read -rp "👉 Chọn thao tác [0-11]: " local_sub
+        local_sub="${local_sub//$'\r'/}"
+        case "${local_sub// /}" in
+            1) do_local_up_all ;;
+            2) do_local_up_backend ;;
+            3) do_local_up_frontend ;;
+            4) do_local_up_swagger ;;
+            5) do_local_up_phpmyadmin ;;
+            6) do_local_restart_all ;;
+            7) do_local_stop_all ;;
+            8) do_local_rebuild ;;
+            9) $COMPOSE ps ;;
+            10) $COMPOSE logs -f --tail=100 ;;
+            11) show_local_urls ;;
+            0) return 0 ;;
+            *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
+        esac
+        echo ""
+        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
+    done
+}
+
 # MENU CHÍNH
 show_menu() {
     while true; do
@@ -1892,9 +2030,10 @@ show_menu() {
         echo -e " [8] ⚙️  Hệ Thống, Tối Ưu VPS & Git (Dọn rác, Tắt aaPanel, Git Push/Pull)"
         echo -e " [9] 👑 Thiết Lập Chuẩn Backend CMS (Key, Migrate, Seed, Publish Assets, Admin)"
         echo -e " [10] 🔀 Đồng bộ nhánh develop sang main (Giống 100%)"
+        echo -e " [11] 💻 LOCALHOST DEV STACK (Backend, Frontend, API, Swagger, phpMyAdmin)"
         echo -e " [0] ❌ Thoát"
         echo -e "${BLUE}========================================================================${NC}"
-        read -rp "👉 Chọn nhóm chức năng [0-10]: " group_choice
+        read -rp "👉 Chọn nhóm chức năng [0-11]: " group_choice
         group_choice="${group_choice//$'\r'/}"
         group_choice="${group_choice// /}"
 
@@ -1909,25 +2048,56 @@ show_menu() {
             8) menu_system ;;
             9) do_cms_standard_setup ;;
             10) do_sync_to_main ;;
+            11|dev|local) menu_local_dev ;;
             0)
                 echo -e "${GREEN}Tạm biệt!${NC}"
                 exit 0
                 ;;
             *)
-                echo -e "${RED}Lựa chọn không hợp lệ! Vui lòng chọn số từ 0 đến 10.${NC}"
+                echo -e "${RED}Lựa chọn không hợp lệ! Vui lòng chọn số từ 0 đến 11.${NC}"
                 sleep 1
                 ;;
         esac
     done
 }
 
+
 # ==============================================================================
 # ĐIỀU HƯỚNG DÒNG LỆNH (CLI ARGUMENTS)
 # ==============================================================================
 case "${1:-}" in
+    local|localhost|dev)
+        shift
+        case "${1:-}" in
+            up|start) do_local_up_all ;;
+            down|stop) do_local_stop_all ;;
+            restart) do_local_restart_all ;;
+            backend) do_local_up_backend ;;
+            frontend) do_local_up_frontend ;;
+            swagger) do_local_up_swagger ;;
+            pma|phpmyadmin) do_local_up_phpmyadmin ;;
+            urls|info) show_local_urls ;;
+            rebuild) do_local_rebuild ;;
+            "") menu_local_dev ;;
+            *) menu_local_dev ;;
+        esac
+        ;;
+    swagger)
+        shift
+        case "${1:-}" in
+            down|stop) do_service_cmd "swagger" "stop" ;;
+            restart) do_service_cmd "swagger" "restart" ;;
+            logs) do_service_cmd "swagger" "logs" ;;
+            *) do_local_up_swagger ;;
+        esac
+        ;;
+    urls|port|ports)
+        show_local_urls
+        ;;
     deploy|all|full)
         do_deploy
         ;;
+
     update|update-code)
         shift
         do_update_code "$@"

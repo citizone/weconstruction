@@ -1,0 +1,285 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "WE Construction RESTful API",
+    "version": "1.0.0",
+    "description": "Tài liệu API chính thức phục vụ Frontend Nuxt 3 & các ứng dụng tích hợp cho WE Construction (wecons.vn / admin.wecons.vn).",
+    "contact": {
+      "name": "WE Construction Tech Team",
+      "email": "chanh.pth76@gmail.com",
+      "url": "https://wecons.vn"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080/api/v1",
+      "description": "Localhost Development Server (qua Nginx Gateway: 8080)"
+    },
+    {
+      "url": "http://localhost:8000/api/v1",
+      "description": "Localhost Direct Backend Server (Cổng 8000)"
+    },
+    {
+      "url": "https://api.wecons.vn/api/v1",
+      "description": "Production Server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Cấu hình Frontend & Hệ Thống",
+      "description": "APIs cung cấp cấu hình giao diện, logo, hotline, social, menu, footer cho Nuxt 3"
+    },
+    {
+      "name": "Thiết Kế Nội Thất & Công Trình (Interior Design)",
+      "description": "Quản lý mẫu thiết kế, dự án, tiện ích, nhà đầu tư"
+    },
+    {
+      "name": "Tin Tức & Bài Viết (Blog)",
+      "description": "Quản lý bài viết, chuyên mục, bài viết nổi bật"
+    },
+    {
+      "name": "Trang Tĩnh & Nội Dung (Pages & Menus)",
+      "description": "Nội dung trang giới thiệu, slider, feedback"
+    },
+    {
+      "name": "Tư Vấn & Khách Hàng (Inquiry & Contact)",
+      "description": "Tiếp nhận thông tin liên hệ và yêu cầu báo giá từ người dùng"
+    }
+  ],
+  "paths": {
+    "/settings": {
+      "get": {
+        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "summary": "Lấy toàn bộ cấu hình hiển thị Frontend",
+        "description": "Trả về số điện thoại, Zalo, Facebook, TikTok, Header, Footer, Logo, SEO, Metrics và link quản trị",
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Settings retrieved successfully",
+                  "data": {
+                    "hotline": "+84 353 34 93 92",
+                    "social_zalo": "https://zalo.me/0903006985",
+                    "social_facebook": "https://www.facebook.com/",
+                    "logo": "/images/logo.png",
+                    "header_cta_text": "Nhận tư vấn",
+                    "header_cta_link": "/lien-he#consultation-form",
+                    "footer_company_name": "CÔNG TY CỔ PHẦN XÂY DỰNG WECONS"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/frontend-config": {
+      "get": {
+        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "summary": "Alias API lấy cấu hình Frontend",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/properties": {
+      "get": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design)"],
+        "summary": "Danh sách mẫu thiết kế nội thất & công trình",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } },
+          { "name": "category_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "keyword", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Danh sách mẫu thiết kế thành công" }
+        }
+      }
+    },
+    "/properties/{idOrSlug}": {
+      "get": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design)"],
+        "summary": "Chi tiết mẫu thiết kế theo ID hoặc Slug",
+        "parameters": [
+          { "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Chi tiết mẫu thiết kế" },
+          "404": { "description": "Không tìm thấy" }
+        }
+      }
+    },
+    "/projects": {
+      "get": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design)"],
+        "summary": "Danh sách dự án xây dựng",
+        "responses": {
+          "200": { "description": "Danh sách dự án thành công" }
+        }
+      }
+    },
+    "/projects/{idOrSlug}": {
+      "get": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design)"],
+        "summary": "Chi tiết dự án theo ID hoặc Slug",
+        "parameters": [
+          { "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Chi tiết dự án" }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design)"],
+        "summary": "Danh mục thiết kế & dự án",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/posts": {
+      "get": {
+        "tags": ["Tin Tức & Bài Viết (Blog)"],
+        "summary": "Danh sách bài viết tin tức mới nhất",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/posts/{idOrSlug}": {
+      "get": {
+        "tags": ["Tin Tức & Bài Viết (Blog)"],
+        "summary": "Chi tiết bài viết tin tức",
+        "parameters": [
+          { "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/post-categories": {
+      "get": {
+        "tags": ["Tin Tức & Bài Viết (Blog)"],
+        "summary": "Danh mục bài viết tin tức",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/pages": {
+      "get": {
+        "tags": ["Trang Tĩnh & Nội Dung (Pages & Menus)"],
+        "summary": "Danh sách trang nội dung tĩnh",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/pages/{slug}": {
+      "get": {
+        "tags": ["Trang Tĩnh & Nội Dung (Pages & Menus)"],
+        "summary": "Chi tiết trang nội dung theo slug",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/menus": {
+      "get": {
+        "tags": ["Trang Tĩnh & Nội Dung (Pages & Menus)"],
+        "summary": "Lấy cấu hình menu điều hướng",
+        "parameters": [
+          { "name": "slug", "in": "query", "schema": { "type": "string", "default": "main-menu" } }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/sliders": {
+      "get": {
+        "tags": ["Trang Tĩnh & Nội Dung (Pages & Menus)"],
+        "summary": "Lấy danh sách slider banner trang chủ",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/testimonials": {
+      "get": {
+        "tags": ["Trang Tĩnh & Nội Dung (Pages & Menus)"],
+        "summary": "Lấy danh sách đánh giá từ khách hàng",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/contacts": {
+      "post": {
+        "tags": ["Tư Vấn & Khách Hàng (Inquiry & Contact)"],
+        "summary": "Gửi yêu cầu liên hệ",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "content"],
+                "properties": {
+                  "name": { "type": "string", "example": "Nguyễn Văn A" },
+                  "email": { "type": "string", "example": "nguyenvana@gmail.com" },
+                  "phone": { "type": "string", "example": "0901234567" },
+                  "subject": { "type": "string", "example": "Yêu cầu tư vấn thiết kế biệt thự" },
+                  "content": { "type": "string", "example": "Tôi cần tư vấn thiết kế và thi công nhà phố 3 tầng tại TP.HCM." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Gửi yêu cầu liên hệ thành công" }
+        }
+      }
+    },
+    "/consult": {
+      "post": {
+        "tags": ["Tư Vấn & Khách Hàng (Inquiry & Contact)"],
+        "summary": "Gửi yêu cầu tư vấn dự án / báo giá công trình",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "phone"],
+                "properties": {
+                  "name": { "type": "string", "example": "Trần Thị B" },
+                  "phone": { "type": "string", "example": "0987654321" },
+                  "email": { "type": "string", "example": "tranthib@gmail.com" },
+                  "content": { "type": "string", "example": "Cần báo giá trọn gói thi công phần thô." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Gửi yêu cầu tư vấn thành công" }
+        }
+      }
+    }
+  }
+}

@@ -28,8 +28,11 @@ services:
         condition: service_started
       redis:
         condition: service_started
+    ports:
+      - "${BACKEND_PORT:-8000}:80"
     networks:
       - we_network
+
 
   # ============================================================================
   # 2. CRON JOBS: Laravel Scheduler & Tasks
