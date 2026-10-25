@@ -47,7 +47,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .scroll-top-button {
   position: fixed;
-  right: clamp(16px, 3vw, 36px);
+  left: clamp(16px, 3vw, 36px);
   bottom: clamp(16px, 3vw, 36px);
   z-index: 40;
   display: grid;

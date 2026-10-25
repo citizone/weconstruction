@@ -5,6 +5,7 @@
       <NuxtPage />
     </main>
     <AppFooter />
+    <AppFloatingContacts />
     <AppScrollToTop />
     <CustomCursor />
   </div>
@@ -15,6 +16,7 @@ import { onMounted } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import AppHeader from './components/AppHeader.vue'
 import AppFooter from './components/AppFooter.vue'
+import AppFloatingContacts from './components/AppFloatingContacts.vue'
 import AppScrollToTop from './components/AppScrollToTop.vue'
 import CustomCursor from './components/CustomCursor.vue'
 

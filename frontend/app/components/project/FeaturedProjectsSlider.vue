@@ -28,6 +28,7 @@
         @keydown.left.prevent="navigateProjects(-1)"
         @keydown.right.prevent="navigateProjects(1)"
         @scroll.passive="onProjectScroll"
+        @scrollend.passive="onProjectScrollEnd"
       >
         <article
           v-for="(project, index) in loopedProjects"
@@ -90,6 +91,7 @@ const activeProjectCard = ref(props.projects.length)
 const AUTO_SLIDE_DELAY = 5000
 let autoSlideTimer: ReturnType<typeof setTimeout> | undefined
 let scrollSettleTimer: ReturnType<typeof setTimeout> | undefined
+let activeCardFrame = 0
 let navigationRevision = 0
 let isProgrammaticNavigation = false
 let isProjectSliderVisible = false
@@ -167,6 +169,27 @@ function updateActiveProject(track: HTMLElement): number {
   return closestIndex
 }
 
+function updateProjectCardScales(track: HTMLElement): void {
+  const cards = track.querySelectorAll<HTMLElement>('.project-card')
+  if (!cards.length) return
+
+  const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2
+  const cardCenters = Array.from(cards, (card) => {
+    const bounds = card.getBoundingClientRect()
+    return bounds.left + bounds.width / 2
+  })
+  const cardStep = cardCenters.length > 1
+    ? Math.abs(cardCenters[1] - cardCenters[0])
+    : cards[0].getBoundingClientRect().width
+  if (!cardStep) return
+
+  cards.forEach((card, index) => {
+    const progress = Math.min(Math.abs(cardCenters[index] - trackCenter) / cardStep, 1)
+    card.style.setProperty('--project-card-scale', String(1 - progress * 0.14))
+    card.style.setProperty('--project-card-dim', String(progress * 0.56))
+  })
+}
+
 async function finishProjectScroll(): Promise<void> {
   scrollSettleTimer = undefined
   const track = projectTrack.value
@@ -187,6 +210,7 @@ async function finishProjectScroll(): Promise<void> {
     if (card) track.scrollLeft = getProjectScrollPosition(track, card)
   }
 
+  updateProjectCardScales(track)
   isProgrammaticNavigation = false
   scheduleAutoSlide()
 }
@@ -203,9 +227,21 @@ function onProjectScroll(): void {
   const track = projectTrack.value
   if (!track) return
   clearAutoSlideTimer()
-  if (!isProgrammaticNavigation) updateActiveProject(track)
+  if (!activeCardFrame) {
+    activeCardFrame = requestAnimationFrame(() => {
+      activeCardFrame = 0
+      if (projectTrack.value !== track) return
+      updateProjectCardScales(track)
+      if (!isProgrammaticNavigation) updateActiveProject(track)
+    })
+  }
   if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
-  scrollSettleTimer = setTimeout(() => void finishProjectScroll(), 160)
+  scrollSettleTimer = setTimeout(() => void finishProjectScroll(), 250)
+}
+
+function onProjectScrollEnd(): void {
+  if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+  void finishProjectScroll()
 }
 
 function onMotionPreferenceChange(event: MediaQueryListEvent): void {
@@ -224,6 +260,7 @@ onMounted(async () => {
   if (track && props.projects.length) {
     track.scrollLeft = getProjectSetWidth(track)
     updateActiveProject(track)
+    updateProjectCardScales(track)
   }
 
   motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -250,5 +287,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onDocumentVisibilityChange)
   clearAutoSlideTimer()
   if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+  if (activeCardFrame) cancelAnimationFrame(activeCardFrame)
 })
 </script>
