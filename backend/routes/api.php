@@ -15,10 +15,12 @@ use Illuminate\Support\Facades\Route;
 
 // CORS Preflight Options Fallback
 Route::options('{any}', function () {
-    return response()->json([], 200, [
-        'Access-Control-Allow-Origin'  => '*',
-        'Access-Control-Allow-Methods' => 'GET, POST, PUT, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers' => 'Content-Type, Authorization, X-Requested-With, Accept',
+    return response('', 204, [
+        'Access-Control-Allow-Origin'      => '*',
+        'Access-Control-Allow-Methods'     => 'GET, POST, PUT, DELETE, PATCH, OPTIONS',
+        'Access-Control-Allow-Headers'     => '*',
+        'Access-Control-Expose-Headers'    => '*',
+        'Access-Control-Max-Age'           => '86400',
     ]);
 })->where('any', '.*');
 

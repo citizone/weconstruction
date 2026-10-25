@@ -12,6 +12,10 @@
   },
   "servers": [
     {
+      "url": "/api/v1",
+      "description": "Máy chủ Swagger hiện tại (Same-Origin - Triệt tiêu 100% lỗi CORS)"
+    },
+    {
       "url": "https://api.wecons.vn/api/v1",
       "description": "Production API Server (https://api.wecons.vn)"
     },
