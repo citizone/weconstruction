@@ -368,7 +368,7 @@ do_deploy() {
     # Đảm bảo thư mục chứng chỉ SSL ban đầu
     echo -e "${YELLOW}→ [2/6] Đảm bảo thư mục & Chứng chỉ SSL ban đầu...${NC}"
     mkdir -p docker/certbot/www docker/ssl/dummy
-    for dom in "${DOMAIN:-wecons.vn}" "${SECONDARY_DOMAIN:-xaydungwecons.com}"; do
+    for dom in "${DOMAIN:-wecons.vn}"; do
         mkdir -p "docker/certbot/conf/live/${dom}"
         if [ ! -f "docker/certbot/conf/live/${dom}/fullchain.pem" ]; then
             if [ -f "docker/ssl/dummy/fullchain.pem" ]; then
@@ -396,7 +396,7 @@ do_deploy() {
     do_ssl_sync
 
     # Tự động cấp SSL Let's Encrypt thật nếu đang thiếu hoặc dùng chứng chỉ Dummy/không khớp
-    for dom in "${DOMAIN:-wecons.vn}" "${SECONDARY_DOMAIN:-xaydungwecons.com}"; do
+    for dom in "${DOMAIN:-wecons.vn}"; do
         local cert_file="docker/certbot/conf/live/${dom}/fullchain.pem"
         local need_ssl=0
         if [ ! -f "$cert_file" ]; then
@@ -420,11 +420,11 @@ do_deploy() {
 
     echo -e "${GREEN}========================================================================${NC}"
     echo -e "${GREEN}🎉 DEPLOY HOÀN TẤT THÀNH CÔNG CHO HỆ THỐNG WE CONSTRUCTION!             ${NC}"
-    echo -e "${GREEN}🌐 [Tên miền 1] https://${DOMAIN:-wecons.vn} | Admin: https://${ADMIN_SUBDOMAIN:-admin.wecons.vn}${NC}"
-    echo -e "${GREEN}🌐 [Tên miền 2] https://${SECONDARY_DOMAIN:-xaydungwecons.com} | Admin: https://${SECONDARY_ADMIN_SUBDOMAIN:-admin.xaydungwecons.com}${NC}"
-    echo -e "${GREEN}⚡ API: https://${API_SUBDOMAIN:-api.wecons.vn}/api/v1 | https://${SECONDARY_API_SUBDOMAIN:-api.xaydungwecons.com}/api/v1${NC}"
-    echo -e "${GREEN}🐬 phpMyAdmin: https://${PMA_SUBDOMAIN:-phpmyadmin.wecons.vn} | https://${SECONDARY_PMA_SUBDOMAIN:-phpmyadmin.xaydungwecons.com}${NC}"
-    echo -e "${GREEN}📚 Swagger Docs: https://${DOCS_SUBDOMAIN:-docs.wecons.vn} | https://${SECONDARY_DOCS_SUBDOMAIN:-docs.xaydungwecons.com}${NC}"
+    echo -e "${GREEN}🌐 Website:     https://${DOMAIN:-wecons.vn}${NC}"
+    echo -e "${GREEN}⚙️ Admin Panel: https://${ADMIN_SUBDOMAIN:-admin.wecons.vn}${NC}"
+    echo -e "${GREEN}⚡ RESTful API: https://${API_SUBDOMAIN:-api.wecons.vn}/api/v1${NC}"
+    echo -e "${GREEN}📚 Swagger UI:  https://${DOCS_SUBDOMAIN:-docs.wecons.vn}${NC}"
+    echo -e "${GREEN}🐬 phpMyAdmin:  https://${PMA_SUBDOMAIN:-phpmyadmin.wecons.vn}${NC}"
     echo -e "${GREEN}========================================================================${NC}"
 }
 
@@ -824,7 +824,7 @@ do_renew_ssl() {
 
 do_check_ssl() {
     ensure_env
-    local doms=("${DOMAIN:-wecons.vn}" "${SECONDARY_DOMAIN:-xaydungwecons.com}")
+    local doms=("${DOMAIN:-wecons.vn}")
     for dom in "${doms[@]}"; do
         local cert_file="docker/certbot/conf/live/${dom}/fullchain.pem"
         echo -e "${CYAN}------------------------------------------------------${NC}"
@@ -847,12 +847,11 @@ setup_aapanel_gateway() {
 
     echo -e "${YELLOW}⚙️  Phát hiện aaPanel trên VPS. Đang đồng bộ cấu hình Gateway cổng 80 & 443 SSL...${NC}"
     local p_dom="${DOMAIN:-wecons.vn}"
-    local s_dom="${SECONDARY_DOMAIN:-xaydungwecons.com}"
     local base_path="/www/wwwroot/weconstruction"
     [ ! -d "$base_path" ] && base_path="$DIR"
 
     # Đảm bảo các file cert tồn tại để Nginx host không bị lỗi cú pháp khi nạp
-    for d in "$p_dom" "$s_dom"; do
+    for d in "$p_dom"; do
         mkdir -p "$base_path/docker/certbot/conf/live/$d" 2>/dev/null || mkdir -p "docker/certbot/conf/live/$d"
         local fc_path="docker/certbot/conf/live/$d/fullchain.pem"
         local pk_path="docker/certbot/conf/live/$d/privkey.pem"
@@ -876,7 +875,7 @@ setup_aapanel_gateway() {
 server {
     listen 80;
     listen [::]:80;
-    server_name ${p_dom} *.${p_dom} ${s_dom} *.${s_dom};
+    server_name ${p_dom} *.${p_dom};
 
     location ^~ /.well-known/acme-challenge/ {
         root ${base_path}/docker/certbot/www;
@@ -903,7 +902,7 @@ server {
     }
 }
 
-# 2. CỔNG 443 (HTTPS) - TÊN MIỀN 1: ${p_dom} & subdomains
+# 2. CỔNG 443 (HTTPS) - TÊN MIỀN: ${p_dom} & subdomains
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
@@ -911,33 +910,6 @@ server {
 
     ssl_certificate ${base_path}/docker/certbot/conf/live/${p_dom}/fullchain.pem;
     ssl_certificate_key ${base_path}/docker/certbot/conf/live/${p_dom}/privkey.pem;
-
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
-    ssl_prefer_server_ciphers off;
-
-    location / {
-        proxy_pass http://127.0.0.1:8080;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade \$http_upgrade;
-        proxy_set_header Connection "upgrade";
-        proxy_read_timeout 180;
-        client_max_body_size 128M;
-    }
-}
-
-# 3. CỔNG 443 (HTTPS) - TÊN MIỀN 2: ${s_dom} & subdomains
-server {
-    listen 443 ssl http2;
-    listen [::]:443 ssl http2;
-    server_name ${s_dom} www.${s_dom} admin.${s_dom} api.${s_dom} phpmyadmin.${s_dom} docs.${s_dom};
-
-    ssl_certificate ${base_path}/docker/certbot/conf/live/${s_dom}/fullchain.pem;
-    ssl_certificate_key ${base_path}/docker/certbot/conf/live/${s_dom}/privkey.pem;
 
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
@@ -968,7 +940,7 @@ EOF
 
 do_ssl_sync() {
     ensure_env
-    local doms=("${DOMAIN:-wecons.vn}" "${SECONDARY_DOMAIN:-xaydungwecons.com}")
+    local doms=("${DOMAIN:-wecons.vn}")
     for domain_name in "${doms[@]}"; do
         local cert_dir="docker/certbot/conf/live/${domain_name}"
         local found_real=0

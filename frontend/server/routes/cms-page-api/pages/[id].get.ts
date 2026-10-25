@@ -20,7 +20,7 @@ export default defineCachedEventHandler(async (event) => {
   }
 
   const config = useRuntimeConfig(event)
-  const apiBase = String(config.cmsApiBase || process.env.NUXT_CMS_API_BASE || 'https://admin.xaydungwecons.com/api/v1')
+  const apiBase = String(config.cmsApiBase || process.env.NUXT_CMS_API_BASE || 'https://api.wecons.vn/api/v1')
     .replace(/\/$/, '')
   const apiKey = String(config.blogApiKey || process.env.KEY_API || '')
 

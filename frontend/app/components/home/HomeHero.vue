@@ -88,7 +88,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 
 const { t } = useI18n()
-const heroVideoUrl = 'https://admin.xaydungwecons.com/storage/introwecons.mp4'
+const heroVideoUrl = 'https://admin.wecons.vn/storage/introwecons.mp4'
 const heroScrollTrack = ref<HTMLElement | null>(null)
 const heroViewport = ref<HTMLElement | null>(null)
 const detailVisible = ref(false)

@@ -20,10 +20,6 @@
       "description": "Production API Server (https://api.wecons.vn)"
     },
     {
-      "url": "https://api.xaydungwecons.com/api/v1",
-      "description": "Secondary Production API Server"
-    },
-    {
       "url": "http://localhost:8080/api/v1",
       "description": "Localhost Development Server (qua Nginx Gateway: 8080)"
     },

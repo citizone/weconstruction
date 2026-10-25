@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-const videoSource = 'https://admin.xaydungwecons.com/storage/introwecons.mp4'
+const videoSource = 'https://admin.wecons.vn/storage/introwecons.mp4'
 const videoElement = ref<HTMLVideoElement | null>(null)
 const prefersReducedMotion = ref(false)
 

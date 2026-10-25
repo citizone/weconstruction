@@ -96,7 +96,7 @@
         ref="projectVideo"
         class="completed-project-video"
         v-show="!showProjectImage"
-        src="https://admin.xaydungwecons.com/storage/introwecons.mp4"
+        src="https://admin.wecons.vn/storage/introwecons.mp4"
         :poster="getOptimizedImageUrl(selectedProject.image, 900)"
         muted
         loop
