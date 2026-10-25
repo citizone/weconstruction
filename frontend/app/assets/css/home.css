@@ -1820,7 +1820,7 @@
   position: absolute;
   top: calc(100% + 80px);
   right: 0;
-  width: min(600px, 100%);
+  width: min(480px, 100%);
 }
 .hero-intro-button {
   display: inline-flex;
@@ -2195,9 +2195,16 @@
   flex: 0 0 var(--featured-card-size);
   min-width: 0;
   scroll-snap-align: center;
+  transform: scale(var(--project-card-scale, 0.86));
+  transform-origin: center;
+  will-change: transform;
 }
 .projects-section .project-card[aria-hidden="true"] .project-image {
   visibility: hidden;
+}
+.projects-section .project-card.is-active {
+  --project-card-scale: 1;
+  --project-card-dim: 0;
 }
 .projects-section .project-image {
   position: relative;
@@ -2223,9 +2230,8 @@
   inset: 0;
   background: rgba(8, 8, 8, 0.56);
   content: "";
-  opacity: 1;
+  opacity: var(--project-card-dim, 0.56);
   pointer-events: none;
-  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .projects-section .project-image::after {
   position: absolute;
@@ -2234,9 +2240,6 @@
   background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.8) 100%);
   content: "";
   opacity: 1;
-}
-.projects-section .project-card.is-active .project-image::before {
-  opacity: 0;
 }
 .projects-section .project-image:hover img,
 .projects-section .project-image:focus-visible img {
@@ -2292,8 +2295,8 @@
   top: 50%;
   z-index: 3;
   display: grid;
-  width: 31px;
-  height: 31px;
+  width: 60px;
+  height: 60px;
   place-items: center;
   border: 1px solid rgba(245, 243, 239, 0.4);
   border-radius: 50%;
@@ -2308,7 +2311,7 @@
 }
 .project-slider-button span {
   display: block;
-  font-size: 12px;
+  font-size: 24px;
   font-weight: 300;
   line-height: 1;
 }

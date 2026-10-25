@@ -125,12 +125,12 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   flex-shrink: 0;
 }
 
-.brand-logo { display: block; width: 148px; height: auto; }
+.brand-logo { display: block; width: 244px; height: 60px; }
 
 .nav-links { display: flex; align-items: center; justify-self: center; }
 .nav-item { position: relative; padding: 12px clamp(8px, 1vw, 14px); color: rgba(245, 242, 235, 0.76); font-size: 14px; font-weight: 500; letter-spacing: 1.1px; text-decoration: none; white-space: nowrap; transition: color 0.2s; }
 .site-header .nav-item,
-.site-header .nav-quote { font-size: 14px !important; }
+.site-header .nav-quote { font-size: 18px !important; }
 .nav-item + .nav-item::before { position: absolute; top: 50%; left: 0; color: rgba(245, 242, 235, 0.45); content: "|"; font-weight: 400; transform: translateY(-50%); }
 .nav-item::after { content: ""; position: absolute; right: 100%; bottom: 5px; left: 0; height: 1px; background: #d6b36a; transition: right 0.2s ease; }
 .nav-item:hover, .nav-item:focus-visible, .nav-item.is-active { color: #e8d6ae; }
