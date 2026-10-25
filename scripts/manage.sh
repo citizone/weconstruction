@@ -779,6 +779,18 @@ do_stop() {
     echo -e "${GREEN}✓ Tất cả dịch vụ đã dừng.${NC}"
 }
 
+do_clear_backend_cache() {
+    ensure_env
+    echo -e "${YELLOW}🧹 Đang xóa toàn bộ cache Laravel Backend, Routes, Config & aaPanel...${NC}"
+    $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+    $COMPOSE exec -T backend php artisan route:clear 2>/dev/null || true
+    $COMPOSE exec -T backend php artisan config:clear 2>/dev/null || true
+    $COMPOSE exec -T backend php artisan cache:clear 2>/dev/null || true
+    $COMPOSE exec -T backend php artisan view:clear 2>/dev/null || true
+    rm -rf /www/server/nginx/proxy_cache_dir/* /tmp/nginx_proxy_cache/* /www/server/nginx/cache/* /dev/shm/nginx_cache/* 2>/dev/null || true
+    echo -e "${GREEN}✓ Đã xóa sạch toàn bộ cache hệ thống!${NC}"
+}
+
 # 9. Khởi động lại hệ thống
 do_restart() {
     ensure_env
@@ -2317,6 +2329,19 @@ case "${1:-}" in
         ;;
     cron-logs|logs-cron)
         do_cron_logs
+        ;;
+    deploy|up-all|start-all)
+        do_start
+        setup_aapanel_gateway
+        do_clear_backend_cache
+        ;;
+    user:create|create-user)
+        shift
+        $COMPOSE exec backend php artisan cms:user:create "$@"
+        ;;
+    user:password|change-password|reset-password)
+        shift
+        $COMPOSE exec backend php artisan cms:user:password:change "$@"
         ;;
     redis|redis-cli)
         $COMPOSE exec redis redis-cli "$@"
