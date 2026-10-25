@@ -34,7 +34,7 @@ defineProps<{
 <style scoped>
 .section-heading {
   display: flex;
-  justify-content: space-between;
+  justify-content: space-evenly;
   align-items: flex-end;
   gap: 32px;
   margin-bottom: clamp(36px, 5vw, 64px);

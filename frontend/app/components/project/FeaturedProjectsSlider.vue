@@ -18,7 +18,7 @@
         :aria-label="t('home.projects.previous')"
         @click="navigateProjects(-1)"
       >
-        <span aria-hidden="true">‹</span>
+        <span aria-hidden="true"><i class="fa-solid fa-chevron-left"></i></span>
       </button>
       <div
         ref="projectTrack"
@@ -65,7 +65,7 @@
         :aria-label="t('home.projects.next')"
         @click="navigateProjects(1)"
       >
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span>
       </button>
     </div>
 

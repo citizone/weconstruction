@@ -3,8 +3,8 @@
     <SectionHeading
       :eyebrow="t('home.services.eyebrow')"
       :title="t('home.services.title')"
-      :intro="t('home.services.intro')"
-    />
+      />
+      <!-- :intro="t('home.services.intro')" -->
 
     <div class="service-grid">
       <article
@@ -46,19 +46,17 @@
   >
     <div class="completed-project-list">
       <h2 id="completed-project-title">
-        {{ t("home.projects.completed_title_1") }}<br />{{
-          t("home.projects.completed_title_2")
-        }}
+        {{ t("home.projects.completed_title_1") }} {{t("home.projects.completed_title_2")}}
       </h2>
       <div class="completed-project-items" aria-label="Danh sách dự án">
         <button
           v-for="project in projects"
-          :key="project.title"
+          :key="project.idProject"
           class="completed-project-item"
-          :class="{ 'is-active': selectedProject === project }"
+          :class="{ 'is-active': isActive(project.idProject) }"
           type="button"
-          :aria-pressed="selectedProject === project"
-          @click="selectProject(project)"
+          :aria-pressed="isActive(project.idProject)"
+          @click="selectProject(project.idProject)"
         >
           <img
             :src="project.image"
@@ -132,7 +130,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import homeData from "~/data/homeContent.json";
 import type { HomeImageItem } from "~/types/content";
 import { getOptimizedImageUrl, getImageSrcset } from "~/utils/imageHelper";
@@ -142,15 +140,28 @@ import FeaturedProjectsSlider from "~/components/project/FeaturedProjectsSlider.
 
 const { t } = useI18n();
 
-const projects = homeData.projects as HomeImageItem[];
+interface HomeProjectItem extends HomeImageItem {
+  idProject: string;
+}
+
+const projects = homeData.projects as HomeProjectItem[];
 const services = homeData.services as HomeImageItem[];
 
 const projectVideo = ref<HTMLVideoElement | null>(null);
-const selectedProject = ref<HomeImageItem>(projects[0]);
+const selectedProject = ref<HomeProjectItem>(projects[0]);
 const videoIsPlaying = ref(false);
 const showProjectImage = ref(false);
+const isActive = computed(
+  () => (idProject: string) => selectedProject.value.idProject === idProject,
+);
 
-const selectProject = async (project: HomeImageItem) => {
+const selectProject = async (idProject: string) => {
+  const project = projects.find((item) => item.idProject === idProject);
+  if (!project) {
+    console.error("[HomeServicesProjects] Unknown project id:", idProject);
+    return;
+  }
+
   selectedProject.value = project;
   showProjectImage.value = false;
   await nextTick();

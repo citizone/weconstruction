@@ -7,7 +7,7 @@
     <div class="benefit-grid">
       <article v-for="(benefit, index) in benefits" :key="benefit.title" class="benefit-item">
         <span class="benefit-icon" aria-hidden="true">{{ icons[index] }}</span>
-        <h3>{{ benefit.title }}</h3>
+        <!-- <h3>{{ benefit.title }}</h3> -->
         <p>{{ benefit.body }}</p>
       </article>
     </div>
