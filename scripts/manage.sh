@@ -831,6 +831,8 @@ do_check_ssl() {
         echo -e "${CYAN}Kiểm tra chứng chỉ SSL: ${dom}${NC}"
         if [ -f "$cert_file" ]; then
             openssl x509 -in "$cert_file" -noout -subject -dates -issuer 2>/dev/null || cat "$cert_file" | head -n 15
+            echo -e "${YELLOW}Danh sách tên miền bảo vệ (SAN):${NC}"
+            openssl x509 -in "$cert_file" -noout -text 2>/dev/null | grep -A 2 "Subject Alternative Name" | tail -n 1 || true
         else
             echo -e "${RED}Chưa tìm thấy chứng chỉ tại $cert_file${NC}"
         fi
@@ -988,6 +990,12 @@ do_ssl_sync() {
                ! openssl x509 -in "$cf" -noout -text 2>/dev/null | grep -A 2 "Subject Alternative Name" | grep -qi "DNS:${domain_name}"; then
                 return 1
             fi
+
+            # Kiểm tra bắt buộc có docs.${domain_name}
+            if ! openssl x509 -in "$cf" -noout -text 2>/dev/null | grep -A 4 "Subject Alternative Name" | grep -qi "DNS:docs\.${domain_name}"; then
+                return 1
+            fi
+
             return 0
         }
 
@@ -2243,7 +2251,7 @@ case "${1:-}" in
     clear-cache|cache-clear)
         do_clear_backend_cache
         ;;
-    ssl|init-ssl)
+    ssl|init-ssl|ssl-fix|fix-ssl)
         do_issue_ssl
         ;;
     renew|renew-ssl)

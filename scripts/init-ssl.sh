@@ -76,6 +76,12 @@ is_cert_valid() {
        ! openssl x509 -in "$cert_file" -noout -text 2>/dev/null | grep -A 2 "Subject Alternative Name" | grep -qi "DNS:${domain}"; then
         return 1
     fi
+
+    # QUAN TRỌNG: Chứng chỉ bắt buộc phải chứa docs.${domain} trong Subject Alternative Name (SAN)
+    if ! openssl x509 -in "$cert_file" -noout -text 2>/dev/null | grep -A 4 "Subject Alternative Name" | grep -qi "DNS:docs\.${domain}"; then
+        return 1
+    fi
+
     return 0
 }
 
@@ -343,16 +349,17 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         "-d" "docs.${dom}"
     )
 
-    # 3. Phương án tối thiểu cho domain chính và admin/api
+    # 3. Phương án tối thiểu cho domain chính và admin/api/docs
     DOMAINS_MINIMAL=(
         "-d" "${dom}"
         "-d" "admin.${dom}"
         "-d" "api.${dom}"
+        "-d" "docs.${dom}"
     )
 
     ISSUED=0
 
-    # Lần 1: Cấp toàn bộ
+    # Lần 1: Cấp toàn bộ (bắt buộc mở rộng bao gồm docs.${dom})
     if $COMPOSE run --rm --entrypoint certbot certbot certonly \
         --webroot \
         --webroot-path=/var/www/certbot \
@@ -362,7 +369,6 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         --non-interactive \
         --preferred-challenges http \
         --expand \
-        --keep-until-expiring \
         --cert-name "${dom}" \
         "${DOMAINS_ALL[@]}"; then
         ISSUED=1
@@ -376,11 +382,10 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         --non-interactive \
         --preferred-challenges http \
         --expand \
-        --keep-until-expiring \
         --cert-name "${dom}" \
         "${DOMAINS_NO_WWW[@]}"; then
         ISSUED=1
-    # Lần 3: Cấp tối thiểu cho domain chính + admin + api
+    # Lần 3: Cấp tối thiểu cho domain chính + admin + api + docs
     elif $COMPOSE run --rm --entrypoint certbot certbot certonly \
         --webroot \
         --webroot-path=/var/www/certbot \
@@ -390,10 +395,24 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         --non-interactive \
         --preferred-challenges http \
         --expand \
-        --keep-until-expiring \
         --cert-name "${dom}" \
         "${DOMAINS_MINIMAL[@]}"; then
         ISSUED=1
+    # Lần 4: Cấp riêng lẻ cho docs.${dom} nếu cụm lineage chính bị giới hạn bởi Let's Encrypt
+    elif $COMPOSE run --rm --entrypoint certbot certbot certonly \
+        --webroot \
+        --webroot-path=/var/www/certbot \
+        --email "${SSL_EMAIL}" \
+        --agree-tos \
+        --no-eff-email \
+        --non-interactive \
+        --preferred-challenges http \
+        --cert-name "docs.${dom}" \
+        -d "docs.${dom}"; then
+        ISSUED=1
+        if [ -d "docker/certbot/conf/live/docs.${dom}" ]; then
+            echo -e "${GREEN}✓ Đã cấp chứng chỉ riêng thành công cho docs.${dom}!${NC}"
+        fi
     fi
 
     CERT_DIR="docker/certbot/conf/live/${dom}"
