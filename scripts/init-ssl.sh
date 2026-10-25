@@ -207,6 +207,10 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_no_cache 1;
+        proxy_cache_bypass 1;
     }
 }
 
@@ -234,9 +238,16 @@ server {
         proxy_set_header Connection "upgrade";
         proxy_read_timeout 180;
         client_max_body_size 128M;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_no_cache 1;
+        proxy_cache_bypass 1;
     }
 }
 EOF
+
+    # Dọn dẹp sạch toàn bộ cache proxy cũ của aaPanel (nếu có)
+    rm -rf /www/server/nginx/proxy_cache_dir/* /tmp/nginx_proxy_cache/* /www/server/nginx/cache/* /dev/shm/nginx_cache/* 2>/dev/null || true
 
     if /www/server/nginx/sbin/nginx -t >/dev/null 2>&1 || /usr/sbin/nginx -t >/dev/null 2>&1; then
         /www/server/nginx/sbin/nginx -s reload 2>/dev/null || /etc/init.d/nginx reload 2>/dev/null || true
