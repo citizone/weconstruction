@@ -1089,14 +1089,22 @@
   line-height: 1.5;
 }
 .journal-card h3 a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-decoration: none;
+  white-space: nowrap;
 }
 .journal-card > p {
+  display: -webkit-box;
+  overflow: hidden;
   min-height: 50px;
   margin-top: 8px;
   color: var(--color-muted);
   font-size: 10px;
   line-height: 1.8;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .read-link {
   display: inline-flex;
