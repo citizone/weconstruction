@@ -865,7 +865,8 @@ setup_aapanel_gateway() {
         chmod 644 "$fc_path" "$pk_path" 2>/dev/null || true
     done
 
-    local vhost_file="$aapanel_vhost_dir/weconstruction_gateway.conf"
+    local vhost_file="$aapanel_vhost_dir/00_weconstruction_gateway.conf"
+    rm -f "$aapanel_vhost_dir/weconstruction_gateway.conf" 2>/dev/null || true
     cat << EOF > "$vhost_file"
 # ==============================================================================
 # Tự động đồng bộ bởi WE CONSTRUCTION - Reverse Proxy cổng 80 & 443 về Docker Nginx (8080)
@@ -875,8 +876,7 @@ setup_aapanel_gateway() {
 server {
     listen 80;
     listen [::]:80;
-    server_name ${p_dom} www.${p_dom} admin.${p_dom} api.${p_dom} phpmyadmin.${p_dom} docs.${p_dom}
-                ${s_dom} www.${s_dom} admin.${s_dom} api.${s_dom} phpmyadmin.${s_dom} docs.${s_dom};
+    server_name ${p_dom} *.${p_dom} ${s_dom} *.${s_dom};
 
     location ^~ /.well-known/acme-challenge/ {
         root ${base_path}/docker/certbot/www;
