@@ -1,0 +1,254 @@
+<template>
+  <section
+    id="projects"
+    class="projects-section"
+    aria-labelledby="featured-projects-title"
+  >
+    <h2 id="featured-projects-title">{{ t("home.projects.title") }}</h2>
+
+    <div
+      ref="projectSlider"
+      class="project-slider"
+      role="region"
+      :aria-label="t('home.projects.title')"
+    >
+      <button
+        class="project-slider-button project-slider-button-prev"
+        type="button"
+        :aria-label="t('home.projects.previous')"
+        @click="navigateProjects(-1)"
+      >
+        <span aria-hidden="true">‹</span>
+      </button>
+      <div
+        ref="projectTrack"
+        class="project-slider-track"
+        tabindex="0"
+        :aria-label="t('home.projects.slider_instructions')"
+        @keydown.left.prevent="navigateProjects(-1)"
+        @keydown.right.prevent="navigateProjects(1)"
+        @scroll.passive="onProjectScroll"
+      >
+        <article
+          v-for="(project, index) in loopedProjects"
+          :key="`${project.title}-${index}`"
+          class="project-card"
+          :class="{ 'is-active': index === activeProjectCard }"
+          :aria-hidden="Math.abs(index - activeProjectCard) > 1"
+        >
+          <NuxtLink
+            class="project-image"
+            to="/du-an"
+            :tabindex="Math.abs(index - activeProjectCard) <= 1 ? 0 : -1"
+            :aria-label="t('home.projects.view_project', { name: project.title })"
+          >
+            <img
+              :src="getOptimizedImageUrl(project.image, 900)"
+              :srcset="getImageSrcset(project.image, [480, 800, 1100])"
+              sizes="(max-width: 767px) 78vw, (max-width: 1023px) min(40.6vw, 350px), min(48.52vw, 786px)"
+              :alt="project.alt"
+              :loading="index === projects.length ? 'eager' : 'lazy'"
+              :fetchpriority="index === projects.length ? 'high' : 'auto'"
+              width="1200"
+              height="900"
+            >
+            <div class="project-copy">
+              <p class="card-kicker">{{ project.category }}</p>
+              <h3>{{ project.title }}</h3>
+            </div>
+          </NuxtLink>
+        </article>
+      </div>
+      <button
+        class="project-slider-button project-slider-button-next"
+        type="button"
+        :aria-label="t('home.projects.next')"
+        @click="navigateProjects(1)"
+      >
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
+
+    <NuxtLink class="projects-cta" to="/du-an">
+      {{ t("common.view_all") }} <span aria-hidden="true">↗</span>
+    </NuxtLink>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import type { HomeImageItem } from '~/types/content'
+import { useI18n } from '~/composables/useI18n'
+import { getImageSrcset, getOptimizedImageUrl } from '~/utils/imageHelper'
+
+const props = defineProps<{ projects: HomeImageItem[] }>()
+const { t } = useI18n()
+const projectSlider = ref<HTMLElement | null>(null)
+const projectTrack = ref<HTMLElement | null>(null)
+const loopedProjects = computed(() => [...props.projects, ...props.projects, ...props.projects])
+const activeProjectCard = ref(props.projects.length)
+const AUTO_SLIDE_DELAY = 5000
+let autoSlideTimer: ReturnType<typeof setTimeout> | undefined
+let scrollSettleTimer: ReturnType<typeof setTimeout> | undefined
+let navigationRevision = 0
+let isProgrammaticNavigation = false
+let isProjectSliderVisible = false
+let prefersReducedMotion = false
+let motionPreference: MediaQueryList | undefined
+let projectSliderObserver: IntersectionObserver | undefined
+
+function clearAutoSlideTimer(): void {
+  if (autoSlideTimer) clearTimeout(autoSlideTimer)
+  autoSlideTimer = undefined
+}
+
+function scheduleAutoSlide(): void {
+  clearAutoSlideTimer()
+  if (!isProjectSliderVisible || prefersReducedMotion || document.hidden || props.projects.length < 2) return
+
+  autoSlideTimer = setTimeout(() => {
+    autoSlideTimer = undefined
+    void navigateProjects(1)
+  }, AUTO_SLIDE_DELAY)
+}
+
+function getProjectScrollPosition(track: HTMLElement, card: HTMLElement): number {
+  const cardCenter = card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2
+  const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2
+  return track.scrollLeft + cardCenter - trackCenter
+}
+
+async function navigateProjects(direction: number): Promise<void> {
+  const track = projectTrack.value
+  if (!track || props.projects.length === 0) return
+
+  clearAutoSlideTimer()
+  isProgrammaticNavigation = true
+
+  let targetIndex = activeProjectCard.value + direction
+  const totalCards = loopedProjects.value.length
+  if (targetIndex < 0 || targetIndex >= totalCards) {
+    targetIndex = props.projects.length + ((targetIndex % props.projects.length) + props.projects.length) % props.projects.length
+  }
+
+  activeProjectCard.value = targetIndex
+  const revision = ++navigationRevision
+  await nextTick()
+  if (revision !== navigationRevision || projectTrack.value !== track) return
+
+  const card = track.querySelectorAll<HTMLElement>('.project-card')[targetIndex]
+  if (!card) return
+
+  track.scrollTo({
+    left: getProjectScrollPosition(track, card),
+    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+  })
+
+  if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+  scrollSettleTimer = setTimeout(() => void finishProjectScroll(), 700)
+}
+
+function updateActiveProject(track: HTMLElement): number {
+  const cards = track.querySelectorAll<HTMLElement>('.project-card')
+  const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2
+  let closestIndex = activeProjectCard.value
+  let closestDistance = Number.POSITIVE_INFINITY
+
+  cards.forEach((card, index) => {
+    const cardCenter = card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2
+    const distance = Math.abs(trackCenter - cardCenter)
+    if (distance < closestDistance) {
+      closestDistance = distance
+      closestIndex = index
+    }
+  })
+
+  activeProjectCard.value = closestIndex
+  return closestIndex
+}
+
+async function finishProjectScroll(): Promise<void> {
+  scrollSettleTimer = undefined
+  const track = projectTrack.value
+  if (!track) return
+
+  const currentIndex = updateActiveProject(track)
+  const projectCount = props.projects.length
+  const normalizedIndex = currentIndex < projectCount
+    ? currentIndex + projectCount
+    : currentIndex >= projectCount * 2
+      ? currentIndex - projectCount
+      : currentIndex
+
+  if (normalizedIndex !== currentIndex) {
+    activeProjectCard.value = normalizedIndex
+    await nextTick()
+    const card = track.querySelectorAll<HTMLElement>('.project-card')[normalizedIndex]
+    if (card) track.scrollLeft = getProjectScrollPosition(track, card)
+  }
+
+  isProgrammaticNavigation = false
+  scheduleAutoSlide()
+}
+
+function getProjectSetWidth(track: HTMLElement): number {
+  const cards = track.querySelectorAll<HTMLElement>('.project-card')
+  const firstCard = cards[0]
+  const nextSetFirstCard = cards[props.projects.length]
+  if (!firstCard || !nextSetFirstCard) return 0
+  return nextSetFirstCard.getBoundingClientRect().left - firstCard.getBoundingClientRect().left
+}
+
+function onProjectScroll(): void {
+  const track = projectTrack.value
+  if (!track) return
+  clearAutoSlideTimer()
+  if (!isProgrammaticNavigation) updateActiveProject(track)
+  if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+  scrollSettleTimer = setTimeout(() => void finishProjectScroll(), 160)
+}
+
+function onMotionPreferenceChange(event: MediaQueryListEvent): void {
+  prefersReducedMotion = event.matches
+  if (prefersReducedMotion) clearAutoSlideTimer()
+  else scheduleAutoSlide()
+}
+
+function onDocumentVisibilityChange(): void {
+  scheduleAutoSlide()
+}
+
+onMounted(async () => {
+  await nextTick()
+  const track = projectTrack.value
+  if (track && props.projects.length) {
+    track.scrollLeft = getProjectSetWidth(track)
+    updateActiveProject(track)
+  }
+
+  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  prefersReducedMotion = motionPreference.matches
+  motionPreference.addEventListener('change', onMotionPreferenceChange)
+  document.addEventListener('visibilitychange', onDocumentVisibilityChange)
+
+  if (projectSlider.value && 'IntersectionObserver' in window) {
+    projectSliderObserver = new IntersectionObserver(([entry]) => {
+      isProjectSliderVisible = entry.isIntersecting
+      if (isProjectSliderVisible) scheduleAutoSlide()
+      else clearAutoSlideTimer()
+    }, { threshold: 0.1 })
+    projectSliderObserver.observe(projectSlider.value)
+  } else {
+    isProjectSliderVisible = true
+    scheduleAutoSlide()
+  }
+})
+
+onBeforeUnmount(() => {
+  projectSliderObserver?.disconnect()
+  motionPreference?.removeEventListener('change', onMotionPreferenceChange)
+  document.removeEventListener('visibilitychange', onDocumentVisibilityChange)
+  clearAutoSlideTimer()
+  if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+})
+</script>

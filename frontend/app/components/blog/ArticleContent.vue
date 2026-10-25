@@ -19,7 +19,7 @@
       </figure>
       <p v-else>{{ block.text }}</p>
     </template>
-    <NuxtLink class="text-link article-consult-cta" to="/consultation#consultation-form">
+    <NuxtLink class="text-link article-consult-cta" to="/lien-he#consultation-form">
       {{ t('article_detail.consult_cta') }} <span aria-hidden="true">↗</span>
     </NuxtLink>
   </div>

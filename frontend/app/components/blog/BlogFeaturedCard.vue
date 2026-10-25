@@ -2,7 +2,7 @@
   <article v-if="post" class="featured-article">
     <NuxtLink
       class="featured-image"
-      :to="`/blog/${post.slug}`"
+      :to="`/bai-viet/${post.slug}`"
       :aria-label="t('blog_page.read_article_aria', { title: post.title })"
     >
       <img
@@ -21,10 +21,10 @@
         <time v-if="post.date" :datetime="post.date">{{ formatDate(post.date) }}</time>
       </p>
       <h2>
-        <NuxtLink :to="`/blog/${post.slug}`">{{ post.title }}</NuxtLink>
+        <NuxtLink :to="`/bai-viet/${post.slug}`">{{ post.title }}</NuxtLink>
       </h2>
       <p>{{ post.excerpt }}</p>
-      <NuxtLink class="text-link" :to="`/blog/${post.slug}`">
+      <NuxtLink class="text-link" :to="`/bai-viet/${post.slug}`">
         {{ t('blog_page.read_more') }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </div>
@@ -42,6 +42,7 @@ export interface ArticleSummary {
   excerpt: string
   image: string
   category: string
+  categorySlug?: string
   date: string
 }
 

@@ -1,234 +1,250 @@
 <template>
-  <div class="quote-page">
-    <div class="container">
-      <!-- Banner Trang Đang Xây Dựng & Hướng Dẫn Báo Giá -->
-      <div class="status-banner">
-        <div class="badge-pill">
-          <span class="pulse-dot"></span>
-          <span>{{ t('quote.badge') }}</span>
-        </div>
-        <h1 class="page-title">{{ t('quote.title') }}</h1>
-        <p class="construction-notice">
-          🚧 <strong>{{ t('common.under_construction') }}</strong>. 
-          {{ t('quote.desc') }}
-        </p>
-      </div>
+  <main class="pricing-page">
+    <EditorialPageHero
+      title-id="pricing-title"
+      compact
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-label="t('pricing_page.banner_title')"
+      :eyebrow="t('pricing_page.hero_eyebrow')"
+      :title="t('pricing_page.banner_title')"
+      :description="t('pricing_page.hero_desc')"
+      image="/images/pg.webp"
+      image-mobile="/images/pg-mobile.webp"
+      :image-alt="t('pricing_page.hero_image_alt')"
+      :cta-label="t('pricing_page.hero_cta')"
+      cta-to="/lien-he#consultation-form"
+      :caption="t('pricing_page.hero_caption')"
+    />
 
-      <div class="quote-grid">
-        <!-- Form Gửi Yêu Cầu Báo Giá Đến Quản Lý (Dùng ConsultForm Tái Sử Dụng) -->
-        <div class="quote-form-card">
-          <div class="card-header">
-            <h2>{{ t('quote.form_title') }}</h2>
-            <p>{{ t('quote.form_subtitle') }}</p>
-          </div>
-          <ConsultForm :show-detailed-fields="true" :submit-btn-text="t('quote.submit_btn')" />
-        </div>
-
-        <!-- Thông Tin Liên Hệ Khẩn & Quy Trình Lập Giá -->
-        <div class="quote-info-card">
-          <div class="info-box">
-            <h3>{{ t('quote.steps_title') }}</h3>
-            <ol class="step-list">
-              <li>
-                <strong>{{ t('quote.step_1_title') }}</strong>
-                <p>{{ t('quote.step_1_desc') }}</p>
-              </li>
-              <li>
-                <strong>{{ t('quote.step_2_title') }}</strong>
-                <p>{{ t('quote.step_2_desc') }}</p>
-              </li>
-              <li>
-                <strong>{{ t('quote.step_3_title') }}</strong>
-                <p>{{ t('quote.step_3_desc') }}</p>
-              </li>
-            </ol>
-          </div>
-
-          <div class="contact-direct">
-            <h4>{{ t('quote.urgent_title') }}</h4>
-            <p>{{ t('quote.urgent_desc') }}</p>
-            <a href="tel:0901234567" class="hotline-btn">📞 0901 234 567</a>
-          </div>
+    <section class="calculator-section" aria-labelledby="calculator-heading">
+      <div class="calculator-intro">
+        <p class="eyebrow"><span></span> {{ t('pricing_page.section_eyebrow') }}</p>
+        <h2 id="calculator-heading">
+          {{ t('pricing_page.section_title') }}<br>
+          <em>{{ t('pricing_page.section_title_accent') }}</em>
+        </h2>
+        <p>{{ t('pricing_page.section_desc') }}</p>
+        <div class="estimate-notice" role="note">
+          <span aria-hidden="true">!</span>
+          <p><strong>{{ pricingEstimateNotice }}</strong> {{ t('pricing_page.notice_text') }}</p>
         </div>
       </div>
-    </div>
-  </div>
+
+      <div class="calculator-panel">
+        <PricingControls
+          v-model:building-type="buildingType"
+          v-model:floor-area="floorArea"
+          v-model:floor-count="floorCount"
+          v-model:package-type="packageType"
+          v-model:include-design="includeDesign"
+          v-model:selected-addons="selectedAddons"
+          :building-types="buildingTypes"
+          :construction-packages="constructionPackages"
+          :floor-count-options="floorCountOptions"
+          :optional-services="optionalServices"
+          :design-service-rate="designServiceRate"
+          :area-error="areaError"
+        />
+
+        <PricingSummary
+          :building-type-label="selectedBuildingTypeLabel"
+          :is-valid-area="isValidArea"
+          :total-area="totalArea"
+          :total-estimate="totalEstimate"
+          :breakdown="breakdown"
+          @reset="resetCalculator"
+        />
+      </div>
+    </section>
+  </main>
 </template>
 
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import EditorialPageHero from '~/components/EditorialPageHero.vue'
+import PricingControls from '~/components/pricing/PricingControls.vue'
+import PricingSummary from '~/components/pricing/PricingSummary.vue'
+import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
-import ConsultForm from '~/components/ConsultForm.vue'
+import pricingData from '~/data/pricingEstimate.json'
+import type { BuildingType, ConstructionPackage, ConstructionPackageOption } from '~/types/content'
 
 const { t } = useI18n()
+const { siteUrl } = useNavigation()
 
-useHead({
-  title: 'Báo Giá & Dự Toán Chi Phí - WE Construction',
+const {
+  buildingTypes,
+  constructionPackages,
+  designServiceRate,
+  floorCountOptions,
+  optionalServices,
+  pricingEstimateNotice,
+} = pricingData as {
+  buildingTypes: Array<{ value: BuildingType; label: string }>
+  constructionPackages: ConstructionPackageOption[]
+  designServiceRate: number
+  floorCountOptions: number[]
+  optionalServices: Array<{ id: string; label: string; ratePerSqm: number }>
+  pricingEstimateNotice: string
+}
+
+const buildingType = ref<BuildingType>('townhouse')
+const floorArea = ref(100)
+const floorCount = ref(2)
+const packageType = ref<ConstructionPackage>('standard')
+const includeDesign = ref(false)
+const selectedAddons = ref<string[]>([])
+
+const areaError = computed(() => {
+  if (!Number.isInteger(floorArea.value) || floorArea.value < 20 || floorArea.value > 2000) {
+    return t('pricing_page.error_area')
+  }
+  return ''
 })
 
-await useCmsPageMeta('quote')
+const isValidArea = computed(() => !areaError.value)
+const totalArea = computed(() => floorArea.value * floorCount.value)
+const selectedPackage = computed(() => constructionPackages.find(item => item.value === packageType.value))
+const selectedBuildingTypeLabel = computed(() => buildingTypes.find(item => item.value === buildingType.value)?.label || '')
+
+const breakdown = computed(() => {
+  if (!isValidArea.value || !selectedPackage.value) return []
+  const lines = [
+    { label: selectedPackage.value.label, amount: totalArea.value * selectedPackage.value.ratePerSqm },
+  ]
+  if (includeDesign.value) {
+    lines.push({ label: t('pricing_page.design_service'), amount: totalArea.value * designServiceRate })
+  }
+  optionalServices.filter(service => selectedAddons.value.includes(service.id)).forEach((service) => {
+    lines.push({ label: service.label, amount: totalArea.value * service.ratePerSqm })
+  })
+  return lines
+})
+
+const totalEstimate = computed(() => breakdown.value.reduce((total, line) => total + line.amount, 0))
+
+function resetCalculator(): void {
+  buildingType.value = 'townhouse'
+  floorArea.value = 100
+  floorCount.value = 2
+  packageType.value = 'standard'
+  includeDesign.value = false
+  selectedAddons.value = []
+}
+
+const pageTitle = computed(() => t('pricing_page.meta_title'))
+const pageDescription = computed(() => t('pricing_page.meta_desc'))
+
+useHead({
+  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/bao-gia` }],
+})
+
+await useCmsPageMeta('pricing', {
+  title: pageTitle,
+  description: pageDescription,
+})
 </script>
 
 <style scoped>
-.quote-page {
-  padding: 48px 0 80px;
-  background: #f8fafc;
-  min-height: calc(100vh - 300px);
+.pricing-page {
+  --page-gutter: clamp(22px, 5.4vw, 78px);
+  overflow: clip;
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
-.container {
-  max-width: 1100px;
+.calculator-section {
+  width: min(1280px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
-  padding: 0 24px;
+  padding: clamp(82px, 9vw, 125px) 0;
 }
 
-.status-banner {
-  text-align: center;
-  margin-bottom: 40px;
-}
-
-.badge-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #fef3c7;
-  color: #92400e;
-  padding: 6px 16px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 16px;
-}
-
-.pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #f59e0b;
-  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
-}
-
-.page-title {
-  font-size: 32px;
-  font-weight: 800;
-  color: #0f172a;
-  margin-bottom: 12px;
-}
-
-.construction-notice {
-  font-size: 15px;
-  color: #64748b;
+.calculator-intro {
   max-width: 720px;
-  margin: 0 auto;
-  line-height: 1.6;
+  margin-bottom: 42px;
 }
 
-.quote-grid {
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-gold);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.7px;
+}
+
+.eyebrow > span {
+  width: 30px;
+  height: 1px;
+  background: currentColor;
+}
+
+.calculator-intro h2 {
+  margin-top: 18px;
+  color: var(--color-text);
+  font-size: clamp(36px, 4.4vw, 58px);
+  font-weight: 500;
+  letter-spacing: -1.8px;
+  line-height: 1.13;
+}
+
+.calculator-intro h2 em {
+  color: var(--color-champagne);
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+.calculator-intro > p:not(.eyebrow) {
+  max-width: 580px;
+  margin-top: 17px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.estimate-notice {
   display: grid;
-  grid-template-columns: 3fr 2fr;
-  gap: 32px;
+  grid-template-columns: 25px minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 23px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(214, 179, 106, 0.5);
+  border-bottom: 1px solid rgba(214, 179, 106, 0.25);
 }
 
-@media (max-width: 860px) {
-  .quote-grid {
+.estimate-notice > span {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1px solid var(--color-gold);
+  color: var(--color-gold);
+  font-family: var(--font-serif);
+  font-size: 12px;
+}
+
+.estimate-notice p {
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+.estimate-notice strong {
+  color: var(--color-champagne);
+  font-size: 9px;
+  letter-spacing: 0.5px;
+}
+
+.calculator-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 820px) {
+  .calculator-panel {
     grid-template-columns: 1fr;
   }
-}
-
-.quote-form-card {
-  background: #ffffff;
-  padding: 32px;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-}
-
-.card-header {
-  margin-bottom: 24px;
-}
-
-.card-header h2 {
-  font-size: 22px;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 6px;
-}
-
-.card-header p {
-  font-size: 13px;
-  color: #64748b;
-}
-
-.quote-info-card {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.info-box {
-  background: #ffffff;
-  padding: 28px;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-}
-
-.info-box h3 {
-  font-size: 18px;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 16px;
-}
-
-.step-list {
-  padding-left: 0;
-  list-style: none;
-}
-
-.step-list li {
-  margin-bottom: 16px;
-}
-
-.step-list strong {
-  color: #0f172a;
-  display: block;
-  font-size: 14px;
-  margin-bottom: 4px;
-}
-
-.step-list p {
-  color: #64748b;
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.contact-direct {
-  background: #0f172a;
-  color: #ffffff;
-  padding: 28px;
-  border-radius: 16px;
-  text-align: center;
-}
-
-.contact-direct h4 {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
-.contact-direct p {
-  color: #94a3b8;
-  font-size: 13px;
-  margin-bottom: 14px;
-}
-
-.hotline-btn {
-  display: inline-block;
-  padding: 10px 24px;
-  background: #d97706;
-  color: #ffffff;
-  text-decoration: none;
-  font-weight: 700;
-  border-radius: 8px;
-  font-size: 16px;
 }
 </style>

@@ -108,6 +108,120 @@
       "detail": "Khám phá ý tưởng"
     }
   ],
+  "designs": [
+    {
+      "title": "Biệt thự hiện đại với khoảng xanh riêng tư",
+      "category": "BIỆT THỰ HIỆN ĐẠI",
+      "categorySlug": "biet-thu-hien-dai",
+      "image": "/images/pg.webp",
+      "alt": "Biệt thự hiện đại với hình khối kiến trúc và mặt kính lớn",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Biệt thự sân vườn đương đại",
+      "category": "BIỆT THỰ HIỆN ĐẠI",
+      "categorySlug": "biet-thu-hien-dai",
+      "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+      "alt": "Không gian biệt thự đương đại kết nối với khu vườn",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Biệt thự tân cổ điển thanh lịch",
+      "category": "BIỆT THỰ TÂN CỔ ĐIỂN",
+      "categorySlug": "biet-thu-tan-co-dien",
+      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "alt": "Biệt thự thanh lịch giữa cảnh quan nhiều cây xanh",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Biệt thự mái Nhật cân đối",
+      "category": "BIỆT THỰ TÂN CỔ ĐIỂN",
+      "categorySlug": "biet-thu-tan-co-dien",
+      "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
+      "alt": "Ngôi nhà phong cách cổ điển với vật liệu tự nhiên",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Nhà phố ba tầng đón sáng tự nhiên",
+      "category": "NHÀ PHỐ",
+      "categorySlug": "nha-pho",
+      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "alt": "Mặt tiền nhà phố hiện đại với cây xanh",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Nhà phố tối giản với mặt tiền nhiều lớp",
+      "category": "NHÀ PHỐ",
+      "categorySlug": "nha-pho",
+      "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
+      "alt": "Nhà phố đương đại với đường nét tối giản",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Căn hộ hiện đại với không gian mở",
+      "category": "CĂN HỘ",
+      "categorySlug": "can-ho",
+      "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
+      "alt": "Không gian căn hộ hiện đại với nội thất ấm áp",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Căn hộ tinh giản, tiện nghi",
+      "category": "CĂN HỘ",
+      "categorySlug": "can-ho",
+      "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+      "alt": "Nội thất căn hộ tinh giản với ánh sáng tự nhiên",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Khu nghỉ dưỡng hòa cùng thiên nhiên",
+      "category": "HOTEL - RESORT",
+      "categorySlug": "hotel-resort",
+      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "alt": "Không gian nghỉ dưỡng hướng ra khu vườn xanh",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Resort đương đại bên triền xanh",
+      "category": "HOTEL - RESORT",
+      "categorySlug": "hotel-resort",
+      "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
+      "alt": "Kiến trúc nghỉ dưỡng đương đại trong cảnh quan xanh",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Nhà hàng sân vườn thoáng mở",
+      "category": "NHÀ HÀNG - CÀ PHÊ",
+      "categorySlug": "nha-hang-ca-phe",
+      "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
+      "alt": "Không gian nhà hàng với vật liệu tự nhiên và ánh sáng dịu",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Quán cà phê mang dấu ấn kiến trúc",
+      "category": "NHÀ HÀNG - CÀ PHÊ",
+      "categorySlug": "nha-hang-ca-phe",
+      "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
+      "alt": "Không gian quán cà phê hiện đại với nội thất tinh tế",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Văn phòng hiện đại nhiều ánh sáng",
+      "category": "VĂN PHÒNG",
+      "categorySlug": "van-phong",
+      "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e",
+      "alt": "Không gian làm việc hiện đại với thiết kế mở",
+      "detail": "Gợi ý thiết kế"
+    },
+    {
+      "title": "Văn phòng linh hoạt, kết nối",
+      "category": "VĂN PHÒNG",
+      "categorySlug": "van-phong",
+      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "alt": "Kiến trúc văn phòng đương đại với cảnh quan xanh",
+      "detail": "Gợi ý thiết kế"
+    }
+  ],
   "articles": [
     {
       "title": "Kinh nghiệm chuẩn bị ngân sách xây nhà",

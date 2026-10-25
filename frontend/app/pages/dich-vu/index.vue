@@ -2,14 +2,17 @@
   <main class="services-page">
     <EditorialPageHero
       title-id="services-title"
+      compact
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-label="t('services_page.banner_title')"
       :eyebrow="t('services_page.hero_eyebrow')"
-      :title="t('services_page.hero_title')"
-      :title-accent="t('services_page.hero_title_accent')"
+      :title="t('services_page.banner_title')"
       :description="t('services_page.hero_desc')"
-      image="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1800&q=85"
+      :image="cmsPage?.image || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image ? undefined : '/images/pg-mobile.webp'"
       :image-alt="t('services_page.hero_image_alt')"
       :cta-label="t('services_page.hero_cta')"
-      cta-to="/consultation#consultation-form"
+      cta-to="/lien-he#consultation-form"
       :caption="t('services_page.hero_caption')"
     />
 
@@ -63,16 +66,13 @@ const pageTitle = computed(() => t('services_page.meta_title'))
 const pageDescription = computed(() => t('services_page.meta_desc'))
 
 useHead({
-  title: pageTitle,
-  meta: [
-    { name: 'description', content: pageDescription },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: pageDescription },
-  ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/services` }],
 })
 
-await useCmsPageMeta('services')
+const cmsPage = await useCmsPageMeta('services', {
+  title: pageTitle,
+  description: pageDescription,
+})
 </script>
 
 <style scoped>

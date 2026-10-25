@@ -1,20 +1,19 @@
 <template>
   <article class="model-card">
-    <div class="model-image">
-      <img :src="model.image" :alt="model.alt" loading="lazy" width="900" height="1100">
-      <span>{{ formattedIndex }}</span>
-    </div>
-    <div class="model-copy">
-      <p>{{ model.category }}</p>
-      <h3>{{ model.title }}</h3>
-      <span>{{ model.detail }}</span>
-      <NuxtLink
-        :to="{ path: '/consultation', hash: '#consultation-form', query: { model: model.title } }"
-        :aria-label="t('house_models_page.aria_discuss', { name: model.title })"
-      >
-        {{ t('house_models_page.cta_discuss') }} <span aria-hidden="true">↗</span>
-      </NuxtLink>
-    </div>
+    <NuxtLink
+      class="model-image"
+      :to="{ path: '/lien-he', hash: '#consultation-form', query: { model: model.title } }"
+      :aria-label="t('house_models_page.aria_discuss', { name: model.title })"
+    >
+      <img :src="model.image" :alt="model.alt" loading="lazy" width="900" height="620">
+      <span class="model-index">{{ formattedIndex }}</span>
+      <span class="model-overlay"></span>
+      <span class="model-copy">
+        <span class="model-category">{{ model.category }}</span>
+        <strong>{{ model.title }}</strong>
+        <span class="model-detail">{{ model.detail }} <span aria-hidden="true">↗</span></span>
+      </span>
+    </NuxtLink>
   </article>
 </template>
 
@@ -38,25 +37,29 @@ const formattedIndex = computed(() => {
 
 <style scoped>
 .model-card {
-  display: flex;
-  flex-direction: column;
+  min-width: 0;
 }
 .model-image {
   position: relative;
-  aspect-ratio: 0.82;
+  display: block;
+  aspect-ratio: 1.28;
   overflow: hidden;
   background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
 }
 .model-image img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform .55s cubic-bezier(.22, 1, .36, 1);
 }
 .model-card:hover .model-image img {
-  transform: scale(1.03);
+  transform: scale(1.045);
 }
-.model-image span {
+.model-index {
   position: absolute;
   top: 14px;
   left: 14px;
@@ -66,50 +69,43 @@ const formattedIndex = computed(() => {
   font-size: 8px;
   letter-spacing: 1px;
 }
+.model-overlay {
+  position: absolute;
+  inset: 20% 0 0;
+  background: linear-gradient(0deg, rgba(0, 0, 0, .88), transparent);
+}
 .model-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 20px 2px 0;
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  display: grid;
+  gap: 7px;
+  text-align: center;
 }
-.model-copy > p {
+.model-category {
   color: var(--color-gold);
-  font-size: 8px;
-  font-weight: 600;
-  letter-spacing: 1.4px;
-}
-.model-copy h3 {
-  margin-top: 9px;
-  color: var(--color-text);
-  font-size: 20px;
-  font-weight: 500;
-}
-.model-copy > span {
-  flex: 1;
-  margin-top: 10px;
-  color: var(--color-muted);
+  font-family: var(--font-serif);
   font-size: 12px;
-  line-height: 1.8;
+  font-style: italic;
 }
-.model-copy a {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 20px;
-  color: var(--color-champagne);
+.model-copy strong {
+  color: #fff;
+  font-size: clamp(12px, 1.25vw, 15px);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.model-detail {
+  color: rgba(255, 255, 255, .75);
   font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.2px;
-  text-decoration: none;
+  letter-spacing: .3px;
 }
-.model-copy a:focus-visible {
+.model-detail > span {
+  color: var(--color-gold);
+}
+.model-image:focus-visible {
   outline: 2px solid var(--color-champagne);
   outline-offset: 4px;
-}
-@media (max-width: 650px) {
-  .model-image {
-    aspect-ratio: 1.1;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .model-image img {

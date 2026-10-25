@@ -9,7 +9,7 @@
       image="/images/pg.webp"
       image-alt="Biệt thự đương đại với mặt kính và hình khối kiến trúc"
       :cta-label="t('projects_page.hero_cta')"
-      cta-to="/consultation#consultation-form"
+      cta-to="/lien-he#consultation-form"
       :caption="t('projects_page.hero_caption')"
     />
 
@@ -45,7 +45,7 @@
       <div v-else class="projects-state">
         <h3>{{ t('projects_page.empty_title') }}</h3>
         <p>{{ t('projects_page.empty_desc') }}</p>
-        <NuxtLink class="text-link" to="/consultation#consultation-form">
+        <NuxtLink class="text-link" to="/lien-he#consultation-form">
           {{ t('projects_page.empty_cta') }} <span aria-hidden="true">↗</span>
         </NuxtLink>
       </div>
@@ -103,18 +103,12 @@ const { siteUrl } = useNavigation()
 const title = t('projects_page.meta_title')
 const description = t('projects_page.meta_desc')
 useHead({
-  title,
-  meta: [
-    { name: 'description', content: description },
-    { property: 'og:title', content: title },
-    { property: 'og:description', content: description },
-  ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/projects` }],
 })
 
 onMounted(loadProjects)
 
-await useCmsPageMeta('projects')
+await useCmsPageMeta('projects', { title, description })
 </script>
 
 <style scoped>

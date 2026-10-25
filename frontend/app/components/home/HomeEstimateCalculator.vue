@@ -67,7 +67,7 @@
           <div><dt>{{ t('home.estimate.applied_rate') }}</dt><dd>{{ formatNumber(selectedPackage.ratePerSqm) }} {{ t('common.unit_rate') }}</dd></div>
         </dl>
         <p class="home-estimate-disclaimer">{{ t('home.estimate.disclaimer') }}</p>
-        <NuxtLink class="home-estimate-cta" to="/consultation#consultation-form">{{ t('home.estimate.cta') }} <span aria-hidden="true">↗</span></NuxtLink>
+        <NuxtLink class="home-estimate-cta" to="/lien-he#consultation-form">{{ t('home.estimate.cta') }} <span aria-hidden="true">↗</span></NuxtLink>
         <p class="home-estimate-mock-note">{{ t('home.estimate.mock_note') }}</p>
       </aside>
     </div>

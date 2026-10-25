@@ -3,7 +3,7 @@
     <nav class="article-breadcrumb" aria-label="Breadcrumb">
       <NuxtLink to="/">{{ t('article_detail.breadcrumb_home') }}</NuxtLink>
       <span aria-hidden="true">/</span>
-      <NuxtLink to="/blog">{{ t('article_detail.breadcrumb_blog') }}</NuxtLink>
+      <NuxtLink to="/bai-viet">{{ t('article_detail.breadcrumb_blog') }}</NuxtLink>
       <span aria-hidden="true">/</span>
       <span aria-current="page">{{ post?.title || t('article_detail.breadcrumb_fallback') }}</span>
     </nav>
@@ -13,7 +13,7 @@
       <p class="eyebrow"><span></span> {{ t('article_detail.not_found_eyebrow') }}</p>
       <h1>{{ t('article_detail.not_found_title') }}</h1>
       <p>{{ t('article_detail.not_found_desc') }}</p>
-      <NuxtLink class="text-link" to="/blog">
+      <NuxtLink class="text-link" to="/bai-viet">
         {{ t('article_detail.back_to_blog') }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </section>
@@ -109,7 +109,7 @@ const pageTitle = computed(() => {
     ? `${post.value.title} | ${t('article_detail.meta_title_suffix')}`
     : `${t('article_detail.breadcrumb_fallback')} | ${t('article_detail.meta_title_suffix')}`
 })
-const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/${encodeURIComponent(slug.value)}`)
+const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/bai-viet/${encodeURIComponent(slug.value)}`)
 const description = computed(() => {
   if (matchedSeo.value?.meta_description) return matchedSeo.value.meta_description
   return post.value?.excerpt || t('article_detail.meta_desc_default')
@@ -184,13 +184,9 @@ async function loadArticle(): Promise<void> {
 }
 
 useHead({
-  title: pageTitle,
   meta: [
-    { name: 'description', content: description },
     { name: 'keywords', content: keywords },
     { name: 'robots', content: robots },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: description },
     { property: 'og:type', content: 'article' },
     { property: 'og:image', content: computed(() => post.value?.image || `${siteUrl}/images/logo.png`) },
   ],
@@ -205,7 +201,10 @@ onMounted(() => {
   void loadArticle()
 })
 
-await useCmsPageMeta('articleDetail')
+await useCmsPageMeta('articleDetail', {
+  title: pageTitle,
+  description,
+})
 </script>
 
 <style scoped>
@@ -214,7 +213,7 @@ await useCmsPageMeta('articleDetail')
   overflow: clip;
   background: var(--color-bg);
   color: var(--color-text);
-  padding: 42px 0 110px;
+  padding: 120px 0 110px;
 }
 
 .article-breadcrumb {

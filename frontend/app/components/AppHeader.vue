@@ -1,5 +1,5 @@
 <template>
-  <header class="site-header" :class="{ 'site-header-home': isHome }">
+  <header class="site-header site-header-home">
     <div class="nav-container">
       <NuxtLink to="/" class="brand-link" aria-label="WE Construction - Trang chủ" @click="closeMobileMenu">
         <img class="brand-logo" src="/images/logo.png" alt="WE Construction Logo" width="187" height="46">
@@ -17,13 +17,13 @@
         >
           {{ item.label }}
         </NuxtLink>
-        <NuxtLink to="/consultation#consultation-form" class="nav-quote nav-quote-mobile" @click="closeMobileMenu">
+        <NuxtLink to="/lien-he#consultation-form" class="nav-quote nav-quote-mobile" @click="closeMobileMenu">
           {{ t('nav.consult') }}
           <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
         </NuxtLink>
       </nav>
 
-      <NuxtLink to="/consultation#consultation-form" class="nav-quote" @click="closeMobileMenu">
+      <NuxtLink to="/lien-he#consultation-form" class="nav-quote" @click="closeMobileMenu">
         {{ t('nav.consult') }}
         <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
       </NuxtLink>
@@ -57,13 +57,13 @@ const isHome = computed(() => route.path === '/')
 const navItems = computed(() => [
   { label: t('nav.about'), pageHref: '/gioi-thieu' },
   { label: t('nav.services'), pageHref: '/dich-vu' },
-  { label: t('nav.products'), pageHref: '/san-pham' },
-  { label: t('nav.quote'), pageHref: '/pricing' },
+  { label: t('nav.products'), pageHref: '/danh-muc-san-pham' },
+  { label: t('nav.quote'), pageHref: '/bao-gia' },
   { label: t('nav.news'), pageHref: '/bai-viet' },
-  { label: t('nav.contact'), pageHref: '/consultation' },
+  { label: t('nav.contact'), pageHref: '/lien-he' },
 ])
 
-const isActivePage = (href: string) => route.path === href
+const isActivePage = (href: string) => route.path === href || route.path.startsWith(`${href}/`)
 
 const toggleMobileMenu = () => {
   isMobileMenuOpen.value = !isMobileMenuOpen.value
@@ -83,15 +83,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 <style scoped>
 .site-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 30;
-  background: #090909;
+  /* background: #090909; */
 }
 
 .site-header-home {
-  position: absolute;
-  inset: 0 0 auto;
   background: linear-gradient(180deg, rgba(9, 9, 9, 0.88), rgba(9, 9, 9, 0));
 }
 

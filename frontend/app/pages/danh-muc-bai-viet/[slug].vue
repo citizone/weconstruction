@@ -15,7 +15,7 @@
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <NuxtLink to="/">{{ t('article_detail.breadcrumb_home') }}</NuxtLink>
         <span aria-hidden="true">/</span>
-        <NuxtLink to="/blog">{{ t('article_detail.breadcrumb_blog') }}</NuxtLink>
+        <NuxtLink to="/bai-viet">{{ t('article_detail.breadcrumb_blog') }}</NuxtLink>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{{ slug }}</span>
       </nav>
@@ -31,7 +31,7 @@
       <div v-else class="blog-state">
         <h2>{{ t('blog_page.empty_title') }}</h2>
         <p>{{ t('blog_page.empty_desc') }}</p>
-        <NuxtLink class="text-link" to="/blog">
+        <NuxtLink class="text-link" to="/bai-viet">
           {{ t('article_detail.back_to_blog') }} <span aria-hidden="true">↗</span>
         </NuxtLink>
       </div>
@@ -95,12 +95,6 @@ const metaTitle = computed(() => `${categoryTitle.value} | ${t('blog_page.meta_t
 const metaDesc = computed(() => `${t('blog_page.meta_desc')} - ${categoryTitle.value}`)
 
 useHead({
-  title: metaTitle,
-  meta: [
-    { name: 'description', content: metaDesc },
-    { property: 'og:title', content: metaTitle },
-    { property: 'og:description', content: metaDesc },
-  ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/danh-muc-bai-viet/${encodeURIComponent(slug.value)}` }],
 })
 
@@ -108,7 +102,10 @@ onMounted(() => {
   void fetchData()
 })
 
-await useCmsPageMeta('articleCategory')
+await useCmsPageMeta('articleCategory', {
+  title: metaTitle,
+  description: metaDesc,
+})
 </script>
 
 <style scoped>

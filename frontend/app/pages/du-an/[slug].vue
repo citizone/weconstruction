@@ -56,7 +56,7 @@
           {{ t('project_detail.cta_title_1') }}<br>
           <em>{{ t('project_detail.cta_title_2') }}</em>
         </h2>
-        <NuxtLink class="text-link" to="/consultation#consultation-form">
+        <NuxtLink class="text-link" to="/lien-he#consultation-form">
           {{ t('project_detail.cta_btn') }} <span aria-hidden="true">↗</span>
         </NuxtLink>
       </aside>
@@ -145,11 +145,7 @@ async function loadProject(): Promise<void> {
 }
 
 useHead({
-  title: pageTitle,
   meta: [
-    { name: 'description', content: description },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: description },
     { property: 'og:type', content: 'article' },
     { property: 'og:url', content: canonicalUrl },
     { property: 'og:image', content: computed(() => project.value?.image || '') },
@@ -161,7 +157,10 @@ useHead({
 onMounted(loadProject)
 watch(slug, loadProject)
 
-await useCmsPageMeta('projectDetail')
+await useCmsPageMeta('projectDetail', {
+  title: pageTitle,
+  description,
+})
 </script>
 
 <style scoped>

@@ -2,14 +2,17 @@
   <main class="editorial-page">
     <EditorialPageHero
       title-id="about-title"
+      compact
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-label="t('about_page.banner_title')"
       :eyebrow="t('about_page.hero_eyebrow')"
-      :title="t('about_page.hero_title')"
-      :title-accent="t('about_page.hero_title_accent')"
+      :title="t('about_page.banner_title')"
       :description="t('about_page.hero_desc')"
       image="/images/pg.webp"
+      image-mobile="/images/pg-mobile.webp"
       :image-alt="t('about_page.hero_image_alt')"
       :cta-label="t('about_page.hero_cta')"
-      cta-to="/consultation#consultation-form"
+      cta-to="/lien-he#consultation-form"
       :caption="t('about_page.hero_caption')"
     />
 
@@ -42,16 +45,13 @@ const pageTitle = computed(() => t('about_page.meta_title'))
 const pageDescription = computed(() => t('about_page.meta_desc'))
 
 useHead({
-  title: pageTitle,
-  meta: [
-    { name: 'description', content: pageDescription },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: pageDescription },
-  ],
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/gioi-thieu` }],
 })
 
-await useCmsPageMeta('about')
+await useCmsPageMeta('about', {
+  title: pageTitle,
+  description: pageDescription,
+})
 </script>
 
 <style scoped>

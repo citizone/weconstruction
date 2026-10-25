@@ -145,6 +145,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     blogApiKey: process.env.KEY_API || '',
+    cmsApiBase: process.env.NUXT_CMS_API_BASE || 'https://admin.xaydungwecons.com/api/v1',
     public: {
       gtagId: primaryGtagId,
       gtagIds: rawGtagIds,

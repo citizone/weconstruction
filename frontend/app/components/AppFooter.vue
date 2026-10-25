@@ -2,44 +2,78 @@
   <footer class="site-footer">
     <div class="footer-main">
       <div class="footer-brand">
-        <NuxtLink to="/" class="footer-wordmark"><span class="footer-monogram">WE</span><span>WECONS JSC</span></NuxtLink>
-        <h3 class="company-legal-name">{{ t('footer.legal_name') }}</h3>
-        <p class="company-en-name">{{ t('footer.en_name') }}</p>
-        <div class="company-license-info">
-          <span><strong>{{ t('footer.mst_label') }}</strong> 0305361561</span>
-          <span><strong>{{ t('footer.license_date_label') }}</strong> {{ t('footer.license_date_val') }}</span>
-          <span><strong>{{ t('footer.representative_label') }}</strong> {{ t('footer.representative_val') }}</span>
-          <span><strong>{{ t('footer.capital_label') }}</strong> {{ t('footer.capital_val') }}</span>
-        </div>
+        <NuxtLink to="/" class="footer-brand-link" aria-label="WECONS - Trang chủ">
+          <img src="/images/logo.png" alt="WECONS" width="187" height="46" loading="lazy">
+        </NuxtLink>
+        <p class="company-name">{{ t('footer.legal_name') }}</p>
+        <ul class="contact-list">
+          <li>
+            <i class="fa-solid fa-house contact-icon" aria-hidden="true"></i>
+            <span>{{ t('footer.address_label') }} {{ t('footer.address_val') }}</span>
+          </li>
+          <li>
+            <i class="fa-solid fa-phone contact-icon" aria-hidden="true"></i>
+            <span>{{ t('footer.hotline_label') }} <a href="tel:+84353349392">+84 353 34 93 92</a></span>
+          </li>
+          <li>
+            <i class="fa-solid fa-envelope contact-icon" aria-hidden="true"></i>
+            <span>{{ t('footer.email_label') }} <a href="mailto:chanh.pth76@gmail.com">chanh.pth76@gmail.com</a></span>
+          </li>
+          <li>
+            <i class="fa-regular fa-clock contact-icon" aria-hidden="true"></i>
+            <span>{{ t('footer.working_hours_label') }} {{ t('footer.working_hours_val') }}</span>
+          </li>
+        </ul>
       </div>
-      <div class="footer-column">
-        <h3>{{ t('footer.explore_title') }}</h3>
+
+      <nav class="footer-column" :aria-label="t('footer.explore_title')">
+        <h2>{{ t('footer.explore_title') }}</h2>
         <NuxtLink to="/gioi-thieu">{{ t('nav.about') }}</NuxtLink>
         <NuxtLink to="/dich-vu">{{ t('nav.services') }}</NuxtLink>
-        <NuxtLink to="/san-pham">{{ t('nav.products') }}</NuxtLink>
         <NuxtLink to="/du-an">{{ t('nav.projects') }}</NuxtLink>
+        <NuxtLink to="/danh-muc-san-pham">{{ t('nav.products') }}</NuxtLink>
         <NuxtLink to="/bai-viet">{{ t('nav.news') }}</NuxtLink>
-      </div>
-      <div class="footer-column">
-        <h3>{{ t('footer.services_title') }}</h3>
-        <NuxtLink to="/dich-vu">{{ t('services.design_title') }}</NuxtLink>
-        <NuxtLink to="/dich-vu">{{ t('services.build_title') }}</NuxtLink>
-        <NuxtLink to="/dich-vu">{{ t('nav.quote') }}</NuxtLink>
+        <NuxtLink to="/lien-he">{{ t('nav.contact') }}</NuxtLink>
+      </nav>
+
+      <nav class="footer-column" :aria-label="t('footer.services_title')">
+        <h2>{{ t('footer.services_title') }}</h2>
+        <NuxtLink to="/bao-gia">{{ t('nav.pricing') }}</NuxtLink>
         <NuxtLink to="/process">{{ t('nav.process') }}</NuxtLink>
-        <NuxtLink to="/pricing">{{ t('nav.pricing') }}</NuxtLink>
-      </div>
-      <div class="footer-column footer-contact">
-        <h3>{{ t('footer.contact_title') }}</h3>
-        <span class="contact-address"><strong>{{ t('footer.address_label') }}</strong> {{ t('footer.address_val') }}</span>
-        <span><strong>{{ t('footer.hotline_label') }}</strong> <a href="tel:0903006985">0903 006 985</a></span>
-        <span><strong>{{ t('footer.fax_label') }}</strong> (028) 3920 8137</span>
-        <span><strong>{{ t('footer.email_label') }}</strong> <a href="mailto:info@wecons.vn">info@wecons.vn</a></span>
-        <span><strong>{{ t('footer.website_label') }}</strong> <a href="https://wecons.vn">wecons.vn</a></span>
+        <NuxtLink to="/lien-he#consultation-form">{{ t('nav.consult') }}</NuxtLink>
+        <NuxtLink to="/dich-vu">{{ t('services.design_title') }}</NuxtLink>
+      </nav>
+
+      <div class="footer-map-social">
+        <h2>{{ t('footer.map_title') }}</h2>
+        <iframe
+          class="footer-map"
+          src="https://maps.google.com/maps?q=148-B%20Cong%20Quynh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed"
+          :title="t('footer.map_title')"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+        <h2 class="social-heading">{{ t('footer.social_title') }}</h2>
+        <div class="social-links">
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+          </a>
+          <a href="https://zalo.me/0903006985" target="_blank" rel="noopener noreferrer" aria-label="Zalo">
+            <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+          </a>
+          <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+            <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+          </a>
+          <a href="mailto:info@wecons.vn" aria-label="Email">
+            <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
     </div>
+
     <div class="footer-bottom">
-      <span>© {{ new Date().getFullYear() }} WECONS JSC ({{ t('footer.legal_name') }}). {{ t('footer.rights') }}</span>
-      <span>GPKD/MST: 0305361561 · {{ t('footer.address_val') }}</span>
+      <span>© {{ new Date().getFullYear() }} WECONS JSC. {{ t('footer.rights') }}</span>
+      <a href="https://wecons.vn">wecons.vn</a>
     </div>
   </footer>
 </template>
@@ -47,28 +81,102 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 
+useHead({
+  link: [{
+    rel: 'stylesheet',
+    href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css',
+  }],
+})
+
 const { t } = useI18n()
 </script>
 
 <style scoped>
-.site-footer { padding: 74px max(24px, calc((100vw - 1280px) / 2)) 22px; border-top: 1px solid rgba(214, 179, 106, 0.2); background: #070707; color: #aaa7a0; }
-.footer-main { display: grid; grid-template-columns: 1.5fr 0.8fr 0.9fr 1.1fr; gap: clamp(28px, 5vw, 76px); max-width: 1280px; margin: 0 auto; padding-bottom: 55px; }
-.footer-wordmark { display: inline-flex; align-items: center; gap: 12px; color: #f5f2eb; font-size: 12px; font-weight: 600; letter-spacing: 1.6px; text-decoration: none; }
-.footer-monogram { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgba(214, 179, 106, 0.7); color: #e8d6ae; font-family: Georgia, serif; font-size: 16px; letter-spacing: -2px; }
-.footer-brand p { max-width: 360px; margin-top: 22px; color: #aaa7a0; font-size: 13px; line-height: 1.9; }
-.company-legal-name { margin-top: 16px; color: #e8d6ae; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.5; }
-.company-en-name { margin-top: 4px !important; color: #9c9993 !important; font-size: 11px !important; font-style: italic; line-height: 1.4 !important; }
-.company-license-info { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; color: #aaa7a0; line-height: 1.5; }
-.company-license-info strong { color: #f5f2eb; font-weight: 500; }
-.contact-address { line-height: 1.6 !important; }
+.site-footer {
+  padding: 46px max(24px, calc((100vw - 1280px) / 2)) 18px;
+  border-top: 1px solid rgba(214, 179, 106, .55);
+  background: #111;
+  color: #b9b6ae;
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: minmax(250px, 1.65fr) minmax(110px, .85fr) minmax(105px, .72fr) minmax(125px, .85fr) minmax(170px, .95fr);
+  gap: clamp(24px, 4vw, 60px);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-bottom: 34px;
+}
+
+.footer-brand { grid-column: 1; }
+.footer-column:nth-of-type(1) { grid-column: 3; }
+.footer-column:nth-of-type(2) { grid-column: 4; }
+.footer-map-social { grid-column: 5; }
+
+.footer-brand-link { display: inline-flex; }
+.footer-brand-link img { display: block; width: min(175px, 100%); height: auto; object-fit: contain; object-position: left; }
+.company-name { margin: 18px 0 14px; color: #e8d6ae; font-size: 10px; font-weight: 600; letter-spacing: .45px; line-height: 1.65; }
+.contact-list { display: grid; gap: 8px; list-style: none; }
+.contact-list li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; color: #c3c0b9; font-size: 11px; line-height: 1.65; }
+.contact-icon { width: 14px; margin-top: 2px; color: var(--color-gold); font-size: 12px; text-align: center; }
+.contact-list a { color: inherit; text-decoration: none; }
+.contact-list a:hover { color: var(--color-gold); }
+
 .footer-column { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.footer-column h3 { margin-bottom: 8px; color: #e8d6ae; font-size: 11px; font-weight: 600; letter-spacing: 1.7px; }
-.footer-column a, .footer-column span { color: #aaa7a0; font-size: 12px; line-height: 1.65; text-decoration: none; }
-.footer-column a:hover { color: #e8d6ae; }
-.footer-contact { gap: 10px; }
-.footer-contact a { color: #e8d6ae; font-weight: 500; }
-.footer-social { padding-top: 5px; color: #9c9993 !important; }
-.footer-bottom { display: flex; justify-content: space-between; gap: 20px; max-width: 1280px; margin: 0 auto; padding-top: 19px; border-top: 1px solid rgba(245, 242, 235, 0.1); color: #9c9993; font-size: 11px; }
-@media (max-width: 800px) { .footer-main { grid-template-columns: 1fr 1fr; } .footer-brand { grid-column: 1 / -1; } }
-@media (max-width: 520px) { .site-footer { padding: 54px 22px 20px; } .footer-main { grid-template-columns: 1fr 1fr; gap: 34px 20px; } .footer-bottom { flex-direction: column; font-size: 9px; } }
+.footer-column h2,
+.footer-map-social h2 { margin: 2px 0 4px; color: var(--color-gold); font-size: 11px; font-weight: 500; letter-spacing: .25px; }
+.footer-column a { color: #c3c0b9; font-size: 10px; line-height: 1.5; text-decoration: none; }
+.footer-column a:hover,
+.footer-column a:focus-visible { color: var(--color-gold); }
+
+.footer-map-social { justify-self: end; width: 100%; max-width: 205px; }
+.footer-map { display: block; width: 100%; aspect-ratio: 1.55; border: 0; background: #252525; }
+.social-heading { margin-top: 17px !important; }
+.social-links { display: flex; gap: 8px; }
+.social-links a {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgba(245, 242, 235, .45);
+  border-radius: 50%;
+  color: #eee;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+.social-links svg { font-size: 12px; }
+.social-links a:hover,
+.social-links a:focus-visible { border-color: var(--color-gold); color: var(--color-gold); }
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(245, 242, 235, .12);
+  color: #85827c;
+  font-size: 9px;
+}
+.footer-bottom a { color: inherit; text-decoration: none; }
+.footer-bottom a:hover { color: var(--color-gold); }
+
+@media (max-width: 850px) {
+  .footer-main { grid-template-columns: minmax(240px, 1.5fr) 1fr 1fr; }
+  .footer-brand,
+  .footer-column:nth-of-type(1),
+  .footer-column:nth-of-type(2) { grid-column: auto; }
+  .footer-map-social { grid-column: 2 / 4; justify-self: start; max-width: 300px; }
+}
+
+@media (max-width: 600px) {
+  .site-footer { padding: 40px 22px 16px; }
+  .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px; }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-map-social { grid-column: auto; }
+  .footer-bottom { flex-direction: column; gap: 8px; font-size: 9px; }
+}
 </style>

@@ -2,11 +2,11 @@
   <aside v-if="posts.length" class="related-articles">
     <p class="eyebrow"><span></span> {{ t('article_detail.related_eyebrow') }}</p>
     <article v-for="related in posts" :key="related.id">
-      <NuxtLink :to="`/blog/${related.slug}`">
+      <NuxtLink :to="`/bai-viet/${related.slug}`">
         {{ related.title }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </article>
-    <NuxtLink class="back-to-blog" to="/blog">
+    <NuxtLink class="back-to-blog" to="/bai-viet">
       {{ t('article_detail.all_articles') }}
     </NuxtLink>
   </aside>
