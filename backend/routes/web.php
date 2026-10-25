@@ -16,3 +16,11 @@ Route::middleware(['web', 'core'])->group(function (): void {
     Route::get('ajax/cities-by-state', [\Botble\Location\Http\Controllers\CityController::class, 'ajaxGetCities'])
         ->name('ajax.cities-by-state');
 });
+
+\Botble\Base\Facades\AdminHelper::registerRoutes(function (): void {
+    Route::group(['prefix' => 'settings/frontend', 'as' => 'settings.frontend'], function (): void {
+        Route::get('/', [\App\Http\Controllers\Admin\FrontendSettingController::class, 'edit'])->name('');
+        Route::put('/', [\App\Http\Controllers\Admin\FrontendSettingController::class, 'update'])->name('.update');
+    });
+});
+

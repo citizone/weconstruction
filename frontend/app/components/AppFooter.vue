@@ -8,72 +8,86 @@
           aria-label="WECONS - Trang chủ"
         >
           <img
-            src="/images/logo.png"
+            :src="logoDark || logo"
             alt="WECONS"
             width="187"
             height="46"
             loading="lazy"
           />
         </NuxtLink>
-        <!-- <p class="company-name">{{ t('footer.legal_name') }}</p> -->
+        <!-- <p class="company-name">{{ footerCompanyName }}</p> -->
         <ul class="contact-list">
           <li>
             <i class="fa-solid fa-house contact-icon" aria-hidden="true"></i>
-            <span
-              >{{ t("footer.address_label") }}
-              {{ t("footer.address_val") }}</span
-            >
+            <span>{{ t("footer.address_label") }} {{ address }}</span>
           </li>
           <li>
             <i class="fa-solid fa-phone contact-icon" aria-hidden="true"></i>
-            <span
-              >{{ t("footer.hotline_label") }}
-              <a href="tel:+84353349392">+84 353 34 93 92</a></span
-            >
+            <span>
+              {{ t("footer.hotline_label") }}
+              <a :href="'tel:' + hotline.replace(/\s+/g, '')">{{ hotline }}</a>
+            </span>
           </li>
           <li>
             <i class="fa-solid fa-envelope contact-icon" aria-hidden="true"></i>
-            <span
-              >{{ t("footer.email_label") }}
-              <a href="mailto:chanh.pth76@gmail.com"
-                >chanh.pth76@gmail.com</a
-              ></span
-            >
+            <span>
+              {{ t("footer.email_label") }}
+              <a :href="'mailto:' + contactEmail">{{ contactEmail }}</a>
+            </span>
           </li>
           <li>
             <i class="fa-regular fa-clock contact-icon" aria-hidden="true"></i>
-            <span
-              >{{ t("footer.working_hours_label") }}
-              {{ t("footer.working_hours_val") }}</span
-            >
+            <span>
+              {{ t("footer.working_hours_label") }} {{ workingHours }}
+            </span>
           </li>
         </ul>
       </div>
 
       <nav class="footer-column" :aria-label="t('footer.explore_title')">
         <h2>{{ t("footer.explore_title") }}</h2>
-        <NuxtLink to="/gioi-thieu">{{ t("nav.about") }}</NuxtLink>
-        <NuxtLink to="/dich-vu">{{ t("nav.services") }}</NuxtLink>
-        <NuxtLink to="/du-an">{{ t("nav.projects") }}</NuxtLink>
-        <NuxtLink to="/danh-muc-san-pham">{{ t("nav.products") }}</NuxtLink>
-        <NuxtLink to="/bai-viet">{{ t("nav.news") }}</NuxtLink>
-        <NuxtLink to="/lien-he">{{ t("nav.contact") }}</NuxtLink>
+        <template v-if="footerExploreLinks && footerExploreLinks.length > 0">
+          <NuxtLink
+            v-for="(link, idx) in footerExploreLinks"
+            :key="idx"
+            :to="link.url"
+          >
+            {{ link.label }}
+          </NuxtLink>
+        </template>
+        <template v-else>
+          <NuxtLink to="/gioi-thieu">{{ t("nav.about") }}</NuxtLink>
+          <NuxtLink to="/dich-vu">{{ t("nav.services") }}</NuxtLink>
+          <NuxtLink to="/du-an">{{ t("nav.projects") }}</NuxtLink>
+          <NuxtLink to="/danh-muc-san-pham">{{ t("nav.products") }}</NuxtLink>
+          <NuxtLink to="/bai-viet">{{ t("nav.news") }}</NuxtLink>
+          <NuxtLink to="/lien-he">{{ t("nav.contact") }}</NuxtLink>
+        </template>
       </nav>
 
       <nav class="footer-column" :aria-label="t('footer.services_title')">
         <h2>{{ t("footer.services_title") }}</h2>
-        <NuxtLink to="/bao-gia">{{ t("nav.pricing") }}</NuxtLink>
-        <NuxtLink to="/process">{{ t("nav.process") }}</NuxtLink>
-        <NuxtLink to="/lien-he#consultation-form">{{
-          t("nav.consult")
-        }}</NuxtLink>
+        <template v-if="footerServicesLinks && footerServicesLinks.length > 0">
+          <NuxtLink
+            v-for="(link, idx) in footerServicesLinks"
+            :key="idx"
+            :to="link.url"
+          >
+            {{ link.label }}
+          </NuxtLink>
+        </template>
+        <template v-else>
+          <NuxtLink to="/bao-gia">{{ t("nav.pricing") }}</NuxtLink>
+          <NuxtLink to="/process">{{ t("nav.process") }}</NuxtLink>
+          <NuxtLink to="/lien-he#consultation-form">{{ t("nav.consult") }}</NuxtLink>
+        </template>
       </nav>
 
       <div class="footer-map-social">
         <h2>{{ t("footer.map_title") }}</h2>
         <iframe
           class="footer-map"
-          src="https://maps.google.com/maps?q=148-B%20Cong%20Quynh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed"
+          :src="mapIframe"
           :title="t('footer.map_title')"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
@@ -81,7 +95,7 @@
         <h2 class="social-heading">{{ t("footer.social_title") }}</h2>
         <div class="social-links">
           <a
-            href="https://www.facebook.com/"
+            :href="socialFacebook"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Facebook"
@@ -89,7 +103,7 @@
             <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
           </a>
           <a
-            href="https://zalo.me/0903006985"
+            :href="socialZalo"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Zalo"
@@ -97,14 +111,15 @@
             <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
           </a>
           <a
-            href="https://www.tiktok.com/"
+            v-if="socialTiktok"
+            :href="socialTiktok"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="TikTok"
           >
             <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
           </a>
-          <a href="mailto:info@wecons.vn" aria-label="Email">
+          <a :href="'mailto:' + contactEmail" aria-label="Email">
             <i class="fa-regular fa-envelope" aria-hidden="true"></i>
           </a>
         </div>
@@ -112,10 +127,7 @@
     </div>
 
     <div class="footer-bottom">
-      <span
-        >© {{ new Date().getFullYear() }} WECONS JSC.
-        {{ t("footer.rights") }}</span
-      >
+      <span>{{ footerCopyright }}</span>
       <a href="https://wecons.vn">wecons.vn</a>
     </div>
   </footer>
@@ -123,6 +135,25 @@
 
 <script setup lang="ts">
 import { useI18n } from "~/composables/useI18n";
+import { useSiteSettings } from "~/composables/useSiteSettings";
+
+const { t } = useI18n();
+const {
+  hotline,
+  contactEmail,
+  address,
+  workingHours,
+  mapIframe,
+  socialZalo,
+  socialFacebook,
+  socialTiktok,
+  logo,
+  logoDark,
+  footerCompanyName,
+  footerCopyright,
+  footerExploreLinks,
+  footerServicesLinks,
+} = useSiteSettings();
 
 useHead({
   link: [
@@ -132,9 +163,8 @@ useHead({
     },
   ],
 });
-
-const { t } = useI18n();
 </script>
+
 
 <style scoped>
 .site-footer {

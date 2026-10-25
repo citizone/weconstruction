@@ -246,9 +246,11 @@ class RealEstateServiceProvider extends ServiceProvider
                     'priority' => 0,
                     'parent_id' => null,
                     'name' => 'plugins/real-estate::real-estate.name',
-                    'icon' => 'ti ti-bed',
+                    'icon' => 'ti ti-armchair',
+                    'url' => fn () => url(trim((string) \Botble\Base\Facades\BaseHelper::getAdminPrefix(), '/') ? trim((string) \Botble\Base\Facades\BaseHelper::getAdminPrefix(), '/') . '/interior-design/projects' : 'interior-design/projects'),
                     'permissions' => ['plugins.real-estate'],
                 ])
+
                 ->registerItem([
                     'id' => 'cms-plugins-property',
                     'priority' => 0,

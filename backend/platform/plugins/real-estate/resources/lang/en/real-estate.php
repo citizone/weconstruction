@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'name' => 'Real Estate',
+    'name' => 'Interior Design',
     'settings' => 'Settings',
     'login_form' => 'Login Form',
     'register_form' => 'Register Form',
@@ -12,8 +12,9 @@ return [
     'property_translations' => 'Property Translations',
     'project_translations' => 'Project Translations',
     'theme_options' => [
-        'slug_name' => 'Real Estate URLs',
-        'slug_description' => 'Customize the slugs used for real estate pages. Be cautious when modifying as it can affect SEO and user experience. If something goes wrong, you can reset to default by typing the default value or leave it blank.',
+        'slug_name' => 'Interior Design URLs',
+        'slug_description' => 'Customize the slugs used for interior design pages. Be cautious when modifying as it can affect SEO and user experience. If something goes wrong, you can reset to default by typing the default value or leave it blank.',
+
         'page_slug_name' => ':page page slug',
         'page_slug_description' => 'It will look like :slug when you access the page. Default value is :default.',
         'page_slug_already_exists' => 'The :slug page slug is already in use. Please choose another one.',

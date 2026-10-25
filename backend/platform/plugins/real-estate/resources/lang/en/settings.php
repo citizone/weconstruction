@@ -3,11 +3,12 @@
 return [
     'title' => 'Accounts',
     'description' => 'Settings for members',
-    'general_description' => 'Basic settings for Real Estate',
+    'general_description' => 'Basic settings for Interior Design',
     'email' => [
-        'title' => 'Real Estate',
-        'description' => 'Real estate email configuration',
+        'title' => 'Interior Design',
+        'description' => 'Interior design email configuration',
     ],
+
     'invoice_settings' => 'Invoice Settings',
     'invoice_settings_description' => 'Settings Invoice information for invoicing',
     'general' => [
@@ -186,8 +187,9 @@ return [
         'package_information' => 'Package information',
         'properties_list' => 'Properties List',
         'projects_list' => 'Projects List',
-        'real_estate' => 'Real Estate',
-        'real_estate_description' => 'Theme options for Real Estate',
+        'real_estate' => 'Interior Design',
+        'real_estate_description' => 'Theme options for Interior Design',
+
         'select_option' => '-- Select --',
         'projects_list_page' => 'Projects List page',
         'properties_list_page' => 'Properties List page',

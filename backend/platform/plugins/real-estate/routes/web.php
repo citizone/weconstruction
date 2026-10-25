@@ -20,7 +20,9 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
     Route::group([
         'prefix' => $interiorDesignPrefix,
         'middleware' => 'auth',
-    ], function (): void {
+    ], function () use ($interiorDesignPrefix): void {
+        Route::get('/', fn () => redirect()->to($interiorDesignPrefix . '/projects'))->name('interior-design.index');
+
         Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function (): void {
             Route::get('general', [
                 'as' => 'general',

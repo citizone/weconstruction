@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'name' => 'Bất động sản',
+    'name' => 'Thiết kế nội thất (Interior Design)',
     'settings' => 'Cài đặt',
     'login_form' => 'mẫu đăng nhập',
     'register_form' => 'Đăng ký mẫu',
@@ -9,11 +9,12 @@ return [
     'reset_password_form' => 'Đặt lại mẫu mật khẩu',
     'consult_form' => 'Mẫu tư vấn',
     'review_form' => 'Biểu mẫu đánh giá',
-    'property_translations' => 'Bản dịch bất động sản',
+    'property_translations' => 'Bản dịch thiết kế nội thất',
     'project_translations' => 'Bản dịch dự án',
     'theme_options' => [
-        'slug_name' => 'URL bất động sản',
-        'slug_description' => 'Tùy chỉnh sên được sử dụng cho các trang bất động sản. Hãy thận trọng khi sửa đổi vì nó có thể ảnh hưởng đến SEO và trải nghiệm người dùng. Nếu có sự cố xảy ra, bạn có thể đặt lại về mặc định bằng cách nhập giá trị mặc định hoặc để trống.',
+        'slug_name' => 'URL thiết kế nội thất (Interior Design)',
+        'slug_description' => 'Tùy chỉnh sên được sử dụng cho các trang thiết kế nội thất. Hãy thận trọng khi sửa đổi vì nó có thể ảnh hưởng đến SEO và trải nghiệm người dùng. Nếu có sự cố xảy ra, bạn có thể đặt lại về mặc định bằng cách nhập giá trị mặc định hoặc để trống.',
+
         'page_slug_name' => 'Đường dẫn cho trang :page',
         'page_slug_description' => 'Khi truy cập trang, đường dẫn sẽ hiển thị như :slug. Giá trị mặc định là :default.',
         'page_slug_already_exists' => 'Slug :slug đã được sử dụng. Vui lòng chọn giá trị khác.',

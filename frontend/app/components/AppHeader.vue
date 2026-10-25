@@ -2,13 +2,13 @@
   <header class="site-header site-header-home">
     <div class="nav-container">
       <NuxtLink to="/" class="brand-link" aria-label="WE Construction - Trang chủ" @click="closeMobileMenu">
-        <img class="brand-logo" src="/images/logo.png" alt="WE Construction Logo" width="187" height="46">
+        <img class="brand-logo" :src="logo" alt="WE Construction Logo" width="187" height="46">
       </NuxtLink>
 
       <nav id="primary-navigation" class="nav-links" :class="{ 'nav-open': isMobileMenuOpen }" aria-label="Điều hướng chính">
         <NuxtLink
           v-for="item in navItems"
-          :key="item.href"
+          :key="item.pageHref"
           :to="item.pageHref"
           class="nav-item"
           :class="{ 'is-active': isActivePage(item.pageHref) }"
@@ -17,16 +17,17 @@
         >
           {{ item.label }}
         </NuxtLink>
-        <NuxtLink to="/lien-he#consultation-form" class="nav-quote nav-quote-mobile" @click="closeMobileMenu">
-          {{ t('nav.consult') }}
+        <NuxtLink :to="headerCtaLink" class="nav-quote nav-quote-mobile" @click="closeMobileMenu">
+          {{ headerCtaText }}
           <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
         </NuxtLink>
       </nav>
 
-      <!-- <NuxtLink to="/lien-he#consultation-form" class="nav-quote" @click="closeMobileMenu">
-        {{ t('nav.consult') }}
+      <!-- <NuxtLink :to="headerCtaLink" class="nav-quote" @click="closeMobileMenu">
+        {{ headerCtaText }}
         <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
       </NuxtLink> -->
+
 
       <button
         class="mobile-toggle"
@@ -48,20 +49,28 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
+const { logo, headerCtaText, headerCtaLink, headerNav } = useSiteSettings()
 const isMobileMenuOpen = ref(false)
 const route = useRoute()
 const isHome = computed(() => route.path === '/')
 
-const navItems = computed(() => [
-  { label: t('nav.about'), pageHref: '/gioi-thieu' },
-  { label: t('nav.services'), pageHref: '/dich-vu' },
-  { label: t('nav.products'), pageHref: '/danh-muc-san-pham' },
-  { label: t('nav.quote'), pageHref: '/bao-gia' },
-  { label: t('nav.news'), pageHref: '/bai-viet' },
-  { label: t('nav.contact'), pageHref: '/lien-he' },
-])
+const navItems = computed(() => {
+  if (headerNav.value && headerNav.value.length > 0) {
+    return headerNav.value
+  }
+  return [
+    { label: t('nav.about'), pageHref: '/gioi-thieu' },
+    { label: t('nav.services'), pageHref: '/dich-vu' },
+    { label: t('nav.products'), pageHref: '/danh-muc-san-pham' },
+    { label: t('nav.quote'), pageHref: '/bao-gia' },
+    { label: t('nav.news'), pageHref: '/bai-viet' },
+    { label: t('nav.contact'), pageHref: '/lien-he' },
+  ]
+})
+
 
 const isActivePage = (href: string) => route.path === href || route.path.startsWith(`${href}/`)
 

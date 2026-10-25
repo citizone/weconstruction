@@ -53,8 +53,9 @@ Route::prefix('v1')->group(function () {
     Route::get('pages/{slug}', [ContentApiController::class, 'getPage'])->name('api.pages.show');
     Route::get('menus', [ContentApiController::class, 'getMenus'])->name('api.menus.index');
     Route::get('sliders', [ContentApiController::class, 'getSliders'])->name('api.sliders.index');
-    Route::get('testimonials', [ContentApiController::class, 'getTestimonials'])->name('api.testimonials.index');
     Route::get('settings', [ContentApiController::class, 'getSettings'])->name('api.settings.index');
+    Route::get('frontend-config', [ContentApiController::class, 'getSettings'])->name('api.frontend.config');
+    Route::get('frontend/config', [ContentApiController::class, 'getSettings'])->name('api.frontend.config_nested');
 
     // 4. TIẾP NHẬN TƯ VẤN & LIÊN HỆ TỪ KHÁCH HÀNG (Inquiry Submissions)
     Route::post('contacts', [ContentApiController::class, 'submitContact'])->name('api.contacts.store');

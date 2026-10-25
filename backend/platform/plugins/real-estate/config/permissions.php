@@ -2,8 +2,9 @@
 
 return [
     [
-        'name' => 'Real Estate',
+        'name' => 'Interior Design',
         'flag' => 'plugins.real-estate',
+
     ],
     [
         'name' => 'Settings',
