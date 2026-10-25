@@ -6,7 +6,8 @@
       :title="t('projects_page.hero_title')"
       :title-accent="t('projects_page.hero_title_accent')"
       :description="t('projects_page.hero_desc')"
-      image="/images/pg.webp"
+      :image="cmsPage?.image || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || '/images/pg-mobile.webp'"
       :image-alt="t('projects_page.hero_image_alt')"
       :cta-label="t('projects_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
@@ -113,7 +114,7 @@ useHead({
 
 onMounted(loadProjects)
 
-await useCmsPageMeta('projects', { title, description })
+const cmsPage = await useCmsPageMeta('projects', { title, description })
 </script>
 
 <style scoped>

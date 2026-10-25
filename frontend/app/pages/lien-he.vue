@@ -8,8 +8,8 @@
       :eyebrow="t('consultation_page.hero_eyebrow')"
       :title="t('consultation_page.banner_title')"
       :description="t('consultation_page.hero_desc')"
-      image="/images/pg.webp"
-      image-mobile="/images/pg-mobile.webp"
+      :image="cmsPage?.image || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || '/images/pg-mobile.webp'"
       :image-alt="t('consultation_page.hero_title_1')"
     />
 
@@ -67,7 +67,7 @@ useHead({
   ],
 })
 
-await useCmsPageMeta('consultation', {
+const cmsPage = await useCmsPageMeta('consultation', {
   title: pageTitle,
   description: pageDescription,
 })

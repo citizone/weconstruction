@@ -8,8 +8,8 @@
       :eyebrow="t('pricing_page.hero_eyebrow')"
       :title="t('pricing_page.banner_title')"
       :description="t('pricing_page.hero_desc')"
-      image="/images/pg.webp"
-      image-mobile="/images/pg-mobile.webp"
+      :image="cmsPage?.image || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || '/images/pg-mobile.webp'"
       :image-alt="t('pricing_page.hero_image_alt')"
       :cta-label="t('pricing_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
@@ -139,7 +139,7 @@ useHead({
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/bao-gia` }],
 })
 
-await useCmsPageMeta('pricing', {
+const cmsPage = await useCmsPageMeta('pricing', {
   title: pageTitle,
   description: pageDescription,
 })

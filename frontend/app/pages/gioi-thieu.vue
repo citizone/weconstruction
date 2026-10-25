@@ -8,8 +8,8 @@
       :eyebrow="t('about_page.hero_eyebrow')"
       :title="t('about_page.banner_title')"
       :description="t('about_page.hero_desc')"
-      image="/images/pg.webp"
-      image-mobile="/images/pg-mobile.webp"
+      :image="cmsPage?.image || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || '/images/pg-mobile.webp'"
       :image-alt="t('about_page.hero_image_alt')"
       :cta-label="t('about_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
@@ -48,7 +48,7 @@ useHead({
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/gioi-thieu` }],
 })
 
-await useCmsPageMeta('about', {
+const cmsPage = await useCmsPageMeta('about', {
   title: pageTitle,
   description: pageDescription,
 })

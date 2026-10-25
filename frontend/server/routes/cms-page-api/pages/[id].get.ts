@@ -10,6 +10,10 @@ interface CmsPageResponse {
   message?: string | null
 }
 
+function normalizeApiBase(base: string): string {
+  return `${base.replace(/(?:\/v1)+\/?$/i, '').replace(/\/$/, '')}/v1`
+}
+
 export default defineCachedEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
   if (!id || !/^\d+$/.test(id)) {
@@ -17,11 +21,8 @@ export default defineCachedEventHandler(async (event) => {
   }
 
   const config = useRuntimeConfig(event)
-  const internalBase = process.env.BACKEND_API_INTERNAL_URL
-    ? `${process.env.BACKEND_API_INTERNAL_URL.replace(/\/$/, '')}/v1`
-    : 'http://backend:80/api/v1'
-  const publicBase = String(config.cmsApiBase || process.env.NUXT_CMS_API_BASE || 'https://api.wecons.vn/api/v1')
-    .replace(/\/$/, '')
+  const internalBase = normalizeApiBase(process.env.BACKEND_API_INTERNAL_URL || 'http://backend:80/api')
+  const publicBase = normalizeApiBase(String(config.cmsApiBase || process.env.NUXT_CMS_API_BASE || 'https://api.wecons.vn/api/v1'))
   const apiKey = String(config.blogApiKey || process.env.KEY_API || 'NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7')
 
   const candidateUrls = [
@@ -34,6 +35,8 @@ export default defineCachedEventHandler(async (event) => {
     headers['X-API-KEY'] = apiKey
   }
 
+  let firstPageResponse: CmsPageResponse | null = null
+
   for (const url of candidateUrls) {
     try {
       const res = await $fetch<CmsPageResponse>(url, {
@@ -41,18 +44,28 @@ export default defineCachedEventHandler(async (event) => {
         timeout: 5000,
       })
       if (res && res.data) {
-        return res
+        console.info(`Successfully fetched CMS page from ${url}`)
+        firstPageResponse ||= res
+
+        if (typeof res.data.image === 'string' && res.data.image.trim()) {
+          return res
+        }
       }
     } catch {
       // try next candidate
+      console.warn(`Failed to fetch CMS page from ${url}, trying next candidate...`)
     }
+  }
+
+  if (firstPageResponse) {
+    return firstPageResponse
   }
 
   // Graceful fallback to avoid crashing SSR with 502
   return { data: null, error: true, message: 'CMS page unavailable, using default fallback metadata' }
 }, {
   name: 'cms-page',
-  maxAge: 60 * 60 * 24,
+  maxAge: 60 * 5,
   swr: true,
   getKey: event => getRouterParam(event, 'id') || 'invalid',
 })
