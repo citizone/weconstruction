@@ -298,7 +298,7 @@ for dom in "${TARGET_DOMAINS[@]}"; do
     fi
 done
 
-$COMPOSE up -d nginx certbot
+$COMPOSE up -d nginx certbot swagger
 $COMPOSE restart nginx
 chmod -R 777 "docker/certbot/www" 2>/dev/null || true
 sleep 2
