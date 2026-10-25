@@ -28,6 +28,7 @@ export interface ServiceHighlight {
   image: string
   alt: string
   category: string
+  slug?: string
 }
 
 export interface ProcessDetail {
@@ -36,7 +37,7 @@ export interface ProcessDetail {
 }
 
 export type BuildingType = 'townhouse' | 'villa' | 'garden-house' | 'renovation'
-export type ConstructionPackage = 'structural' | 'standard' | 'premium'
+export type ConstructionPackage = 'structural' | 'standard' | 'premium' | 'luxury'
 
 export interface FoundationOption {
   value: string

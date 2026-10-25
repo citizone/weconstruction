@@ -16,16 +16,7 @@
       :caption="t('services_page.hero_caption')"
     />
 
-    <section class="services-overview" aria-labelledby="services-overview-title">
-      <div class="services-intro">
-        <p class="eyebrow"><span></span> {{ t('services_page.section_eyebrow') }}</p>
-        <h2 id="services-overview-title">
-          {{ t('services_page.section_title') }}<br>
-          <em>{{ t('services_page.section_title_accent') }}</em>
-        </h2>
-        <p>{{ t('services_page.section_desc') }}</p>
-      </div>
-
+    <section class="services-overview" :aria-label="t('services_page.section_title')">
       <div class="service-list">
         <ServiceOverviewCard
           v-for="(service, idx) in serviceHighlights"
@@ -36,6 +27,10 @@
       </div>
     </section>
 
+    <FeaturedProjectsSlider :projects="featuredProjects" />
+
+    <HomeEstimateCalculator />
+
     <ServicesNoteCta />
   </main>
 </template>
@@ -45,9 +40,12 @@ import { computed } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceOverviewCard from '~/components/services/ServiceOverviewCard.vue'
 import ServicesNoteCta from '~/components/services/ServicesNoteCta.vue'
-import pageData from '~/data/pageContent.json'
-import type { ServiceHighlight } from '~/types/content'
+import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
+import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
+import homeData from '~/data/homeContent.json'
+import type { HomeImageItem, ServiceHighlight } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
+import pageData from '~/data/pageContent.json'
 import { useI18n } from '~/composables/useI18n'
 
 definePageMeta({ alias: ['/services'] })
@@ -73,6 +71,7 @@ const serviceDeliverables = computed<string[][]>(() => [
     t('services_page.deliverable_renov_3'),
   ],
 ])
+const featuredProjects = homeData.projects as HomeImageItem[]
 
 const pageTitle = computed(() => t('services_page.meta_title'))
 const pageDescription = computed(() => t('services_page.meta_desc'))
@@ -96,51 +95,14 @@ const cmsPage = await useCmsPageMeta('services', {
 }
 
 .services-overview {
-  width: min(1280px, calc(100% - var(--page-gutter) * 2));
+  width: min(1515px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
   padding: clamp(80px, 9vw, 130px) 0 40px;
 }
 
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--color-gold);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.7px;
-}
-
-.eyebrow > span {
-  width: 30px;
-  height: 1px;
-  background: var(--color-gold);
-}
-
-.services-intro {
-  margin-bottom: 35px;
-}
-
-.services-intro h2 {
-  margin-top: 18px;
-  color: var(--color-text);
-  font-size: clamp(36px, 4.4vw, 58px);
-  font-weight: 500;
-  letter-spacing: -1.8px;
-  line-height: 1.13;
-}
-
-.services-intro h2 em {
-  color: var(--color-champagne);
-  font-family: var(--font-serif);
-  font-weight: 400;
-}
-
-.services-intro > p:last-child {
-  max-width: 540px;
-  margin-top: 19px;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.9;
+@media (max-width: 760px) {
+  .services-overview {
+    padding-top: 42px;
+  }
 }
 </style>

@@ -9,13 +9,8 @@
     <div class="home-estimate-panel">
       <div class="home-estimate-controls">
         <div class="home-estimate-field">
-          <label for="home-land-width">{{ t('home.estimate.land_width') }}</label>
-          <input id="home-land-width" v-model.number="landWidth" type="number" min="1" max="100" step="0.5" inputmode="decimal">
-        </div>
-
-        <div class="home-estimate-field">
-          <label for="home-land-length">{{ t('home.estimate.land_length') }}</label>
-          <input id="home-land-length" v-model.number="landLength" type="number" min="1" max="200" step="0.5" inputmode="decimal">
+          <label for="home-land-area">{{ t('home.estimate.land_area') }} (m²)</label>
+          <input id="home-land-area" v-model.number="landArea" type="number" min="20" max="2000" step="1" inputmode="numeric">
         </div>
 
         <div class="home-estimate-field">
@@ -29,6 +24,20 @@
           <label for="home-floor-count">{{ t('home.estimate.floor_count') }}</label>
           <select id="home-floor-count" v-model.number="floorCount">
             <option v-for="floors in floorOptions" :key="floors" :value="floors">{{ floors }} {{ t('home.estimate.floors_suffix') }}</option>
+          </select>
+        </div>
+
+        <div class="home-estimate-field">
+          <label for="home-basement-count">{{ t('home.estimate.basement_count') }}</label>
+          <select id="home-basement-count" v-model.number="basementCount">
+            <option v-for="count in basementOptions" :key="count" :value="count">{{ count }} {{ t('home.estimate.basements_suffix') }}</option>
+          </select>
+        </div>
+
+        <div class="home-estimate-field">
+          <label for="home-ground-floor-height">{{ t('home.estimate.ground_floor_height') }}</label>
+          <select id="home-ground-floor-height" v-model.number="groundFloorHeight">
+            <option v-for="height in groundFloorHeightOptions" :key="height" :value="height">{{ height }} m</option>
           </select>
         </div>
 
@@ -49,7 +58,7 @@
         <fieldset class="calculator-fieldset">
           <legend>{{ t('home.estimate.package') }}</legend>
           <div class="home-package-options">
-            <label v-for="option in packages" :key="option.value" class="home-package-option" :class="{ 'is-selected': packageType === option.value }">
+            <label v-for="option in materialPackages" :key="option.value" class="home-package-option" :class="{ 'is-selected': packageType === option.value }">
               <input v-model="packageType" type="radio" name="homeConstructionPackage" :value="option.value">
               <span>{{ option.label }}</span>
             </label>
@@ -63,6 +72,8 @@
         <dl>
           <div><dt>{{ t('home.estimate.land_area') }}</dt><dd>{{ formatArea(landArea) }}</dd></div>
           <div><dt>{{ t('home.estimate.floor_area') }}</dt><dd>{{ formatArea(floorArea) }} ({{ floorCount }} {{ t('home.estimate.floors_suffix') }})</dd></div>
+          <div><dt>{{ t('home.estimate.basement_count') }}</dt><dd>{{ basementCount }} {{ t('home.estimate.basements_suffix') }}</dd></div>
+          <div><dt>{{ t('home.estimate.ground_floor_height') }}</dt><dd>{{ groundFloorHeight }} m</dd></div>
           <div><dt>{{ t('home.estimate.equivalent_area') }}</dt><dd>{{ formatArea(equivalentArea) }}</dd></div>
           <div><dt>{{ t('home.estimate.applied_rate') }}</dt><dd>{{ formatNumber(selectedPackage.ratePerSqm) }} {{ t('common.unit_rate') }}</dd></div>
         </dl>
@@ -80,19 +91,21 @@ import { useEstimateCalculator } from '~/composables/useEstimateCalculator'
 
 const { t } = useI18n()
 const {
-  landWidth,
-  landLength,
+  landArea,
   floorCount,
+  basementCount,
+  groundFloorHeight,
   foundation,
   roof,
   yard,
   packageType,
-  packages,
+  materialPackages,
   foundationOptions,
   roofOptions,
   yardOptions,
   floorOptions,
-  landArea,
+  basementOptions,
+  groundFloorHeightOptions,
   floorArea,
   equivalentArea,
   selectedPackage,
