@@ -23,10 +23,10 @@
         </NuxtLink>
       </nav>
 
-      <NuxtLink to="/lien-he#consultation-form" class="nav-quote" @click="closeMobileMenu">
+      <!-- <NuxtLink to="/lien-he#consultation-form" class="nav-quote" @click="closeMobileMenu">
         {{ t('nav.consult') }}
         <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
-      </NuxtLink>
+      </NuxtLink> -->
 
       <button
         class="mobile-toggle"
@@ -99,7 +99,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 .nav-container {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto /*minmax(0, 1fr)*/;
   align-items: center;
   min-height: 76px;
   max-width: 1440px;

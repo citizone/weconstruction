@@ -42,6 +42,7 @@
   ],
   "projects": [
     {
+      "idProject": "modern-villa",
       "title": "Biệt thự hiện đại",
       "category": "BIỆT THỰ · THIẾT KẾ & THI CÔNG",
       "image": "/images/pg.webp",
@@ -49,6 +50,7 @@
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
     },
     {
+      "idProject": "contemporary-townhouse",
       "title": "Nhà phố đương đại",
       "category": "NHÀ PHỐ · KIẾN TRÚC ĐƯƠNG ĐẠI",
       "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
@@ -56,6 +58,7 @@
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
     },
     {
+      "idProject": "resort-villa",
       "title": "Biệt thự nghỉ dưỡng",
       "category": "BIỆT THỰ · KHÔNG GIAN NGHỈ DƯỠNG",
       "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
@@ -63,6 +66,69 @@
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
     },
     {
+      "idProject": "minimalist-home",
+      "title": "Nhà ở tối giản",
+      "category": "NHÀ Ở · NGÔN NGỮ TỐI GIẢN",
+      "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
+      "alt": "Không gian nhà ở tối giản với chất liệu gỗ và ánh sáng dịu",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },{
+      "idProject": "modern-villa-1",
+      "title": "Biệt thự hiện đại",
+      "category": "BIỆT THỰ · THIẾT KẾ & THI CÔNG",
+      "image": "/images/pg.webp",
+      "alt": "Biệt thự hiện đại với mặt đứng kính và các khối kiến trúc tối màu",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },
+    {
+      "idProject": "contemporary-townhouse-1",
+      "title": "Nhà phố đương đại",
+      "category": "NHÀ PHỐ · KIẾN TRÚC ĐƯƠNG ĐẠI",
+      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "alt": "Mặt tiền nhà ở đương đại với cây xanh và vật liệu tự nhiên",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },
+    {
+      "idProject": "resort-villa-1",
+      "title": "Biệt thự nghỉ dưỡng",
+      "category": "BIỆT THỰ · KHÔNG GIAN NGHỈ DƯỠNG",
+      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "alt": "Kiến trúc biệt thự nghỉ dưỡng hòa cùng cảnh quan xanh",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },
+    {
+      "idProject": "minimalist-home-1",
+      "title": "Nhà ở tối giản",
+      "category": "NHÀ Ở · NGÔN NGỮ TỐI GIẢN",
+      "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
+      "alt": "Không gian nhà ở tối giản với chất liệu gỗ và ánh sáng dịu",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },{
+      "idProject": "modern-villa-2",
+      "title": "Biệt thự hiện đại",
+      "category": "BIỆT THỰ · THIẾT KẾ & THI CÔNG",
+      "image": "/images/pg.webp",
+      "alt": "Biệt thự hiện đại với mặt đứng kính và các khối kiến trúc tối màu",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },
+    {
+      "idProject": "contemporary-townhouse-2",
+      "title": "Nhà phố đương đại",
+      "category": "NHÀ PHỐ · KIẾN TRÚC ĐƯƠNG ĐẠI",
+      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "alt": "Mặt tiền nhà ở đương đại với cây xanh và vật liệu tự nhiên",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },
+    {
+      "idProject": "resort-villa-2",
+      "title": "Biệt thự nghỉ dưỡng",
+      "category": "BIỆT THỰ · KHÔNG GIAN NGHỈ DƯỠNG",
+      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "alt": "Kiến trúc biệt thự nghỉ dưỡng hòa cùng cảnh quan xanh",
+      "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
+    },
+    {
+      "idProject": "minimalist-home-2",
       "title": "Nhà ở tối giản",
       "category": "NHÀ Ở · NGÔN NGỮ TỐI GIẢN",
       "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
@@ -71,12 +137,12 @@
     }
   ],
   "benefits": [
-    { "title": "Tiếp nhận & khảo sát", "body": "Lắng nghe nhu cầu, khảo sát hiện trạng và tư vấn phương án phù hợp ngân sách." },
-    { "title": "Thiết kế sơ bộ", "body": "Phát triển mặt bằng và phối cảnh để gia chủ cùng xem xét, điều chỉnh." },
-    { "title": "Báo giá & ký hợp đồng", "body": "Phạm vi, vật liệu, tiến độ và chi phí được trao đổi trước khi triển khai." },
-    { "title": "Thi công", "body": "Theo dõi các giai đoạn thi công và nghiệm thu theo hồ sơ đã thống nhất." },
-    { "title": "Bàn giao & nghiệm thu", "body": "Kiểm tra công trình, hoàn thiện hồ sơ và bàn giao cho gia chủ." },
-    { "title": "Bảo hành", "body": "Chính sách bảo hành được xác nhận cụ thể trong hồ sơ và hợp đồng." }
+    { "title": "Tiếp nhận & khảo sát", "body": "Kiến thức, kinh nghiệm, trải nghiệm thi công chất lượng cao" },
+    { "title": "Thiết kế sơ bộ", "body": "Tư vấn chuẩn nhu cầu, bố trí công năng chuyên nghiệp" },
+    { "title": "Báo giá & ký hợp đồng", "body": "Tinh tế trong giao tiếp các tình huống xảy ra khi thi công" },
+    { "title": "Thi công", "body": "Bảo hành, bảo trì nhiệt tình, cấp bách khi có yêu cầu" },
+    { "title": "Bàn giao & nghiệm thu", "body": "Tiết kiệm các chi phí không thật sự cần thiết" },
+    { "title": "Bảo hành", "body": "Định hướng sản phẩm theo phong cách khách hàng" }
   ],
   "collections": [
     {

@@ -2,50 +2,75 @@
   <footer class="site-footer">
     <div class="footer-main">
       <div class="footer-brand">
-        <NuxtLink to="/" class="footer-brand-link" aria-label="WECONS - Trang chủ">
-          <img src="/images/logo.png" alt="WECONS" width="187" height="46" loading="lazy">
+        <NuxtLink
+          to="/"
+          class="footer-brand-link"
+          aria-label="WECONS - Trang chủ"
+        >
+          <img
+            src="/images/logo.png"
+            alt="WECONS"
+            width="187"
+            height="46"
+            loading="lazy"
+          />
         </NuxtLink>
-        <p class="company-name">{{ t('footer.legal_name') }}</p>
+        <!-- <p class="company-name">{{ t('footer.legal_name') }}</p> -->
         <ul class="contact-list">
           <li>
             <i class="fa-solid fa-house contact-icon" aria-hidden="true"></i>
-            <span>{{ t('footer.address_label') }} {{ t('footer.address_val') }}</span>
+            <span
+              >{{ t("footer.address_label") }}
+              {{ t("footer.address_val") }}</span
+            >
           </li>
           <li>
             <i class="fa-solid fa-phone contact-icon" aria-hidden="true"></i>
-            <span>{{ t('footer.hotline_label') }} <a href="tel:+84353349392">+84 353 34 93 92</a></span>
+            <span
+              >{{ t("footer.hotline_label") }}
+              <a href="tel:+84353349392">+84 353 34 93 92</a></span
+            >
           </li>
           <li>
             <i class="fa-solid fa-envelope contact-icon" aria-hidden="true"></i>
-            <span>{{ t('footer.email_label') }} <a href="mailto:chanh.pth76@gmail.com">chanh.pth76@gmail.com</a></span>
+            <span
+              >{{ t("footer.email_label") }}
+              <a href="mailto:chanh.pth76@gmail.com"
+                >chanh.pth76@gmail.com</a
+              ></span
+            >
           </li>
           <li>
             <i class="fa-regular fa-clock contact-icon" aria-hidden="true"></i>
-            <span>{{ t('footer.working_hours_label') }} {{ t('footer.working_hours_val') }}</span>
+            <span
+              >{{ t("footer.working_hours_label") }}
+              {{ t("footer.working_hours_val") }}</span
+            >
           </li>
         </ul>
       </div>
 
       <nav class="footer-column" :aria-label="t('footer.explore_title')">
-        <h2>{{ t('footer.explore_title') }}</h2>
-        <NuxtLink to="/gioi-thieu">{{ t('nav.about') }}</NuxtLink>
-        <NuxtLink to="/dich-vu">{{ t('nav.services') }}</NuxtLink>
-        <NuxtLink to="/du-an">{{ t('nav.projects') }}</NuxtLink>
-        <NuxtLink to="/danh-muc-san-pham">{{ t('nav.products') }}</NuxtLink>
-        <NuxtLink to="/bai-viet">{{ t('nav.news') }}</NuxtLink>
-        <NuxtLink to="/lien-he">{{ t('nav.contact') }}</NuxtLink>
+        <h2>{{ t("footer.explore_title") }}</h2>
+        <NuxtLink to="/gioi-thieu">{{ t("nav.about") }}</NuxtLink>
+        <NuxtLink to="/dich-vu">{{ t("nav.services") }}</NuxtLink>
+        <NuxtLink to="/du-an">{{ t("nav.projects") }}</NuxtLink>
+        <NuxtLink to="/danh-muc-san-pham">{{ t("nav.products") }}</NuxtLink>
+        <NuxtLink to="/bai-viet">{{ t("nav.news") }}</NuxtLink>
+        <NuxtLink to="/lien-he">{{ t("nav.contact") }}</NuxtLink>
       </nav>
 
       <nav class="footer-column" :aria-label="t('footer.services_title')">
-        <h2>{{ t('footer.services_title') }}</h2>
-        <NuxtLink to="/bao-gia">{{ t('nav.pricing') }}</NuxtLink>
-        <NuxtLink to="/process">{{ t('nav.process') }}</NuxtLink>
-        <NuxtLink to="/lien-he#consultation-form">{{ t('nav.consult') }}</NuxtLink>
-        <NuxtLink to="/dich-vu">{{ t('services.design_title') }}</NuxtLink>
+        <h2>{{ t("footer.services_title") }}</h2>
+        <NuxtLink to="/bao-gia">{{ t("nav.pricing") }}</NuxtLink>
+        <NuxtLink to="/process">{{ t("nav.process") }}</NuxtLink>
+        <NuxtLink to="/lien-he#consultation-form">{{
+          t("nav.consult")
+        }}</NuxtLink>
       </nav>
 
       <div class="footer-map-social">
-        <h2>{{ t('footer.map_title') }}</h2>
+        <h2>{{ t("footer.map_title") }}</h2>
         <iframe
           class="footer-map"
           src="https://maps.google.com/maps?q=148-B%20Cong%20Quynh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed"
@@ -53,15 +78,30 @@
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
-        <h2 class="social-heading">{{ t('footer.social_title') }}</h2>
+        <h2 class="social-heading">{{ t("footer.social_title") }}</h2>
         <div class="social-links">
-          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <a
+            href="https://www.facebook.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+          >
             <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
           </a>
-          <a href="https://zalo.me/0903006985" target="_blank" rel="noopener noreferrer" aria-label="Zalo">
+          <a
+            href="https://zalo.me/0903006985"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Zalo"
+          >
             <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
           </a>
-          <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+          <a
+            href="https://www.tiktok.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok"
+          >
             <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
           </a>
           <a href="mailto:info@wecons.vn" aria-label="Email">
@@ -72,111 +112,251 @@
     </div>
 
     <div class="footer-bottom">
-      <span>© {{ new Date().getFullYear() }} WECONS JSC. {{ t('footer.rights') }}</span>
+      <span
+        >© {{ new Date().getFullYear() }} WECONS JSC.
+        {{ t("footer.rights") }}</span
+      >
       <a href="https://wecons.vn">wecons.vn</a>
     </div>
   </footer>
 </template>
 
 <script setup lang="ts">
-import { useI18n } from '~/composables/useI18n'
+import { useI18n } from "~/composables/useI18n";
 
 useHead({
-  link: [{
-    rel: 'stylesheet',
-    href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css',
-  }],
-})
+  link: [
+    {
+      rel: "stylesheet",
+      href: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css",
+    },
+  ],
+});
 
-const { t } = useI18n()
+const { t } = useI18n();
 </script>
 
 <style scoped>
 .site-footer {
-  padding: 46px max(24px, calc((100vw - 1280px) / 2)) 18px;
-  border-top: 1px solid rgba(214, 179, 106, .55);
+  padding: 46px max(24px, calc((100vw - 1515px) / 2)) 18px;
+  border-top: 1px solid rgba(214, 179, 106, 0.55);
   background: #111;
   color: #b9b6ae;
+  position: relative;
 }
 
 .footer-main {
   display: grid;
-  grid-template-columns: minmax(250px, 1.65fr) minmax(110px, .85fr) minmax(105px, .72fr) minmax(125px, .85fr) minmax(170px, .95fr);
+  grid-template-columns: minmax(250px, 1.65fr) minmax(110px, 0.85fr) minmax(
+      105px,
+      0.72fr
+    ) minmax(125px, 0.85fr) minmax(170px, 1.3fr);
   gap: clamp(24px, 4vw, 60px);
-  max-width: 1280px;
+  max-width: 1515px;
   margin: 0 auto;
   padding-bottom: 34px;
 }
 
-.footer-brand { grid-column: 1; }
-.footer-column:nth-of-type(1) { grid-column: 3; }
-.footer-column:nth-of-type(2) { grid-column: 4; }
-.footer-map-social { grid-column: 5; }
+.footer-brand {
+  grid-column: 1;
+}
+.footer-column:nth-of-type(1) {
+  grid-column: 3;
+}
+.footer-column:nth-of-type(2) {
+  grid-column: 4;
+}
+.footer-map-social {
+  grid-column: 5;
+}
 
-.footer-brand-link { display: inline-flex; }
-.footer-brand-link img { display: block; width: min(175px, 100%); height: auto; object-fit: contain; object-position: left; }
-.company-name { margin: 18px 0 14px; color: #e8d6ae; font-size: 10px; font-weight: 600; letter-spacing: .45px; line-height: 1.65; }
-.contact-list { display: grid; gap: 8px; list-style: none; }
-.contact-list li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; color: #c3c0b9; font-size: 11px; line-height: 1.65; }
-.contact-icon { width: 14px; margin-top: 2px; color: var(--color-gold); font-size: 12px; text-align: center; }
-.contact-list a { color: inherit; text-decoration: none; }
-.contact-list a:hover { color: var(--color-gold); }
+.footer-brand-link {
+  display: inline-flex;
+}
+.footer-brand-link img {
+  display: block;
+  width: min(350px, 100%);
+  height: 100px;
+  object-fit: contain;
+  object-position: left;
+}
+.company-name {
+  margin: 18px 0 14px;
+  color: #e8d6ae;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.45px;
+  line-height: 1.65;
+}
+.contact-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.contact-list li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 15px;
+  color: var(--color-text);
+  font-size: 18px;
+  line-height: 1.65;
+}
+.contact-icon {
+  width: 14px;
+  margin-top: 2px;
+  color: var(--color-gold);
+  font-size: 12px;
+  text-align: center;
+}
+.contact-list a {
+  color: inherit;
+  text-decoration: none;
+}
+.contact-list a:hover {
+  color: var(--color-gold);
+}
 
-.footer-column { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.footer-column h2,
-.footer-map-social h2 { margin: 2px 0 4px; color: var(--color-gold); font-size: 11px; font-weight: 500; letter-spacing: .25px; }
-.footer-column a { color: #c3c0b9; font-size: 10px; line-height: 1.5; text-decoration: none; }
+.footer-column h2 {
+  margin: 2px 0 4px;
+  color: var(--color-gold);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.25px;
+}
+
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+}
+.footer-map-social h2 {
+  margin: 2px 0 4px;
+  color: var(--color-gold);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.25px;
+}
+.footer-column a {
+  color: var(--color-text);
+  font-size: 18px;
+  line-height: 1.5;
+  text-decoration: none;
+}
 .footer-column a:hover,
-.footer-column a:focus-visible { color: var(--color-gold); }
+.footer-column a:focus-visible {
+  color: var(--color-gold);
+}
 
-.footer-map-social { justify-self: end; width: 100%; max-width: 205px; }
-.footer-map { display: block; width: 100%; aspect-ratio: 1.55; border: 0; background: #252525; }
-.social-heading { margin-top: 17px !important; }
-.social-links { display: flex; gap: 8px; }
+.footer-map-social {
+  justify-self: end;
+  width: 100%;
+  gap: 15px;
+  max-width: 324px;
+  max-height: 313px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+.footer-map {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  aspect-ratio: 1.55;
+  border: 0;
+  background: #252525;
+}
+.footer-map {
+  display: flex;
+  gap: 15px;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.social-heading {
+  margin-top: 17px !important;
+}
+.social-links {
+  display: flex;
+  gap: 8px;
+}
 .social-links a {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   place-items: center;
-  border: 1px solid rgba(245, 242, 235, .45);
+  border: 1px solid rgba(245, 242, 235, 0.45);
   border-radius: 50%;
   color: #eee;
-  font-size: 12px;
+  font-size: 24px;
   font-weight: 600;
   text-decoration: none;
-  transition: border-color 180ms ease, color 180ms ease;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease;
 }
-.social-links svg { font-size: 12px; }
+.social-links svg {
+  font-size: 12px;
+}
 .social-links a:hover,
-.social-links a:focus-visible { border-color: var(--color-gold); color: var(--color-gold); }
+.social-links a:focus-visible {
+  border-color: var(--color-gold);
+  color: var(--color-gold);
+}
 
 .footer-bottom {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  max-width: 1280px;
+  max-width: 1515px;
   margin: 0 auto;
   padding-top: 14px;
-  border-top: 1px solid rgba(245, 242, 235, .12);
+  border-top: 1px solid rgba(245, 242, 235, 0.12);
   color: #85827c;
   font-size: 9px;
 }
-.footer-bottom a { color: inherit; text-decoration: none; }
-.footer-bottom a:hover { color: var(--color-gold); }
+.footer-bottom a {
+  color: inherit;
+  text-decoration: none;
+}
+.footer-bottom a:hover {
+  color: var(--color-gold);
+}
 
 @media (max-width: 850px) {
-  .footer-main { grid-template-columns: minmax(240px, 1.5fr) 1fr 1fr; }
+  .footer-main {
+    grid-template-columns: minmax(240px, 1.5fr) 1fr 1fr;
+  }
   .footer-brand,
   .footer-column:nth-of-type(1),
-  .footer-column:nth-of-type(2) { grid-column: auto; }
-  .footer-map-social { grid-column: 2 / 4; justify-self: start; max-width: 300px; }
+  .footer-column:nth-of-type(2) {
+    grid-column: auto;
+  }
+  .footer-map-social {
+    grid-column: 2 / 4;
+    justify-self: start;
+    max-width: 300px;
+  }
 }
 
 @media (max-width: 600px) {
-  .site-footer { padding: 40px 22px 16px; }
-  .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px; }
-  .footer-brand { grid-column: 1 / -1; }
-  .footer-map-social { grid-column: auto; }
-  .footer-bottom { flex-direction: column; gap: 8px; font-size: 9px; }
+  .site-footer {
+    padding: 40px 22px 16px;
+  }
+  .footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 20px;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+  .footer-map-social {
+    grid-column: auto;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    gap: 8px;
+    font-size: 9px;
+  }
 }
 </style>
