@@ -211,7 +211,7 @@ server {
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name ${p_dom} www.${p_dom} admin.${p_dom} api.${p_dom} phpmyadmin.${p_dom};
+    server_name ${p_dom} www.${p_dom} admin.${p_dom} api.${p_dom} phpmyadmin.${p_dom} docs.${p_dom};
 
     ssl_certificate ${base_path}/docker/certbot/conf/live/${p_dom}/fullchain.pem;
     ssl_certificate_key ${base_path}/docker/certbot/conf/live/${p_dom}/privkey.pem;
@@ -238,7 +238,7 @@ server {
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name ${s_dom} www.${s_dom} admin.${s_dom} api.${s_dom} phpmyadmin.${s_dom};
+    server_name ${s_dom} www.${s_dom} admin.${s_dom} api.${s_dom} phpmyadmin.${s_dom} docs.${s_dom};
 
     ssl_certificate ${base_path}/docker/certbot/conf/live/${s_dom}/fullchain.pem;
     ssl_certificate_key ${base_path}/docker/certbot/conf/live/${s_dom}/privkey.pem;
@@ -331,6 +331,7 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         "-d" "admin.${dom}"
         "-d" "api.${dom}"
         "-d" "phpmyadmin.${dom}"
+        "-d" "docs.${dom}"
     )
 
     # 2. Phương án dự phòng loại trừ www nếu www bị Let's Encrypt Rate Limit (too many failed authorizations)
@@ -339,6 +340,7 @@ for dom in "${TARGET_DOMAINS[@]}"; do
         "-d" "admin.${dom}"
         "-d" "api.${dom}"
         "-d" "phpmyadmin.${dom}"
+        "-d" "docs.${dom}"
     )
 
     # 3. Phương án tối thiểu cho domain chính và admin/api

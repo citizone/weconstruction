@@ -27,18 +27,37 @@ Route::prefix('v1')->group(function () {
     // 1. DỰ ÁN & BẤT ĐỘNG SẢN / CÔNG TRÌNH XÂY DỰNG (Real Estate & Construction)
     Route::prefix('properties')->group(function () {
         Route::get('/', [RealEstateApiController::class, 'getProperties'])->name('api.properties.index');
+        Route::get('filters', [RealEstateApiController::class, 'getFilters'])->name('api.properties.filters');
         Route::get('{idOrSlug}', [RealEstateApiController::class, 'getProperty'])->name('api.properties.show');
+        Route::get('{idOrSlug}/reviews', [RealEstateApiController::class, 'getReviews'])->name('api.properties.reviews');
+        Route::post('{idOrSlug}/reviews', [RealEstateApiController::class, 'submitReview'])->name('api.properties.reviews.store');
     });
 
     Route::prefix('projects')->group(function () {
         Route::get('/', [RealEstateApiController::class, 'getProjects'])->name('api.projects.index');
         Route::get('{idOrSlug}', [RealEstateApiController::class, 'getProject'])->name('api.projects.show');
+        Route::get('{idOrSlug}/properties', [RealEstateApiController::class, 'getProjectProperties'])->name('api.projects.properties');
     });
 
-    Route::get('categories', [RealEstateApiController::class, 'getCategories'])->name('api.categories.index');
+    Route::prefix('categories')->group(function () {
+        Route::get('/', [RealEstateApiController::class, 'getCategories'])->name('api.categories.index');
+        Route::get('{idOrSlug}/properties', [RealEstateApiController::class, 'getCategoryProperties'])->name('api.categories.properties');
+    });
+
     Route::get('features', [RealEstateApiController::class, 'getFeatures'])->name('api.features.index');
     Route::get('facilities', [RealEstateApiController::class, 'getFacilities'])->name('api.facilities.index');
     Route::get('investors', [RealEstateApiController::class, 'getInvestors'])->name('api.investors.index');
+    Route::get('locations', [RealEstateApiController::class, 'getLocations'])->name('api.locations.index');
+    Route::get('cities', [RealEstateApiController::class, 'getLocations'])->name('api.cities.index');
+
+    Route::prefix('agents')->group(function () {
+        Route::get('/', [RealEstateApiController::class, 'getAgents'])->name('api.agents.index');
+        Route::get('{id}', [RealEstateApiController::class, 'getAgent'])->name('api.agents.show');
+    });
+
+    Route::prefix('reviews')->group(function () {
+        Route::post('/', [RealEstateApiController::class, 'submitReview'])->name('api.reviews.store');
+    });
 
     // 2. TIN TỨC & BÀI VIẾT (Blog / News)
     Route::prefix('posts')->group(function () {

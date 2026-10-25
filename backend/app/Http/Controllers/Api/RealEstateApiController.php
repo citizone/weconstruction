@@ -204,4 +204,234 @@ class RealEstateApiController extends BaseApiController
         $investors = Investor::where('status', 'published')->get();
         return $this->respondSuccess($investors, 'Investors retrieved successfully');
     }
+
+    /**
+     * Get filter options for search UI (categories, price ranges, rooms, locations)
+     */
+    public function getFilters(): JsonResponse
+    {
+        $categories = Category::query()
+            ->where('status', 'published')
+            ->with(['slugable'])
+            ->orderBy('order')
+            ->get();
+
+        $types = [
+            ['value' => 'sale', 'label' => 'Bán'],
+            ['value' => 'rent', 'label' => 'Cho thuê'],
+        ];
+
+        $priceRanges = [
+            ['label' => 'Tất cả mức giá', 'min' => null, 'max' => null],
+            ['label' => 'Dưới 1 tỷ', 'min' => 0, 'max' => 1000000000],
+            ['label' => '1 - 3 tỷ', 'min' => 1000000000, 'max' => 3000000000],
+            ['label' => '3 - 5 tỷ', 'min' => 3000000000, 'max' => 5000000000],
+            ['label' => '5 - 10 tỷ', 'min' => 5000000000, 'max' => 10000000000],
+            ['label' => 'Trên 10 tỷ', 'min' => 10000000000, 'max' => null],
+        ];
+
+        $cities = \Botble\Location\Models\City::query()
+            ->where('status', 'published')
+            ->orderBy('order')
+            ->orderBy('name')
+            ->select(['id', 'name', 'state_id', 'country_id'])
+            ->get();
+
+        $features = Feature::all(['id', 'name', 'icon']);
+
+        return $this->respondSuccess([
+            'categories'   => $categories,
+            'types'        => $types,
+            'price_ranges' => $priceRanges,
+            'bedrooms'     => [1, 2, 3, 4, 5],
+            'bathrooms'    => [1, 2, 3, 4],
+            'cities'       => $cities,
+            'features'     => $features,
+        ], 'Filters retrieved successfully');
+    }
+
+    /**
+     * Get properties belonging to a specific project
+     */
+    public function getProjectProperties(string $idOrSlug, Request $request): JsonResponse
+    {
+        $project = Project::query()
+            ->when(is_numeric($idOrSlug), function ($q) use ($idOrSlug) {
+                $q->where('id', $idOrSlug);
+            }, function ($q) use ($idOrSlug) {
+                $q->whereHas('slugable', function ($sub) use ($idOrSlug) {
+                    $sub->where('key', $idOrSlug);
+                });
+            })
+            ->first();
+
+        if (! $project) {
+            return $this->respondNotFound('Project not found');
+        }
+
+        $query = Property::query()
+            ->where('project_id', $project->id)
+            ->with(['categories', 'city', 'features', 'slugable'])
+            ->where(function ($q) {
+                $q->where('status', 'selling')
+                  ->orWhere('status', 'renting');
+            });
+
+        $perPage = min((int) $request->input('per_page', 12), 50);
+        $paginator = $query->latest('id')->paginate($perPage);
+
+        return $this->respondSuccess($paginator->items(), 'Project properties retrieved successfully', $this->paginationMeta($paginator));
+    }
+
+    /**
+     * Get properties belonging to a specific category
+     */
+    public function getCategoryProperties(string $idOrSlug, Request $request): JsonResponse
+    {
+        $category = Category::query()
+            ->when(is_numeric($idOrSlug), function ($q) use ($idOrSlug) {
+                $q->where('id', $idOrSlug);
+            }, function ($q) use ($idOrSlug) {
+                $q->whereHas('slugable', function ($sub) use ($idOrSlug) {
+                    $sub->where('key', $idOrSlug);
+                });
+            })
+            ->first();
+
+        if (! $category) {
+            return $this->respondNotFound('Category not found');
+        }
+
+        $query = Property::query()
+            ->whereHas('categories', function ($q) use ($category) {
+                $q->where('re_categories.id', $category->id);
+            })
+            ->with(['categories', 'city', 'features', 'slugable'])
+            ->where(function ($q) {
+                $q->where('status', 'selling')
+                  ->orWhere('status', 'renting');
+            });
+
+        $perPage = min((int) $request->input('per_page', 12), 50);
+        $paginator = $query->latest('id')->paginate($perPage);
+
+        return $this->respondSuccess($paginator->items(), 'Category properties retrieved successfully', $this->paginationMeta($paginator));
+    }
+
+    /**
+     * Get locations (cities and states)
+     */
+    public function getLocations(Request $request): JsonResponse
+    {
+        $cities = \Botble\Location\Models\City::query()
+            ->where('status', 'published')
+            ->orderBy('order')
+            ->orderBy('name')
+            ->select(['id', 'name', 'state_id', 'country_id'])
+            ->get();
+
+        $states = \Botble\Location\Models\State::query()
+            ->where('status', 'published')
+            ->orderBy('order')
+            ->orderBy('name')
+            ->select(['id', 'name', 'country_id'])
+            ->get();
+
+        return $this->respondSuccess([
+            'cities' => $cities,
+            'states' => $states,
+        ], 'Locations retrieved successfully');
+    }
+
+    /**
+     * Get reviews for a property
+     */
+    public function getReviews(string $idOrSlug, Request $request): JsonResponse
+    {
+        $property = Property::query()
+            ->when(is_numeric($idOrSlug), function ($q) use ($idOrSlug) {
+                $q->where('id', $idOrSlug);
+            }, function ($q) use ($idOrSlug) {
+                $q->whereHas('slugable', function ($sub) use ($idOrSlug) {
+                    $sub->where('key', $idOrSlug);
+                });
+            })
+            ->first();
+
+        if (! $property) {
+            return $this->respondNotFound('Property not found');
+        }
+
+        $reviews = \Botble\RealEstate\Models\Review::query()
+            ->where('reviewable_id', $property->id)
+            ->where('reviewable_type', Property::class)
+            ->where('status', \Botble\RealEstate\Enums\ReviewStatusEnum::APPROVED)
+            ->with(['author'])
+            ->latest('id')
+            ->paginate(min((int) $request->input('per_page', 10), 50));
+
+        return $this->respondSuccess($reviews->items(), 'Reviews retrieved successfully', $this->paginationMeta($reviews));
+    }
+
+    /**
+     * Submit a review for a property
+     */
+    public function submitReview(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'property_id' => 'required|numeric|exists:re_properties,id',
+            'star'        => 'required|integer|min:1|max:5',
+            'content'     => 'required|string|max:1000',
+        ]);
+
+        $review = \Botble\RealEstate\Models\Review::create([
+            'account_id'      => auth('sanctum')->id() ?? $request->input('account_id'),
+            'reviewable_id'   => $validated['property_id'],
+            'reviewable_type' => Property::class,
+            'star'            => $validated['star'],
+            'content'         => $validated['content'],
+            'status'          => \Botble\RealEstate\Enums\ReviewStatusEnum::APPROVED,
+        ]);
+
+        return $this->respondSuccess($review, 'Review submitted successfully');
+    }
+
+    /**
+     * Get list of real estate agents/consultants
+     */
+    public function getAgents(Request $request): JsonResponse
+    {
+        $query = \Botble\RealEstate\Models\Account::query()
+            ->whereNull('blocked_at')
+            ->select(['id', 'first_name', 'last_name', 'username', 'email', 'phone', 'company', 'description', 'avatar_id', 'is_featured'])
+            ->with(['avatar']);
+
+        if ($request->boolean('featured') || $request->input('is_featured') === '1') {
+            $query->where('is_featured', true);
+        }
+
+        $perPage = min((int) $request->input('per_page', 12), 50);
+        $paginator = $query->latest('id')->paginate($perPage);
+
+        return $this->respondSuccess($paginator->items(), 'Agents retrieved successfully', $this->paginationMeta($paginator));
+    }
+
+    /**
+     * Get agent details
+     */
+    public function getAgent(string $id): JsonResponse
+    {
+        $agent = \Botble\RealEstate\Models\Account::query()
+            ->whereNull('blocked_at')
+            ->with(['avatar', 'properties' => function ($q) {
+                $q->latest('id')->take(6);
+            }])
+            ->find($id);
+
+        if (! $agent) {
+            return $this->respondNotFound('Agent not found');
+        }
+
+        return $this->respondSuccess($agent, 'Agent details retrieved successfully');
+    }
 }

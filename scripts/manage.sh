@@ -424,6 +424,7 @@ do_deploy() {
     echo -e "${GREEN}🌐 [Tên miền 2] https://${SECONDARY_DOMAIN:-xaydungwecons.com} | Admin: https://${SECONDARY_ADMIN_SUBDOMAIN:-admin.xaydungwecons.com}${NC}"
     echo -e "${GREEN}⚡ API: https://${API_SUBDOMAIN:-api.wecons.vn}/api/v1 | https://${SECONDARY_API_SUBDOMAIN:-api.xaydungwecons.com}/api/v1${NC}"
     echo -e "${GREEN}🐬 phpMyAdmin: https://${PMA_SUBDOMAIN:-phpmyadmin.wecons.vn} | https://${SECONDARY_PMA_SUBDOMAIN:-phpmyadmin.xaydungwecons.com}${NC}"
+    echo -e "${GREEN}📚 Swagger Docs: https://${DOCS_SUBDOMAIN:-docs.wecons.vn} | https://${SECONDARY_DOCS_SUBDOMAIN:-docs.xaydungwecons.com}${NC}"
     echo -e "${GREEN}========================================================================${NC}"
 }
 
@@ -872,8 +873,8 @@ setup_aapanel_gateway() {
 server {
     listen 80;
     listen [::]:80;
-    server_name ${p_dom} www.${p_dom} admin.${p_dom} api.${p_dom} phpmyadmin.${p_dom}
-                ${s_dom} www.${s_dom} admin.${s_dom} api.${s_dom} phpmyadmin.${s_dom};
+    server_name ${p_dom} www.${p_dom} admin.${p_dom} api.${p_dom} phpmyadmin.${p_dom} docs.${p_dom}
+                ${s_dom} www.${s_dom} admin.${s_dom} api.${s_dom} phpmyadmin.${s_dom} docs.${s_dom};
 
     location ^~ /.well-known/acme-challenge/ {
         root ${base_path}/docker/certbot/www;
@@ -904,7 +905,7 @@ server {
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name ${p_dom} www.${p_dom} admin.${p_dom} api.${p_dom} phpmyadmin.${p_dom};
+    server_name ${p_dom} www.${p_dom} admin.${p_dom} api.${p_dom} phpmyadmin.${p_dom} docs.${p_dom};
 
     ssl_certificate ${base_path}/docker/certbot/conf/live/${p_dom}/fullchain.pem;
     ssl_certificate_key ${base_path}/docker/certbot/conf/live/${p_dom}/privkey.pem;
@@ -931,7 +932,7 @@ server {
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name ${s_dom} www.${s_dom} admin.${s_dom} api.${s_dom} phpmyadmin.${s_dom};
+    server_name ${s_dom} www.${s_dom} admin.${s_dom} api.${s_dom} phpmyadmin.${s_dom} docs.${s_dom};
 
     ssl_certificate ${base_path}/docker/certbot/conf/live/${s_dom}/fullchain.pem;
     ssl_certificate_key ${base_path}/docker/certbot/conf/live/${s_dom}/privkey.pem;
