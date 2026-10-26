@@ -57,7 +57,7 @@ class NavigationSettingForm extends SettingForm
                 TextareaFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.navigation.header_menu'))
                     ->rows(8)
-                    ->helperText('Định dạng JSON: [{ "label": "Tên menu", "pageHref": "/duong-dan" }, ...]')
+                    ->helperText(trans('plugins/real-estate::real-estate.navigation.header_menu_helper'))
                     ->value($formatJson('weconstruction_header_nav_json', $defaultHeaderNav))
             )
             ->add(
@@ -66,7 +66,7 @@ class NavigationSettingForm extends SettingForm
                 TextareaFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.navigation.footer_explore'))
                     ->rows(8)
-                    ->helperText('Định dạng JSON: [{ "label": "Tên link", "url": "/duong-dan" }, ...]')
+                    ->helperText(trans('plugins/real-estate::real-estate.navigation.footer_links_helper'))
                     ->value($formatJson('weconstruction_footer_explore_links_json', $defaultExploreLinks))
             )
             ->add(
@@ -75,7 +75,7 @@ class NavigationSettingForm extends SettingForm
                 TextareaFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.navigation.footer_services'))
                     ->rows(6)
-                    ->helperText('Định dạng JSON: [{ "label": "Tên link", "url": "/duong-dan" }, ...]')
+                    ->helperText(trans('plugins/real-estate::real-estate.navigation.footer_links_helper'))
                     ->value($formatJson('weconstruction_footer_services_links_json', $defaultServicesLinks))
             );
     }

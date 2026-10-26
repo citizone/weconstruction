@@ -259,19 +259,19 @@
                 <div class="row g-3">
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.cost_estimation.tool_title') }}</label>
-                        <input type="text" class="form-control" id="cfg-title" value="{{ $config['title'] ?? 'Dự toán xây nhà' }}" placeholder="Dự toán xây nhà">
+                        <input type="text" class="form-control" id="cfg-title" value="{{ $config['title'] ?? trans('plugins/real-estate::real-estate.cost_estimation_settings') }}" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation_settings') }}">
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.cost_estimation.tool_subtitle') }}</label>
-                        <input type="text" class="form-control" id="cfg-subtitle" value="{{ $config['subtitle'] ?? '' }}" placeholder="Ước tính chi phí xây dựng nhanh chóng">
+                        <input type="text" class="form-control" id="cfg-subtitle" value="{{ $config['subtitle'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.tool_subtitle') }}">
                     </div>
                     <div class="col-12">
                         <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.cost_estimation.tool_note') }}</label>
-                        <textarea class="form-control" id="cfg-note" rows="3" placeholder="Kết quả mang tính tham khảo...">{{ $config['note'] ?? '' }}</textarea>
+                        <textarea class="form-control" id="cfg-note" rows="3" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.tool_note') }}">{{ $config['note'] ?? '' }}</textarea>
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.cost_estimation.cta_text') }}</label>
-                        <input type="text" class="form-control" id="cfg-cta-text" value="{{ $config['cta_text'] ?? 'Nhận dự toán chi tiết miễn phí' }}">
+                        <input type="text" class="form-control" id="cfg-cta-text" value="{{ $config['cta_text'] ?? trans('plugins/real-estate::real-estate.cost_estimation.cta_text') }}">
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.cost_estimation.cta_link') }}</label>
@@ -381,10 +381,10 @@
 
             function collectData() {
                 const data = {
-                    title: document.getElementById('cfg-title')?.value || 'Dự toán xây nhà',
+                    title: document.getElementById('cfg-title')?.value || "{{ trans('plugins/real-estate::real-estate.cost_estimation_settings') }}",
                     subtitle: document.getElementById('cfg-subtitle')?.value || '',
                     note: document.getElementById('cfg-note')?.value || '',
-                    cta_text: document.getElementById('cfg-cta-text')?.value || 'Nhận dự toán chi tiết miễn phí',
+                    cta_text: document.getElementById('cfg-cta-text')?.value || "{{ trans('plugins/real-estate::real-estate.cost_estimation.cta_text') }}",
                     cta_link: document.getElementById('cfg-cta-link')?.value || '/lien-he#consultation-form',
                     foundations: [],
                     floors: [],
