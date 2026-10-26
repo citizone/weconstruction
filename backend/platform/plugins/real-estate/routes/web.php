@@ -109,6 +109,42 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 'uses' => 'Settings\WebhookTestController@test',
                 'permission' => 'real-estate.settings.webhook',
             ]);
+
+            Route::get('frontend', [
+                'as' => 'frontend',
+                'uses' => 'Settings\FrontendSettingController@edit',
+                'permission' => 'real-estate.settings',
+            ]);
+
+            Route::put('frontend', [
+                'as' => 'frontend.update',
+                'uses' => 'Settings\FrontendSettingController@update',
+                'permission' => 'real-estate.settings',
+            ]);
+
+            Route::get('seo', [
+                'as' => 'seo',
+                'uses' => 'Settings\SeoSettingController@edit',
+                'permission' => 'real-estate.settings',
+            ]);
+
+            Route::put('seo', [
+                'as' => 'seo.update',
+                'uses' => 'Settings\SeoSettingController@update',
+                'permission' => 'real-estate.settings',
+            ]);
+
+            Route::get('navigation', [
+                'as' => 'navigation',
+                'uses' => 'Settings\NavigationSettingController@edit',
+                'permission' => 'real-estate.settings',
+            ]);
+
+            Route::put('navigation', [
+                'as' => 'navigation.update',
+                'uses' => 'Settings\NavigationSettingController@update',
+                'permission' => 'real-estate.settings',
+            ]);
         });
 
         Route::group(['prefix' => 'properties', 'as' => 'property.'], function (): void {

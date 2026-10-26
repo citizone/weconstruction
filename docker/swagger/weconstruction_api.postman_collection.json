@@ -1,0 +1,415 @@
+{
+  "info": {
+    "_postman_id": "weconstruction-rest-api-v1",
+    "name": "WE Construction RESTful API",
+    "description": "Bộ sưu tập Postman chính thức phục vụ phát triển & tích hợp cho WE Construction (docs.webcons.vn, api.wecons.vn, localhost:8080, localhost:8000).\nBao gồm đầy đủ các module: Cấu hình Frontend, Thiết Kế Nội Thất (Interior Design), Tin tức, Trang tĩnh, và Gửi tư vấn.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.wecons.vn/api/v1",
+      "type": "string",
+      "description": "Đổi thành https://docs.webcons.vn/api/v1 hoặc http://localhost:8080/api/v1 hoặc http://localhost:8000/api/v1 tùy môi trường"
+    },
+    {
+      "key": "apiKey",
+      "value": "wecons_live_key_2026",
+      "type": "string"
+    },
+    {
+      "key": "bearerToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-KEY",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Cấu hình Frontend & Hệ Thống",
+      "item": [
+        {
+          "name": "Lấy cấu hình hiển thị Frontend (Settings)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/settings",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings"]
+            },
+            "description": "Lấy toàn bộ hotline, zalo, facebook, logo, menu, footer, SEO, metrics cho NuxtJS"
+          }
+        },
+        {
+          "name": "Lấy cấu hình Frontend (Alias frontend-config)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/frontend-config",
+              "host": ["{{baseUrl}}"],
+              "path": ["frontend-config"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Thiết Kế Nội Thất & Bất Động Sản (Interior Design)",
+      "item": [
+        {
+          "name": "Danh sách mẫu thiết kế & công trình",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/properties?page=1&per_page=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["properties"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "12" },
+                { "key": "category_id", "value": "", "disabled": true },
+                { "key": "city_id", "value": "", "disabled": true },
+                { "key": "type", "value": "sale", "disabled": true },
+                { "key": "sort", "value": "latest", "disabled": true },
+                { "key": "keyword", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết mẫu thiết kế theo ID hoặc Slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/properties/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["properties", "1"]
+            }
+          }
+        },
+        {
+          "name": "Lấy danh sách các bộ lọc tìm kiếm (Filters)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/properties/filters",
+              "host": ["{{baseUrl}}"],
+              "path": ["properties", "filters"]
+            }
+          }
+        },
+        {
+          "name": "Danh sách dự án thi công (Projects)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects?page=1&per_page=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "12" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết dự án thi công theo ID hoặc Slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "1"]
+            }
+          }
+        },
+        {
+          "name": "Danh mục thiết kế nội thất (Categories)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/property-categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["property-categories"]
+            }
+          }
+        },
+        {
+          "name": "Danh sách tính năng công trình (Features)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/property-features",
+              "host": ["{{baseUrl}}"],
+              "path": ["property-features"]
+            }
+          }
+        },
+        {
+          "name": "Danh sách tiện ích nội khu (Facilities)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/property-facilities",
+              "host": ["{{baseUrl}}"],
+              "path": ["property-facilities"]
+            }
+          }
+        },
+        {
+          "name": "Danh sách tỉnh thành (Cities)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cities",
+              "host": ["{{baseUrl}}"],
+              "path": ["cities"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Tin Tức & Bài Viết (Blog)",
+      "item": [
+        {
+          "name": "Danh sách bài viết",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts?page=1&per_page=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết bài viết theo Slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/bai-viet-mau",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "bai-viet-mau"]
+            }
+          }
+        },
+        {
+          "name": "Danh sách bài viết nổi bật (Featured)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/featured?limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "featured"],
+              "query": [
+                { "key": "limit", "value": "5" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Danh mục tin tức",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Trang Tĩnh & Giao Diện (Pages, Menus & Sliders)",
+      "item": [
+        {
+          "name": "Danh sách các trang tĩnh (Pages)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pages",
+              "host": ["{{baseUrl}}"],
+              "path": ["pages"]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết trang tĩnh theo Slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pages/gioi-thieu",
+              "host": ["{{baseUrl}}"],
+              "path": ["pages", "gioi-thieu"]
+            }
+          }
+        },
+        {
+          "name": "Lấy menu điều hướng (Menus)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/menus?slug=main-menu",
+              "host": ["{{baseUrl}}"],
+              "path": ["menus"],
+              "query": [
+                { "key": "slug", "value": "main-menu" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lấy sliders banner trang chủ",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sliders",
+              "host": ["{{baseUrl}}"],
+              "path": ["sliders"]
+            }
+          }
+        },
+        {
+          "name": "Đánh giá của khách hàng (Testimonials)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/testimonials",
+              "host": ["{{baseUrl}}"],
+              "path": ["testimonials"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Tư Vấn & Khách Hàng (Contacts & Consult)",
+      "item": [
+        {
+          "name": "Gửi yêu cầu liên hệ (Contact)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyễn Văn A\",\n  \"email\": \"nguyenvana@gmail.com\",\n  \"phone\": \"0901234567\",\n  \"subject\": \"Yêu cầu tư vấn thiết kế nội thất\",\n  \"content\": \"Tôi cần tư vấn thiết kế và thi công nội thất căn hộ 85m2.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/contacts",
+              "host": ["{{baseUrl}}"],
+              "path": ["contacts"]
+            }
+          }
+        },
+        {
+          "name": "Gửi yêu cầu tư vấn dự án / báo giá (Consult)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Trần Thị B\",\n  \"phone\": \"0987654321\",\n  \"email\": \"tranthib@gmail.com\",\n  \"content\": \"Báo giá trọn gói thiết kế nhà phố.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/consult",
+              "host": ["{{baseUrl}}"],
+              "path": ["consult"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

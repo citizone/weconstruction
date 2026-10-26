@@ -3,6 +3,9 @@
 return [
     'name' => 'Interior Design',
     'settings' => 'Settings',
+    'frontend_settings' => 'Frontend Settings',
+    'seo_settings' => 'SEO & Meta Settings',
+    'navigation_settings' => 'Menu & Navigation Settings',
     'login_form' => 'Login Form',
     'register_form' => 'Register Form',
     'forgot_password_form' => 'Forgot Password Form',

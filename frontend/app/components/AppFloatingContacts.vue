@@ -1,16 +1,18 @@
 <template>
   <nav class="floating-contacts" aria-label="Liên hệ nhanh">
     <a
+      v-if="hotline"
       class="floating-contact"
-      href="tel:+84903006985"
+      :href="'tel:' + hotline.replace(/\s+/g, '')"
       aria-label="Gọi WECONS"
       title="Gọi WECONS"
     >
       <i class="fa-solid fa-phone-volume" aria-hidden="true"></i>
     </a>
     <a
+      v-if="socialZalo"
       class="floating-contact"
-      href="https://zalo.me/0903006985"
+      :href="socialZalo"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Liên hệ WECONS qua Zalo"
@@ -24,8 +26,9 @@
       >
     </a>
     <a
+      v-if="socialFacebook"
       class="floating-contact"
-      href="https://www.facebook.com/"
+      :href="socialFacebook"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WECONS trên Facebook"
@@ -33,18 +36,14 @@
     >
       <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
     </a>
-    <a
-      class="floating-contact"
-      href="https://m.me/"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Nhắn tin cho WECONS qua Messenger"
-      title="Messenger"
-    >
-      <i class="fa-brands fa-facebook-messenger" aria-hidden="true"></i>
-    </a>
   </nav>
 </template>
+
+<script setup lang="ts">
+import { useSiteSettings } from '~/composables/useSiteSettings'
+
+const { hotline, socialZalo, socialFacebook } = useSiteSettings()
+</script>
 
 <style scoped>
 .floating-contacts {

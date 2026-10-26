@@ -50,6 +50,24 @@ class SettingRealEstatePanelSetting extends PanelSection
                     ->withDescription(trans('plugins/real-estate::settings.webhook.description'))
                     ->withPriority(60)
                     ->withRoute('real-estate.settings.webhook'),
+                PanelSectionItem::make('settings.real-estate.frontend_settings')
+                    ->setTitle(trans('plugins/real-estate::real-estate.frontend_settings'))
+                    ->withIcon('ti ti-layout-dashboard')
+                    ->withPriority(70)
+                    ->withDescription('Cấu hình hotline, social, logo, footer cho Frontend NuxtJS')
+                    ->withRoute('real-estate.settings.frontend'),
+                PanelSectionItem::make('settings.real-estate.seo_settings')
+                    ->setTitle(trans('plugins/real-estate::real-estate.seo_settings'))
+                    ->withIcon('ti ti-seo')
+                    ->withPriority(80)
+                    ->withDescription('Cấu hình Meta Title, Description, Keywords mặc định')
+                    ->withRoute('real-estate.settings.seo'),
+                PanelSectionItem::make('settings.real-estate.navigation_settings')
+                    ->setTitle(trans('plugins/real-estate::real-estate.navigation_settings'))
+                    ->withIcon('ti ti-menu-2')
+                    ->withPriority(90)
+                    ->withDescription('Cấu hình Menu Header và Footer Links dạng JSON')
+                    ->withRoute('real-estate.settings.navigation'),
             ]);
     }
 }

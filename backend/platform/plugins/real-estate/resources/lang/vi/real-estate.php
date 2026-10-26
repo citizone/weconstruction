@@ -1,8 +1,11 @@
 <?php
 
 return [
-    'name' => 'Thiết kế nội thất (Interior Design)',
+    'name' => 'Interior Design',
     'settings' => 'Cài đặt',
+    'frontend_settings' => 'Cấu hình Frontend',
+    'seo_settings' => 'Cấu hình SEO & Meta',
+    'navigation_settings' => 'Cấu hình Menu & Liên kết',
     'login_form' => 'mẫu đăng nhập',
     'register_form' => 'Đăng ký mẫu',
     'forgot_password_form' => 'Quên mật khẩu',

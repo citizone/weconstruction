@@ -1,0 +1,38 @@
+<?php
+
+namespace Botble\RealEstate\Http\Requests\Settings;
+
+use Botble\Support\Http\Requests\Request;
+
+class FrontendSettingRequest extends Request
+{
+    public function rules(): array
+    {
+        return [
+            'weconstruction_hotline' => ['nullable', 'string', 'max:60'],
+            'weconstruction_phone_secondary' => ['nullable', 'string', 'max:60'],
+            'weconstruction_contact_email' => ['nullable', 'email', 'max:120'],
+            'weconstruction_email_support' => ['nullable', 'email', 'max:120'],
+            'weconstruction_address' => ['nullable', 'string', 'max:255'],
+            'weconstruction_working_hours' => ['nullable', 'string', 'max:150'],
+            'weconstruction_map_iframe' => ['nullable', 'string', 'max:1000'],
+            'weconstruction_social_zalo' => ['nullable', 'string', 'max:255'],
+            'weconstruction_social_facebook' => ['nullable', 'string', 'max:255'],
+            'weconstruction_social_tiktok' => ['nullable', 'string', 'max:255'],
+            'weconstruction_social_youtube' => ['nullable', 'string', 'max:255'],
+            'weconstruction_logo' => ['nullable', 'string', 'max:255'],
+            'weconstruction_logo_dark' => ['nullable', 'string', 'max:255'],
+            'weconstruction_favicon' => ['nullable', 'string', 'max:255'],
+            'weconstruction_header_cta_text' => ['nullable', 'string', 'max:100'],
+            'weconstruction_header_cta_link' => ['nullable', 'string', 'max:255'],
+            'weconstruction_footer_company_name' => ['nullable', 'string', 'max:255'],
+            'weconstruction_footer_tax_id' => ['nullable', 'string', 'max:50'],
+            'weconstruction_footer_about_text' => ['nullable', 'string', 'max:1000'],
+            'weconstruction_footer_copyright' => ['nullable', 'string', 'max:255'],
+            'weconstruction_hero_title' => ['nullable', 'string', 'max:255'],
+            'weconstruction_hero_subtitle' => ['nullable', 'string', 'max:500'],
+            'weconstruction_hero_banner_image' => ['nullable', 'string', 'max:255'],
+            'weconstruction_metrics_json' => ['nullable', 'string'],
+        ];
+    }
+}

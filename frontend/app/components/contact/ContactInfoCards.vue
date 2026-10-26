@@ -3,39 +3,42 @@
     <div class="contact-card">
       <div class="card-icon">📍</div>
       <h3>{{ t('contact_page.address_title') }}</h3>
-      <p>{{ t('footer.address_val') }}</p>
+      <p>{{ address || t('footer.address_val') }}</p>
     </div>
 
     <div class="contact-card">
       <div class="card-icon">📞</div>
       <h3>{{ t('contact_page.hotline_title') }}</h3>
       <p>
-        <a href="tel:0901234567" class="contact-link">0901 234 567</a>
+        <a :href="'tel:' + hotline.replace(/\s+/g, '')" class="contact-link">{{ hotline }}</a>
       </p>
-      <small>{{ t('footer.representative_val') }}</small>
+      <small v-if="phoneSecondary">{{ phoneSecondary }}</small>
     </div>
 
     <div class="contact-card">
       <div class="card-icon">✉️</div>
       <h3>{{ t('contact_page.email_title') }}</h3>
       <p>
-        <a href="mailto:contact@wecons.vn" class="contact-link">contact@wecons.vn</a>
+        <a :href="'mailto:' + contactEmail" class="contact-link">{{ contactEmail }}</a>
       </p>
-      <small>support@wecons.vn</small>
+      <small v-if="emailSupport">{{ emailSupport }}</small>
     </div>
 
     <div class="contact-card">
       <div class="card-icon">🕒</div>
       <h3>{{ t('contact_page.working_hours_title') }}</h3>
-      <p>{{ t('contact_page.working_hours_val') }}</p>
+      <p>{{ workingHours || t('contact_page.working_hours_val') }}</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
+const { hotline, phoneSecondary, contactEmail, address, workingHours, settings } = useSiteSettings()
+const emailSupport = computed(() => settings.value.email_support || 'chanh.pth76@gmail.com')
 </script>
 
 <style scoped>

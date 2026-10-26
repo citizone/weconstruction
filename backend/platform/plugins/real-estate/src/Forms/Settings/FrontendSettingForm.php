@@ -1,0 +1,222 @@
+<?php
+
+namespace Botble\RealEstate\Forms\Settings;
+
+use Botble\Base\Forms\FieldOptions\MediaImageFieldOption;
+use Botble\Base\Forms\FieldOptions\TextareaFieldOption;
+use Botble\Base\Forms\FieldOptions\TextFieldOption;
+use Botble\Base\Forms\Fields\MediaImageField;
+use Botble\Base\Forms\Fields\TextareaField;
+use Botble\Base\Forms\Fields\TextField;
+use Botble\RealEstate\Http\Requests\Settings\FrontendSettingRequest;
+use Botble\Setting\Forms\SettingForm;
+
+class FrontendSettingForm extends SettingForm
+{
+    public function setup(): void
+    {
+        parent::setup();
+
+        $this
+            ->setSectionTitle(trans('plugins/real-estate::real-estate.frontend_settings'))
+            ->setSectionDescription('Cấu hình thông tin liên hệ, mạng xã hội, logo và hiển thị trang chủ Frontend NuxtJS.')
+            ->setValidatorClass(FrontendSettingRequest::class)
+            ->add(
+                'weconstruction_hotline',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Số Hotline chính')
+                    ->placeholder('+84 353 34 93 92')
+                    ->value(setting('weconstruction_hotline', '+84 353 34 93 92'))
+            )
+            ->add(
+                'weconstruction_phone_secondary',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Số điện thoại phụ / Hotline 2')
+                    ->placeholder('0903006985')
+                    ->value(setting('weconstruction_phone_secondary', '0903006985'))
+            )
+            ->add(
+                'weconstruction_contact_email',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Email liên hệ chính')
+                    ->placeholder('chanh.pth76@gmail.com')
+                    ->value(setting('weconstruction_contact_email', 'chanh.pth76@gmail.com'))
+            )
+            ->add(
+                'weconstruction_email_support',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Email hỗ trợ kỹ thuật')
+                    ->placeholder('chanh.pth76@gmail.com')
+                    ->value(setting('weconstruction_email_support', 'chanh.pth76@gmail.com'))
+            )
+            ->add(
+                'weconstruction_address',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Địa chỉ trụ sở')
+                    ->placeholder('148-B Cống Quỳnh, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh')
+                    ->value(setting('weconstruction_address', '148-B Cống Quỳnh, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh'))
+            )
+            ->add(
+                'weconstruction_working_hours',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Thời gian làm việc')
+                    ->placeholder('Thứ 2 - Thứ 7: 8:00 - 17:30')
+                    ->value(setting('weconstruction_working_hours', 'Thứ 2 - Thứ 7: 8:00 - 17:30'))
+            )
+            ->add(
+                'weconstruction_map_iframe',
+                TextareaField::class,
+                TextareaFieldOption::make()
+                    ->label('Google Maps Embed URL hoặc iframe URL')
+                    ->rows(2)
+                    ->placeholder('https://maps.google.com/maps?...')
+                    ->value(setting('weconstruction_map_iframe', 'https://maps.google.com/maps?q=148-B%20Cong%20Quynh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed'))
+            )
+            ->add(
+                'weconstruction_social_zalo',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Link Zalo')
+                    ->placeholder('https://zalo.me/0903006985')
+                    ->value(setting('weconstruction_social_zalo', 'https://zalo.me/0903006985'))
+            )
+            ->add(
+                'weconstruction_social_facebook',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Link Facebook')
+                    ->placeholder('https://www.facebook.com/')
+                    ->value(setting('weconstruction_social_facebook', 'https://www.facebook.com/'))
+            )
+            ->add(
+                'weconstruction_social_tiktok',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Link TikTok')
+                    ->placeholder('https://www.tiktok.com/')
+                    ->value(setting('weconstruction_social_tiktok', 'https://www.tiktok.com/'))
+            )
+            ->add(
+                'weconstruction_social_youtube',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Link YouTube')
+                    ->placeholder('https://www.youtube.com/')
+                    ->value(setting('weconstruction_social_youtube', ''))
+            )
+            ->add(
+                'weconstruction_logo',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label('Logo Header (Sáng / Light)')
+                    ->value(setting('weconstruction_logo', '/images/logo.png'))
+            )
+            ->add(
+                'weconstruction_logo_dark',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label('Logo Header (Tối / Dark)')
+                    ->value(setting('weconstruction_logo_dark', '/images/logo.png'))
+            )
+            ->add(
+                'weconstruction_favicon',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label('Favicon')
+                    ->value(setting('weconstruction_favicon', '/favicon.ico'))
+            )
+            ->add(
+                'weconstruction_header_cta_text',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Nút CTA trên Header - Văn bản')
+                    ->placeholder('Nhận tư vấn')
+                    ->value(setting('weconstruction_header_cta_text', 'Nhận tư vấn'))
+            )
+            ->add(
+                'weconstruction_header_cta_link',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Nút CTA trên Header - Link điều hướng')
+                    ->placeholder('/lien-he#consultation-form')
+                    ->value(setting('weconstruction_header_cta_link', '/lien-he#consultation-form'))
+            )
+            ->add(
+                'weconstruction_footer_company_name',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Tên công ty (Footer)')
+                    ->placeholder('CÔNG TY CỔ PHẦN XÂY DỰNG WECONS')
+                    ->value(setting('weconstruction_footer_company_name', 'CÔNG TY CỔ PHẦN XÂY DỰNG WECONS'))
+            )
+            ->add(
+                'weconstruction_footer_tax_id',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Mã số thuế / GPKD (Footer)')
+                    ->placeholder('0305361561')
+                    ->value(setting('weconstruction_footer_tax_id', '0305361561'))
+            )
+            ->add(
+                'weconstruction_footer_about_text',
+                TextareaField::class,
+                TextareaFieldOption::make()
+                    ->label('Giới thiệu ngắn (Footer)')
+                    ->rows(3)
+                    ->placeholder('WECONS - Đơn vị thiết kế & thi công xây dựng chuyên nghiệp. Minh bạch pháp lý, chất lượng bền vững.')
+                    ->value(setting('weconstruction_footer_about_text', 'WECONS - Đơn vị thiết kế & thi công xây dựng chuyên nghiệp. Minh bạch pháp lý, chất lượng bền vững.'))
+            )
+            ->add(
+                'weconstruction_footer_copyright',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Bản quyền Footer (Copyright)')
+                    ->placeholder('© 2026 WECONS JSC. Tất cả quyền được bảo lưu.')
+                    ->value(setting('weconstruction_footer_copyright', '© 2026 WECONS JSC. Tất cả quyền được bảo lưu.'))
+            )
+            ->add(
+                'weconstruction_hero_title',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Tiêu đề Hero Banner Trang chủ')
+                    ->placeholder('Kiến tạo không gian sống - Vững bền cùng thời gian')
+                    ->value(setting('weconstruction_hero_title', 'Kiến tạo không gian sống - Vững bền cùng thời gian'))
+            )
+            ->add(
+                'weconstruction_hero_subtitle',
+                TextareaField::class,
+                TextareaFieldOption::make()
+                    ->label('Phụ đề Hero Banner Trang chủ')
+                    ->rows(2)
+                    ->placeholder('Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.')
+                    ->value(setting('weconstruction_hero_subtitle', 'Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.'))
+            )
+            ->add(
+                'weconstruction_hero_banner_image',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label('Ảnh nền Hero Banner (tùy chọn)')
+                    ->value(setting('weconstruction_hero_banner_image'))
+            )
+            ->add(
+                'weconstruction_metrics_json',
+                TextareaField::class,
+                TextareaFieldOption::make()
+                    ->label('Các chỉ số nổi bật (Metrics JSON)')
+                    ->rows(6)
+                    ->helperText('Định dạng JSON mảng [{ "value": "17+", "label": "NĂM KINH NGHIỆM" }, ...]')
+                    ->value(setting('weconstruction_metrics_json', json_encode([
+                        ['value' => '17+', 'label' => 'NĂM KINH NGHIỆM (TỪ 2007)'],
+                        ['value' => '99 TỶ', 'label' => 'VỐN ĐIỀU LỆ'],
+                        ['value' => '0305361561', 'label' => 'MST / GPKD TP.HCM'],
+                        ['value' => '100%', 'label' => 'MINH BẠCH PHÁP LÝ'],
+                    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)))
+            );
+    }
+}

@@ -14,6 +14,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 import AppHeader from './components/AppHeader.vue'
 import AppFooter from './components/AppFooter.vue'
 import AppFloatingContacts from './components/AppFloatingContacts.vue'
@@ -21,6 +22,23 @@ import AppScrollToTop from './components/AppScrollToTop.vue'
 import CustomCursor from './components/CustomCursor.vue'
 
 const { initLocale } = useI18n()
+const { siteTitle, siteDescription, settings } = useSiteSettings()
+
+useHead(() => ({
+  titleTemplate: (titleChunk) => {
+    return titleChunk ? `${titleChunk} | WECONS` : siteTitle.value
+  },
+  meta: [
+    { name: 'description', content: siteDescription.value },
+    { name: 'keywords', content: (settings.value as any)?.seo_keywords || 'thiết kế nội thất, thi công xây dựng, kiến trúc, wecons' },
+    { property: 'og:title', content: siteTitle.value },
+    { property: 'og:description', content: siteDescription.value },
+    { property: 'og:image', content: (settings.value as any)?.seo_og_image || settings.value.logo || '/images/logo.png' },
+  ],
+  link: [
+    { rel: 'icon', type: 'image/x-icon', href: settings.value.favicon || '/favicon.ico' },
+  ],
+}))
 
 onMounted(() => {
   initLocale()

@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import defaultSettingsJson from '~/data/defaultSettings.json'
 import { useContent } from './useContent'
 
 export interface SiteSettings {
@@ -27,6 +28,8 @@ export interface SiteSettings {
   footer_services_links?: Array<{ label: string; url: string }>
   site_title?: string
   site_description?: string
+  seo_keywords?: string
+  seo_og_image?: string
   hero_title?: string
   hero_subtitle?: string
   hero_banner_image?: string | null
@@ -35,60 +38,7 @@ export interface SiteSettings {
   featured_post_slugs?: string[]
 }
 
-const defaultSettings: SiteSettings = {
-  hotline: '+84 353 34 93 92',
-  phone_secondary: '0903006985',
-  contact_email: 'chanh.pth76@gmail.com',
-  email_support: 'chanh.pth76@gmail.com',
-  address: '148-B Cống Quỳnh, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh',
-  working_hours: 'Thứ 2 - Thứ 7: 8:00 - 17:30',
-  map_iframe: 'https://maps.google.com/maps?q=148-B%20Cong%20Quynh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed',
-  social_zalo: 'https://zalo.me/0903006985',
-  social_facebook: 'https://www.facebook.com/',
-  social_tiktok: 'https://www.tiktok.com/',
-  social_youtube: '',
-  logo: '/images/logo.png',
-  logo_dark: '/images/logo.png',
-  favicon: '/favicon.ico',
-  header_cta_text: 'Nhận tư vấn',
-  header_cta_link: '/lien-he#consultation-form',
-  header_nav: [
-    { label: 'Giới thiệu', pageHref: '/gioi-thieu' },
-    { label: 'Dịch vụ', pageHref: '/dich-vu' },
-    { label: 'Sản phẩm', pageHref: '/danh-muc-san-pham' },
-    { label: 'Báo giá', pageHref: '/bao-gia' },
-    { label: 'Bài viết', pageHref: '/bai-viet' },
-    { label: 'Liên hệ', pageHref: '/lien-he' },
-  ],
-  footer_company_name: 'CÔNG TY CỔ PHẦN XÂY DỰNG WECONS',
-  footer_tax_id: '0305361561',
-  footer_about_text: 'WECONS - Đơn vị thiết kế & thi công xây dựng chuyên nghiệp. Minh bạch pháp lý, chất lượng bền vững.',
-  footer_copyright: '© 2026 WECONS JSC. Tất cả quyền được bảo lưu.',
-  footer_explore_links: [
-    { label: 'Giới thiệu', url: '/gioi-thieu' },
-    { label: 'Dịch vụ', url: '/dich-vu' },
-    { label: 'Dự án', url: '/du-an' },
-    { label: 'Sản phẩm', url: '/danh-muc-san-pham' },
-    { label: 'Bài viết', url: '/bai-viet' },
-    { label: 'Liên hệ', url: '/lien-he' },
-  ],
-  footer_services_links: [
-    { label: 'Báo giá', url: '/bao-gia' },
-    { label: 'Quy trình', url: '/process' },
-    { label: 'Nhận tư vấn', url: '/lien-he#consultation-form' },
-  ],
-  site_title: 'WECONS - Thiết kế & Thi công xây dựng uy tín',
-  site_description: 'Chuyên gia thiết kế kiến trúc, nội thất & thi công xây dựng trọn gói',
-  hero_title: 'Kiến tạo không gian sống - Vững bền cùng thời gian',
-  hero_subtitle: 'Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.',
-  hero_banner_image: null,
-  metrics: [
-    { value: '17+', label: 'NĂM KINH NGHIỆM (TỪ 2007)' },
-    { value: '99 TỶ', label: 'VỐN ĐIỀU LỆ' },
-    { value: '0305361561', label: 'MST / GPKD TP.HCM' },
-    { value: '100%', label: 'MINH BẠCH PHÁP LÝ' },
-  ],
-}
+const defaultSettings: SiteSettings = defaultSettingsJson as SiteSettings
 
 export const useSiteSettings = () => {
   const { getSettings } = useContent()
@@ -135,6 +85,8 @@ export const useSiteSettings = () => {
   const footerServicesLinks = computed(() => settingsState.value.footer_services_links || defaultSettings.footer_services_links!)
   const siteTitle = computed(() => settingsState.value.site_title || defaultSettings.site_title!)
   const siteDescription = computed(() => settingsState.value.site_description || defaultSettings.site_description!)
+  const seoKeywords = computed(() => settingsState.value.seo_keywords || defaultSettings.seo_keywords!)
+  const seoOgImage = computed(() => settingsState.value.seo_og_image || defaultSettings.seo_og_image!)
   const heroTitle = computed(() => settingsState.value.hero_title || defaultSettings.hero_title!)
   const heroSubtitle = computed(() => settingsState.value.hero_subtitle || defaultSettings.hero_subtitle!)
   const heroBannerImage = computed(() => settingsState.value.hero_banner_image || null)
@@ -167,6 +119,8 @@ export const useSiteSettings = () => {
     footerServicesLinks,
     siteTitle,
     siteDescription,
+    seoKeywords,
+    seoOgImage,
     heroTitle,
     heroSubtitle,
     heroBannerImage,

@@ -432,7 +432,34 @@ class RealEstateServiceProvider extends ServiceProvider
                             'url' => fn () => route('review.index'),
                             'permissions' => ['review.index'],
                         ]);
-                });
+                })
+                ->registerItem([
+                    'id' => 'cms-plugins-real-estate-frontend-settings',
+                    'priority' => 90,
+                    'parent_id' => 'cms-plugins-real-estate',
+                    'name' => 'plugins/real-estate::real-estate.frontend_settings',
+                    'icon' => 'ti ti-layout-dashboard',
+                    'url' => fn () => route('real-estate.settings.frontend'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-real-estate-seo-settings',
+                    'priority' => 95,
+                    'parent_id' => 'cms-plugins-real-estate',
+                    'name' => 'plugins/real-estate::real-estate.seo_settings',
+                    'icon' => 'ti ti-seo',
+                    'url' => fn () => route('real-estate.settings.seo'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-real-estate-navigation-settings',
+                    'priority' => 96,
+                    'parent_id' => 'cms-plugins-real-estate',
+                    'name' => 'plugins/real-estate::real-estate.navigation_settings',
+                    'icon' => 'ti ti-menu-2',
+                    'url' => fn () => route('real-estate.settings.navigation'),
+                    'permissions' => ['real-estate.settings'],
+                ]);
         });
 
         DashboardMenu::for('account')->beforeRetrieving(function (DashboardMenuSupport $dashboardMenu): void {
