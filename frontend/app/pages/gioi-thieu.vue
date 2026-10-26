@@ -69,7 +69,7 @@
       <SectionHeading
         :title="t('about_page.events_title')"
         heading-id="about-events-title"
-        link-href="/bai-viet"
+        link-href="/tin-tuc"
         :link-text="t('about_page.events_view_all')"
       />
       <div v-if="featuredEvents.length" class="about-event-grid">

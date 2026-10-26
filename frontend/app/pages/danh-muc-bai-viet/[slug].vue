@@ -25,7 +25,7 @@
       <div v-else class="blog-state">
         <h2>{{ t('blog_page.empty_title') }}</h2>
         <p>{{ t('blog_page.empty_desc') }}</p>
-        <NuxtLink class="text-link" to="/bai-viet">
+        <NuxtLink class="text-link" to="/tin-tuc">
           {{ t('article_detail.back_to_blog') }} <span aria-hidden="true">↗</span>
         </NuxtLink>
       </div>
@@ -55,7 +55,7 @@ const slug = computed(() => String(route.params.slug || ''))
 const categoryTitle = computed(() => slug.value.replace(/-/g, ' ').toUpperCase())
 const breadcrumbItems = computed(() => [
   { label: t('article_detail.breadcrumb_home'), to: '/' },
-  { label: t('article_detail.breadcrumb_blog'), to: '/bai-viet' },
+  { label: t('article_detail.breadcrumb_blog'), to: '/tin-tuc' },
   { label: slug.value },
 ])
 

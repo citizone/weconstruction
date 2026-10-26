@@ -332,6 +332,10 @@
     "video_title": "Article video",
     "consult_cta": "DISCUSS YOUR UPCOMING PROJECT",
     "related_eyebrow": "RELATED ARTICLES",
+    "toc_title": "In this article",
+    "toc_empty": "No section headings in this article.",
+    "related_title": "Related News",
+    "categories_title": "Categories",
     "all_articles": "← ALL ARTICLES",
     "meta_title_suffix": "WE Construction",
     "meta_desc_default": "Architecture and construction insights from WE Construction."

@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink :to="`/bai-viet/${post.slug || post.id}`" class="card">
+  <NuxtLink :to="`/tin-tuc/${post.slug || post.id}`" class="card">
     <div class="card-media">
       <img :src="getImageUrl(post.image)" :alt="post.name" loading="lazy" width="600" height="400" />
       <span class="card-badge" v-if="post.categoryName">{{ post.categoryName }}</span>

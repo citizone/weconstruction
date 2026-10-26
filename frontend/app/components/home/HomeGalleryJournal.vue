@@ -4,12 +4,12 @@
       :eyebrow="t('home.journal.eyebrow')"
       :title="t('home.journal.title')"
       heading-id="journal-title"
-      link-href="/bai-viet"
+      link-href="/tin-tuc"
       :link-text="t('home.journal.view_all')"
     />
     <div class="journal-grid">
       <article v-for="article in articles" :key="article.title" class="journal-card">
-        <NuxtLink class="journal-image" to="/bai-viet">
+        <NuxtLink class="journal-image" to="/tin-tuc">
           <img
             :src="getOptimizedImageUrl(article.image, 600)"
             :srcset="getImageSrcset(article.image, [360, 600, 900])"
@@ -22,9 +22,9 @@
           <span aria-hidden="true">↗</span>
         </NuxtLink>
         <div class="journal-meta"><span>{{ article.category }}</span><span>WECONS JOURNAL</span></div>
-        <h3><NuxtLink to="/bai-viet">{{ article.title }}</NuxtLink></h3>
+        <h3><NuxtLink to="/tin-tuc">{{ article.title }}</NuxtLink></h3>
         <p>{{ article.detail }}</p>
-        <NuxtLink class="read-link" to="/bai-viet">{{ t('home.journal.read_article') }} <span aria-hidden="true">→</span></NuxtLink>
+        <NuxtLink class="read-link" to="/tin-tuc">{{ t('home.journal.read_article') }} <span aria-hidden="true">→</span></NuxtLink>
       </article>
     </div>
   </section>

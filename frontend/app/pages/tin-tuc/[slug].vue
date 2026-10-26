@@ -1,0 +1,557 @@
+<template>
+  <main class="article-page">
+    <AppBreadcrumb :items="breadcrumbItems" />
+
+    <BlogLoadingState v-if="loading" :label="t('article_detail.loading')" />
+    <section v-else-if="notFound" class="article-state article-not-found" role="alert">
+      <p class="eyebrow"><span></span> {{ t('article_detail.not_found_eyebrow') }}</p>
+      <h1>{{ t('article_detail.not_found_title') }}</h1>
+      <p>{{ t('article_detail.not_found_desc') }}</p>
+      <NuxtLink class="text-link" to="/tin-tuc">
+        {{ t('article_detail.back_to_blog') }} <span aria-hidden="true">↗</span>
+      </NuxtLink>
+    </section>
+    <section v-else-if="errorMessage" class="article-state" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" @click="loadArticle">
+        {{ t('article_detail.retry') }}
+      </button>
+    </section>
+    <article v-else-if="post" class="article-content">
+      <div class="article-layout">
+        <aside class="article-toc" :aria-label="t('article_detail.toc_title')">
+          <p class="sidebar-heading">{{ t('article_detail.toc_title') }}</p>
+          <nav v-if="tableOfContents.length" :aria-label="t('article_detail.toc_title')">
+            <a
+              v-for="item in tableOfContents"
+              :key="item.id"
+              :href="`#${item.id}`"
+              :class="{ 'is-active': activeTocId === item.id, 'is-nested': item.level > 2 }"
+              @click.prevent="scrollToHeading(item.id)"
+            >
+              {{ item.title }}
+            </a>
+          </nav>
+          <p v-else class="sidebar-empty">{{ t('article_detail.toc_empty') }}</p>
+        </aside>
+
+        <div class="article-main">
+          <header class="article-header">
+            <p class="eyebrow"><span></span>{{ post.category || t('article_detail.default_category') }}</p>
+            <h1>{{ post.title }}</h1>
+            <div class="article-byline">
+              <time v-if="post.date" :datetime="post.date">{{ formatDate(post.date) }}</time>
+              <span v-if="post.author">{{ t('article_detail.author_label') }} {{ post.author }}</span>
+            </div>
+          </header>
+
+          <figure v-if="post.image" class="article-cover">
+            <img :src="post.image" :alt="post.title" fetchpriority="high" width="1440" height="900">
+          </figure>
+
+          <ArticleContent
+            :lead="post.excerpt"
+            :blocks="contentBlocks"
+            :heading-ids="headingIds"
+          />
+        </div>
+
+        <ArticleRelated
+          :posts="relatedPosts"
+          :categories="postCategories"
+        />
+      </div>
+    </article>
+  </main>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
+import ArticleContent from '~/components/blog/ArticleContent.vue'
+import ArticleRelated from '~/components/blog/ArticleRelated.vue'
+import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
+import type { RelatedArticle } from '~/components/blog/ArticleRelated.vue'
+import { useBlog, getDefaultPostImage, type BlogPost } from '~/composables/useBlog'
+import { useNavigation } from '~/composables/useNavigation'
+import { useI18n } from '~/composables/useI18n'
+import { articleContentToBlocks } from '~/utils/articleContent'
+import { formatDate, getImageUrl, truncateText } from '~/utils/formatters'
+
+import seoArticlesData from '~/data/seoArticles.json'
+
+definePageMeta({
+  alias: [
+    '/blog/:slug',
+    '/:slug(hoan-thien-nha-tho-tphcm-khao-sat-boq|chi-phi-xay-nha-tron-goi-tphcm|kinh-nghiem-chon-nha-thau-xay-nha-tron-goi|bang-vat-tu-xay-nha-tron-goi|thiet-ke-nha-pho-tphcm|hop-dong-xay-nha-tron-goi|quy-trinh-xay-nha-tron-goi|thu-tuc-xin-giay-phep-xay-dung-nha-o-tphcm|boc-tach-boq-du-toan-khach-san-10-tang|thiet-ke-khach-san-cao-tang-tphcm|so-sanh-tong-thau-thiet-ke-thi-cong-va-chia-goi-thau|thiet-ke-thi-cong-nha-hang-tphcm-cong-nang-bep-mep|bang-vat-tu-hoan-thien-nha-tho|checklist-ho-so-thiet-ke-khach-san|thi-cong-toa-nha-van-phong-5-20-tang-tong-thau-boq|cai-tao-tham-my-vien-nhieu-tang-tphcm-khao-sat-thi-cong|quan-ly-tien-do-gantt-toa-nha-10-tang-wbs|xay-biet-thu-tron-goi-tphcm-thiet-ke-vat-tu-ngan-sach|cach-danh-gia-chon-nha-thau-xay-dung-tphcm-uy-tin|hoan-thien-nha-lien-ke-moi-ban-giao-tphcm-checklist-du-toan|mau-cham-diem-nha-thau-100-diem-va-so-sanh-boq|mau-boq-hoan-thien-nha-tho-theo-phong|mau-bang-theo-doi-tien-do-toa-nha|xay-nha-tron-goi-tphcm)'
+  ]
+})
+
+interface Article {
+  id: number | string
+  slug: string
+  title: string
+  excerpt: string
+  content: string
+  image: string
+  category: string
+  date: string
+  author: string
+  categories: Array<{ name: string; slug: string }>
+}
+
+const route = useRoute()
+const { t } = useI18n()
+const { getPost, getPosts } = useBlog()
+const { siteUrl } = useNavigation()
+
+const post = ref<Article | null>(null)
+const relatedPosts = ref<RelatedArticle[]>([])
+const postCategories = ref<Array<{ name: string; slug: string }>>([])
+const loading = ref(true)
+const notFound = ref(false)
+const errorMessage = ref('')
+
+const slug = computed(() => String(route.params.slug || ''))
+const activeTocId = ref('')
+let tocObserver: IntersectionObserver | undefined
+const breadcrumbItems = computed(() => [
+  { label: t('article_detail.breadcrumb_home'), to: '/' },
+  { label: t('article_detail.breadcrumb_blog'), to: '/tin-tuc' },
+  { label: post.value?.title || t('article_detail.breadcrumb_fallback') },
+])
+const contentBlocks = computed(() => articleContentToBlocks(post.value?.content))
+const headingIds = computed(() => {
+  const counts = new Map<string, number>()
+  return contentBlocks.value.map((block, index) => {
+    if (block.kind !== 'heading') return ''
+    const base = slugifyHeading(block.text) || `section-${index + 1}`
+    const count = counts.get(base) || 0
+    counts.set(base, count + 1)
+    return count ? `${base}-${count + 1}` : base
+  })
+})
+const tableOfContents = computed(() => contentBlocks.value.flatMap((block, index) => {
+  if (block.kind !== 'heading') return []
+  return [{ id: headingIds.value[index], title: block.text, level: block.level || 2 }]
+}))
+
+const matchedSeo = computed(() => {
+  const current = slug.value.replace(/^\/|\/$/g, '')
+  return seoArticlesData.find(item => item.clean_slug === current || item.slug.replace(/^\/|\/$/g, '') === current)
+})
+
+const pageTitle = computed(() => {
+  if (matchedSeo.value?.meta_title) return matchedSeo.value.meta_title
+  return post.value
+    ? `${post.value.title} | ${t('article_detail.meta_title_suffix')}`
+    : `${t('article_detail.breadcrumb_fallback')} | ${t('article_detail.meta_title_suffix')}`
+})
+const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/tin-tuc/${encodeURIComponent(slug.value)}`)
+const description = computed(() => {
+  if (matchedSeo.value?.meta_description) return matchedSeo.value.meta_description
+  return post.value?.excerpt || t('article_detail.meta_desc_default')
+})
+const keywords = computed(() => {
+  if (matchedSeo.value) {
+    return [matchedSeo.value.focus_keyword, ...(matchedSeo.value.secondary_keywords || [])].filter(Boolean).join(', ')
+  }
+  return ''
+})
+const robots = computed(() => matchedSeo.value?.robots || 'index,follow')
+
+function normalizeArticle(item: BlogPost): Article {
+  const imageValue = item.image || item.thumbnail || item.feature_image
+  const categories = item.categories
+  const author = item.author
+  const imagePath = typeof imageValue === 'string'
+    ? imageValue
+    : imageValue?.url || imageValue?.thumb || ''
+  const seed = item.id || item.slugable?.key || item.slug || slug.value || ''
+  const normalizedCategories = Array.isArray(categories)
+    ? categories.flatMap((category) => {
+      const name = category?.name || ''
+      const categorySlug = category?.slug || (name ? slugifyHeading(name) : '')
+      return name && categorySlug ? [{ name, slug: categorySlug }] : []
+    })
+    : []
+
+  return {
+    id: item.id,
+    slug: item.slugable?.key || item.slug || slug.value,
+    title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
+    excerpt: truncateText(item.description || item.excerpt || '', 220),
+    content: item.content || item.body || '',
+    image: getImageUrl(imagePath, '') || getDefaultPostImage(seed),
+    category: Array.isArray(categories) ? categories[0]?.name || '' : '',
+    categories: normalizedCategories,
+    date: item.created_at || item.published_at || '',
+    author: typeof author === 'string' ? author : author?.name || '',
+  }
+}
+
+function slugifyHeading(value: string): string {
+  return value.normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+function updateTocObserver(): void {
+  tocObserver?.disconnect()
+  tocObserver = undefined
+  if (!import.meta.client || !tableOfContents.value.length) return
+
+  tocObserver = new IntersectionObserver((entries) => {
+    const visible = entries
+      .filter(entry => entry.isIntersecting)
+      .sort((first, second) => first.boundingClientRect.top - second.boundingClientRect.top)
+    if (visible[0]?.target.id) activeTocId.value = visible[0].target.id
+  }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 })
+
+  tableOfContents.value.forEach((item) => {
+    const heading = document.getElementById(item.id)
+    if (heading) tocObserver?.observe(heading)
+  })
+  if (!activeTocId.value && tableOfContents.value[0]) activeTocId.value = tableOfContents.value[0].id
+}
+
+function scrollToHeading(id: string): void {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  activeTocId.value = id
+}
+
+async function loadArticle(): Promise<void> {
+  if (!slug.value) {
+    notFound.value = true
+    loading.value = false
+    return
+  }
+
+  loading.value = true
+  notFound.value = false
+  errorMessage.value = ''
+  post.value = null
+  relatedPosts.value = []
+  postCategories.value = []
+  activeTocId.value = ''
+
+  try {
+    const response = await getPost(slug.value)
+    if (!response.success || !response.data) {
+      if (/not found|404/i.test(response.message || '')) notFound.value = true
+      else errorMessage.value = response.message || t('article_detail.not_found_desc')
+      return
+    }
+
+    post.value = normalizeArticle(response.data)
+    const relatedResponse = await getPosts({ per_page: 24 })
+    if (relatedResponse.success && Array.isArray(relatedResponse.data)) {
+      const candidates = relatedResponse.data
+        .filter((item: any) => String(item.id) !== String(post.value?.id))
+      relatedPosts.value = candidates.slice(0, 4).map((item: any) => {
+        const imageValue = item.image || item.thumbnail || item.feature_image
+        const imagePath = typeof imageValue === 'string'
+          ? imageValue
+          : imageValue?.url || imageValue?.thumb || ''
+        return ({
+          id: item.id,
+          slug: item.slugable?.key || item.slug || String(item.id),
+          title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
+          image: getImageUrl(imagePath, '') || getDefaultPostImage(item.id || item.slug || ''),
+          date: item.created_at || item.published_at || '',
+        })
+      })
+      const categoryMap = new Map<string, { name: string; slug: string }>()
+      for (const item of candidates) {
+        for (const category of item.categories || []) {
+          const name = category?.name || ''
+          const categorySlug = category?.slug || (name ? slugifyHeading(name) : '')
+          if (name && categorySlug) categoryMap.set(categorySlug, { name, slug: categorySlug })
+        }
+      }
+      for (const category of post.value?.categories || []) {
+        categoryMap.set(category.slug, category)
+      }
+      postCategories.value = [...categoryMap.values()]
+    }
+  } catch (error) {
+    console.error('[Article detail] Failed to load article:', error)
+    errorMessage.value = t('article_detail.not_found_desc')
+  } finally {
+    loading.value = false
+  }
+}
+
+useHead({
+  meta: [
+    { name: 'keywords', content: keywords },
+    { name: 'robots', content: robots },
+    { property: 'og:type', content: 'article' },
+    { property: 'og:image', content: computed(() => post.value?.image || `${siteUrl}/images/logo.png`) },
+  ],
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+})
+
+watch(() => route.params.slug, () => {
+  void loadArticle()
+})
+
+watch(contentBlocks, () => {
+  void nextTick(updateTocObserver)
+}, { flush: 'post' })
+
+onMounted(() => {
+  void loadArticle()
+})
+
+onBeforeUnmount(() => tocObserver?.disconnect())
+
+await useCmsPageMeta('articleDetail', {
+  title: pageTitle,
+  description,
+})
+</script>
+
+<style scoped>
+.article-page {
+  --page-gutter: clamp(22px, 5.4vw, 78px);
+  overflow: hidden;
+  background: #292929;
+  color: var(--color-text);
+  padding: 110px 0 100px;
+}
+
+.article-page :deep(.app-breadcrumb) {
+  width: min(1515px, calc(100% - var(--page-gutter) * 2));
+  margin: 0 auto 34px;
+}
+
+.article-content {
+  width: min(1515px, calc(100% - var(--page-gutter) * 2));
+  margin: 0 auto;
+}
+
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(150px, .72fr) minmax(0, 2.35fr) minmax(220px, 1fr);
+  gap: clamp(24px, 3vw, 54px);
+  align-items: start;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-gold);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.7px;
+}
+
+.eyebrow > span {
+  width: 30px;
+  height: 1px;
+  background: currentColor;
+}
+
+.article-header h1 {
+  margin-top: 16px;
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 3.6vw, 54px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -.7px;
+  overflow-wrap: anywhere;
+}
+
+.article-byline {
+  margin-top: 17px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  color: var(--color-subtle);
+  font-size: 11px;
+}
+
+.article-byline time {
+  color: var(--color-gold);
+}
+
+.article-main {
+  min-width: 0;
+}
+
+.article-cover {
+  margin: 28px 0 32px;
+  background: var(--color-surface);
+  aspect-ratio: 1.78;
+  overflow: hidden;
+}
+
+.article-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.article-toc {
+  position: sticky;
+  top: 105px;
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid rgba(245, 242, 235, .2);
+}
+
+.sidebar-heading {
+  margin-bottom: 16px;
+  color: var(--color-gold);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.article-toc nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.article-toc a {
+  position: relative;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.article-toc a::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -17px;
+  width: 2px;
+  background: transparent;
+  content: "";
+}
+
+.article-toc a.is-nested {
+  padding-left: 10px;
+  font-size: 11px;
+}
+
+.article-toc a:hover,
+.article-toc a.is-active {
+  color: var(--color-gold);
+}
+
+.article-toc a.is-active::before {
+  background: var(--color-gold);
+}
+
+.sidebar-empty {
+  color: var(--color-subtle);
+  font-size: 12px;
+}
+
+.article-state {
+  width: min(1515px, calc(100% - var(--page-gutter) * 2));
+  margin: 60px auto;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.article-not-found h1 {
+  margin: 18px 0 10px;
+  color: var(--color-text);
+  font-size: 28px;
+}
+
+.article-not-found .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 24px;
+  color: var(--color-gold);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-decoration: none;
+}
+
+.article-state button {
+  margin-top: 16px;
+  padding: 10px 18px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-champagne);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+}
+
+.article-state button:hover {
+  border-color: var(--color-gold);
+  color: var(--color-gold);
+}
+
+@media (max-width: 900px) {
+  .article-layout {
+    grid-template-columns: minmax(160px, .75fr) minmax(0, 2fr);
+    gap: 28px;
+  }
+
+  .article-sidebar {
+    grid-column: 2;
+    padding-top: 26px;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 650px) {
+  .article-page {
+    padding-top: 90px;
+  }
+
+  .article-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+  }
+
+  .article-main {
+    order: 0;
+    width: 100%;
+  }
+
+  .article-toc {
+    position: static;
+    order: 1;
+    width: 100%;
+  }
+
+  .article-sidebar {
+    order: 2;
+    width: 100%;
+    padding-top: 26px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .article-header h1 {
+    font-size: clamp(30px, 9vw, 42px);
+  }
+
+  .article-cover {
+    aspect-ratio: 1.35;
+  }
+}
+</style>

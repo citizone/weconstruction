@@ -60,7 +60,7 @@
           <NuxtLink to="/dich-vu">{{ t("nav.services") }}</NuxtLink>
           <NuxtLink to="/du-an">{{ t("nav.projects") }}</NuxtLink>
           <NuxtLink to="/danh-muc-san-pham">{{ t("nav.products") }}</NuxtLink>
-          <NuxtLink to="/bai-viet">{{ t("nav.news") }}</NuxtLink>
+          <NuxtLink to="/tin-tuc">{{ t("nav.news") }}</NuxtLink>
           <NuxtLink to="/lien-he">{{ t("nav.contact") }}</NuxtLink>
         </template>
       </nav>
