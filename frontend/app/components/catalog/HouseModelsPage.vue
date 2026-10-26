@@ -1,14 +1,5 @@
 <template>
   <main class="house-models-page">
-    <!-- <section class="models-hero" aria-labelledby="models-title">
-      <img class="hero-image" src="/images/pg.webp" :alt="t('house_models_page.hero_image_alt')" fetchpriority="high" width="1600" height="900">
-      <div class="hero-shade"></div>
-      <div class="hero-content">
-        <AppBreadcrumb :items="breadcrumbItems" :aria-label="t('house_models_page.breadcrumb_label')" />
-        <p class="hero-eyebrow">{{ t('house_models_page.hero_eyebrow') }}</p>
-        <h1 id="models-title">{{ t('house_models_page.hero_title') }}</h1>
-      </div>
-    </section> -->
     <EditorialPageHero
       title-id="models-title"
       compact

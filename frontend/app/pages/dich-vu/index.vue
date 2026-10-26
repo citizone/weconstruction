@@ -44,7 +44,6 @@ import homeData from '~/data/homeContent.json'
 import pageData from '~/data/pageContent.json'
 import type { HomeImageItem, ServiceHighlight } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
-import pageData from '~/data/pageContent.json'
 import { useI18n } from '~/composables/useI18n'
 
 definePageMeta({ alias: ['/services'] })
