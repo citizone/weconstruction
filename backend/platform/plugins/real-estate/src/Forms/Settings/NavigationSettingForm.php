@@ -13,6 +13,15 @@ class NavigationSettingForm extends SettingForm
     {
         parent::setup();
 
+        $formatJson = function (?string $raw, string $default): string {
+            $value = setting($raw, $default);
+            $decoded = json_decode($value, true);
+            if (is_array($decoded)) {
+                return json_encode($decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+            return $value;
+        };
+
         $defaultHeaderNav = json_encode([
             ['label' => 'Giới thiệu', 'pageHref' => '/gioi-thieu'],
             ['label' => 'Dịch vụ', 'pageHref' => '/dich-vu'],
@@ -21,7 +30,7 @@ class NavigationSettingForm extends SettingForm
             ['label' => 'Báo giá', 'pageHref' => '/bao-gia'],
             ['label' => 'Bài viết', 'pageHref' => '/bai-viet'],
             ['label' => 'Liên hệ', 'pageHref' => '/lien-he'],
-        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         $defaultExploreLinks = json_encode([
             ['label' => 'Giới thiệu', 'url' => '/gioi-thieu'],
@@ -30,13 +39,13 @@ class NavigationSettingForm extends SettingForm
             ['label' => 'Sản phẩm', 'url' => '/danh-muc-san-pham'],
             ['label' => 'Bài viết', 'url' => '/bai-viet'],
             ['label' => 'Liên hệ', 'url' => '/lien-he'],
-        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         $defaultServicesLinks = json_encode([
             ['label' => 'Báo giá', 'url' => '/bao-gia'],
             ['label' => 'Quy trình', 'url' => '/process'],
             ['label' => 'Nhận tư vấn', 'url' => '/lien-he#consultation-form'],
-        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         $this
             ->setSectionTitle(trans('plugins/real-estate::real-estate.navigation_settings'))
@@ -49,7 +58,7 @@ class NavigationSettingForm extends SettingForm
                     ->label('Menu Header (Header Nav JSON)')
                     ->rows(8)
                     ->helperText('Định dạng JSON: [{ "label": "Tên menu", "pageHref": "/duong-dan" }, ...]')
-                    ->value(setting('weconstruction_header_nav_json', $defaultHeaderNav))
+                    ->value($formatJson('weconstruction_header_nav_json', $defaultHeaderNav))
             )
             ->add(
                 'weconstruction_footer_explore_links_json',
@@ -58,7 +67,7 @@ class NavigationSettingForm extends SettingForm
                     ->label('Liên kết Khám phá (Footer Explore Links JSON)')
                     ->rows(8)
                     ->helperText('Định dạng JSON: [{ "label": "Tên link", "url": "/duong-dan" }, ...]')
-                    ->value(setting('weconstruction_footer_explore_links_json', $defaultExploreLinks))
+                    ->value($formatJson('weconstruction_footer_explore_links_json', $defaultExploreLinks))
             )
             ->add(
                 'weconstruction_footer_services_links_json',
@@ -67,7 +76,7 @@ class NavigationSettingForm extends SettingForm
                     ->label('Liên kết Dịch vụ (Footer Services Links JSON)')
                     ->rows(6)
                     ->helperText('Định dạng JSON: [{ "label": "Tên link", "url": "/duong-dan" }, ...]')
-                    ->value(setting('weconstruction_footer_services_links_json', $defaultServicesLinks))
+                    ->value($formatJson('weconstruction_footer_services_links_json', $defaultServicesLinks))
             );
     }
 }

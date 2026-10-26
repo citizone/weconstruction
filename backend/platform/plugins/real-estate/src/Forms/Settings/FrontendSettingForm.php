@@ -2,9 +2,11 @@
 
 namespace Botble\RealEstate\Forms\Settings;
 
+use Botble\Base\Forms\FieldOptions\HiddenFieldOption;
 use Botble\Base\Forms\FieldOptions\MediaImageFieldOption;
 use Botble\Base\Forms\FieldOptions\TextareaFieldOption;
 use Botble\Base\Forms\FieldOptions\TextFieldOption;
+use Botble\Base\Forms\Fields\HiddenField;
 use Botble\Base\Forms\Fields\MediaImageField;
 use Botble\Base\Forms\Fields\TextareaField;
 use Botble\Base\Forms\Fields\TextField;
@@ -18,6 +20,7 @@ class FrontendSettingForm extends SettingForm
         parent::setup();
 
         $this
+            ->template('plugins/real-estate::settings.frontend-settings')
             ->setSectionTitle(trans('plugins/real-estate::real-estate.frontend_settings'))
             ->setSectionDescription('Cấu hình thông tin liên hệ, mạng xã hội, logo và hiển thị trang chủ Frontend NuxtJS.')
             ->setValidatorClass(FrontendSettingRequest::class)
@@ -206,17 +209,9 @@ class FrontendSettingForm extends SettingForm
             )
             ->add(
                 'weconstruction_metrics_json',
-                TextareaField::class,
-                TextareaFieldOption::make()
-                    ->label('Các chỉ số nổi bật (Metrics JSON)')
-                    ->rows(6)
-                    ->helperText('Định dạng JSON mảng [{ "value": "17+", "label": "NĂM KINH NGHIỆM" }, ...]')
-                    ->value(setting('weconstruction_metrics_json', json_encode([
-                        ['value' => '17+', 'label' => 'NĂM KINH NGHIỆM (TỪ 2007)'],
-                        ['value' => '99 TỶ', 'label' => 'VỐN ĐIỀU LỆ'],
-                        ['value' => '0305361561', 'label' => 'MST / GPKD TP.HCM'],
-                        ['value' => '100%', 'label' => 'MINH BẠCH PHÁP LÝ'],
-                    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)))
+                HiddenField::class,
+                HiddenFieldOption::make()
+                    ->value(setting('weconstruction_metrics_json'))
             );
     }
 }

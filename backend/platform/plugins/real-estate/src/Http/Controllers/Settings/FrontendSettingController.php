@@ -23,6 +23,28 @@ class FrontendSettingController extends BaseSettingController
 
     public function update(FrontendSettingRequest $request)
     {
-        return $this->performUpdate($request->validated());
+        $data = $request->validated();
+
+        if ($request->has('metrics') && is_array($request->input('metrics'))) {
+            $metrics = [];
+            foreach ($request->input('metrics') as $item) {
+                $val = trim((string) ($item['value'] ?? ''));
+                $lbl = trim((string) ($item['label'] ?? ''));
+                if ($val !== '' || $lbl !== '') {
+                    $metrics[] = [
+                        'value' => $val,
+                        'label' => $lbl,
+                    ];
+                }
+            }
+            $data['weconstruction_metrics_json'] = json_encode(
+                $metrics,
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            );
+        }
+
+        unset($data['metrics']);
+
+        return $this->performUpdate($data);
     }
 }

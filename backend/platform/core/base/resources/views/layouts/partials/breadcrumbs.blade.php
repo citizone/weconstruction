@@ -9,9 +9,9 @@
                     <a
                         class="mb-0 d-inline-block fs-6 lh-1"
                         href="{{ $breadcrumb->url }}"
-                    >{{ $breadcrumb->title }}</a>
+                    >{!! $breadcrumb->title !!}</a>
                 @else
-                    <h1 class="mb-0 d-inline-block fs-6 lh-1">{{ Str::limit($breadcrumb->title, 60) }}</h1>
+                    <h1 class="mb-0 d-inline-block fs-6 lh-1">{!! Str::limit($breadcrumb->title, 60) !!}</h1>
                 @endif
             </li>
         @endforeach

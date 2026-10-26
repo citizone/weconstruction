@@ -33,6 +33,9 @@ class FrontendSettingRequest extends Request
             'weconstruction_hero_subtitle' => ['nullable', 'string', 'max:500'],
             'weconstruction_hero_banner_image' => ['nullable', 'string', 'max:255'],
             'weconstruction_metrics_json' => ['nullable', 'string'],
+            'metrics' => ['nullable', 'array'],
+            'metrics.*.value' => ['nullable', 'string', 'max:100'],
+            'metrics.*.label' => ['nullable', 'string', 'max:255'],
         ];
     }
 }
