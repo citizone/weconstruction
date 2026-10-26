@@ -23,11 +23,11 @@
         :description="$formOptions['section_description'] ?? ''"
     >
         <x-core::tab class="card-header-tabs mb-4">
-            <x-core::tab.item id="tab-contact" label="Thông tin liên hệ" icon="ti ti-phone-call" :is-active="true" />
-            <x-core::tab.item id="tab-social" label="Mạng xã hội" icon="ti ti-share" />
-            <x-core::tab.item id="tab-brand" label="Thương hiệu & Header" icon="ti ti-palette" />
-            <x-core::tab.item id="tab-footer" label="Chân trang (Footer)" icon="ti ti-layout-bottombar" />
-            <x-core::tab.item id="tab-home" label="Trang chủ & Banner" icon="ti ti-home" />
+            <x-core::tab.item id="tab-contact" :label="trans('plugins/real-estate::real-estate.tabs.contact')" icon="ti ti-phone-call" :is-active="true" />
+            <x-core::tab.item id="tab-social" :label="trans('plugins/real-estate::real-estate.tabs.social')" icon="ti ti-share" />
+            <x-core::tab.item id="tab-brand" :label="trans('plugins/real-estate::real-estate.tabs.brand')" icon="ti ti-palette" />
+            <x-core::tab.item id="tab-footer" :label="trans('plugins/real-estate::real-estate.tabs.footer')" icon="ti ti-layout-bottombar" />
+            <x-core::tab.item id="tab-home" :label="trans('plugins/real-estate::real-estate.tabs.home')" icon="ti ti-home" />
         </x-core::tab>
 
         <x-core::tab.content>
@@ -74,16 +74,16 @@
                 {!! $form->getField('weconstruction_hero_banner_image')->render() !!}
 
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Các chỉ số nổi bật (Metrics)</label>
-                    <p class="text-muted small">Cấu hình danh sách số liệu nổi bật hiển thị ở Hero Banner trang chủ Frontend NuxtJS dạng các ô Input trực quan.</p>
+                    <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.metrics.title') }}</label>
+                    <p class="text-muted small">{{ trans('plugins/real-estate::real-estate.metrics.description') }}</p>
 
                     <input type="hidden" name="weconstruction_metrics_json" id="weconstruction_metrics_json" value="{{ json_encode($metrics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
 
                     <div id="metrics-items-container" class="border rounded p-3 mb-2 bg-body-tertiary">
                         <div class="row g-2 mb-2 text-muted small fw-semibold d-none d-md-flex px-1">
-                            <div class="col-4">Giá trị / Con số (Value)</div>
-                            <div class="col-7">Nhãn mô tả (Label)</div>
-                            <div class="col-1 text-center">Xóa</div>
+                            <div class="col-4">{{ trans('plugins/real-estate::real-estate.metrics.value') }}</div>
+                            <div class="col-7">{{ trans('plugins/real-estate::real-estate.metrics.label') }}</div>
+                            <div class="col-1 text-center">{{ trans('core/base::tables.delete') }}</div>
                         </div>
 
                         <div id="metrics-rows">
@@ -95,7 +95,7 @@
                                             class="form-control metric-input-value"
                                             name="metrics[{{ $index }}][value]"
                                             value="{{ $item['value'] ?? '' }}"
-                                            placeholder="Ví dụ: 17+, 99 TỶ, 100%"
+                                            placeholder="{{ trans('plugins/real-estate::real-estate.metrics.placeholder_value') }}"
                                         >
                                     </div>
                                     <div class="col-10 col-md-7">
@@ -104,14 +104,14 @@
                                             class="form-control metric-input-label"
                                             name="metrics[{{ $index }}][label]"
                                             value="{{ $item['label'] ?? '' }}"
-                                            placeholder="Ví dụ: NĂM KINH NGHIỆM (TỪ 2007)"
+                                            placeholder="{{ trans('plugins/real-estate::real-estate.metrics.placeholder_label') }}"
                                         >
                                     </div>
                                     <div class="col-2 col-md-1 text-center">
                                         <button
                                             type="button"
                                             class="btn btn-outline-danger btn-icon btn-sm remove-metric-btn"
-                                            title="Xóa chỉ số này"
+                                            title="{{ trans('plugins/real-estate::real-estate.metrics.delete_item') }}"
                                         >
                                             <x-core::icon name="ti ti-trash" />
                                         </button>
@@ -122,7 +122,7 @@
 
                         <div class="mt-3">
                             <button type="button" id="add-metric-row-btn" class="btn btn-outline-primary btn-sm">
-                                <x-core::icon name="ti ti-plus" class="me-1" /> Thêm chỉ số nổi bật
+                                <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.metrics.add_item') }}
                             </button>
                         </div>
                     </div>

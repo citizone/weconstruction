@@ -19,13 +19,13 @@ class SeoSettingForm extends SettingForm
 
         $this
             ->setSectionTitle(trans('plugins/real-estate::real-estate.seo_settings'))
-            ->setSectionDescription('Cấu hình Meta SEO, OpenGraph và từ khóa mặc định cho Frontend NuxtJS.')
+            ->setSectionDescription(trans('plugins/real-estate::real-estate.seo_settings_description'))
             ->setValidatorClass(SeoSettingRequest::class)
             ->add(
                 'weconstruction_site_title',
                 TextField::class,
                 TextFieldOption::make()
-                    ->label('Tiêu đề trang web mặc định (Site Title / Meta Title)')
+                    ->label(trans('plugins/real-estate::real-estate.seo.site_title'))
                     ->placeholder('WECONS - Thiết kế & Thi công xây dựng uy tín')
                     ->value(setting('weconstruction_site_title', 'WECONS - Thiết kế & Thi công xây dựng uy tín'))
             )
@@ -33,7 +33,7 @@ class SeoSettingForm extends SettingForm
                 'weconstruction_site_description',
                 TextareaField::class,
                 TextareaFieldOption::make()
-                    ->label('Mô tả SEO mặc định (Meta Description)')
+                    ->label(trans('plugins/real-estate::real-estate.seo.site_description'))
                     ->rows(3)
                     ->placeholder('Chuyên gia thiết kế kiến trúc, nội thất & thi công xây dựng trọn gói')
                     ->value(setting('weconstruction_site_description', 'Chuyên gia thiết kế kiến trúc, nội thất & thi công xây dựng trọn gói'))
@@ -42,7 +42,7 @@ class SeoSettingForm extends SettingForm
                 'weconstruction_seo_keywords',
                 TextField::class,
                 TextFieldOption::make()
-                    ->label('Từ khóa SEO (Meta Keywords - cách nhau bằng dấu phẩy)')
+                    ->label(trans('plugins/real-estate::real-estate.seo.seo_keywords'))
                     ->placeholder('thiết kế nội thất, thi công xây dựng, kiến trúc, wecons')
                     ->value(setting('weconstruction_seo_keywords', 'thiết kế nội thất, thi công xây dựng, thiết kế kiến trúc, wecons, weconstruction'))
             )
@@ -50,7 +50,7 @@ class SeoSettingForm extends SettingForm
                 'weconstruction_seo_og_image',
                 MediaImageField::class,
                 MediaImageFieldOption::make()
-                    ->label('Ảnh chia sẻ mạng xã hội mặc định (OpenGraph Image)')
+                    ->label(trans('plugins/real-estate::real-estate.seo.og_image'))
                     ->value(setting('weconstruction_seo_og_image', '/images/logo.png'))
             );
     }

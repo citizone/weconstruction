@@ -49,13 +49,13 @@ class NavigationSettingForm extends SettingForm
 
         $this
             ->setSectionTitle(trans('plugins/real-estate::real-estate.navigation_settings'))
-            ->setSectionDescription('Cấu hình danh sách điều hướng Header và Footer dạng JSON cho Frontend NuxtJS.')
+            ->setSectionDescription(trans('plugins/real-estate::real-estate.navigation_settings_description'))
             ->setValidatorClass(NavigationSettingRequest::class)
             ->add(
                 'weconstruction_header_nav_json',
                 TextareaField::class,
                 TextareaFieldOption::make()
-                    ->label('Menu Header (Header Nav JSON)')
+                    ->label(trans('plugins/real-estate::real-estate.navigation.header_menu'))
                     ->rows(8)
                     ->helperText('Định dạng JSON: [{ "label": "Tên menu", "pageHref": "/duong-dan" }, ...]')
                     ->value($formatJson('weconstruction_header_nav_json', $defaultHeaderNav))
@@ -64,7 +64,7 @@ class NavigationSettingForm extends SettingForm
                 'weconstruction_footer_explore_links_json',
                 TextareaField::class,
                 TextareaFieldOption::make()
-                    ->label('Liên kết Khám phá (Footer Explore Links JSON)')
+                    ->label(trans('plugins/real-estate::real-estate.navigation.footer_explore'))
                     ->rows(8)
                     ->helperText('Định dạng JSON: [{ "label": "Tên link", "url": "/duong-dan" }, ...]')
                     ->value($formatJson('weconstruction_footer_explore_links_json', $defaultExploreLinks))
@@ -73,7 +73,7 @@ class NavigationSettingForm extends SettingForm
                 'weconstruction_footer_services_links_json',
                 TextareaField::class,
                 TextareaFieldOption::make()
-                    ->label('Liên kết Dịch vụ (Footer Services Links JSON)')
+                    ->label(trans('plugins/real-estate::real-estate.navigation.footer_services'))
                     ->rows(6)
                     ->helperText('Định dạng JSON: [{ "label": "Tên link", "url": "/duong-dan" }, ...]')
                     ->value($formatJson('weconstruction_footer_services_links_json', $defaultServicesLinks))

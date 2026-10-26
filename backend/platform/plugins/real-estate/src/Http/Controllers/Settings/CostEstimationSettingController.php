@@ -11,10 +11,10 @@ class CostEstimationSettingController extends BaseSettingController
     public static function getDefaultSettings(): array
     {
         return [
-            'title' => 'Dự toán xây nhà',
-            'subtitle' => 'Ước tính chi phí xây dựng nhanh chóng và chính xác',
-            'note' => 'Kết quả mang tính tham khảo theo cách tính diện tích quy đổi phổ biến. Chi phí ép cọc (nếu có) tính riêng. Để nhận bảng dự toán chi tiết từng hạng mục, hãy gửi thông tin cho chúng tôi.',
-            'cta_text' => 'Nhận dự toán chi tiết miễn phí',
+            'title' => trans('plugins/real-estate::real-estate.cost_estimation_settings'),
+            'subtitle' => trans('plugins/real-estate::real-estate.cost_estimation.tool_subtitle'),
+            'note' => trans('plugins/real-estate::real-estate.cost_estimation.tool_note'),
+            'cta_text' => trans('plugins/real-estate::real-estate.cost_estimation.cta_text'),
             'cta_link' => '/lien-he#consultation-form',
             'foundations' => [
                 ['id' => 'mong_don', 'name' => 'Móng đơn', 'percent' => 30, 'description' => '30% diện tích sàn trệt'],
@@ -92,10 +92,10 @@ class CostEstimationSettingController extends BaseSettingController
 
         if (!isset($cleaned)) {
             $cleaned = [
-                'title' => (string) ($payload['title'] ?? 'Dự toán xây nhà'),
+                'title' => (string) ($payload['title'] ?? trans('plugins/real-estate::real-estate.cost_estimation_settings')),
                 'subtitle' => (string) ($payload['subtitle'] ?? ''),
                 'note' => (string) ($payload['note'] ?? ''),
-                'cta_text' => (string) ($payload['cta_text'] ?? 'Nhận dự toán chi tiết miễn phí'),
+                'cta_text' => (string) ($payload['cta_text'] ?? trans('plugins/real-estate::real-estate.cost_estimation.cta_text')),
                 'cta_link' => (string) ($payload['cta_link'] ?? '/lien-he#consultation-form'),
                 'foundations' => array_values(array_filter((array) ($payload['foundations'] ?? []), fn ($i) => !empty($i['name']))),
                 'floors' => array_values(array_filter((array) ($payload['floors'] ?? []), fn ($i) => !empty($i['name']))),

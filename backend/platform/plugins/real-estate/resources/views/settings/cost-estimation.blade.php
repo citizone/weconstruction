@@ -6,17 +6,17 @@
     <input type="hidden" name="weconstruction_cost_estimation_settings" id="weconstruction_cost_estimation_settings" value="{{ json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
 
     <x-core-setting::section
-        title="Dự toán xây nhà (Cost Estimation)"
-        description="Cấu hình hệ số quy đổi diện tích, danh mục móng, mái, số tầng, sân và đơn giá gói vật tư động cho công cụ tính tiền xây nhà."
+        :title="trans('plugins/real-estate::real-estate.cost_estimation.title')"
+        :description="trans('plugins/real-estate::real-estate.cost_estimation.description')"
     >
         <x-core::tab class="card-header-tabs mb-4">
-            <x-core::tab.item id="tab-foundations" label="1. Loại móng" icon="ti ti-layers-intersect" :is-active="true" />
-            <x-core::tab.item id="tab-floors" label="2. Số tầng" icon="ti ti-building" />
-            <x-core::tab.item id="tab-roofs" label="3. Loại mái" icon="ti ti-home-check" />
-            <x-core::tab.item id="tab-yards" label="4. Sân trước / sau" icon="ti ti-trees" />
-            <x-core::tab.item id="tab-packages" label="5. Gói vật tư & Đơn giá" icon="ti ti-coin" />
-            <x-core::tab.item id="tab-general" label="6. Tiêu đề & Ghi chú" icon="ti ti-notes" />
-            <x-core::tab.item id="tab-simulator" label="7. Thử nghiệm tính tiền" icon="ti ti-calculator" />
+            <x-core::tab.item id="tab-foundations" :label="trans('plugins/real-estate::real-estate.cost_estimation.tabs.foundations')" icon="ti ti-layers-intersect" :is-active="true" />
+            <x-core::tab.item id="tab-floors" :label="trans('plugins/real-estate::real-estate.cost_estimation.tabs.floors')" icon="ti ti-building" />
+            <x-core::tab.item id="tab-roofs" :label="trans('plugins/real-estate::real-estate.cost_estimation.tabs.roofs')" icon="ti ti-home-check" />
+            <x-core::tab.item id="tab-yards" :label="trans('plugins/real-estate::real-estate.cost_estimation.tabs.yards')" icon="ti ti-trees" />
+            <x-core::tab.item id="tab-packages" :label="trans('plugins/real-estate::real-estate.cost_estimation.tabs.packages')" icon="ti ti-coin" />
+            <x-core::tab.item id="tab-general" :label="trans('plugins/real-estate::real-estate.cost_estimation.tabs.general')" icon="ti ti-notes" />
+            <x-core::tab.item id="tab-simulator" :label="trans('plugins/real-estate::real-estate.cost_estimation.tabs.simulator')" icon="ti ti-calculator" />
         </x-core::tab>
 
         <x-core::tab.content>
@@ -24,11 +24,11 @@
             <x-core::tab.pane id="tab-foundations" :is-active="true">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h4 class="mb-1">Danh mục loại móng</h4>
-                        <p class="text-muted small mb-0">Hệ số % diện tích tính theo diện tích sàn trệt (ví dụ: Móng băng 50% = 0.5 x S đất).</p>
+                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.cost_estimation.foundations_title') }}</h4>
+                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.cost_estimation.foundations_desc') }}</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-add-foundation">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm loại móng
+                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.cost_estimation.add_foundation') }}
                     </button>
                 </div>
 
@@ -36,10 +36,10 @@
                     <table class="table table-vcenter card-table table-striped" id="table-foundations">
                         <thead>
                             <tr>
-                                <th style="width: 40%">Tên loại móng</th>
-                                <th style="width: 25%">Hệ số diện tích (%)</th>
-                                <th style="width: 25%">Ghi chú / Mô tả</th>
-                                <th style="width: 10%" class="text-center">Xóa</th>
+                                <th style="width: 40%">{{ trans('plugins/real-estate::real-estate.cost_estimation.foundation_name') }}</th>
+                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.cost_estimation.area_percent') }}</th>
+                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.cost_estimation.note_desc') }}</th>
+                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -58,7 +58,7 @@
                                         <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="50% diện tích sàn trệt">
                                     </td>
                                     <td class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="Xóa">
+                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
                                             <x-core::icon name="ti ti-trash" />
                                         </button>
                                     </td>
@@ -73,11 +73,11 @@
             <x-core::tab.pane id="tab-floors">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h4 class="mb-1">Tùy chọn số tầng (Không tính mái/tum)</h4>
-                        <p class="text-muted small mb-0">Diện tích sàn xây dựng = Diện tích đất x Số tầng (mỗi tầng 100% diện tích sàn).</p>
+                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.cost_estimation.floors_title') }}</h4>
+                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.cost_estimation.floors_desc') }}</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-add-floor">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm số tầng
+                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.cost_estimation.add_floor') }}
                     </button>
                 </div>
 
@@ -85,9 +85,9 @@
                     <table class="table table-vcenter card-table table-striped" id="table-floors">
                         <thead>
                             <tr>
-                                <th style="width: 55%">Nhãn hiển thị</th>
-                                <th style="width: 35%">Số lượng tầng sàn</th>
-                                <th style="width: 10%" class="text-center">Xóa</th>
+                                <th style="width: 55%">{{ trans('plugins/real-estate::real-estate.cost_estimation.display_label') }}</th>
+                                <th style="width: 35%">{{ trans('plugins/real-estate::real-estate.cost_estimation.floor_quantity') }}</th>
+                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -100,7 +100,7 @@
                                         <input type="number" step="1" min="1" class="form-control item-value" value="{{ $item['value'] ?? 1 }}" placeholder="3" required>
                                     </td>
                                     <td class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="Xóa">
+                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
                                             <x-core::icon name="ti ti-trash" />
                                         </button>
                                     </td>
@@ -115,11 +115,11 @@
             <x-core::tab.pane id="tab-roofs">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h4 class="mb-1">Danh mục loại mái</h4>
-                        <p class="text-muted small mb-0">Hệ số % diện tích tính thêm cho phần mái (ví dụ: Mái BTCT 50% = 0.5 x S đất).</p>
+                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.cost_estimation.roofs_title') }}</h4>
+                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.cost_estimation.roofs_desc') }}</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-add-roof">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm loại mái
+                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.cost_estimation.add_roof') }}
                     </button>
                 </div>
 
@@ -127,10 +127,10 @@
                     <table class="table table-vcenter card-table table-striped" id="table-roofs">
                         <thead>
                             <tr>
-                                <th style="width: 40%">Tên loại mái</th>
-                                <th style="width: 25%">Hệ số diện tích (%)</th>
-                                <th style="width: 25%">Ghi chú / Mô tả</th>
-                                <th style="width: 10%" class="text-center">Xóa</th>
+                                <th style="width: 40%">{{ trans('plugins/real-estate::real-estate.cost_estimation.roof_name') }}</th>
+                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.cost_estimation.area_percent') }}</th>
+                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.cost_estimation.note_desc') }}</th>
+                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -149,7 +149,7 @@
                                         <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="50% diện tích">
                                     </td>
                                     <td class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="Xóa">
+                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
                                             <x-core::icon name="ti ti-trash" />
                                         </button>
                                     </td>
@@ -164,11 +164,11 @@
             <x-core::tab.pane id="tab-yards">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h4 class="mb-1">Tùy chọn Sân trước / sau</h4>
-                        <p class="text-muted small mb-0">Hệ số quy đổi tính thêm cho phần sân trước hoặc sân sau (tính theo % diện tích đất).</p>
+                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.cost_estimation.yards_title') }}</h4>
+                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.cost_estimation.yards_desc') }}</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-add-yard">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm tùy chọn sân
+                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.cost_estimation.add_yard') }}
                     </button>
                 </div>
 
@@ -176,9 +176,9 @@
                     <table class="table table-vcenter card-table table-striped" id="table-yards">
                         <thead>
                             <tr>
-                                <th style="width: 60%">Tên tùy chọn</th>
-                                <th style="width: 30%">Hệ số diện tích (%)</th>
-                                <th style="width: 10%" class="text-center">Xóa</th>
+                                <th style="width: 60%">{{ trans('plugins/real-estate::real-estate.cost_estimation.option_name') }}</th>
+                                <th style="width: 30%">{{ trans('plugins/real-estate::real-estate.cost_estimation.area_percent') }}</th>
+                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -194,7 +194,7 @@
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="Xóa">
+                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
                                             <x-core::icon name="ti ti-trash" />
                                         </button>
                                     </td>
@@ -209,11 +209,11 @@
             <x-core::tab.pane id="tab-packages">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h4 class="mb-1">Gói vật tư & Đơn giá xây dựng</h4>
-                        <p class="text-muted small mb-0">Đơn giá áp dụng tính trên mỗi m² quy đổi (VNĐ/m²). Tổng tiền = Tổng m² quy đổi x Đơn giá.</p>
+                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.cost_estimation.packages_title') }}</h4>
+                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.cost_estimation.packages_desc') }}</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-add-package">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm gói vật tư
+                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.cost_estimation.add_package') }}
                     </button>
                 </div>
 
@@ -221,10 +221,10 @@
                     <table class="table table-vcenter card-table table-striped" id="table-packages">
                         <thead>
                             <tr>
-                                <th style="width: 35%">Tên gói vật tư</th>
-                                <th style="width: 30%">Đơn giá áp dụng (VNĐ/m²)</th>
-                                <th style="width: 25%">Mô tả vật tư</th>
-                                <th style="width: 10%" class="text-center">Xóa</th>
+                                <th style="width: 35%">{{ trans('plugins/real-estate::real-estate.cost_estimation.package_name') }}</th>
+                                <th style="width: 30%">{{ trans('plugins/real-estate::real-estate.cost_estimation.package_price') }}</th>
+                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.cost_estimation.package_desc') }}</th>
+                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -243,7 +243,7 @@
                                         <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Vật tư khá, hoàn thiện tốt">
                                     </td>
                                     <td class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="Xóa">
+                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
                                             <x-core::icon name="ti ti-trash" />
                                         </button>
                                     </td>
@@ -258,23 +258,23 @@
             <x-core::tab.pane id="tab-general">
                 <div class="row g-3">
                     <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">Tiêu đề công cụ tính tiền</label>
+                        <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.cost_estimation.tool_title') }}</label>
                         <input type="text" class="form-control" id="cfg-title" value="{{ $config['title'] ?? 'Dự toán xây nhà' }}" placeholder="Dự toán xây nhà">
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">Phụ đề</label>
+                        <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.cost_estimation.tool_subtitle') }}</label>
                         <input type="text" class="form-control" id="cfg-subtitle" value="{{ $config['subtitle'] ?? '' }}" placeholder="Ước tính chi phí xây dựng nhanh chóng">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-semibold">Đoạn ghi chú dưới bảng kết quả</label>
+                        <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.cost_estimation.tool_note') }}</label>
                         <textarea class="form-control" id="cfg-note" rows="3" placeholder="Kết quả mang tính tham khảo...">{{ $config['note'] ?? '' }}</textarea>
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">Chữ hiển thị trên nút CTA</label>
+                        <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.cost_estimation.cta_text') }}</label>
                         <input type="text" class="form-control" id="cfg-cta-text" value="{{ $config['cta_text'] ?? 'Nhận dự toán chi tiết miễn phí' }}">
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">Đường dẫn nút CTA (Link)</label>
+                        <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.cost_estimation.cta_link') }}</label>
                         <input type="text" class="form-control" id="cfg-cta-link" value="{{ $config['cta_link'] ?? '/lien-he#consultation-form' }}">
                     </div>
                 </div>
@@ -283,38 +283,38 @@
             {{-- TAB 7: LIVE SIMULATOR --}}
             <x-core::tab.pane id="tab-simulator">
                 <div class="p-4 rounded-3 border" style="background-color: #121316; color: #ffffff;">
-                    <h2 class="text-center text-white mb-4 fw-light font-serif">Dự toán xây nhà (Mô phỏng trực tiếp)</h2>
+                    <h2 class="text-center text-white mb-4 fw-light font-serif">{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_title') }}</h2>
 
                     <div class="row g-4 align-items-stretch">
                         {{-- Cột trái: Form nhập --}}
                         <div class="col-12 col-lg-7">
                             <div class="row g-3">
                                 <div class="col-6">
-                                    <label class="form-label text-white-50 small">Chiều ngang đất (m)</label>
+                                    <label class="form-label text-white-50 small">{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_width') }}</label>
                                     <input type="number" id="sim-width" class="form-control bg-dark text-white border-secondary" value="5" min="1" step="0.1">
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label text-white-50 small">Chiều dài đất (m)</label>
+                                    <label class="form-label text-white-50 small">{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_length') }}</label>
                                     <input type="number" id="sim-length" class="form-control bg-dark text-white border-secondary" value="20" min="1" step="0.1">
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label text-white-50 small">Loại móng</label>
+                                    <label class="form-label text-white-50 small">{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_foundation') }}</label>
                                     <select id="sim-foundation" class="form-select bg-dark text-white border-secondary"></select>
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label text-white-50 small">Số tầng (không tính tum/mái)</label>
+                                    <label class="form-label text-white-50 small">{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_floor') }}</label>
                                     <select id="sim-floor" class="form-select bg-dark text-white border-secondary"></select>
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label text-white-50 small">Loại mái</label>
+                                    <label class="form-label text-white-50 small">{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_roof') }}</label>
                                     <select id="sim-roof" class="form-select bg-dark text-white border-secondary"></select>
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label text-white-50 small">Sân trước / sau</label>
+                                    <label class="form-label text-white-50 small">{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_yard') }}</label>
                                     <select id="sim-yard" class="form-select bg-dark text-white border-secondary"></select>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label text-white-50 small">Gói vật tư</label>
+                                    <label class="form-label text-white-50 small">{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_package') }}</label>
                                     <div id="sim-packages" class="d-flex flex-wrap gap-2"></div>
                                 </div>
                             </div>
@@ -324,36 +324,36 @@
                         <div class="col-12 col-lg-5">
                             <div class="p-4 rounded-3 h-100 d-flex flex-column justify-content-between" style="background-color: #1e2025; border: 1px solid #2d3039;">
                                 <div>
-                                    <div class="text-white-50 small mb-1">Tổng Giá Trị Ước Tính</div>
+                                    <div class="text-white-50 small mb-1">{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_total_estimated') }}</div>
                                     <div class="d-flex align-items-baseline mb-3">
                                         <span id="sim-total-price" class="fs-1 fw-bold text-warning me-2">3.000.000.000</span>
-                                        <span class="text-warning">đồng</span>
+                                        <span class="text-warning">{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_currency') }}</span>
                                     </div>
                                     <hr class="border-secondary my-3">
                                     <div class="d-flex justify-content-between text-white-50 small mb-2">
-                                        <span>Diện tích đất</span>
+                                        <span>{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_land_area') }}</span>
                                         <span id="sim-land-area" class="text-white fw-bold">100 m²</span>
                                     </div>
                                     <div class="d-flex justify-content-between text-white-50 small mb-2">
-                                        <span>Diện tích sàn xây dựng</span>
+                                        <span>{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_building_area') }}</span>
                                         <span id="sim-building-area" class="text-white fw-bold">300 m² (3 tầng)</span>
                                     </div>
                                     <div class="d-flex justify-content-between text-white-50 small mb-2">
-                                        <span>Tổng m² quy đổi</span>
+                                        <span>{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_total_converted_area') }}</span>
                                         <span id="sim-total-area" class="text-white fw-bold">400 m²</span>
                                     </div>
                                     <div class="d-flex justify-content-between text-white-50 small mb-2">
-                                        <span>Đơn giá áp dụng</span>
+                                        <span>{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_applied_unit_price') }}</span>
                                         <span id="sim-unit-price" class="text-white fw-bold">7.500.000 đ/m²</span>
                                     </div>
                                 </div>
 
                                 <div class="mt-4">
                                     <p class="text-white-50 small mb-3" style="font-size: 0.75rem;">
-                                        Kết quả mang tính tham khảo theo cách tính diện tích quy đổi phổ biến. Chi phí ép cọc (nếu có) tính riêng. Để nhận bảng dự toán chi tiết từng hạng mục, hãy gửi thông tin cho chúng tôi.
+                                        {{ trans('plugins/real-estate::real-estate.cost_estimation.tool_note') }}
                                     </p>
                                     <button type="button" class="btn btn-warning w-100 text-dark fw-bold py-2">
-                                        Nhận dự toán chi tiết miễn phí <i class="ti ti-arrow-up-right ms-1"></i>
+                                        {{ trans('plugins/real-estate::real-estate.cost_estimation.cta_text') }} <i class="ti ti-arrow-up-right ms-1"></i>
                                     </button>
                                 </div>
                             </div>
@@ -366,7 +366,7 @@
 
     <div class="form-actions mt-4">
         <button type="submit" class="btn btn-primary">
-            <x-core::icon name="ti ti-device-floppy" class="me-1" /> Lưu cấu hình Dự toán
+            <x-core::icon name="ti ti-device-floppy" class="me-1" /> {{ trans('plugins/real-estate::real-estate.cost_estimation.save_settings') }}
         </button>
     </div>
 
