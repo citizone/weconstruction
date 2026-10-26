@@ -15,7 +15,10 @@ export const useApi = () => {
         },
         ...options,
       })
-      return response
+      return {
+        ...response,
+        success: response.success ?? !response.error,
+      }
     } catch (err: any) {
       console.error(`[API Error] ${endpoint}:`, err)
       return {

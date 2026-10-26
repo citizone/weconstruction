@@ -1,5 +1,10 @@
 <template>
-  <nav v-if="pageCount > 1" class="app-pagination" :aria-label="ariaLabel || t('common.pagination_label', 'Phân trang')">
+  <nav
+    v-if="pageCount > 1"
+    class="app-pagination"
+    :class="{ 'is-compact': compact }"
+    :aria-label="ariaLabel || t('common.pagination_label', 'Phân trang')"
+  >
     <button
       type="button"
       class="pagination-btn pagination-arrow"
@@ -48,10 +53,12 @@ const props = withDefaults(
     pageCount: number
     loading?: boolean
     ariaLabel?: string
+    compact?: boolean
   }>(),
   {
     loading: false,
     ariaLabel: '',
+    compact: false,
   }
 )
 
@@ -153,6 +160,48 @@ function goToPage(page: number) {
 .pagination-btn:focus-visible {
   outline: 2px solid var(--color-accent-gold, #c4a962);
   outline-offset: 2px;
+}
+
+.app-pagination.is-compact {
+  margin-top: 32px;
+}
+
+.app-pagination.is-compact .pagination-btn {
+  min-width: 30px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 11px;
+  letter-spacing: normal;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.app-pagination.is-compact .pagination-btn:hover:not(:disabled),
+.app-pagination.is-compact .pagination-btn.is-active {
+  border-bottom-color: var(--color-gold);
+  background: transparent;
+  color: var(--color-gold);
+  transform: none;
+}
+
+.app-pagination.is-compact .pagination-btn:disabled {
+  color: #62605b;
+  opacity: 1;
+}
+
+.app-pagination.is-compact .pagination-arrow {
+  font-size: 20px;
+}
+
+.app-pagination.is-compact .pagination-ellipsis {
+  min-width: auto;
+  height: 34px;
+  color: var(--color-muted);
+  font-size: 11px;
 }
 
 @media (max-width: 640px) {

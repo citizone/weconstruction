@@ -1927,7 +1927,7 @@
 .services-section {
   width: 100%;
   max-width: none;
-  padding: 84px var(--home-gutter) 86px;
+  padding: 84px 0 86px;
   background: #292929;
 }
 .services-section > .section-heading {

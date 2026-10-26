@@ -48,8 +48,8 @@
               :srcset="getImageSrcset(project.image, [480, 800, 1100])"
               sizes="(max-width: 767px) 78vw, (max-width: 1023px) min(40.6vw, 350px), min(48.52vw, 786px)"
               :alt="project.alt"
-              :loading="index === projects.length ? 'eager' : 'lazy'"
-              :fetchpriority="index === projects.length ? 'high' : 'auto'"
+              :loading="index === safeProjects.length ? 'eager' : 'lazy'"
+              :fetchpriority="index === safeProjects.length ? 'high' : 'auto'"
               width="1200"
               height="900"
             >
@@ -82,12 +82,18 @@ import type { HomeImageItem } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
 import { getImageSrcset, getOptimizedImageUrl } from '~/utils/imageHelper'
 
-const props = defineProps<{ projects: HomeImageItem[] }>()
+const props = withDefaults(
+  defineProps<{ projects?: HomeImageItem[] }>(),
+  {
+    projects: () => [],
+  },
+)
 const { t } = useI18n()
 const projectSlider = ref<HTMLElement | null>(null)
 const projectTrack = ref<HTMLElement | null>(null)
-const loopedProjects = computed(() => [...props.projects, ...props.projects, ...props.projects])
-const activeProjectCard = ref(props.projects.length)
+const safeProjects = computed(() => props.projects ?? [])
+const loopedProjects = computed(() => [...safeProjects.value, ...safeProjects.value, ...safeProjects.value])
+const activeProjectCard = ref(safeProjects.value.length)
 const AUTO_SLIDE_DELAY = 5000
 let autoSlideTimer: ReturnType<typeof setTimeout> | undefined
 let scrollSettleTimer: ReturnType<typeof setTimeout> | undefined
@@ -106,7 +112,7 @@ function clearAutoSlideTimer(): void {
 
 function scheduleAutoSlide(): void {
   clearAutoSlideTimer()
-  if (!isProjectSliderVisible || prefersReducedMotion || document.hidden || props.projects.length < 2) return
+  if (!isProjectSliderVisible || prefersReducedMotion || document.hidden || safeProjects.value.length < 2) return
 
   autoSlideTimer = setTimeout(() => {
     autoSlideTimer = undefined
@@ -122,15 +128,16 @@ function getProjectScrollPosition(track: HTMLElement, card: HTMLElement): number
 
 async function navigateProjects(direction: number): Promise<void> {
   const track = projectTrack.value
-  if (!track || props.projects.length === 0) return
+  if (!track || safeProjects.value.length === 0) return
 
   clearAutoSlideTimer()
   isProgrammaticNavigation = true
 
+  const projectCount = safeProjects.value.length
   let targetIndex = activeProjectCard.value + direction
   const totalCards = loopedProjects.value.length
   if (targetIndex < 0 || targetIndex >= totalCards) {
-    targetIndex = props.projects.length + ((targetIndex % props.projects.length) + props.projects.length) % props.projects.length
+    targetIndex = projectCount + ((targetIndex % projectCount) + projectCount) % projectCount
   }
 
   activeProjectCard.value = targetIndex
@@ -196,7 +203,7 @@ async function finishProjectScroll(): Promise<void> {
   if (!track) return
 
   const currentIndex = updateActiveProject(track)
-  const projectCount = props.projects.length
+  const projectCount = safeProjects.value.length
   const normalizedIndex = currentIndex < projectCount
     ? currentIndex + projectCount
     : currentIndex >= projectCount * 2
@@ -218,7 +225,7 @@ async function finishProjectScroll(): Promise<void> {
 function getProjectSetWidth(track: HTMLElement): number {
   const cards = track.querySelectorAll<HTMLElement>('.project-card')
   const firstCard = cards[0]
-  const nextSetFirstCard = cards[props.projects.length]
+  const nextSetFirstCard = cards[safeProjects.value.length]
   if (!firstCard || !nextSetFirstCard) return 0
   return nextSetFirstCard.getBoundingClientRect().left - firstCard.getBoundingClientRect().left
 }
@@ -257,7 +264,7 @@ function onDocumentVisibilityChange(): void {
 onMounted(async () => {
   await nextTick()
   const track = projectTrack.value
-  if (track && props.projects.length) {
+  if (track && safeProjects.value.length) {
     track.scrollLeft = getProjectSetWidth(track)
     updateActiveProject(track)
     updateProjectCardScales(track)

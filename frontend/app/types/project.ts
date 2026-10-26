@@ -16,6 +16,7 @@ export interface ApiProject {
   slug?: string
   slugable?: { key?: string }
   image?: string | { url?: string; thumb?: string }
+  images?: string[]
   location?: string
   city?: { name?: string }
   area?: string | number
@@ -23,6 +24,7 @@ export interface ApiProject {
   project_type?: string
   type?: string
   categories?: Array<{ name?: string }>
+  category?: { name?: string } | null
 }
 
 export interface ProjectDetail {

@@ -55,12 +55,39 @@
         />
       </div>
 
-      <AppPagination
-        :current-page="currentPage"
-        :page-count="pageCount"
-        :aria-label="t('house_models_page.pagination_label')"
-        @change="changePage"
-      />
+      <nav v-if="pageCount > 1" class="pagination" :aria-label="t('house_models_page.pagination_label')">
+        <button
+          class="page-control"
+          type="button"
+          :disabled="currentPage === 1"
+          :aria-label="t('house_models_page.previous_page')"
+          @click="changePage(currentPage - 1)"
+        >
+          ‹
+        </button>
+        <button
+          v-for="page in pageCount"
+          :key="page"
+          class="page-number"
+          :class="{ 'is-active': page === currentPage }"
+          type="button"
+          :aria-current="page === currentPage ? 'page' : undefined"
+          @click="changePage(page)"
+        >
+          {{ page }}
+        </button>
+        <span v-if="pageCount > 3" class="page-ellipsis" aria-hidden="true">…</span>
+        <span v-if="pageCount > 3" class="page-total">{{ pageCount }}</span>
+        <button
+          class="page-control"
+          type="button"
+          :disabled="currentPage === pageCount"
+          :aria-label="t('house_models_page.next_page')"
+          @click="changePage(currentPage + 1)"
+        >
+          ›
+        </button>
+      </nav>
     </section>
   </main>
 </template>
@@ -68,7 +95,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
-import AppPagination from '~/components/common/AppPagination.vue'
 import ModelCard from '~/components/catalog/ModelCard.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
@@ -130,6 +156,60 @@ function changePage(page: number): void {
   overflow: clip;
   background: #111;
   color: var(--color-text);
+}
+
+.models-hero {
+  position: relative;
+  display: flex;
+  min-height: clamp(440px, 42vw, 640px);
+  align-items: flex-end;
+  overflow: hidden;
+  isolation: isolate;
+  background: #090909;
+}
+
+.hero-image,
+.hero-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-image { object-fit: cover; object-position: center 54%; }
+.hero-shade {
+  background: linear-gradient(90deg, rgba(5, 5, 5, .62), rgba(5, 5, 5, .12) 80%), linear-gradient(0deg, rgba(5, 5, 5, .74), rgba(5, 5, 5, .15) 80%);
+}
+
+.hero-content {
+  width: min(1320px, 100%);
+  margin: 0 auto;
+  padding: 110px var(--page-gutter) 48px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 28px;
+  color: rgba(255, 255, 255, .84);
+  font-size: 11px;
+}
+
+.breadcrumb a { color: inherit; text-decoration: none; }
+.breadcrumb a:hover { color: var(--color-gold); }
+.breadcrumb [aria-current="page"] { color: var(--color-gold); }
+
+.hero-eyebrow,
+.hero-content h1 {
+  margin-top: 8px;
+  color: #f5f2eb;
+  font-family: var(--font-serif);
+  font-size: clamp(48px, 7vw, 82px);
+  font-weight: 400;
+  letter-spacing: -2px;
+  line-height: 1.08;
 }
 
 .section-kicker {
@@ -204,6 +284,36 @@ function changePage(page: number): void {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
+  color: var(--color-text);
+}
+
+.page-control,
+.page-number {
+  display: grid;
+  min-width: 30px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.page-control { font-size: 20px; }
+.page-control:disabled { color: #62605b; cursor: default; }
+.page-number:hover,
+.page-number.is-active { border-bottom-color: var(--color-gold); color: var(--color-gold); }
+.page-ellipsis,
+.page-total { color: var(--color-muted); font-size: 11px; }
 
 @media (max-width: 900px) {
   .models-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -91,11 +91,15 @@ async function loadProjects(): Promise<void> {
         id: item.id,
         name: item.name || item.title || t('project_detail.breadcrumb_fallback'),
         slug: item.slug || item.slugable?.key,
-        image: typeof item.image === 'string' ? item.image : item.image?.url || item.image?.thumb,
+        image: typeof item.image === 'string'
+          ? item.image
+          : item.image?.url || item.image?.thumb || item.images?.[0],
         location: item.location || item.city?.name || '',
         area: item.area || item.square || '',
         type: item.project_type || item.type || '',
-        category: item.categories?.map(category => category.name).filter(Boolean).join(' · ') || '',
+        category: item.categories?.map(category => category.name).filter(Boolean).join(' · ')
+          || item.category?.name
+          || '',
       }))
   } catch (error) {
     console.error('[Projects page] Failed to load projects:', error)
