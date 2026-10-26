@@ -7,10 +7,10 @@
         <h2>{{ t('home.consultation.title_1') }}<br><em>{{ t('home.consultation.title_2') }}</em></h2>
         <p>{{ t('home.consultation.desc') }}</p>
         <div class="contact-placeholders">
-          <span>HOTLINE <strong><a href="tel:0903006985">0903 006 985</a></strong></span>
-          <span>ZALO <strong><a href="https://zalo.me/0903006985" target="_blank" rel="noopener">0903 006 985</a></strong></span>
-          <span>EMAIL <strong><a href="mailto:info@wecons.vn">info@wecons.vn</a></strong></span>
-          <span>TRỤ SỞ <strong>14B-C Cống Quỳnh, Q.1, TP.HCM</strong></span>
+          <span>{{ t('common.hotline_val', 'HOTLINE') }} <strong><a :href="`tel:${sanitizePhoneLink(settings.hotline)}`">{{ settings.hotline }}</a></strong></span>
+          <span>{{ t('common.zalo_val', 'ZALO') }} <strong><a :href="`https://zalo.me/${sanitizePhoneLink(settings.hotline)}`" target="_blank" rel="noopener">{{ settings.hotline }}</a></strong></span>
+          <span>{{ t('common.email_val', 'EMAIL') }} <strong><a :href="`mailto:${settings.email}`">{{ settings.email }}</a></strong></span>
+          <span>{{ t('common.hq_val', 'TRỤ SỞ') }} <strong>{{ settings.address }}</strong></span>
         </div>
       </div>
 
@@ -27,10 +27,7 @@
             <label for="consult-type">{{ t('home.consultation.form_type') }}</label>
             <select id="consult-type" v-model="form.projectType" name="projectType">
               <option value="" disabled>{{ t('home.consultation.form_type') }}</option>
-              <option>Nhà phố</option>
-              <option>Biệt thự</option>
-              <option>Nhà vườn</option>
-              <option>Khác</option>
+              <option v-for="type in projectTypes" :key="type" :value="type">{{ type }}</option>
             </select>
           </div>
         </div>
@@ -52,8 +49,12 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import { DEFAULT_PROJECT_TYPES, sanitizePhoneLink, validatePhone } from '~/utils/consultHelper'
 
 const { t } = useI18n()
+const { settings } = useSiteSettings()
+const projectTypes = DEFAULT_PROJECT_TYPES
 
 const form = reactive({
   name: '',
@@ -71,8 +72,8 @@ const clearPhoneValidity = (event: Event) => {
 const submitDemo = (event: SubmitEvent) => {
   const formElement = event.currentTarget as HTMLFormElement
   const phoneInput = formElement.elements.namedItem('phone') as HTMLInputElement
-  if (!/^\+?[0-9\s().-]{9,20}$/.test(form.phone)) {
-    phoneInput.setCustomValidity('Vui lòng nhập số điện thoại hợp lệ.')
+  if (!validatePhone(form.phone)) {
+    phoneInput.setCustomValidity(t('consultation_form.val_phone_required'))
     phoneInput.reportValidity()
     return
   }

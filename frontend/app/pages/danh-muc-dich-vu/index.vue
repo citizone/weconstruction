@@ -1,7 +1,7 @@
 <template>
   <div>
     <UnderConstruction
-      title="Danh Mục Dịch Vụ Thiết Kế & Thi Công"
+      :title="t('services_page.hero_title')"
       endpoint="features"
       :loading="loading"
       :api-loaded="apiLoaded"
@@ -14,6 +14,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRealEstate } from '~/composables/useRealEstate'
+import { useI18n } from '~/composables/useI18n'
+
+const { t } = useI18n()
 
 const { getFeatures } = useRealEstate()
 const loading = ref(true)

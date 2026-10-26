@@ -1,6 +1,6 @@
 <template>
   <section id="work-in-motion" class="work-motion" aria-labelledby="work-motion-title">
-    <p class="work-motion-eyebrow">OUR WORK IN MOTION</p>
+    <p class="work-motion-eyebrow">{{ t('home.motion.eyebrow') }}</p>
     <div class="work-motion-frame">
       <video
         ref="videoElement"
@@ -11,14 +11,14 @@
         playsinline
         preload="none"
         poster="/images/pg.webp"
-        aria-label="Video giới thiệu kiến trúc và không gian sống"
+        :aria-label="t('home.motion.video_label')"
         @canplay="startPlayback"
       ></video>
       <div class="work-motion-overlay">
         <div class="work-motion-copy">
-          <h2 id="work-motion-title">KIẾN TẠO KHÔNG GIAN SỐNG ĐẲNG CẤP</h2>
+          <h2 id="work-motion-title">{{ t('home.motion.title') }}</h2>
           <p class="work-motion-description">
-            Khám phá chất lượng thi công và những không gian sống được kiến tạo từ tâm huyết và sự chỉn chu trong từng chi tiết.
+            {{ t('home.motion.desc') }}
           </p>
         </div>
       </div>
@@ -28,7 +28,9 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 
+const { t } = useI18n()
 const videoSource = 'https://admin.wecons.vn/storage/introwecons.mp4'
 const videoElement = ref<HTMLVideoElement | null>(null)
 const prefersReducedMotion = ref(false)

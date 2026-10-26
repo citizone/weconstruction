@@ -5,11 +5,11 @@
         <NuxtLink
           to="/"
           class="footer-brand-link"
-          aria-label="WECONS - Trang chủ"
+          :aria-label="t('common.home_brand_aria', { name: footerCompanyName || 'WECONS' })"
         >
           <img
             :src="logoDark || logo"
-            alt="WECONS"
+            :alt="footerCompanyName || 'WECONS'"
             width="187"
             height="46"
             loading="lazy"

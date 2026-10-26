@@ -1,11 +1,11 @@
 <template>
   <header class="site-header site-header-home">
     <div class="nav-container">
-      <NuxtLink to="/" class="brand-link" aria-label="WE Construction - Trang chủ" @click="closeMobileMenu">
-        <img class="brand-logo" :src="logo" alt="WE Construction Logo" width="187" height="46">
+      <NuxtLink to="/" class="brand-link" :aria-label="t('common.home_brand_aria', { name: brandName })" @click="closeMobileMenu">
+        <img class="brand-logo" :src="logo" :alt="`${brandName} Logo`" width="187" height="46">
       </NuxtLink>
 
-      <nav id="primary-navigation" class="nav-links" :class="{ 'nav-open': isMobileMenuOpen }" aria-label="Điều hướng chính">
+      <nav id="primary-navigation" class="nav-links" :class="{ 'nav-open': isMobileMenuOpen }" :aria-label="t('common.main_nav')">
         <NuxtLink
           v-for="item in navItems"
           :key="item.pageHref"
@@ -34,7 +34,7 @@
         :class="{ 'is-active': isMobileMenuOpen }"
         :aria-expanded="isMobileMenuOpen"
         aria-controls="primary-navigation"
-        :aria-label="isMobileMenuOpen ? 'Đóng điều hướng' : 'Mở điều hướng'"
+        :aria-label="isMobileMenuOpen ? t('common.close_nav') : t('common.open_nav')"
         @click="toggleMobileMenu"
       >
         <span class="bar"></span>
@@ -52,7 +52,8 @@ import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
-const { logo, headerCtaText, headerCtaLink, headerNav } = useSiteSettings()
+const { logo, headerCtaText, headerCtaLink, headerNav, settings } = useSiteSettings()
+const brandName = computed(() => settings.siteName || 'WE Construction')
 const isMobileMenuOpen = ref(false)
 const route = useRoute()
 const isHome = computed(() => route.path === '/')

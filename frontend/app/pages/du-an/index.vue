@@ -7,7 +7,7 @@
       :title-accent="t('projects_page.hero_title_accent')"
       :description="t('projects_page.hero_desc')"
       image="/images/pg.webp"
-      image-alt="Biệt thự đương đại với mặt kính và hình khối kiến trúc"
+      :image-alt="t('projects_page.hero_image_alt')"
       :cta-label="t('projects_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
       :caption="t('projects_page.hero_caption')"
@@ -25,15 +25,18 @@
         <p>{{ t('projects_page.section_desc') }}</p>
       </div>
 
-      <p v-if="loading" class="projects-state" role="status">
-        {{ t('projects_page.loading') }}
-      </p>
-      <div v-else-if="errorMessage" class="projects-state" role="alert">
-        <p>{{ errorMessage }}</p>
-        <button type="button" @click="loadProjects">
-          {{ t('projects_page.retry') }} <span aria-hidden="true">↻</span>
-        </button>
-      </div>
+      <AppFeedbackState
+        v-if="loading"
+        type="loading"
+        :description="t('projects_page.loading')"
+      />
+      <AppFeedbackState
+        v-else-if="errorMessage"
+        type="error"
+        :description="errorMessage"
+        :retry-label="t('projects_page.retry')"
+        @retry="loadProjects"
+      />
       <div v-else-if="projects.length" class="projects-grid">
         <ProjectCard
           v-for="(project, index) in projects"
@@ -42,13 +45,14 @@
           :index="index"
         />
       </div>
-      <div v-else class="projects-state">
-        <h3>{{ t('projects_page.empty_title') }}</h3>
-        <p>{{ t('projects_page.empty_desc') }}</p>
-        <NuxtLink class="text-link" to="/lien-he#consultation-form">
-          {{ t('projects_page.empty_cta') }} <span aria-hidden="true">↗</span>
-        </NuxtLink>
-      </div>
+      <AppFeedbackState
+        v-else
+        type="empty"
+        :title="t('projects_page.empty_title')"
+        :description="t('projects_page.empty_desc')"
+        :cta-label="t('projects_page.empty_cta')"
+        cta-to="/lien-he#consultation-form"
+      />
     </section>
   </main>
 </template>
@@ -57,6 +61,7 @@
 import { onMounted, ref } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ProjectCard from '~/components/project/ProjectCard.vue'
+import AppFeedbackState from '~/components/common/AppFeedbackState.vue'
 import type { ApiProject, PublishedProject } from '~/types/project'
 import { useRealEstate } from '~/composables/useRealEstate'
 import { useNavigation } from '~/composables/useNavigation'

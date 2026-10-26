@@ -1,12 +1,6 @@
 <template>
   <main class="project-detail-page">
-    <nav class="project-breadcrumb" aria-label="Breadcrumb">
-      <NuxtLink to="/">{{ t('project_detail.breadcrumb_home') }}</NuxtLink>
-      <span aria-hidden="true">/</span>
-      <NuxtLink to="/projects">{{ t('project_detail.breadcrumb_projects') }}</NuxtLink>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{{ project?.name || t('project_detail.breadcrumb_fallback') }}</span>
-    </nav>
+    <AppBreadcrumb :items="breadcrumbItems" />
 
     <p v-if="loading" class="project-state" role="status">
       {{ t('project_detail.loading') }}
@@ -42,7 +36,7 @@
         <img :src="project.image" :alt="project.name" fetchpriority="high" width="1600" height="1000">
       </figure>
 
-      <section v-if="contentBlocks.length" class="project-description" aria-label="Thông tin công trình">
+      <section v-if="contentBlocks.length" class="project-description" :aria-label="t('project_detail.info_label')">
         <template v-for="(block, index) in contentBlocks" :key="`${block.kind}-${index}`">
           <h2 v-if="block.kind === 'heading'">{{ block.text }}</h2>
           <blockquote v-else-if="block.kind === 'quote'">{{ block.text }}</blockquote>
@@ -67,6 +61,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import type { ProjectDetail } from '~/types/project'
 import { useRealEstate } from '~/composables/useRealEstate'
 import { useNavigation } from '~/composables/useNavigation'
@@ -85,6 +80,11 @@ const loading = ref(true)
 const notFound = ref(false)
 const errorMessage = ref('')
 const slug = computed(() => String(route.params.slug || ''))
+const breadcrumbItems = computed(() => [
+  { label: t('project_detail.breadcrumb_home'), to: '/' },
+  { label: t('project_detail.breadcrumb_projects'), to: '/projects' },
+  { label: project.value?.name || t('project_detail.breadcrumb_fallback') },
+])
 const contentBlocks = computed(() => articleContentToBlocks(project.value?.description))
 const pageTitle = computed(() =>
   project.value

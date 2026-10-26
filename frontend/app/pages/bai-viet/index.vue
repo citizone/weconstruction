@@ -81,41 +81,13 @@
           </div>
           <p v-else class="no-results">{{ t('blog_page.no_results') }}</p>
 
-          <nav v-if="pageCount > 1" class="pagination" :aria-label="t('blog_page.pagination_label')">
-            <button
-              type="button"
-              class="pagination-arrow"
-              :aria-label="t('blog_page.previous_page')"
-              :disabled="page <= 1 || loading"
-              @click="loadPosts(page - 1)"
-            >
-              ‹
-            </button>
-            <template v-for="(item, index) in paginationItems" :key="`${item}-${index}`">
-              <span v-if="item === 'ellipsis'" class="pagination-ellipsis" aria-hidden="true">…</span>
-              <button
-                v-else
-                type="button"
-                class="pagination-number"
-                :class="{ 'is-active': page === item }"
-                :aria-current="page === item ? 'page' : undefined"
-                :aria-label="t('blog_page.go_to_page', { page: item })"
-                :disabled="loading"
-                @click="loadPosts(item)"
-              >
-                {{ item }}
-              </button>
-            </template>
-            <button
-              type="button"
-              class="pagination-arrow"
-              :aria-label="t('blog_page.next_page')"
-              :disabled="page >= pageCount || loading"
-              @click="loadPosts(page + 1)"
-            >
-              ›
-            </button>
-          </nav>
+          <AppPagination
+            :current-page="page"
+            :page-count="pageCount"
+            :loading="loading"
+            :aria-label="t('blog_page.pagination_label')"
+            @change="loadPosts"
+          />
         </section>
       </template>
       <div v-else class="blog-state">
@@ -131,6 +103,7 @@ import { computed, onMounted, ref } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
+import AppPagination from '~/components/common/AppPagination.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import { useBlog, getDefaultPostImage } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
@@ -215,24 +188,6 @@ const visiblePosts = computed(() => {
       .toLowerCase()
     return matchesCategory && (!query || searchableText.includes(query))
   })
-})
-
-const paginationItems = computed<Array<number | 'ellipsis'>>(() => {
-  if (pageCount.value <= 7) {
-    return Array.from({ length: pageCount.value }, (_, index) => index + 1)
-  }
-
-  const visible = new Set([1, pageCount.value, page.value, page.value - 1, page.value + 1])
-  const numbers = [...visible]
-    .filter(value => value >= 1 && value <= pageCount.value)
-    .sort((a, b) => a - b)
-  const items: Array<number | 'ellipsis'> = []
-
-  numbers.forEach((number, index) => {
-    if (index > 0 && number - numbers[index - 1] > 1) items.push('ellipsis')
-    items.push(number)
-  })
-  return items
 })
 
 async function loadPosts(targetPage = 1): Promise<void> {

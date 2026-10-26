@@ -12,13 +12,7 @@
     />
 
     <section class="category-blog-content">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <NuxtLink to="/">{{ t('article_detail.breadcrumb_home') }}</NuxtLink>
-        <span aria-hidden="true">/</span>
-        <NuxtLink to="/bai-viet">{{ t('article_detail.breadcrumb_blog') }}</NuxtLink>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{{ slug }}</span>
-      </nav>
+      <AppBreadcrumb :items="breadcrumbItems" />
 
       <BlogLoadingState v-if="loading" :label="t('blog_page.loading')" />
       <div v-else-if="posts.length" class="article-grid">
@@ -42,6 +36,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
@@ -58,6 +53,11 @@ const { siteUrl } = useNavigation()
 
 const slug = computed(() => String(route.params.slug || ''))
 const categoryTitle = computed(() => slug.value.replace(/-/g, ' ').toUpperCase())
+const breadcrumbItems = computed(() => [
+  { label: t('article_detail.breadcrumb_home'), to: '/' },
+  { label: t('article_detail.breadcrumb_blog'), to: '/bai-viet' },
+  { label: slug.value },
+])
 
 const loading = ref(true)
 const posts = ref<any[]>([])

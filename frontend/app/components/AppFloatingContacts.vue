@@ -1,11 +1,11 @@
 <template>
-  <nav class="floating-contacts" aria-label="Liên hệ nhanh">
+  <nav class="floating-contacts" :aria-label="t('common.quick_contact')">
     <a
       v-if="hotline"
       class="floating-contact"
       :href="'tel:' + hotline.replace(/\s+/g, '')"
-      aria-label="Gọi WECONS"
-      title="Gọi WECONS"
+      :aria-label="t('common.call_action', { name: brandName })"
+      :title="t('common.call_action', { name: brandName })"
     >
       <i class="fa-solid fa-phone-volume" aria-hidden="true"></i>
     </a>
@@ -15,7 +15,7 @@
       :href="socialZalo"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Liên hệ WECONS qua Zalo"
+      :aria-label="t('common.zalo_contact', { name: brandName })"
       title="Zalo"
     >
       <img
@@ -31,7 +31,7 @@
       :href="socialFacebook"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="WECONS trên Facebook"
+      :aria-label="t('common.facebook_contact', { name: brandName })"
       title="Facebook"
     >
       <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
@@ -40,9 +40,13 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 
-const { hotline, socialZalo, socialFacebook } = useSiteSettings()
+const { t } = useI18n()
+const { hotline, socialZalo, socialFacebook, settings } = useSiteSettings()
+const brandName = computed(() => settings.siteName || 'WECONS')
 </script>
 
 <style scoped>

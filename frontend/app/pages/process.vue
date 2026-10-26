@@ -7,7 +7,7 @@
       :title-accent="t('process_page.hero_title_accent')"
       :description="t('process_page.hero_desc')"
       image="https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1800&q=85"
-      image-alt="Công trình nhà ở trong quá trình thi công"
+      :image-alt="t('process_page.hero_image_alt')"
       :cta-label="t('process_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
       :caption="t('process_page.hero_caption')"

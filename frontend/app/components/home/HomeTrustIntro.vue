@@ -1,5 +1,5 @@
 <template>
-  <section class="trust-strip" aria-label="Chỉ số minh họa">
+  <section class="trust-strip" :aria-label="t('home.trust.metrics_aria')">
     <div class="trust-inner">
       <div v-for="item in metrics" :key="item.value" class="trust-item">
         <strong>{{ item.value }}</strong><span>{{ item.label }}</span>
@@ -14,12 +14,12 @@
         :src="getOptimizedImageUrl('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d', 900)"
         :srcset="getImageSrcset('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d', [480, 800, 1200])"
         sizes="(max-width: 768px) 100vw, 650px"
-        alt="Không gian kiến trúc hiện đại kết nối phòng khách với cảnh quan"
+        :alt="t('home.trust.image_alt')"
         loading="lazy"
         width="1300"
         height="960"
       >
-      <span class="image-index">01 <i>/</i> TƯ DUY KIẾN TRÚC</span>
+      <span class="image-index">{{ t('home.trust.image_badge') }}</span>
     </div>
     <div class="intro-copy">
       <p class="eyebrow"><span></span> {{ t('home.trust.eyebrow') }}</p>

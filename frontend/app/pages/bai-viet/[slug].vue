@@ -1,12 +1,6 @@
 <template>
   <main class="article-page">
-    <nav class="article-breadcrumb" aria-label="Breadcrumb">
-      <NuxtLink to="/">{{ t('article_detail.breadcrumb_home') }}</NuxtLink>
-      <span aria-hidden="true">/</span>
-      <NuxtLink to="/bai-viet">{{ t('article_detail.breadcrumb_blog') }}</NuxtLink>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{{ post?.title || t('article_detail.breadcrumb_fallback') }}</span>
-    </nav>
+    <AppBreadcrumb :items="breadcrumbItems" />
 
     <BlogLoadingState v-if="loading" :label="t('article_detail.loading')" />
     <section v-else-if="notFound" class="article-state article-not-found" role="alert">
@@ -53,6 +47,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import ArticleContent from '~/components/blog/ArticleContent.vue'
 import ArticleRelated from '~/components/blog/ArticleRelated.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
@@ -96,6 +91,11 @@ const notFound = ref(false)
 const errorMessage = ref('')
 
 const slug = computed(() => String(route.params.slug || ''))
+const breadcrumbItems = computed(() => [
+  { label: t('article_detail.breadcrumb_home'), to: '/' },
+  { label: t('article_detail.breadcrumb_blog'), to: '/bai-viet' },
+  { label: post.value?.title || t('article_detail.breadcrumb_fallback') },
+])
 const contentBlocks = computed(() => articleContentToBlocks(post.value?.content))
 
 const matchedSeo = computed(() => {

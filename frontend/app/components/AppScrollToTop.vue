@@ -4,8 +4,8 @@
       v-if="isVisible"
       class="scroll-top-button"
       type="button"
-      aria-label="Cuộn lên đầu trang"
-      title="Lên đầu trang"
+      :aria-label="t('common.scroll_to_top')"
+      :title="t('common.scroll_to_top_title')"
       @click="scrollToTop"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -17,7 +17,9 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 
+const { t } = useI18n()
 const visibilityThreshold = 400
 const isVisible = ref(false)
 
