@@ -44,8 +44,11 @@ export const useSiteSettings = () => {
   const { getSettings } = useContent()
   const settingsState = useState<SiteSettings>('site_settings', () => defaultSettings)
   const isLoaded = useState<boolean>('site_settings_loaded', () => false)
+  const isFetching = useState<boolean>('site_settings_fetching', () => false)
 
   const fetchSettings = async () => {
+    if (isLoaded.value || isFetching.value) return
+    isFetching.value = true
     try {
       const res = await getSettings()
       if (res && res.success && res.data) {
@@ -54,12 +57,14 @@ export const useSiteSettings = () => {
       }
     } catch (e) {
       console.warn('[useSiteSettings] Failed to fetch settings, using defaults.', e)
+    } finally {
+      isFetching.value = false
     }
   }
 
-  // Load immediately on SSR or first use
-  if (!isLoaded.value) {
-    fetchSettings()
+  // Load immediately on SSR or first use without duplicate calls
+  if (!isLoaded.value && !isFetching.value) {
+    void fetchSettings()
   }
 
   const hotline = computed(() => settingsState.value.hotline || defaultSettings.hotline!)

@@ -1,5 +1,7 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useContent } from './useContent'
+import { useI18n } from './useI18n'
+import { useSiteSettings } from './useSiteSettings'
 
 export interface NavItem {
   id?: number | string
@@ -13,6 +15,8 @@ export interface NavItem {
 export const useNavigation = () => {
   const config = useRuntimeConfig()
   const { getMenus } = useContent()
+  const { t } = useI18n()
+  const { headerNav } = useSiteSettings()
 
   const apiBase = config.public.apiBase || 'https://api.wecons.vn/api/v1'
   const adminUrl = config.public.adminUrl || 'https://admin.wecons.vn'
@@ -20,17 +24,22 @@ export const useNavigation = () => {
   const siteName = config.public.siteName || 'WE Construction'
   const menuSlug = config.public.menuSlug || 'main-menu'
 
-  const defaultNavItems: NavItem[] = [
-    { title: 'Trang Chủ', url: '/' },
-    { title: 'Giới Thiệu', url: '/gioi-thieu' },
-    { title: 'Dịch Vụ', url: '/danh-muc-dich-vu' },
-    { title: 'Sản Phẩm', url: '/danh-muc-san-pham' },
-    { title: 'Dự Án', url: '/du-an' },
-    { title: 'Bài Viết', url: '/bai-viet' },
-    { title: 'Liên Hệ', url: '/lien-he' },
-  ]
+  const defaultNavItems = computed<NavItem[]>(() => {
+    if (headerNav.value && headerNav.value.length > 0) {
+      return headerNav.value.map(item => ({ title: item.label, url: item.pageHref }))
+    }
+    return [
+      { title: t('nav.home', 'Trang Chủ'), url: '/' },
+      { title: t('nav.about', 'Giới Thiệu'), url: '/gioi-thieu' },
+      { title: t('nav.services', 'Dịch Vụ'), url: '/danh-muc-dich-vu' },
+      { title: t('nav.products', 'Sản Phẩm'), url: '/danh-muc-san-pham' },
+      { title: t('nav.projects', 'Dự Án'), url: '/du-an' },
+      { title: t('nav.news', 'Bài Viết'), url: '/bai-viet' },
+      { title: t('nav.contact', 'Liên Hệ'), url: '/lien-he' },
+    ]
+  })
 
-  const navItems = ref<NavItem[]>(defaultNavItems)
+  const navItems = ref<NavItem[]>(defaultNavItems.value)
   const loadingNav = ref(false)
 
   const parseNodes = (nodes: any[]): NavItem[] => {
@@ -55,13 +64,13 @@ export const useNavigation = () => {
         if (Array.isArray(nodes) && nodes.length > 0) {
           navItems.value = parseNodes(nodes)
         } else {
-          navItems.value = defaultNavItems
+          navItems.value = defaultNavItems.value
         }
       } else {
-        navItems.value = defaultNavItems
+        navItems.value = defaultNavItems.value
       }
     } catch {
-      navItems.value = defaultNavItems
+      navItems.value = defaultNavItems.value
     } finally {
       loadingNav.value = false
     }
