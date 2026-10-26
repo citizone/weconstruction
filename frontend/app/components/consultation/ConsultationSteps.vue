@@ -18,27 +18,28 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 
 const { t } = useI18n()
 
-const steps = [
+const steps = computed(() => [
   {
     number: '01',
-    title: 'Tiếp nhận nhu cầu',
-    desc: 'Tìm hiểu loại công trình, mục tiêu sử dụng và định hướng ban đầu.',
+    title: t('consultation_page.step_1_title'),
+    desc: t('consultation_page.step_1_desc'),
   },
   {
     number: '02',
-    title: 'Trao đổi và định hướng giải pháp',
-    desc: 'Làm rõ những yêu cầu cần thiết để xác định phương án phù hợp.',
+    title: t('consultation_page.step_2_title'),
+    desc: t('consultation_page.step_2_desc'),
   },
   {
     number: '03',
-    title: 'Thống nhất bước tiếp theo',
-    desc: 'Trao đổi về phạm vi công việc, thông tin cần bổ sung và cách tiếp tục triển khai.',
+    title: t('consultation_page.step_3_title'),
+    desc: t('consultation_page.step_3_desc'),
   },
-]
+])
 </script>
 
 <style scoped>

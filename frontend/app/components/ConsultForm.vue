@@ -28,7 +28,7 @@
         </div>
         <div class="form-group">
           <label>{{ t('quote.budget_area') }}</label>
-          <input v-model="form.budgetArea" type="text" placeholder="100m², 1.5 tỷ..." />
+          <input v-model="form.budgetArea" type="text" :placeholder="t('consultation_form.budget_area_placeholder', '100m², 1.5 tỷ...')" />
         </div>
       </div>
 
@@ -66,7 +66,7 @@ const form = ref({
   name: '',
   phone: '',
   email: '',
-  serviceType: 'Xây nhà trọn gói',
+  serviceType: DEFAULT_SERVICE_OPTIONS[0],
   budgetArea: '',
   content: '',
 })
@@ -88,7 +88,7 @@ const handleFormSubmit = async () => {
       name: '',
       phone: '',
       email: '',
-      serviceType: 'Xây nhà trọn gói',
+      serviceType: DEFAULT_SERVICE_OPTIONS[0],
       budgetArea: '',
       content: '',
     }

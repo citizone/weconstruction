@@ -102,7 +102,7 @@
         loop
         playsinline
         preload="none"
-        :aria-label="`Video giới thiệu dự án ${selectedProject.title}`"
+        :aria-label="t('home.projects.video_project_aria', { title: selectedProject.title })"
         @play="videoIsPlaying = true"
         @pause="videoIsPlaying = false"
       ></video>
@@ -110,7 +110,7 @@
         class="completed-project-play"
         type="button"
         :aria-label="
-          videoIsPlaying ? 'Tạm dừng video dự án' : 'Phát video dự án'
+          videoIsPlaying ? t('home.projects.pause_video') : t('home.projects.play_video')
         "
         @click="toggleVideoPlayback"
       >

@@ -25,37 +25,38 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 
 const { t } = useI18n()
 
-const topics = [
+const topics = computed(() => [
   {
     number: '01',
-    title: 'Định hướng thiết kế',
-    desc: 'Trao đổi về kiến trúc, công năng và cách không gian đáp ứng nhu cầu sinh hoạt.',
+    title: t('consultation_page.topic_1_title'),
+    desc: t('consultation_page.topic_1_desc'),
   },
   {
     number: '02',
-    title: 'Dự toán & ngân sách',
-    desc: 'Định hình khoảng đầu tư phù hợp, kiểm soát chi phí từ giai đoạn chuẩn bị.',
+    title: t('consultation_page.topic_2_title'),
+    desc: t('consultation_page.topic_2_desc'),
   },
   {
     number: '03',
-    title: 'Pháp lý & quy hoạch',
-    desc: 'Lưu ý về mật độ xây dựng, chiều cao và quy định cấp phép tại địa phương.',
+    title: t('consultation_page.topic_3_title'),
+    desc: t('consultation_page.topic_3_desc'),
   },
   {
     number: '04',
-    title: 'Kế hoạch triển khai',
-    desc: 'Dự kiến mốc thời gian thiết kế, xin phép và các giai đoạn thi công.',
+    title: t('consultation_page.topic_4_title'),
+    desc: t('consultation_page.topic_4_desc'),
   },
   {
     number: '05',
-    title: 'Quy trình đồng hành',
-    desc: 'Cách WE Construction làm việc cùng gia chủ từ ý tưởng đến khi bàn giao.',
+    title: t('consultation_page.topic_5_title'),
+    desc: t('consultation_page.topic_5_desc'),
   },
-]
+])
 </script>
 
 <style scoped>

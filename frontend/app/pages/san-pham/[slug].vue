@@ -1,7 +1,7 @@
 <template>
   <div>
     <UnderConstruction
-      :title="`Chi Tiết Sản Phẩm: ${slug}`"
+      :title="t('common.product_detail_title', { slug })"
       :endpoint="`properties/${slug}`"
       :loading="loading"
       :api-loaded="apiLoaded"
@@ -12,11 +12,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRealEstate } from '~/composables/useRealEstate'
+import { useI18n } from '~/composables/useI18n'
 
 const route = useRoute()
+const { t } = useI18n()
 const slug = computed(() => String(route.params.slug || ''))
 
 const { getProperty } = useRealEstate()
@@ -35,6 +37,6 @@ onMounted(async () => {
 })
 
 await useCmsPageMeta('productDetail', {
-  title: computed(() => `Sản Phẩm ${slug.value} - WE Construction`),
+  title: computed(() => t('common.product_detail_meta', { slug: slug.value })),
 })
 </script>

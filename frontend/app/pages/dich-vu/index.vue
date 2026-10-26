@@ -56,11 +56,23 @@ const { t } = useI18n()
 const { siteUrl } = useNavigation()
 const serviceHighlights = pageData.serviceHighlights as ServiceHighlight[]
 
-const serviceDeliverables: Record<string, string[]> = {
-  'Thiết kế kiến trúc': ['Định hướng ý tưởng và phong cách', 'Bố trí mặt bằng công năng', 'Phối cảnh kiến trúc theo phạm vi thống nhất'],
-  'Thi công xây dựng trọn gói': ['Quản lý hiện trường và an toàn', 'Kiểm soát vật tư theo cam kết', 'Bàn giao và nghiệm thu theo mốc tiến độ'],
-  'Cải tạo và nâng cấp không gian': ['Khảo sát hiện trạng công trình', 'Tối ưu lại công năng sử dụng', 'Kế hoạch triển khai hạn chế ảnh hưởng sinh hoạt'],
-}
+const serviceDeliverables = computed<Record<string, string[]>>(() => ({
+  'Thiết kế kiến trúc': [
+    t('services_page.deliverable_arch_1'),
+    t('services_page.deliverable_arch_2'),
+    t('services_page.deliverable_arch_3'),
+  ],
+  'Thi công xây dựng trọn gói': [
+    t('services_page.deliverable_turnkey_1'),
+    t('services_page.deliverable_turnkey_2'),
+    t('services_page.deliverable_turnkey_3'),
+  ],
+  'Cải tạo và nâng cấp không gian': [
+    t('services_page.deliverable_renov_1'),
+    t('services_page.deliverable_renov_2'),
+    t('services_page.deliverable_renov_3'),
+  ],
+}))
 
 const pageTitle = computed(() => t('services_page.meta_title'))
 const pageDescription = computed(() => t('services_page.meta_desc'))

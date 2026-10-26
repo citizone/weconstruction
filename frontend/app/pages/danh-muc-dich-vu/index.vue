@@ -38,7 +38,7 @@ onMounted(() => {
 })
 
 await useCmsPageMeta('serviceCategories', {
-  title: 'Danh Mục Dịch Vụ - WE Construction',
-  description: 'Các gói dịch vụ thiết kế kiến trúc, xây dựng trọn gói và cải tạo công trình',
+  title: computed(() => `${t('services_page.banner_title')} - WE Construction`),
+  description: computed(() => t('services_page.meta_desc')),
 })
 </script>

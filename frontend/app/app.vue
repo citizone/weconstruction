@@ -21,7 +21,7 @@ import AppFloatingContacts from './components/AppFloatingContacts.vue'
 import AppScrollToTop from './components/AppScrollToTop.vue'
 import CustomCursor from './components/CustomCursor.vue'
 
-const { initLocale } = useI18n()
+const { initLocale, t } = useI18n()
 const { siteTitle, siteDescription, settings } = useSiteSettings()
 
 useHead(() => ({
@@ -30,7 +30,7 @@ useHead(() => ({
   },
   meta: [
     { name: 'description', content: siteDescription.value },
-    { name: 'keywords', content: (settings.value as any)?.seo_keywords || 'thiết kế nội thất, thi công xây dựng, kiến trúc, wecons' },
+    { name: 'keywords', content: (settings.value as any)?.seo_keywords || t('common.default_keywords') },
     { property: 'og:title', content: siteTitle.value },
     { property: 'og:description', content: siteDescription.value },
     { property: 'og:image', content: (settings.value as any)?.seo_og_image || settings.value.logo || '/images/logo.png' },

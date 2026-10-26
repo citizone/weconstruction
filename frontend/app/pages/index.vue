@@ -11,13 +11,13 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from '~/composables/useI18n'
 import HomeHero from '~/components/home/HomeHero.vue'
 import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
 import HomeServicesProjects from '~/components/home/HomeServicesProjects.vue'
-import HomeGalleryJournal from '~/components/home/HomeGalleryJournal.vue'
-import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
 
+const { t } = useI18n()
 const homePage = ref<HTMLElement | null>(null)
 const revealEnabled = ref(false)
 let revealObserver: IntersectionObserver | undefined
@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
 })
 
 await useCmsPageMeta('home', {
-  title: 'WE Construction | Thiết kế & thi công kiến trúc',
-  description: 'Giải pháp thiết kế và thi công nhà ở trọn gói, kết hợp thẩm mỹ kiến trúc, công năng tối ưu và chất lượng bền vững.',
+  title: computed(() => t('home.meta_title')),
+  description: computed(() => t('home.meta_desc')),
 })
 </script>
