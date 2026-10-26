@@ -16,6 +16,7 @@ use Botble\Table\Columns\CreatedAtColumn;
 use Botble\Table\Columns\IdColumn;
 use Botble\Table\Columns\NameColumn;
 use Botble\Table\Columns\StatusColumn;
+use Botble\Table\Columns\YesNoColumn;
 use Botble\Table\HeaderActions\CreateHeaderAction;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -23,17 +24,26 @@ class CountryTable extends TableAbstract
 {
     public function setup(): void
     {
+        $columns = [
+            IdColumn::make(),
+            NameColumn::make()->route('country.edit'),
+            Column::make('nationality')
+                ->title(trans('plugins/location::country.nationality'))
+                ->alignStart(),
+        ];
+
+        if (auth()->guard()->user()?->isSuperUser()) {
+            $columns[] = YesNoColumn::make('is_hidden')
+                ->title(trans('plugins/location::country.is_hidden'))
+                ->alignStart();
+        }
+
+        $columns[] = CreatedAtColumn::make();
+        $columns[] = StatusColumn::make();
+
         $this
             ->model(Country::class)
-            ->addColumns([
-                IdColumn::make(),
-                NameColumn::make()->route('country.edit'),
-                Column::make('nationality')
-                    ->title(trans('plugins/location::country.nationality'))
-                    ->alignStart(),
-                CreatedAtColumn::make(),
-                StatusColumn::make(),
-            ])
+            ->addColumns($columns)
             ->addHeaderAction(CreateHeaderAction::make()->route('country.create'))
             ->addActions([
                 EditAction::make()->route('country.edit'),
@@ -49,11 +59,16 @@ class CountryTable extends TableAbstract
                 CreatedAtBulkChange::make(),
             ])
             ->queryUsing(function (Builder $query) {
+                if (! auth()->guard()->user()?->isSuperUser()) {
+                    $query->notHidden();
+                }
+
                 return $query
                     ->select([
                         'id',
                         'name',
                         'nationality',
+                        'is_hidden',
                         'created_at',
                         'status',
                     ]);

@@ -5,6 +5,7 @@ namespace Botble\Location\Models;
 use Botble\Base\Casts\SafeContent;
 use Botble\Base\Enums\BaseStatusEnum;
 use Botble\Base\Models\BaseModel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 
@@ -20,6 +21,7 @@ class Country extends BaseModel
         'is_default',
         'status',
         'image',
+        'is_hidden',
     ];
 
     protected $casts = [
@@ -28,8 +30,14 @@ class Country extends BaseModel
         'nationality' => SafeContent::class,
         'code' => SafeContent::class,
         'is_default' => 'bool',
+        'is_hidden' => 'bool',
         'order' => 'int',
     ];
+
+    public function scopeNotHidden(Builder $query): Builder
+    {
+        return $query->where('is_hidden', false);
+    }
 
     protected static function booted(): void
     {
