@@ -58,7 +58,13 @@
     "process": "Workflow",
     "contact": "Contact",
     "consult": "Consultation",
-    "admin": "Admin"
+    "admin": "Admin",
+    "header_about": "About Us",
+    "header_services": "Services",
+    "header_house_models": "House Designs",
+    "header_quote": "Quotation",
+    "header_news": "News",
+    "header_contact": "Contact"
   },
   "home": {
     "meta_title": "WE Construction | Architecture & Turnkey Construction",

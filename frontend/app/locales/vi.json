@@ -58,7 +58,13 @@
     "process": "Quy Trình",
     "contact": "Liên Hệ",
     "consult": "Liên Hệ Tư Vấn",
-    "admin": "Quản Trị"
+    "admin": "Quản Trị",
+    "header_about": "Giới thiệu",
+    "header_services": "Dịch vụ",
+    "header_house_models": "Mẫu nhà đẹp",
+    "header_quote": "Báo giá",
+    "header_news": "Tin tức",
+    "header_contact": "Liên hệ"
   },
   "home": {
     "meta_title": "WE Construction | Thiết kế & thi công kiến trúc",
