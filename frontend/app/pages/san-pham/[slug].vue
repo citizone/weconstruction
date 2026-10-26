@@ -1,7 +1,7 @@
 <template>
   <div>
     <UnderConstruction
-      :title="t('common.product_detail_title', { slug })"
+      :title="t('common.product_detail_title', { slug: slug })"
       :endpoint="`properties/${slug}`"
       :loading="loading"
       :api-loaded="apiLoaded"

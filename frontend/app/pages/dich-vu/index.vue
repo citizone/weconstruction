@@ -28,10 +28,10 @@
 
       <div class="service-list">
         <ServiceOverviewCard
-          v-for="service in serviceHighlights"
+          v-for="(service, idx) in serviceHighlights"
           :key="service.title"
           :service="service"
-          :deliverables="serviceDeliverables[service.title]"
+          :deliverables="serviceDeliverables[idx]"
         />
       </div>
     </section>
@@ -56,23 +56,23 @@ const { t } = useI18n()
 const { siteUrl } = useNavigation()
 const serviceHighlights = pageData.serviceHighlights as ServiceHighlight[]
 
-const serviceDeliverables = computed<Record<string, string[]>>(() => ({
-  'Thiết kế kiến trúc': [
+const serviceDeliverables = computed<string[][]>(() => [
+  [
     t('services_page.deliverable_arch_1'),
     t('services_page.deliverable_arch_2'),
     t('services_page.deliverable_arch_3'),
   ],
-  'Thi công xây dựng trọn gói': [
+  [
     t('services_page.deliverable_turnkey_1'),
     t('services_page.deliverable_turnkey_2'),
     t('services_page.deliverable_turnkey_3'),
   ],
-  'Cải tạo và nâng cấp không gian': [
+  [
     t('services_page.deliverable_renov_1'),
     t('services_page.deliverable_renov_2'),
     t('services_page.deliverable_renov_3'),
   ],
-}))
+])
 
 const pageTitle = computed(() => t('services_page.meta_title'))
 const pageDescription = computed(() => t('services_page.meta_desc'))

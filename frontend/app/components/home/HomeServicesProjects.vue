@@ -148,11 +148,19 @@ const projects = homeData.projects as HomeProjectItem[];
 const services = homeData.services as HomeImageItem[];
 
 const projectVideo = ref<HTMLVideoElement | null>(null);
-const selectedProject = ref<HomeProjectItem>(projects[0]);
+const initialProject: HomeProjectItem = projects[0] || {
+  idProject: '',
+  title: '',
+  category: '',
+  image: '',
+  alt: '',
+  detail: '',
+};
+const selectedProject = ref<HomeProjectItem>(initialProject);
 const videoIsPlaying = ref(false);
 const showProjectImage = ref(false);
 const isActive = computed(
-  () => (idProject: string) => selectedProject.value.idProject === idProject,
+  () => (idProject: string) => selectedProject.value?.idProject === idProject,
 );
 
 const selectProject = async (idProject: string) => {

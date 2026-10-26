@@ -22,10 +22,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 
-const props = defineProps<{
+defineProps<{
   title: string
   endpoint: string
   loading?: boolean
@@ -35,24 +34,23 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const config = useRuntimeConfig()
-const apiBase = config.public.apiBase || 'https://api.wecons.vn/api/v1'
-
-const fullApiUrl = computed(() => {
-  return `${apiBase.replace(/\/$/, '')}/${props.endpoint.replace(/^\//, '')}`
-})
 </script>
 
 <style scoped>
 .under-construction-page {
-  padding: 48px 0 80px;
+  padding: clamp(60px, 8vw, 100px) 0;
   min-height: calc(100vh - 300px);
+  background: var(--color-bg);
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
 }
 
 .container {
-  max-width: 1100px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 0 24px;
+  width: 100%;
 }
 
 .status-banner {
@@ -63,79 +61,98 @@ const fullApiUrl = computed(() => {
 .badge-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: #fef3c7;
-  color: #92400e;
-  padding: 6px 16px;
+  gap: 10px;
+  background: rgba(200, 169, 126, 0.12);
+  color: var(--color-gold);
+  border: 1px solid rgba(200, 169, 126, 0.3);
+  padding: 6px 18px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  margin-bottom: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
 }
 
 .pulse-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #f59e0b;
-  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+  background: var(--color-gold);
+  box-shadow: 0 0 0 4px rgba(200, 169, 126, 0.25);
+  animation: pulse-ring 2s infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(200, 169, 126, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(200, 169, 126, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(200, 169, 126, 0);
+  }
 }
 
 .page-title {
-  font-size: 32px;
-  font-weight: 800;
-  color: #0f172a;
-  margin-bottom: 12px;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 16px;
+  letter-spacing: -0.5px;
 }
 
 .construction-notice {
   font-size: 16px;
-  color: #64748b;
-  max-width: 680px;
+  color: var(--color-muted);
+  max-width: 620px;
   margin: 0 auto;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
-.construction-notice code {
-  background: #f1f5f9;
-  padding: 2px 8px;
-  border-radius: 4px;
-  color: #d97706;
-  font-weight: 600;
+.construction-notice strong {
+  color: var(--color-champagne);
 }
 
 .action-bar {
   display: flex;
   justify-content: center;
   gap: 16px;
-  margin-top: 32px;
+  margin-top: 36px;
+  flex-wrap: wrap;
 }
 
 .btn-back {
-  padding: 10px 20px;
-  background: #f1f5f9;
-  color: #0f172a;
-  border-radius: 8px;
+  padding: 12px 26px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s;
+  transition: all 0.3s ease;
 }
 
 .btn-back:hover {
-  background: #e2e8f0;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .btn-quote {
-  padding: 10px 20px;
-  background: #d97706;
-  color: #ffffff;
-  border-radius: 8px;
+  padding: 12px 26px;
+  background: var(--color-gold);
+  color: #121212;
+  border-radius: 6px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s;
+  transition: all 0.3s ease;
 }
 
 .btn-quote:hover {
-  background: #b45309;
+  background: var(--color-champagne);
+  box-shadow: 0 8px 24px rgba(200, 169, 126, 0.25);
 }
 </style>

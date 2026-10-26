@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRealEstate } from '~/composables/useRealEstate'
 import { useI18n } from '~/composables/useI18n'
 

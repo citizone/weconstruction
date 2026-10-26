@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, unref } from 'vue'
 import vi from '../locales/vi.json'
 import en from '../locales/en.json'
 
@@ -53,7 +53,25 @@ export const useI18n = () => {
     }
   }
 
-  const t = (path: string, params: Record<string, string | number> = {}): string => {
+  function t(path: string, params?: Record<string, any>): string
+  function t(path: string, fallback?: string, params?: Record<string, any>): string
+  function t(
+    path: string,
+    paramsOrFallback?: string | Record<string, any>,
+    params?: Record<string, any>,
+  ): string {
+    let fallbackText = ''
+    let paramObj: Record<string, any> = {}
+
+    if (typeof paramsOrFallback === 'string') {
+      fallbackText = paramsOrFallback
+      if (params && typeof params === 'object') {
+        paramObj = params
+      }
+    } else if (paramsOrFallback && typeof paramsOrFallback === 'object') {
+      paramObj = paramsOrFallback
+    }
+
     const keys = path.split('.')
     let current: any = dictionaries[currentLocale.value] || dictionaries.vi
 
@@ -62,24 +80,29 @@ export const useI18n = () => {
         current = current[key]
       } else {
         // Fallback to vi
-        let fallback: any = dictionaries.vi
+        let fallbackDict: any = dictionaries.vi
+        let foundInVi = true
         for (const fbKey of keys) {
-          if (fallback && typeof fallback === 'object' && fbKey in fallback) {
-            fallback = fallback[fbKey]
+          if (fallbackDict && typeof fallbackDict === 'object' && fbKey in fallbackDict) {
+            fallbackDict = fallbackDict[fbKey]
           } else {
-            return path
+            foundInVi = false
+            break
           }
         }
-        current = fallback
+        current = foundInVi ? fallbackDict : (fallbackText || path)
         break
       }
     }
 
-    if (typeof current !== 'string') return path
+    if (typeof current !== 'string') {
+      current = fallbackText || path
+    }
 
     let text = current
-    for (const [pKey, pVal] of Object.entries(params)) {
-      text = text.replace(new RegExp(`\\{${pKey}\\}`, 'g'), String(pVal))
+    for (const [pKey, pVal] of Object.entries(paramObj)) {
+      const rawVal = unref(pVal)
+      text = text.replace(new RegExp(`\\{${pKey}\\}`, 'g'), String(rawVal ?? ''))
     }
     return text
   }
