@@ -19,10 +19,9 @@
     <section class="services-overview" :aria-label="t('services_page.section_title')">
       <div class="service-list">
         <ServiceOverviewCard
-          v-for="(service, idx) in serviceHighlights"
+          v-for="service in serviceHighlights"
           :key="service.title"
           :service="service"
-          :deliverables="serviceDeliverables[idx]"
         />
       </div>
     </section>
@@ -31,7 +30,7 @@
 
     <HomeEstimateCalculator />
 
-    <ServicesNoteCta />
+    <!-- <ServicesNoteCta /> -->
   </main>
 </template>
 
@@ -39,7 +38,6 @@
 import { computed } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceOverviewCard from '~/components/services/ServiceOverviewCard.vue'
-import ServicesNoteCta from '~/components/services/ServicesNoteCta.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
 import homeData from '~/data/homeContent.json'
@@ -54,24 +52,6 @@ definePageMeta({ alias: ['/services'] })
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 const serviceHighlights = pageData.serviceHighlights as ServiceHighlight[]
-
-const serviceDeliverables = computed<string[][]>(() => [
-  [
-    t('services_page.deliverable_arch_1'),
-    t('services_page.deliverable_arch_2'),
-    t('services_page.deliverable_arch_3'),
-  ],
-  [
-    t('services_page.deliverable_turnkey_1'),
-    t('services_page.deliverable_turnkey_2'),
-    t('services_page.deliverable_turnkey_3'),
-  ],
-  [
-    t('services_page.deliverable_renov_1'),
-    t('services_page.deliverable_renov_2'),
-    t('services_page.deliverable_renov_3'),
-  ],
-])
 const featuredProjects = homeData.projects as HomeImageItem[]
 
 const pageTitle = computed(() => t('services_page.meta_title'))

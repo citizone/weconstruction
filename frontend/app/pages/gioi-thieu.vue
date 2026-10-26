@@ -259,9 +259,12 @@ const cmsPage = await useCmsPageMeta('about', {
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
   align-items: center;
   gap: clamp(32px, 6vw, 80px);
-  width: min(var(--about-content-width), 100%);
+  width: 100%;
   margin: 0 auto;
-  padding: 15px 0 clamp(45px, 6vw, 75px);
+  padding: 15px
+    max(var(--page-gutter), calc((100% - var(--about-content-width)) / 2))
+    clamp(45px, 6vw, 75px);
+  background: #292929;
 }
 
 .about-portfolio h2 {
@@ -288,9 +291,12 @@ const cmsPage = await useCmsPageMeta('about', {
 }
 
 .about-events {
-  width: min(var(--about-content-width), 100%);
+  width: 100%;
   margin: 0 auto;
-  padding: clamp(28px, 4vw, 48px) 0 clamp(60px, 7vw, 90px);
+  padding: clamp(28px, 4vw, 48px)
+    max(var(--page-gutter), calc((100% - var(--about-content-width)) / 2))
+    clamp(60px, 7vw, 90px);
+  background: #292929;
 }
 
 .about-events :deep(.section-heading) {
@@ -341,11 +347,6 @@ const cmsPage = await useCmsPageMeta('about', {
   .about-portfolio {
     grid-template-columns: 1fr;
     gap: 26px;
-    width: calc(100% - var(--page-gutter) * 2);
-  }
-
-  .about-events {
-    width: calc(100% - var(--page-gutter) * 2);
   }
 
   .about-event-grid {

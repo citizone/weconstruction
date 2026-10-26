@@ -43,9 +43,11 @@ const { t } = useI18n()
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: clamp(24px, 2.2vw, 32px);
-  width: min(var(--about-content-width, 1515px), 100%);
+  width: 100%;
   margin: 0 auto;
-  padding: clamp(40px, 5vw, 72px) 0;
+  padding: clamp(40px, 5vw, 72px)
+    max(var(--page-gutter, 22px), calc((100% - var(--about-content-width, 1515px)) / 2));
+  background: #292929;
 }
 
 .about-story-column {
@@ -111,8 +113,8 @@ const { t } = useI18n()
   .about-story {
     grid-template-columns: 1fr;
     gap: 28px;
-    width: calc(100% - var(--page-gutter) * 2);
-    padding: 28px 0 32px;
+    padding-top: 28px;
+    padding-bottom: 32px;
   }
 
   .about-story-column > img {

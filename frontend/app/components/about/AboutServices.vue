@@ -43,6 +43,7 @@ const services = (homeData.services as HomeImageItem[]).map((service, index) => 
 <style scoped>
 .about-services {
   padding: 16px 0 clamp(60px, 8vw, 100px);
+  background: #292929;
 }
 
 .about-services :deep(.about-services-heading) {

@@ -9,9 +9,6 @@
     </div>
     <div class="service-item-copy">
       <p>{{ service.description }}</p>
-      <ul v-if="deliverables && deliverables.length">
-        <li v-for="deliverable in deliverables" :key="deliverable">{{ deliverable }}</li>
-      </ul>
       <NuxtLink
         class="text-link"
         :to="service.slug ? `/dich-vu/${service.slug}` : { path: '/lien-he', hash: '#consultation-form', query: { service: service.title } }"
@@ -26,10 +23,7 @@
 import { useI18n } from '~/composables/useI18n'
 import type { ServiceHighlight } from '~/types/content'
 
-defineProps<{
-  service: ServiceHighlight
-  deliverables?: string[]
-}>()
+defineProps<{ service: ServiceHighlight }>()
 
 const { t } = useI18n()
 </script>
@@ -37,27 +31,27 @@ const { t } = useI18n()
 <style scoped>
 .service-item {
   display: grid;
-  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(24px, 3.2vw, 52px);
-  padding: clamp(28px, 4vw, 40px) 0;
-  border-top: 1px solid var(--color-border);
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 3.2vw, 52px);
+  padding: clamp(30px, 3.8vw, 48px) 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .service-item:first-child {
-  border-top: 0;
+  border-top: 1px solid var(--color-border);
 }
 
 .service-item-heading {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 .service-item-number {
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: clamp(30px, 3vw, 42px);
+  font-size: clamp(26px, 2.5vw, 36px);
   font-style: italic;
   line-height: 1;
 }
@@ -83,38 +77,25 @@ const { t } = useI18n()
 
 .service-item-heading h3 {
   color: var(--color-text);
-  font-size: clamp(20px, 1.5vw, 26px);
-  font-weight: 500;
-  letter-spacing: -1px;
+  font-size: clamp(17px, 1.4vw, 22px);
+  font-weight: 600;
+  letter-spacing: -.4px;
 }
 
 .service-item-copy > p {
-  max-width: 520px;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.75;
-}
-
-.service-item-copy ul {
   max-width: 480px;
-  margin: 22px 0 0;
-  padding-left: 17px;
   color: var(--color-muted);
   font-size: 12px;
-  line-height: 1.85;
-}
-
-.service-item-copy li + li {
-  margin-top: 6px;
+  line-height: 1.7;
 }
 
 .service-item-copy .text-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 26px;
+  margin-top: 18px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;
@@ -130,6 +111,7 @@ const { t } = useI18n()
   .service-item {
     grid-template-columns: 1fr;
     gap: 18px;
+    padding: 28px 0;
   }
 
   .service-item-heading {
