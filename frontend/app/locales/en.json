@@ -524,7 +524,12 @@
     "working_hours_title": "Working Hours",
     "working_hours_val": "Monday - Saturday: 08:00 — 17:30 (Sunday by appointment)",
     "form_eyebrow": "SEND A MESSAGE",
-    "form_title": "Leave a Message or Request",
+    "form_title": "Contact Us",
+    "form_intro": "Tell us about your plans. Wecons will help you explore a space that fits your vision and budget.",
+    "form_submit": "SEND MESSAGE",
+    "message_label": "Message",
+    "message_placeholder": "Write your message",
+    "interior_image_alt": "Contemporary living room interior designed by WECONS",
     "meta_title": "Contact Us | WECONS CONSTRUCTION INVESTMENT JSC",
     "meta_desc": "Contact details, head office location, and direct consultation channels for WECONS CONSTRUCTION INVESTMENT JSC."
   },

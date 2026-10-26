@@ -524,7 +524,12 @@
     "working_hours_title": "Thời gian làm việc",
     "working_hours_val": "Thứ 2 - Thứ 7: 08:00 — 17:30 (Chủ nhật hẹn trước)",
     "form_eyebrow": "SEND A MESSAGE",
-    "form_title": "Gửi tin nhắn hoặc yêu cầu",
+    "form_title": "Liên hệ với chúng tôi",
+    "form_intro": "Chia sẻ mong muốn của bạn. Wecons sẽ đồng hành cùng Quý khách để tư vấn giải pháp không gian sống đúng với định hướng và ngân sách.",
+    "form_submit": "GỬI THÔNG TIN",
+    "message_label": "Gửi lời nhắn đến chúng tôi",
+    "message_placeholder": "Nhập nội dung",
+    "interior_image_alt": "Không gian nội thất phòng khách hiện đại do WECONS thiết kế",
     "meta_title": "Liên hệ | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS",
     "meta_desc": "Thông tin liên hệ, văn phòng trụ sở chính và kênh tư vấn trực tiếp của CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS."
   },
