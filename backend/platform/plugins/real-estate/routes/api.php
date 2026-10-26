@@ -64,6 +64,8 @@ Route::group([
     // App boot config: feature flags, property enums ({value,label}), currencies + default,
     // mortgage-calculator defaults, contact info.
     Route::get('settings', 'SettingController@index');
+    Route::get('cost-estimation', 'SettingController@costEstimation');
+    Route::post('cost-estimation/calculate', 'SettingController@calculateCostEstimation');
 
     // Currencies (currency switcher + price formatting).
     Route::get('currencies', 'CurrencyController@index');

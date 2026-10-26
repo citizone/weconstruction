@@ -6,6 +6,7 @@ return [
     'frontend_settings' => 'Cấu hình Frontend',
     'seo_settings' => 'Cấu hình SEO & Meta',
     'navigation_settings' => 'Cấu hình Menu & Liên kết',
+    'cost_estimation_settings' => 'Dự toán xây nhà',
     'login_form' => 'mẫu đăng nhập',
     'register_form' => 'Đăng ký mẫu',
     'forgot_password_form' => 'Quên mật khẩu',

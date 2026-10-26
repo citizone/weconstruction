@@ -12,6 +12,8 @@ use Botble\RealEstate\Http\Resources\CurrencyResource;
 use Botble\RealEstate\Models\Currency;
 use Botble\Media\Facades\RvMedia;
 use FriendsOfBotble\MortgageCalculator\Supports\MortgageCalculatorConfig;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * Single boot-time config endpoint for Frontend NuxtJS & Mobile App:
@@ -144,6 +146,7 @@ class SettingController extends BaseController
             'hero_subtitle' => $heroSubtitle,
             'hero_banner_image' => $heroBannerImage,
             'metrics' => $metrics,
+            'cost_estimation' => \Botble\RealEstate\Http\Controllers\Settings\CostEstimationSettingController::getSettings(),
 
             // Core & Mobile App compatibility keys:
             'features' => [
@@ -259,4 +262,68 @@ class SettingController extends BaseController
 
         return $path;
     }
+
+    /**
+     * Get dynamic cost estimation configuration
+     */
+    public function costEstimation(Request $request): JsonResponse
+    {
+        $config = \Botble\RealEstate\Http\Controllers\Settings\CostEstimationSettingController::getSettings();
+
+        return response()->json([
+            'success' => true,
+            'data' => $config,
+        ]);
+    }
+
+    /**
+     * Calculate cost estimation based on input params
+     */
+    public function calculateCostEstimation(Request $request): JsonResponse
+    {
+        $request->validate([
+            'width' => ['required', 'numeric', 'min:0.1'],
+            'length' => ['required', 'numeric', 'min:0.1'],
+            'foundation_percent' => ['nullable', 'numeric', 'min:0'],
+            'floors' => ['nullable', 'numeric', 'min:1'],
+            'roof_percent' => ['nullable', 'numeric', 'min:0'],
+            'yard_percent' => ['nullable', 'numeric', 'min:0'],
+            'package_price' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $width = (float) $request->input('width');
+        $length = (float) $request->input('length');
+        $landArea = round($width * $length, 2);
+
+        $floors = (float) ($request->input('floors') ?: 1);
+        $foundationPercent = (float) ($request->input('foundation_percent') ?: 0);
+        $roofPercent = (float) ($request->input('roof_percent') ?: 0);
+        $yardPercent = (float) ($request->input('yard_percent') ?: 0);
+        $packagePrice = (float) $request->input('package_price');
+
+        $buildingArea = round($landArea * $floors, 2);
+        $foundationArea = round($landArea * ($foundationPercent / 100), 2);
+        $roofArea = round($landArea * ($roofPercent / 100), 2);
+        $yardArea = round($landArea * ($yardPercent / 100), 2);
+
+        $totalConvertedArea = round($buildingArea + $foundationArea + $roofArea + $yardArea, 2);
+        $totalPrice = round($totalConvertedArea * $packagePrice);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'land_area' => $landArea,
+                'floors' => $floors,
+                'building_area' => $buildingArea,
+                'foundation_area' => $foundationArea,
+                'roof_area' => $roofArea,
+                'yard_area' => $yardArea,
+                'total_converted_area' => $totalConvertedArea,
+                'package_price' => $packagePrice,
+                'total_price' => $totalPrice,
+                'formatted_total_price' => number_format($totalPrice, 0, ',', '.') . ' đồng',
+            ],
+        ]);
+    }
 }
+

@@ -145,6 +145,18 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 'uses' => 'Settings\NavigationSettingController@update',
                 'permission' => 'real-estate.settings',
             ]);
+
+            Route::get('cost-estimation', [
+                'as' => 'cost-estimation',
+                'uses' => 'Settings\CostEstimationSettingController@edit',
+                'permission' => 'real-estate.settings',
+            ]);
+
+            Route::put('cost-estimation', [
+                'as' => 'cost-estimation.update',
+                'uses' => 'Settings\CostEstimationSettingController@update',
+                'permission' => 'real-estate.settings',
+            ]);
         });
 
         Route::group(['prefix' => 'properties', 'as' => 'property.'], function (): void {
