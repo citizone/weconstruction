@@ -1,12 +1,12 @@
 <template>
   <form id="consultation-form" class="consultation-lead-form" novalidate :aria-busy="submitting" @submit.prevent="handleSubmit">
     <div class="consultation-form-heading">
-      <span>01 / 02</span>
-      <p>THÔNG TIN CÔNG TRÌNH</p>
+      <span>{{ t('consultation_form.step_badge') }}</span>
+      <p>{{ t('consultation_form.step_heading') }}</p>
     </div>
 
     <div class="consultation-field">
-      <label for="lead-name">Họ và tên <span aria-hidden="true">*</span></label>
+      <label for="lead-name">{{ t('consultation_form.name_label') }} <span aria-hidden="true">*</span></label>
       <input
         id="lead-name"
         v-model.trim="form.name"
@@ -17,7 +17,7 @@
         required
         :aria-invalid="Boolean(errors.name)"
         :aria-describedby="errors.name ? 'lead-name-error' : undefined"
-        placeholder="Tên của bạn"
+        :placeholder="t('consultation_form.name_placeholder')"
         @input="clearError('name')"
       >
       <p v-if="errors.name" id="lead-name-error" class="field-error" role="alert">{{ errors.name }}</p>
@@ -25,7 +25,7 @@
 
     <div class="consultation-field-grid">
       <div class="consultation-field">
-        <label for="lead-phone">Số điện thoại <span aria-hidden="true">*</span></label>
+        <label for="lead-phone">{{ t('consultation_form.phone_label') }} <span aria-hidden="true">*</span></label>
         <input
           id="lead-phone"
           v-model.trim="form.phone"
@@ -36,13 +36,13 @@
           required
           :aria-invalid="Boolean(errors.phone)"
           :aria-describedby="errors.phone ? 'lead-phone-error' : undefined"
-          placeholder="Số điện thoại"
+          :placeholder="t('consultation_form.phone_placeholder')"
           @input="clearError('phone')"
         >
         <p v-if="errors.phone" id="lead-phone-error" class="field-error" role="alert">{{ errors.phone }}</p>
       </div>
       <div class="consultation-field">
-        <label for="lead-email">Email <span class="optional-label">TÙY CHỌN</span></label>
+        <label for="lead-email">{{ t('consultation_form.email_label') }} <span class="optional-label">{{ t('consultation_form.optional') }}</span></label>
         <input
           id="lead-email"
           v-model.trim="form.email"
@@ -52,7 +52,7 @@
           maxlength="120"
           :aria-invalid="Boolean(errors.email)"
           :aria-describedby="errors.email ? 'lead-email-error' : undefined"
-          placeholder="Địa chỉ email"
+          :placeholder="t('consultation_form.email_placeholder')"
           @input="clearError('email')"
         >
         <p v-if="errors.email" id="lead-email-error" class="field-error" role="alert">{{ errors.email }}</p>
@@ -61,18 +61,14 @@
 
     <div class="consultation-field-grid">
       <div class="consultation-field">
-        <label for="lead-project-type">Loại công trình <span class="optional-label">TÙY CHỌN</span></label>
+        <label for="lead-project-type">{{ t('consultation_form.project_type_label') }} <span class="optional-label">{{ t('consultation_form.optional') }}</span></label>
         <select id="lead-project-type" v-model="form.projectType" name="projectType">
-          <option value="">Chọn loại công trình</option>
-          <option>Nhà phố</option>
-          <option>Biệt thự</option>
-          <option>Nhà vườn</option>
-          <option>Cải tạo hoặc hoàn thiện</option>
-          <option>Khác</option>
+          <option value="">{{ t('consultation_form.project_type_placeholder') }}</option>
+          <option v-for="type in projectTypes" :key="type" :value="type">{{ type }}</option>
         </select>
       </div>
       <div class="consultation-field">
-        <label for="lead-location">Địa điểm xây dựng <span class="optional-label">TÙY CHỌN</span></label>
+        <label for="lead-location">{{ t('consultation_form.location_label') }} <span class="optional-label">{{ t('consultation_form.optional') }}</span></label>
         <input
           id="lead-location"
           v-model.trim="form.location"
@@ -80,13 +76,13 @@
           type="text"
           autocomplete="address-level2"
           maxlength="120"
-          placeholder="Tỉnh / thành phố"
+          :placeholder="t('consultation_form.location_placeholder')"
         >
       </div>
     </div>
 
     <fieldset class="consultation-service-fieldset">
-      <legend>Nhu cầu dịch vụ <span class="optional-label">TÙY CHỌN · CÓ THỂ CHỌN NHIỀU</span></legend>
+      <legend>{{ t('consultation_form.services_legend') }} <span class="optional-label">{{ t('consultation_form.services_sub') }}</span></legend>
       <div class="consultation-service-options">
         <label v-for="option in serviceOptions" :key="option">
           <input v-model="form.services" type="checkbox" name="services" :value="option">
@@ -97,26 +93,23 @@
 
     <div class="consultation-field-grid">
       <div class="consultation-field">
-        <label for="lead-budget">Ngân sách dự kiến <span class="optional-label">TÙY CHỌN</span></label>
+        <label for="lead-budget">{{ t('consultation_form.budget_label') }} <span class="optional-label">{{ t('consultation_form.optional') }}</span></label>
         <select id="lead-budget" v-model="form.budget" name="budget">
-          <option value="">Chưa xác định</option>
-          <option>Dưới 1 tỷ đồng</option>
-          <option>1–2 tỷ đồng</option>
-          <option>2–5 tỷ đồng</option>
-          <option>Trên 5 tỷ đồng</option>
+          <option value="">{{ t('consultation_form.budget_placeholder') }}</option>
+          <option v-for="b in budgetRanges" :key="b" :value="b">{{ b }}</option>
         </select>
       </div>
     </div>
 
     <div class="consultation-field">
-      <label for="lead-note">Ghi chú hoặc mô tả nhu cầu <span class="optional-label">TÙY CHỌN</span></label>
+      <label for="lead-note">{{ t('consultation_form.note_label') }} <span class="optional-label">{{ t('consultation_form.optional') }}</span></label>
       <textarea
         id="lead-note"
         v-model.trim="form.note"
         name="note"
         rows="4"
         maxlength="1400"
-        placeholder="Chia sẻ thêm điều bạn đang cân nhắc"
+        :placeholder="t('consultation_form.note_placeholder')"
       ></textarea>
     </div>
 
@@ -125,25 +118,31 @@
     </p>
 
     <button class="consultation-submit" type="submit" :disabled="submitting">
-      <span>{{ submitting ? 'ĐANG GỬI YÊU CẦU…' : 'GỬI YÊU CẦU TƯ VẤN' }}</span>
+      <span>{{ submitting ? t('consultation_form.btn_submitting') : t('consultation_form.btn_submit') }}</span>
       <span aria-hidden="true">{{ submitting ? '…' : '↗' }}</span>
     </button>
-    <p class="consultation-privacy-note">Email, địa điểm, ngân sách và mô tả đều không bắt buộc. Bạn chỉ cần cung cấp họ tên và số điện thoại.</p>
+    <p class="consultation-privacy-note">{{ t('consultation_form.privacy_note') }}</p>
   </form>
 </template>
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { submitConsultRequest } from '~/services/consultService'
+import { useI18n } from '~/composables/useI18n'
+import {
+  DEFAULT_SERVICE_OPTIONS,
+  DEFAULT_PROJECT_TYPES,
+  DEFAULT_BUDGET_RANGES,
+  validatePhone,
+  validateEmail,
+} from '~/utils/consultHelper'
 
 type LeadField = 'name' | 'phone' | 'email'
 
-const serviceOptions = [
-  'Thiết kế kiến trúc',
-  'Thi công phần thô',
-  'Xây nhà trọn gói',
-  'Chưa xác định, cần tư vấn',
-]
+const { t } = useI18n()
+const serviceOptions = DEFAULT_SERVICE_OPTIONS
+const projectTypes = DEFAULT_PROJECT_TYPES
+const budgetRanges = DEFAULT_BUDGET_RANGES
 
 const form = reactive({
   name: '',
@@ -171,15 +170,15 @@ function validateForm(): boolean {
   Object.keys(errors).forEach((field) => delete errors[field as LeadField])
 
   if (form.name.length < 2) {
-    errors.name = 'Vui lòng nhập họ và tên (ít nhất 2 ký tự).'
+    errors.name = t('consultation_form.val_name_required')
   }
 
-  if (!/^\+?[0-9\s().-]{9,20}$/.test(form.phone)) {
-    errors.phone = 'Vui lòng nhập số điện thoại hợp lệ.'
+  if (!validatePhone(form.phone)) {
+    errors.phone = t('consultation_form.val_phone_required')
   }
 
-  if (form.email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) || form.email.length > 120)) {
-    errors.email = 'Vui lòng nhập địa chỉ email hợp lệ.'
+  if (form.email && !validateEmail(form.email)) {
+    errors.email = t('consultation_form.val_email_invalid')
   }
 
   const firstInvalidField = (['name', 'phone', 'email'] as const).find(field => errors[field])
@@ -222,16 +221,16 @@ async function handleSubmit(): Promise<void> {
     })
 
     if (!response.success) {
-      statusMessage.value = response.message
+      statusMessage.value = response.message || t('consultation_form.error_message')
       return
     }
 
     submitted.value = true
-    statusMessage.value = response.message
+    statusMessage.value = response.message || t('consultation_form.success_message')
     resetForm()
   } catch (error) {
     console.error('[Consultation form] Request failed:', error)
-    statusMessage.value = 'Không thể gửi yêu cầu lúc này. Vui lòng thử lại sau.'
+    statusMessage.value = t('consultation_form.error_message')
   } finally {
     submitting.value = false
   }

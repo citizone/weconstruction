@@ -15,7 +15,7 @@
         <NuxtLink
           class="service-image"
           to="/danh-muc-dich-vu"
-          :aria-label="`Khám phá dịch vụ ${service.title}`"
+          :aria-label="`${t('home.services.explore')} - ${service.title}`"
         >
           <img
             :src="getOptimizedImageUrl(service.image, 768)"
@@ -48,7 +48,7 @@
       <h2 id="completed-project-title">
         {{ t("home.projects.completed_title_1") }} {{t("home.projects.completed_title_2")}}
       </h2>
-      <div class="completed-project-items" aria-label="Danh sách dự án">
+      <div class="completed-project-items" :aria-label="t('home.projects.title')">
         <button
           v-for="project in projects"
           :key="project.idProject"

@@ -15,8 +15,8 @@
     </picture>
     <div class="editorial-hero-shade" aria-hidden="true"></div>
     <div class="editorial-hero-copy">
-      <nav v-if="compact && breadcrumbLabel" class="editorial-breadcrumb" aria-label="Breadcrumb">
-        <NuxtLink to="/">{{ breadcrumbHome }}</NuxtLink>
+      <nav v-if="compact && breadcrumbLabel" class="editorial-breadcrumb" :aria-label="t('common.breadcrumb_label', 'Điều hướng trang')">
+        <NuxtLink to="/">{{ resolvedBreadcrumbHome }}</NuxtLink>
         <span aria-hidden="true">·</span>
         <span aria-current="page">{{ breadcrumbLabel }}</span>
       </nav>
@@ -32,8 +32,13 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
-withDefaults(defineProps<{
+import { useI18n } from '~/composables/useI18n'
+
+const { t } = useI18n()
+
+const props = withDefaults(defineProps<{
   eyebrow: string
   title: string
   titleAccent?: string
@@ -54,9 +59,11 @@ withDefaults(defineProps<{
   ctaTo: '/lien-he',
   caption: '',
   compact: false,
-  breadcrumbHome: 'Trang chủ',
+  breadcrumbHome: '',
   breadcrumbLabel: '',
 })
+
+const resolvedBreadcrumbHome = computed(() => props.breadcrumbHome || t('nav.home', 'Trang chủ'))
 </script>
 
 <style scoped>

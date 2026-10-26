@@ -4,11 +4,7 @@
       <img class="hero-image" src="/images/pg.webp" :alt="t('house_models_page.hero_image_alt')" fetchpriority="high" width="1600" height="900">
       <div class="hero-shade"></div>
       <div class="hero-content">
-        <nav class="breadcrumb" :aria-label="t('house_models_page.breadcrumb_label')">
-          <NuxtLink to="/">{{ t('house_models_page.breadcrumb_home') }}</NuxtLink>
-          <span aria-hidden="true">›</span>
-          <span aria-current="page">{{ t('house_models_page.breadcrumb_current') }}</span>
-        </nav>
+        <AppBreadcrumb :items="breadcrumbItems" :aria-label="t('house_models_page.breadcrumb_label')" />
         <p class="hero-eyebrow">{{ t('house_models_page.hero_eyebrow') }}</p>
         <h1 id="models-title">{{ t('house_models_page.hero_title') }}</h1>
       </div>
@@ -86,6 +82,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import ModelCard from '~/components/catalog/ModelCard.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import homeData from '~/data/homeContent.json'
@@ -97,6 +94,10 @@ interface DesignItem extends HomeImageItem {
 }
 
 const { t } = useI18n()
+const breadcrumbItems = computed(() => [
+  { label: t('house_models_page.breadcrumb_home'), to: '/' },
+  { label: t('house_models_page.breadcrumb_current') },
+])
 const featuredProjects = homeData.projects as HomeImageItem[]
 const designs = homeData.designs as DesignItem[]
 const activeCategory = ref('all')

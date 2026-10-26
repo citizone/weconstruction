@@ -4,8 +4,8 @@
     <HomeBenefitsPricingProcess />
     <HomeServicesProjects />
     <div class="home-journal-estimate">
-      <HomeGalleryJournal />
-      <HomeEstimateCalculator />
+      <LazyHomeGalleryJournal />
+      <LazyHomeEstimateCalculator />
     </div>
   </div>
 </template>

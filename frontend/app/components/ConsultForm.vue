@@ -21,11 +21,9 @@
         <div class="form-group">
           <label>{{ t('quote.category') }}</label>
           <select v-model="form.serviceType">
-            <option value="Xây nhà trọn gói">Xây dựng nhà trọn gói</option>
-            <option value="Thi công phần thô">Thi công phần thô</option>
-            <option value="Thiết kế kiến trúc">Thiết kế kiến trúc</option>
-            <option value="Thiết kế nội thất">Thiết kế & thi công nội thất</option>
-            <option value="Cải tạo sửa chữa">Sửa chữa & cải tạo</option>
+            <option v-for="service in serviceOptions" :key="service" :value="service">
+              {{ service }}
+            </option>
           </select>
         </div>
         <div class="form-group">
@@ -54,6 +52,7 @@
 import { ref } from 'vue'
 import { submitConsultRequest } from '~/services/consultService'
 import { useI18n } from '~/composables/useI18n'
+import { DEFAULT_SERVICE_OPTIONS } from '~/utils/consultHelper'
 
 const props = defineProps<{
   showDetailedFields?: boolean
@@ -61,6 +60,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const serviceOptions = DEFAULT_SERVICE_OPTIONS
 
 const form = ref({
   name: '',
