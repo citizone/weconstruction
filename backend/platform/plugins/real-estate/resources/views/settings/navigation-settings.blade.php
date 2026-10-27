@@ -81,7 +81,7 @@
                                             type="text"
                                             class="form-control nav-input-label"
                                             value="{{ $item['label'] ?? '' }}"
-                                            placeholder="Tên menu (VD: Giới thiệu, Dự án...)"
+                                            placeholder="{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_header_label') }}"
                                         >
                                     </div>
                                     <div class="col-10 col-md-6">
@@ -89,7 +89,7 @@
                                             type="text"
                                             class="form-control nav-input-url"
                                             value="{{ $item['pageHref'] ?? $item['url'] ?? '' }}"
-                                            placeholder="Đường dẫn (VD: /gioi-thieu, /du-an...)"
+                                            placeholder="{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_header_url') }}"
                                         >
                                     </div>
                                     <div class="col-2 col-md-1 text-center">
@@ -131,7 +131,7 @@
                                             type="text"
                                             class="form-control nav-input-label"
                                             value="{{ $item['label'] ?? '' }}"
-                                            placeholder="Tên liên kết"
+                                            placeholder="{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_link_label') }}"
                                         >
                                     </div>
                                     <div class="col-10 col-md-6">
@@ -139,7 +139,7 @@
                                             type="text"
                                             class="form-control nav-input-url"
                                             value="{{ $item['url'] ?? '' }}"
-                                            placeholder="Đường dẫn (VD: /gioi-thieu)"
+                                            placeholder="{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_link_url') }}"
                                         >
                                     </div>
                                     <div class="col-2 col-md-1 text-center">
@@ -181,7 +181,7 @@
                                             type="text"
                                             class="form-control nav-input-label"
                                             value="{{ $item['label'] ?? '' }}"
-                                            placeholder="Tên liên kết"
+                                            placeholder="{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_link_label') }}"
                                         >
                                     </div>
                                     <div class="col-10 col-md-6">
@@ -189,7 +189,7 @@
                                             type="text"
                                             class="form-control nav-input-url"
                                             value="{{ $item['url'] ?? '' }}"
-                                            placeholder="Đường dẫn (VD: /bao-gia)"
+                                            placeholder="{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_link_url') }}"
                                         >
                                     </div>
                                     <div class="col-2 col-md-1 text-center">
@@ -304,9 +304,18 @@
                 }
             }
 
-            setupRepeater('header-nav-rows', 'weconstruction_header_nav_json', 'add-header-nav-btn', true, { label: 'Tên menu', url: '/duong-dan' });
-            setupRepeater('explore-nav-rows', 'weconstruction_footer_explore_links_json', 'add-explore-nav-btn', false, { label: 'Tên liên kết', url: '/duong-dan' });
-            setupRepeater('services-nav-rows', 'weconstruction_footer_services_links_json', 'add-services-nav-btn', false, { label: 'Tên liên kết', url: '/duong-dan' });
+            setupRepeater('header-nav-rows', 'weconstruction_header_nav_json', 'add-header-nav-btn', true, {
+                label: '{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_header_label') }}',
+                url: '{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_header_url') }}'
+            });
+            setupRepeater('explore-nav-rows', 'weconstruction_footer_explore_links_json', 'add-explore-nav-btn', false, {
+                label: '{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_link_label') }}',
+                url: '{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_link_url') }}'
+            });
+            setupRepeater('services-nav-rows', 'weconstruction_footer_services_links_json', 'add-services-nav-btn', false, {
+                label: '{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_link_label') }}',
+                url: '{{ trans('plugins/real-estate::real-estate.navigation_editor.placeholder_link_url') }}'
+            });
 
             const form = document.getElementById('weconstruction_header_nav_json')?.closest('form');
             if (form) {

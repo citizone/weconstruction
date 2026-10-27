@@ -177,20 +177,20 @@
                             @foreach ($homeValues as $index => $item)
                                 <div class="home-value-row border rounded p-3 mb-3 bg-white" data-index="{{ $index }}">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <h6 class="mb-0 text-primary">Giá trị #{{ $index + 1 }}</h6>
+                                        <h6 class="mb-0 text-primary">{{ trans('plugins/real-estate::real-estate.home_values.badge', ['number' => $index + 1]) }}</h6>
                                         <button type="button" class="btn btn-outline-danger btn-sm remove-home-value-btn">
                                             <x-core::icon name="ti ti-trash" class="me-1" /> {{ trans('plugins/real-estate::real-estate.home_values.delete_item') }}
                                         </button>
                                     </div>
                                     <div class="row g-2 mb-2">
                                         <div class="col-md-6">
-                                            <input type="text" class="form-control home-val-title" value="{{ $item['title'] ?? '' }}" placeholder="Tiêu đề (VD: Tư Vấn Tận Tâm)">
+                                            <input type="text" class="form-control home-val-title" value="{{ $item['title'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.home_values.placeholder_title') }}">
                                         </div>
                                         <div class="col-md-6">
-                                            <input type="text" class="form-control home-val-subtitle" value="{{ $item['subtitle'] ?? '' }}" placeholder="Phụ đề (VD: Lắng Nghe Mọi Mong Muốn)">
+                                            <input type="text" class="form-control home-val-subtitle" value="{{ $item['subtitle'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.home_values.placeholder_subtitle') }}">
                                         </div>
                                     </div>
-                                    <textarea class="form-control home-val-desc" rows="2" placeholder="Nội dung chi tiết...">{{ $item['description'] ?? '' }}</textarea>
+                                    <textarea class="form-control home-val-desc" rows="2" placeholder="{{ trans('plugins/real-estate::real-estate.home_values.placeholder_description') }}">{{ $item['description'] ?? '' }}</textarea>
                                 </div>
                             @endforeach
                         </div>
@@ -214,23 +214,23 @@
                             @foreach ($services as $index => $item)
                                 <div class="service-row border rounded p-3 mb-3 bg-white" data-index="{{ $index }}">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <h6 class="mb-0 text-success">Dịch vụ #{{ $index + 1 }}</h6>
+                                        <h6 class="mb-0 text-success">{{ trans('plugins/real-estate::real-estate.services.badge', ['number' => $index + 1]) }}</h6>
                                         <button type="button" class="btn btn-outline-danger btn-sm remove-service-btn">
                                             <x-core::icon name="ti ti-trash" class="me-1" /> {{ trans('plugins/real-estate::real-estate.services.delete_item') }}
                                         </button>
                                     </div>
                                     <div class="row g-2 mb-2">
                                         <div class="col-md-4">
-                                            <input type="text" class="form-control srv-title" value="{{ $item['title'] ?? '' }}" placeholder="Tên dịch vụ">
+                                            <input type="text" class="form-control srv-title" value="{{ $item['title'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.services.placeholder_title') }}">
                                         </div>
                                         <div class="col-md-4">
-                                            <input type="text" class="form-control srv-icon" value="{{ $item['icon'] ?? '' }}" placeholder="Icon (VD: fa-solid fa-compass-drafting)">
+                                            <input type="text" class="form-control srv-icon" value="{{ $item['icon'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.services.placeholder_icon') }}">
                                         </div>
                                         <div class="col-md-4">
-                                            <input type="text" class="form-control srv-slug" value="{{ $item['slug'] ?? '' }}" placeholder="Slug (VD: thiet-ke-noi-that)">
+                                            <input type="text" class="form-control srv-slug" value="{{ $item['slug'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.services.placeholder_slug') }}">
                                         </div>
                                     </div>
-                                    <textarea class="form-control srv-desc" rows="2" placeholder="Mô tả ngắn dịch vụ...">{{ $item['description'] ?? '' }}</textarea>
+                                    <textarea class="form-control srv-desc" rows="2" placeholder="{{ trans('plugins/real-estate::real-estate.services.placeholder_description') }}">{{ $item['description'] ?? '' }}</textarea>
                                 </div>
                             @endforeach
                         </div>
@@ -251,23 +251,23 @@
                             @foreach ($processSteps as $index => $item)
                                 <div class="process-row border rounded p-3 mb-3 bg-white" data-index="{{ $index }}">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <h6 class="mb-0 text-info">Bước #{{ $item['step'] ?? ($index + 1) }}</h6>
+                                        <h6 class="mb-0 text-info">{{ trans('plugins/real-estate::real-estate.process.badge', ['step' => $item['step'] ?? ($index + 1)]) }}</h6>
                                         <button type="button" class="btn btn-outline-danger btn-sm remove-process-btn">
                                             <x-core::icon name="ti ti-trash" class="me-1" /> {{ trans('plugins/real-estate::real-estate.process.delete_item') }}
                                         </button>
                                     </div>
                                     <div class="row g-2 mb-2">
                                         <div class="col-md-2">
-                                            <input type="text" class="form-control prc-step" value="{{ $item['step'] ?? sprintf('%02d', $index + 1) }}" placeholder="01">
+                                            <input type="text" class="form-control prc-step" value="{{ $item['step'] ?? sprintf('%02d', $index + 1) }}" placeholder="{{ trans('plugins/real-estate::real-estate.process.placeholder_step') }}">
                                         </div>
                                         <div class="col-md-5">
-                                            <input type="text" class="form-control prc-title" value="{{ $item['title'] ?? '' }}" placeholder="Tiêu đề bước">
+                                            <input type="text" class="form-control prc-title" value="{{ $item['title'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.process.placeholder_title') }}">
                                         </div>
                                         <div class="col-md-5">
-                                            <input type="text" class="form-control prc-icon" value="{{ $item['icon'] ?? '' }}" placeholder="Icon class">
+                                            <input type="text" class="form-control prc-icon" value="{{ $item['icon'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.process.placeholder_icon') }}">
                                         </div>
                                     </div>
-                                    <textarea class="form-control prc-desc" rows="2" placeholder="Mô tả chi tiết bước...">{{ $item['description'] ?? '' }}</textarea>
+                                    <textarea class="form-control prc-desc" rows="2" placeholder="{{ trans('plugins/real-estate::real-estate.process.placeholder_description') }}">{{ $item['description'] ?? '' }}</textarea>
                                 </div>
                             @endforeach
                         </div>
@@ -415,23 +415,23 @@
                     newRow.className = 'service-row border rounded p-3 mb-3 bg-white';
                     newRow.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="mb-0 text-success">Dịch vụ #${count}</h6>
+                            <h6 class="mb-0 text-success">{{ trans('plugins/real-estate::real-estate.services.badge', ['number' => '${count}']) }}</h6>
                             <button type="button" class="btn btn-outline-danger btn-sm remove-service-btn">
-                                <svg class="icon icon-left svg-icon-ti-ti-trash" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg> Xóa
+                                <svg class="icon icon-left svg-icon-ti-ti-trash" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg> {{ trans('plugins/real-estate::real-estate.services.delete_item') }}
                             </button>
                         </div>
                         <div class="row g-2 mb-2">
                             <div class="col-md-4">
-                                <input type="text" class="form-control srv-title" placeholder="Tên dịch vụ">
+                                <input type="text" class="form-control srv-title" placeholder="{{ trans('plugins/real-estate::real-estate.services.placeholder_title') }}">
                             </div>
                             <div class="col-md-4">
-                                <input type="text" class="form-control srv-icon" placeholder="Icon (VD: fa-solid fa-compass-drafting)">
+                                <input type="text" class="form-control srv-icon" placeholder="{{ trans('plugins/real-estate::real-estate.services.placeholder_icon') }}">
                             </div>
                             <div class="col-md-4">
-                                <input type="text" class="form-control srv-slug" placeholder="Slug (VD: thiet-ke-noi-that)">
+                                <input type="text" class="form-control srv-slug" placeholder="{{ trans('plugins/real-estate::real-estate.services.placeholder_slug') }}">
                             </div>
                         </div>
-                        <textarea class="form-control srv-desc" rows="2" placeholder="Mô tả ngắn dịch vụ..."></textarea>
+                        <textarea class="form-control srv-desc" rows="2" placeholder="{{ trans('plugins/real-estate::real-estate.services.placeholder_description') }}"></textarea>
                     `;
                     servicesContainer.appendChild(newRow);
                     newRow.querySelector('.srv-title')?.focus();
@@ -479,23 +479,23 @@
                     newRow.className = 'process-row border rounded p-3 mb-3 bg-white';
                     newRow.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="mb-0 text-info">Bước #${stepNum}</h6>
+                            <h6 class="mb-0 text-info">{{ trans('plugins/real-estate::real-estate.process.badge', ['step' => '${stepNum}']) }}</h6>
                             <button type="button" class="btn btn-outline-danger btn-sm remove-process-btn">
-                                <svg class="icon icon-left svg-icon-ti-ti-trash" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg> Xóa
+                                <svg class="icon icon-left svg-icon-ti-ti-trash" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg> {{ trans('plugins/real-estate::real-estate.process.delete_item') }}
                             </button>
                         </div>
                         <div class="row g-2 mb-2">
                             <div class="col-md-2">
-                                <input type="text" class="form-control prc-step" value="${stepNum}" placeholder="01">
+                                <input type="text" class="form-control prc-step" value="${stepNum}" placeholder="{{ trans('plugins/real-estate::real-estate.process.placeholder_step') }}">
                             </div>
                             <div class="col-md-5">
-                                <input type="text" class="form-control prc-title" placeholder="Tiêu đề bước">
+                                <input type="text" class="form-control prc-title" placeholder="{{ trans('plugins/real-estate::real-estate.process.placeholder_title') }}">
                             </div>
                             <div class="col-md-5">
-                                <input type="text" class="form-control prc-icon" placeholder="Icon class (VD: fa-solid fa-comments)">
+                                <input type="text" class="form-control prc-icon" placeholder="{{ trans('plugins/real-estate::real-estate.process.placeholder_icon') }}">
                             </div>
                         </div>
-                        <textarea class="form-control prc-desc" rows="2" placeholder="Mô tả chi tiết bước..."></textarea>
+                        <textarea class="form-control prc-desc" rows="2" placeholder="{{ trans('plugins/real-estate::real-estate.process.placeholder_description') }}"></textarea>
                     `;
                     processContainer.appendChild(newRow);
                     newRow.querySelector('.prc-title')?.focus();
@@ -541,20 +541,20 @@
                     newRow.className = 'home-value-row border rounded p-3 mb-3 bg-white';
                     newRow.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="mb-0 text-primary">Giá trị #${count}</h6>
+                            <h6 class="mb-0 text-primary">{{ trans('plugins/real-estate::real-estate.home_values.badge', ['number' => '${count}']) }}</h6>
                             <button type="button" class="btn btn-outline-danger btn-sm remove-home-value-btn">
-                                <svg class="icon icon-left svg-icon-ti-ti-trash" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg> Xóa
+                                <svg class="icon icon-left svg-icon-ti-ti-trash" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg> {{ trans('plugins/real-estate::real-estate.home_values.delete_item') }}
                             </button>
                         </div>
                         <div class="row g-2 mb-2">
                             <div class="col-md-6">
-                                <input type="text" class="form-control home-val-title" placeholder="Tiêu đề">
+                                <input type="text" class="form-control home-val-title" placeholder="{{ trans('plugins/real-estate::real-estate.home_values.placeholder_title') }}">
                             </div>
                             <div class="col-md-6">
-                                <input type="text" class="form-control home-val-subtitle" placeholder="Phụ đề">
+                                <input type="text" class="form-control home-val-subtitle" placeholder="{{ trans('plugins/real-estate::real-estate.home_values.placeholder_subtitle') }}">
                             </div>
                         </div>
-                        <textarea class="form-control home-val-desc" rows="2" placeholder="Nội dung chi tiết..."></textarea>
+                        <textarea class="form-control home-val-desc" rows="2" placeholder="{{ trans('plugins/real-estate::real-estate.home_values.placeholder_description') }}"></textarea>
                     `;
                     valuesContainer.appendChild(newRow);
                     newRow.querySelector('.home-val-title')?.focus();
