@@ -7,11 +7,12 @@
     >
       <img
         v-if="post.image"
-        :src="post.image"
+        :src="normalizeImageUrl(post.image)"
         :alt="post.title"
         fetchpriority="high"
         width="1200"
         height="850"
+        @error="onImgError"
       >
       <span aria-hidden="true">{{ t('blog_page.read_article') }} ↗</span>
     </NuxtLink>
@@ -34,6 +35,15 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 import { formatDate } from '~/utils/formatters'
+import { normalizeImageUrl } from '~/utils/imageHelper'
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
 
 export interface ArticleSummary {
   id: number | string

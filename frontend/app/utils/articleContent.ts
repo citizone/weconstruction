@@ -30,7 +30,14 @@ function getYouTubeEmbedUrl(value: string): string | null {
 
 function getArticleImageUrl(value: string): string | null {
   try {
-    const url = new URL(decodeEntities(value.trim()), adminStorageUrl)
+    const raw = decodeEntities(value.trim())
+    if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\/(.*)/i.test(raw)) {
+      return `${adminStorageUrl}/storage/${raw.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//i, '')}`
+    }
+    const url = new URL(raw, adminStorageUrl)
+    if (url.hostname === 'backend' || url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+      return `${adminStorageUrl}${url.pathname}${url.search}`
+    }
     return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null
   } catch {
     return null

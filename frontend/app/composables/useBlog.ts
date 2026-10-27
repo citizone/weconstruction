@@ -80,6 +80,19 @@ function normalizePostImage(post: BlogPost): BlogPost {
   }
 
   const trimmed = image.trim()
+  if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\/(.*)/i.test(trimmed)) {
+    return {
+      ...post,
+      image: `https://admin.wecons.vn/storage/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//i, '')}`,
+    }
+  }
+  if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/(.*)/i.test(trimmed)) {
+    return {
+      ...post,
+      image: `https://admin.wecons.vn/storage/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//i, '')}`,
+    }
+  }
+
   if (/^https?:\/\//i.test(trimmed)) {
     return {
       ...post,

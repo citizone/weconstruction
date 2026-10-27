@@ -24,11 +24,24 @@ export default defineEventHandler(async (event) => {
   let lastError: unknown
   for (const base of [...new Set([internalBase, publicBase])]) {
     try {
-      return await $fetch(`${base}/${path}${requestUrl.search}`, {
+      const isInternal = base.includes('://backend')
+      const reqHeaders = { ...headers }
+      if (isInternal) {
+        reqHeaders['Host'] = 'admin.wecons.vn'
+      }
+
+      const res: any = await $fetch(`${base}/${path}${requestUrl.search}`, {
         method,
-        headers,
+        headers: reqHeaders,
         body,
       })
+      if (res && typeof res === 'object') {
+        const jsonStr = JSON.stringify(res)
+          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, 'https://admin.wecons.vn/storage/')
+          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//gi, 'https://admin.wecons.vn/storage/')
+        return JSON.parse(jsonStr)
+      }
+      return res
     } catch (error) {
       lastError = error
       console.warn(`[API proxy] Request to ${base}/${path} failed; trying next API endpoint.`, error)

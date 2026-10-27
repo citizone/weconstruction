@@ -2,17 +2,49 @@
  * Image optimization & responsive srcset helper for Nuxt & Unsplash
  */
 
+const ADMIN_STORAGE_BASE = 'https://admin.wecons.vn/storage'
+
+/**
+ * Normalizes any image URL, replacing internal Docker hostnames
+ * (backend, localhost) or relative storage paths with the public storage URL.
+ */
+export function normalizeImageUrl(src?: string | null): string {
+  if (!src) return ''
+  const trimmed = String(src).trim()
+  if (!trimmed) return ''
+
+  // Replace internal docker hostnames or localhost
+  if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\/(.*)/i.test(trimmed)) {
+    return `${ADMIN_STORAGE_BASE}/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//i, '')}`
+  }
+
+  if (/^backend(?::\d+)?\/storage\/(.*)/i.test(trimmed)) {
+    return `${ADMIN_STORAGE_BASE}/${trimmed.replace(/^backend(?::\d+)?\/storage\//i, '')}`
+  }
+
+  if (/^\/?storage\/(.*)/i.test(trimmed)) {
+    return `${ADMIN_STORAGE_BASE}/${trimmed.replace(/^\/?storage\//i, '')}`
+  }
+
+  if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/(.*)/i.test(trimmed)) {
+    return `${ADMIN_STORAGE_BASE}/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//i, '')}`
+  }
+
+  return trimmed
+}
+
 export function getOptimizedImageUrl(src?: string, width = 800, quality = 80): string {
-  if (!src) return '/images/pg.webp'
+  const normalized = normalizeImageUrl(src)
+  if (!normalized) return '/images/pg.webp'
 
   // If local pg.png, map to WebP version
-  if (src.includes('/images/pg.png') || src.includes('images/pg.png')) {
+  if (normalized.includes('/images/pg.png') || normalized.includes('images/pg.png')) {
     return width <= 800 ? '/images/pg-mobile.webp' : '/images/pg.webp'
   }
 
   // Optimize Unsplash images dynamically
-  if (src.includes('images.unsplash.com')) {
-    const cleanUrl = src
+  if (normalized.includes('images.unsplash.com')) {
+    const cleanUrl = normalized
       .replace(/([?&])w=\d+/, '')
       .replace(/([?&])q=\d+/, '')
       .replace(/([?&])auto=[^&]+/, '')
@@ -24,21 +56,23 @@ export function getOptimizedImageUrl(src?: string, width = 800, quality = 80): s
     return `${cleanUrl}${sep}auto=format&fit=crop&w=${width}&q=${quality}`
   }
 
-  return src
+  return normalized
 }
 
 export function getImageSrcset(src?: string, widths = [480, 800, 1100], quality = 80): string | undefined {
-  if (!src) return undefined
+  const normalized = normalizeImageUrl(src)
+  if (!normalized) return undefined
 
-  if (src.includes('/images/pg.png') || src.includes('/images/pg.webp')) {
+  if (normalized.includes('/images/pg.png') || normalized.includes('/images/pg.webp')) {
     return '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
   }
 
-  if (src.includes('images.unsplash.com')) {
+  if (normalized.includes('images.unsplash.com')) {
     return widths
-      .map(w => `${getOptimizedImageUrl(src, w, quality)} ${w}w`)
+      .map(w => `${getOptimizedImageUrl(normalized, w, quality)} ${w}w`)
       .join(', ')
   }
 
   return undefined
 }
+

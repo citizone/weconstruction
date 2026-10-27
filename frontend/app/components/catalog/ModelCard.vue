@@ -5,7 +5,14 @@
       :to="{ path: '/lien-he', hash: '#consultation-form', query: { model: model.title } }"
       :aria-label="t('house_models_page.aria_discuss', { name: model.title })"
     >
-      <img :src="model.image" :alt="model.alt" loading="lazy" width="900" height="620">
+      <img
+        :src="normalizeImageUrl(model.image)"
+        :alt="model.alt"
+        loading="lazy"
+        width="900"
+        height="620"
+        @error="onImgError"
+      >
       <span class="model-index">{{ formattedIndex }}</span>
       <span class="model-overlay"></span>
       <span class="model-copy">
@@ -19,6 +26,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 import type { HomeImageItem } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
 
@@ -33,6 +41,14 @@ const formattedIndex = computed(() => {
   const num = props.index + 1
   return num < 10 ? `0${num}` : `${num}`
 })
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
 </script>
 
 <style scoped>

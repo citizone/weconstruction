@@ -5,7 +5,14 @@
       <h3>{{ service.title }}</h3>
     </div>
     <div class="service-item-image">
-      <img :src="service.image" :alt="service.alt" loading="lazy" width="1100" height="740">
+      <img
+        :src="normalizeImageUrl(service.image)"
+        :alt="service.alt"
+        loading="lazy"
+        width="1100"
+        height="740"
+        @error="onImgError"
+      >
     </div>
     <div class="service-item-copy">
       <p>{{ service.description }}</p>
@@ -21,11 +28,20 @@
 
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 import type { ServiceHighlight } from '~/types/content'
 
 defineProps<{ service: ServiceHighlight }>()
 
 const { t } = useI18n()
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
 </script>
 
 <style scoped>

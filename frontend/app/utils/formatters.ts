@@ -30,7 +30,17 @@ const DEFAULT_FALLBACK_IMAGE = 'https://admin.wecons.vn/storage/baiviet/49253688
 export const getImageUrl = (imagePath?: string, fallback = DEFAULT_FALLBACK_IMAGE): string => {
   if (!imagePath || !imagePath.trim()) return fallback
   const trimmed = imagePath.trim()
+
+  // Replace internal docker hostnames or localhost
+  if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\/(.*)/i.test(trimmed)) {
+    return `https://admin.wecons.vn/storage/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//i, '')}`
+  }
+  if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/(.*)/i.test(trimmed)) {
+    return `https://admin.wecons.vn/storage/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//i, '')}`
+  }
+
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed
   const path = trimmed.replace(/^\/+/, '').replace(/^storage\//, '')
   return `https://admin.wecons.vn/storage/${path}`
 }
+

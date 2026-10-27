@@ -1,7 +1,7 @@
 <template>
   <NuxtLink :to="`/tin-tuc/${post.slug || post.id}`" class="card">
     <div class="card-media">
-      <img :src="getImageUrl(post.image)" :alt="post.name" loading="lazy" width="600" height="400" />
+      <img :src="getImageUrl(post.image)" :alt="post.name" loading="lazy" width="600" height="400" @error="onImgError" />
       <span class="card-badge" v-if="post.categoryName">{{ post.categoryName }}</span>
     </div>
     <div class="card-body">
@@ -18,6 +18,14 @@ import { getImageUrl, truncateText } from '~/utils/formatters'
 defineProps<{
   post: PostItem
 }>()
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
 </script>
 
 <style scoped>

@@ -12,6 +12,7 @@
         loading="lazy"
         width="1200"
         height="900"
+        @error="onImgError"
       >
       <span class="project-index">{{ formattedIndex }}</span>
       <span class="project-open" aria-hidden="true">↗</span>
@@ -47,6 +48,14 @@ const formattedIndex = computed(() => {
   const num = props.index + 1
   return num < 10 ? `0${num}` : `${num}`
 })
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
 </script>
 
 <style scoped>

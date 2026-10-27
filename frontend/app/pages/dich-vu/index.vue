@@ -8,8 +8,8 @@
       :eyebrow="t('services_page.hero_eyebrow')"
       :title="t('services_page.banner_title')"
       :description="t('services_page.hero_desc')"
-      :image="cmsPage?.image || '/images/pg.webp'"
-      :image-mobile="cmsPage?.image ? undefined : '/images/pg-mobile.webp'"
+      :image="heroImage"
+      :image-mobile="heroImageMobile"
       :image-alt="t('services_page.hero_image_alt')"
       :cta-label="t('services_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
@@ -60,9 +60,20 @@ useHead({
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/services` }],
 })
 
+import { normalizeImageUrl } from '~/utils/imageHelper'
+
 const cmsPage = await useCmsPageMeta('services', {
   title: pageTitle,
   description: pageDescription,
+})
+
+const heroImage = computed(() => {
+  const custom = normalizeImageUrl(cmsPage.value?.image)
+  return custom || '/images/pg.webp'
+})
+
+const heroImageMobile = computed(() => {
+  return cmsPage.value?.image ? undefined : '/images/pg-mobile.webp'
 })
 </script>
 

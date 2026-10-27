@@ -4,7 +4,13 @@
       <p class="sidebar-heading">{{ t('article_detail.related_title') }}</p>
       <article v-for="related in posts" :key="related.id">
         <NuxtLink :to="`/tin-tuc/${related.slug}`">
-          <img v-if="related.image" :src="related.image" :alt="related.title" loading="lazy">
+          <img
+            v-if="related.image"
+            :src="normalizeImageUrl(related.image)"
+            :alt="related.title"
+            loading="lazy"
+            @error="onImgError"
+          >
           <span class="related-copy">
             <time v-if="related.date" :datetime="related.date">{{ formatDate(related.date) }}</time>
             <span class="related-title">{{ related.title }}</span>
@@ -25,6 +31,7 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 import { formatDate } from '~/utils/formatters'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 
 export interface RelatedArticle {
   id: number | string
@@ -40,6 +47,14 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
 </script>
 
 <style scoped>

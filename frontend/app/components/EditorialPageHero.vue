@@ -1,16 +1,17 @@
 <template>
   <section class="editorial-hero" :class="{ 'editorial-hero--compact': compact }" :aria-labelledby="titleId">
     <picture class="editorial-hero-picture">
-      <source v-if="imageMobile" media="(max-width: 768px)" :srcset="imageMobile">
+      <source v-if="resolvedImageMobile" media="(max-width: 768px)" :srcset="resolvedImageMobile">
       <img
         class="editorial-hero-image"
-        :src="getOptimizedImageUrl(image, 1600)"
-        :srcset="getImageSrcset(image, [640, 1024, 1600])"
+        :src="getOptimizedImageUrl(resolvedImage, 1600)"
+        :srcset="getImageSrcset(resolvedImage, [640, 1024, 1600])"
         sizes="100vw"
         :alt="imageAlt"
         fetchpriority="high"
         width="1600"
         height="900"
+        @error="onImgError"
       >
     </picture>
     <div class="editorial-hero-shade" aria-hidden="true"></div>
@@ -36,7 +37,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
+import { getOptimizedImageUrl, getImageSrcset, normalizeImageUrl } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 
 const { t } = useI18n()
@@ -66,7 +67,18 @@ const props = withDefaults(defineProps<{
   breadcrumbLabel: '',
 })
 
+const resolvedImage = computed(() => normalizeImageUrl(props.image) || '/images/pg.webp')
+const resolvedImageMobile = computed(() => props.imageMobile ? normalizeImageUrl(props.imageMobile) : undefined)
 const resolvedBreadcrumbHome = computed(() => props.breadcrumbHome || t('nav.home', 'Trang chủ'))
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+    target.srcset = '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
+  }
+}
 </script>
 
 <style scoped>

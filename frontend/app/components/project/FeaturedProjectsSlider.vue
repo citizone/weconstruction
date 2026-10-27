@@ -52,6 +52,7 @@
               :fetchpriority="index === safeProjects.length ? 'high' : 'auto'"
               width="1200"
               height="900"
+              @error="onImgError"
             >
             <div class="project-copy">
               <p class="card-kicker">{{ project.category }}</p>
@@ -93,6 +94,14 @@ const projectSlider = ref<HTMLElement | null>(null)
 const projectTrack = ref<HTMLElement | null>(null)
 const safeProjects = computed(() => props.projects ?? [])
 const loopedProjects = computed(() => [...safeProjects.value, ...safeProjects.value, ...safeProjects.value])
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
 const activeProjectCard = ref(safeProjects.value.length)
 const AUTO_SLIDE_DELAY = 5000
 let autoSlideTimer: ReturnType<typeof setTimeout> | undefined

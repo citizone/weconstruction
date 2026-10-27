@@ -13,7 +13,14 @@
         class="about-service-card"
         to="/danh-muc-dich-vu"
       >
-        <img :src="service.image" :alt="service.alt" loading="lazy" width="1100" height="740">
+        <img
+          :src="normalizeImageUrl(service.image)"
+          :alt="service.alt"
+          loading="lazy"
+          width="1100"
+          height="740"
+          @error="onImgError"
+        >
         <span class="about-service-number">0{{ index + 1 }}</span>
         <h3>{{ service.title }}</h3>
       </NuxtLink>
@@ -23,11 +30,20 @@
 
 <script setup lang="ts">
 import homeData from '~/data/homeContent.json'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 import type { HomeImageItem } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
 import SectionHeading from '~/components/common/SectionHeading.vue'
 
 const { t } = useI18n()
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
 const serviceTitleKeys = [
   'about_page.service_interior_design',
   'about_page.service_interior_construction',

@@ -46,17 +46,47 @@ export async function fetchAdminPosts(event: H3Event, postId?: string) {
   return await fetchWithFallback(candidateUrls, apiKey)
 }
 
+function normalizePostDataImages(data: any): any {
+  if (!data) return data
+  if (Array.isArray(data)) {
+    return data.map(normalizePostDataImages)
+  }
+  if (typeof data === 'object') {
+    const copy = { ...data }
+    for (const key of ['image', 'thumbnail', 'feature_image']) {
+      if (typeof copy[key] === 'string') {
+        copy[key] = copy[key]
+          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, 'https://admin.wecons.vn/storage/')
+          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//gi, 'https://admin.wecons.vn/storage/')
+          .replace(/^\/?storage\//gi, 'https://admin.wecons.vn/storage/')
+      }
+    }
+    return copy
+  }
+  return data
+}
+
 async function fetchWithFallback(endpoints: string[], apiKey: string) {
   let lastError: any = null
   for (const endpoint of endpoints) {
     try {
-      return await $fetch(endpoint, {
-        headers: {
-          Accept: 'application/json',
-          'X-API-KEY': apiKey,
-        },
+      const isInternal = endpoint.includes('://backend')
+      const headers: Record<string, string> = {
+        Accept: 'application/json',
+        'X-API-KEY': apiKey,
+      }
+      if (isInternal) {
+        headers['Host'] = 'admin.wecons.vn'
+      }
+
+      const res: any = await $fetch(endpoint, {
+        headers,
         timeout: 7000,
       })
+      if (res && res.data) {
+        res.data = normalizePostDataImages(res.data)
+      }
+      return res
     } catch (err: any) {
       lastError = err
       console.warn(`[fetchAdminPosts] Endpoint ${endpoint} failed, trying next fallback...`, err?.message)

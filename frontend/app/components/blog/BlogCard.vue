@@ -7,11 +7,12 @@
     >
       <img
         v-if="post.image"
-        :src="post.image"
+        :src="normalizeImageUrl(post.image)"
         :alt="post.title"
         loading="lazy"
         width="900"
         height="620"
+        @error="onImgError"
       >
     </NuxtLink>
     <div class="article-card-copy">
@@ -35,6 +36,7 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 import { formatDate } from '~/utils/formatters'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 import type { ArticleSummary } from './BlogFeaturedCard.vue'
 
 defineProps<{
@@ -42,6 +44,14 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
 </script>
 
 <style scoped>
