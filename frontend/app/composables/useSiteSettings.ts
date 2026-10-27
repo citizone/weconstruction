@@ -33,6 +33,27 @@ export interface SiteSettings {
   hero_title?: string
   hero_subtitle?: string
   hero_banner_image?: string | null
+  hero_video_url?: string
+  trust_intro_image?: string
+  home_values?: Array<{ title: string; subtitle: string; description: string }>
+  about_overview?: { title: string; subtitle: string; description: string; image: string }
+  about_portfolio?: { title: string; description: string; image: string }
+  about_story?: {
+    history_title: string
+    history_badge: string
+    history_description: string
+    history_image: string
+    milestones: Array<{ year: string; title: string; description: string }>
+    vision_badge: string
+    vision_title: string
+    vision_description: string
+    vision_image: string
+    mission_badge: string
+    mission_title: string
+    mission_description: string
+    mission_image: string
+  }
+  company_values?: Array<{ title: string; description: string; icon: string }>
   metrics?: Array<{ value: string; label: string }>
   featured_project_slugs?: string[]
   featured_post_slugs?: string[]
@@ -96,6 +117,13 @@ export const useSiteSettings = () => {
   const heroTitle = computed(() => settingsState.value.hero_title || defaultSettings.hero_title!)
   const heroSubtitle = computed(() => settingsState.value.hero_subtitle || defaultSettings.hero_subtitle!)
   const heroBannerImage = computed(() => settingsState.value.hero_banner_image || null)
+  const heroVideoUrl = computed(() => settingsState.value.hero_video_url || defaultSettings.hero_video_url!)
+  const trustIntroImage = computed(() => settingsState.value.trust_intro_image || defaultSettings.trust_intro_image!)
+  const homeValues = computed(() => settingsState.value.home_values || defaultSettings.home_values!)
+  const aboutOverview = computed(() => settingsState.value.about_overview || defaultSettings.about_overview!)
+  const aboutPortfolio = computed(() => settingsState.value.about_portfolio || defaultSettings.about_portfolio!)
+  const aboutStory = computed(() => settingsState.value.about_story || defaultSettings.about_story!)
+  const companyValues = computed(() => settingsState.value.company_values || defaultSettings.company_values!)
   const metrics = computed(() => settingsState.value.metrics || defaultSettings.metrics!)
 
   return {
@@ -130,6 +158,13 @@ export const useSiteSettings = () => {
     heroTitle,
     heroSubtitle,
     heroBannerImage,
+    heroVideoUrl,
+    trustIntroImage,
+    homeValues,
+    aboutOverview,
+    aboutPortfolio,
+    aboutStory,
+    companyValues,
     metrics,
   }
 }

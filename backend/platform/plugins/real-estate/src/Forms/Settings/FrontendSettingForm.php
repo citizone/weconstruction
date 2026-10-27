@@ -208,10 +208,77 @@ class FrontendSettingForm extends SettingForm
                     ->value(setting('weconstruction_hero_banner_image'))
             )
             ->add(
+                'weconstruction_hero_video_url',
+                TextField::class,
+                TextFieldOption::make()
+                    ->label('Video Intro / Hero (URL MP4)')
+                    ->placeholder('https://admin.wecons.vn/storage/introwecons.mp4')
+                    ->value(setting('weconstruction_hero_video_url', 'https://admin.wecons.vn/storage/introwecons.mp4'))
+            )
+            ->add(
+                'weconstruction_trust_intro_image',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label('Hình ảnh Giới thiệu Trang chủ (Trust Section)')
+                    ->value(setting('weconstruction_trust_intro_image', 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d'))
+            )
+            ->add(
+                'weconstruction_about_overview_image',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label('Hình ảnh Tổng quan Giới thiệu (About Overview)')
+                    ->value(setting('weconstruction_about_overview_image', '/images/bg-3.png'))
+            )
+            ->add(
+                'weconstruction_about_vision_image',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label('Hình ảnh Tầm nhìn (About Vision)')
+                    ->value(setting('weconstruction_about_vision_image', '/images/imae-home-1.png'))
+            )
+            ->add(
+                'weconstruction_about_mission_image',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label('Hình ảnh Sứ mệnh (About Mission)')
+                    ->value(setting('weconstruction_about_mission_image', '/images/image-1.png'))
+            )
+            ->add(
+                'weconstruction_about_portfolio_image',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label('Hình ảnh Dự án tiêu biểu (About Portfolio)')
+                    ->value(setting('weconstruction_about_portfolio_image', '/images/image-2.png'))
+            )
+            ->add(
                 'weconstruction_metrics_json',
                 HiddenField::class,
                 HiddenFieldOption::make()
                     ->value(setting('weconstruction_metrics_json'))
+            )
+            ->add(
+                'weconstruction_home_values_json',
+                HiddenField::class,
+                HiddenFieldOption::make()
+                    ->value(setting('weconstruction_home_values_json'))
+            )
+            ->add(
+                'weconstruction_about_overview_json',
+                HiddenField::class,
+                HiddenFieldOption::make()
+                    ->value(setting('weconstruction_about_overview_json'))
+            )
+            ->add(
+                'weconstruction_about_story_json',
+                HiddenField::class,
+                HiddenFieldOption::make()
+                    ->value(setting('weconstruction_about_story_json'))
+            )
+            ->add(
+                'weconstruction_company_values_json',
+                HiddenField::class,
+                HiddenFieldOption::make()
+                    ->value(setting('weconstruction_company_values_json'))
             );
     }
 }

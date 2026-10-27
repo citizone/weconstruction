@@ -28,6 +28,7 @@
             <x-core::tab.item id="tab-brand" :label="trans('plugins/real-estate::real-estate.tabs.brand')" icon="ti ti-palette" />
             <x-core::tab.item id="tab-footer" :label="trans('plugins/real-estate::real-estate.tabs.footer')" icon="ti ti-layout-bottombar" />
             <x-core::tab.item id="tab-home" :label="trans('plugins/real-estate::real-estate.tabs.home')" icon="ti ti-home" />
+            <x-core::tab.item id="tab-about" label="Trang Giới Thiệu & Hình Ảnh" icon="ti ti-photo" />
         </x-core::tab>
 
         <x-core::tab.content>
@@ -72,6 +73,8 @@
                 {!! $form->getField('weconstruction_hero_title')->render() !!}
                 {!! $form->getField('weconstruction_hero_subtitle')->render() !!}
                 {!! $form->getField('weconstruction_hero_banner_image')->render() !!}
+                {!! $form->getField('weconstruction_hero_video_url')->render() !!}
+                {!! $form->getField('weconstruction_trust_intro_image')->render() !!}
 
                 <div class="mb-3">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.metrics.title') }}</label>
@@ -125,6 +128,24 @@
                                 <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.metrics.add_item') }}
                             </button>
                         </div>
+                    </div>
+                </div>
+            </x-core::tab.pane>
+
+            {{-- TAB 6: Trang Giới Thiệu & Hình Ảnh Khác --}}
+            <x-core::tab.pane id="tab-about">
+                <div class="row">
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_about_overview_image')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_about_portfolio_image')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_about_vision_image')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_about_mission_image')->render() !!}
                     </div>
                 </div>
             </x-core::tab.pane>

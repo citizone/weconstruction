@@ -19,12 +19,12 @@
     <section class="about-overview" :aria-label="t('about_page.statistics_label')">
       <div class="about-overview-content">
         <div class="about-overview-copy">
-          <h2>{{ t('about_page.overview_title') }}</h2>
-          <p>{{ t('about_page.overview_description') }}</p>
+          <h2>{{ aboutOverview?.title || t('about_page.overview_title') }}</h2>
+          <p>{{ aboutOverview?.description || t('about_page.overview_description') }}</p>
         </div>
         <img
           class="about-overview-image"
-          src="/images/bg-3.png"
+          :src="aboutOverview?.image || '/images/bg-3.png'"
           :alt="t('about_page.overview_image_alt')"
           width="1600"
           height="900"
@@ -49,15 +49,15 @@
 
     <section class="about-portfolio section" aria-labelledby="about-portfolio-title">
       <div class="about-portfolio-copy">
-        <h2 id="about-portfolio-title">{{ t('about_page.portfolio_title') }}</h2>
-        <p>{{ t('about_page.portfolio_description') }}</p>
+        <h2 id="about-portfolio-title">{{ aboutPortfolio?.title || t('about_page.portfolio_title') }}</h2>
+        <p>{{ aboutPortfolio?.description || t('about_page.portfolio_description') }}</p>
         <p>{{ t('about_page.portfolio_description_secondary') }}</p>
         <NuxtLink class="text-link" to="/du-an">
           {{ t('about_page.portfolio_link') }} <span aria-hidden="true">›</span>
         </NuxtLink>
       </div>
       <img
-        src="/images/image-2.png"
+        :src="aboutPortfolio?.image || '/images/image-2.png'"
         :alt="t('about_page.portfolio_image_alt')"
         loading="lazy"
         width="767"
@@ -98,12 +98,14 @@ import type { CompanyValue } from '~/types/content'
 import { useBlog } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 
 definePageMeta({ alias: ['/about'] })
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
-const companyValues = pageData.companyValues as CompanyValue[]
+const { aboutOverview, aboutPortfolio, companyValues: settingsCompanyValues } = useSiteSettings()
+const companyValues = computed(() => (settingsCompanyValues.value?.length ? settingsCompanyValues.value : pageData.companyValues as CompanyValue[]))
 const metrics = [
   { value: '10+', label: t('about_page.metric_experience'), icon: 'fa-solid fa-award' },
   { value: '98%', label: t('about_page.metric_satisfaction'), icon: 'fa-solid fa-face-smile' },

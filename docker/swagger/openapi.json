@@ -122,6 +122,28 @@
                     "hero_title": "Kiến tạo không gian sống - Vững bền cùng thời gian",
                     "hero_subtitle": "Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.",
                     "hero_banner_image": null,
+                    "hero_video_url": "https://admin.wecons.vn/storage/introwecons.mp4",
+                    "trust_intro_image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+                    "home_values": [
+                      { "title": "Tư Vấn Tận Tâm", "subtitle": "Lắng Nghe Mọi Mong Muốn", "description": "Chúng tôi dành thời gian thấu hiểu phong cách sống..." }
+                    ],
+                    "about_overview": {
+                      "title": "17+ Năm Kinh Nghiệm Kiến Tạo Công Trình Đẳng Cấp",
+                      "subtitle": "Hành trình phát triển bền vững",
+                      "description": "Khởi đầu từ một văn phòng tư vấn thiết kế nhỏ vào năm 2007...",
+                      "image": "/images/bg-3.png"
+                    },
+                    "about_portfolio": {
+                      "title": "Dự Án Tiêu Biểu & Đẳng Cấp",
+                      "description": "Mỗi công trình là một kiệt tác kiến trúc...",
+                      "image": "/images/image-2.png"
+                    },
+                    "about_story": {
+                      "history_title": "Hành Trình Kiến Tạo & Phát Triển",
+                      "history_badge": "CÂU CHUYỆN THƯƠNG HIỆU",
+                      "vision_title": "Định Hình Đẳng Cấp Sống Đương Đại",
+                      "mission_title": "Hiện Thực Hóa Không Gian Ước Mơ"
+                    },
                     "metrics": [
                       { "value": "17+", "label": "NĂM KINH NGHIỆM (TỪ 2007)" },
                       { "value": "99 TỶ", "label": "VỐN ĐIỀU LỆ" },
@@ -133,6 +155,71 @@
               }
             }
           }
+        }
+      },
+      "put": {
+        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "summary": "Cập nhật cấu hình Frontend (Yêu cầu API Key)",
+        "description": "Cập nhật các trường cấu hình hệ thống hoặc UI texts/banners. Header xác thực `X-API-KEY: NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7`.",
+        "security": [
+          { "ApiKeyAuth": [] }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "hotline": "+84 353 34 93 92",
+                  "phone_secondary": "0903006985",
+                  "contact_email": "chanh.pth76@gmail.com",
+                  "hero_title": "Kiến tạo không gian sống - Vững bền cùng thời gian",
+                  "hero_video_url": "https://admin.wecons.vn/storage/introwecons.mp4",
+                  "trust_intro_image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Cập nhật thành công" },
+          "401": { "description": "Unauthorized - Sai hoặc thiếu X-API-KEY" }
+        }
+      }
+    },
+    "/settings/ui": {
+      "get": {
+        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "summary": "Lấy riêng bộ thông số cấu hình giao diện UI (Frontend Only)",
+        "description": "Trả về gọn gàng các trường UI text, banner, logo, video và các khối nội dung giới thiệu.",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      },
+      "put": {
+        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "summary": "Cập nhật giao diện UI qua API Key",
+        "security": [
+          { "ApiKeyAuth": [] }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "hero_title": "Kiến tạo không gian sống - Vững bền cùng thời gian",
+                  "hero_video_url": "https://admin.wecons.vn/storage/introwecons.mp4"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Cập nhật thành công" },
+          "401": { "description": "Unauthorized - Sai hoặc thiếu X-API-KEY" }
         }
       }
     },

@@ -62,8 +62,13 @@ Route::group([
     Route::get('home', 'HomeController@index');
 
     // App boot config: feature flags, property enums ({value,label}), currencies + default,
-    // mortgage-calculator defaults, contact info.
+    // mortgage-calculator defaults, contact info, UI texts, banners, navigation.
     Route::get('settings', 'SettingController@index');
+    Route::get('settings/ui', 'SettingController@ui');
+    Route::put('settings', 'SettingController@update');
+    Route::post('settings', 'SettingController@update');
+    Route::put('settings/ui', 'SettingController@update');
+    Route::post('settings/ui', 'SettingController@update');
     Route::get('cost-estimation', 'SettingController@costEstimation');
     Route::post('cost-estimation/calculate', 'SettingController@calculateCostEstimation');
 

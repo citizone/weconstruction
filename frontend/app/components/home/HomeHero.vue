@@ -86,9 +86,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
-const heroVideoUrl = 'https://admin.wecons.vn/storage/introwecons.mp4'
+const { heroVideoUrl } = useSiteSettings()
 const heroScrollTrack = ref<HTMLElement | null>(null)
 const heroViewport = ref<HTMLElement | null>(null)
 const detailVisible = ref(false)
@@ -102,7 +103,7 @@ useHead({
     {
       rel: 'preload',
       as: 'video',
-      href: heroVideoUrl,
+      href: heroVideoUrl.value,
       type: 'video/mp4',
     },
   ],

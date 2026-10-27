@@ -53,5 +53,67 @@
     { "value": "99 TỶ", "label": "VỐN ĐIỀU LỆ" },
     { "value": "0305361561", "label": "MST / GPKD TP.HCM" },
     { "value": "100%", "label": "MINH BẠCH PHÁP LÝ" }
+  ],
+  "hero_video_url": "https://admin.wecons.vn/storage/introwecons.mp4",
+  "trust_intro_image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+  "home_values": [
+    "Thiết kế có chiều sâu",
+    "Thi công minh bạch",
+    "Chất lượng bền vững"
+  ],
+  "about_overview": {
+    "title": "Chất lượng là danh dự của WECONS",
+    "description": "Hơn 17 năm phát triển vững chắc, WECONS tự hào mang lại không gian sống hoàn mỹ và trường tồn cùng thời gian cho hàng trăm khách hàng.",
+    "image": "/images/bg-3.png"
+  },
+  "about_portfolio": {
+    "title": "Dự án tiêu biểu",
+    "description": "Mỗi công trình là một tác phẩm nghệ thuật kiến trúc chứa đựng tâm huyết của đội ngũ WECONS.",
+    "description_secondary": "Khám phá các công trình biệt thự, nhà phố và tòa nhà đã được bàn giao với độ hoàn thiện cao nhất.",
+    "link": "/du-an",
+    "image": "/images/image-2.png"
+  },
+  "about_story": {
+    "vision_label": "TẦM NHÌN",
+    "vision_title": "Kiến tạo chuẩn mực không gian sống bền vững và tinh tế",
+    "vision_description": "Trở thành tổng thầu thiết kế và thi công xây dựng hàng đầu Việt Nam, định hình phong cách sống hiện đại và bền vững theo thời gian.",
+    "vision_image": "/images/imae-home-1.png",
+    "mission_label": "SỨ MỆNH",
+    "mission_title": "Đồng hành tin cậy, hiện thực hóa ngôi nhà mơ ước của bạn",
+    "mission_description": "Mang đến giải pháp xây dựng trọn gói minh bạch, tối ưu chi phí và chuẩn hóa chất lượng thi công từ những chi tiết nhỏ nhất.",
+    "mission_image": "/images/image-1.png"
+  },
+  "company_values": [
+    {
+      "number": "01",
+      "title": "Kiến thức, kinh nghiệm, trải nghiệm thi công chất lượng cao",
+      "description": "Đội ngũ kỹ sư, kiến trúc sư dày dặn kinh nghiệm thực chiến."
+    },
+    {
+      "number": "02",
+      "title": "Tư vấn chuẩn nhu cầu, bố trí công năng chuyên nghiệp",
+      "description": "Tối ưu hóa từng mét vuông sử dụng, khoa học và thẩm mỹ."
+    },
+    {
+      "number": "03",
+      "title": "Tinh tế trong giao tiếp các tình huống xảy ra khi thi công",
+      "description": "Lắng nghe, thấu hiểu và xử lý nhanh chóng mọi phản hồi của khách hàng."
+    },
+    {
+      "number": "04",
+      "title": "Bảo hành, bảo trì nhiệt tình, cấp bách khi có yêu cầu",
+      "description": "Cam kết đồng hành lâu dài, hỗ trợ kỹ thuật 24/7."
+    },
+    {
+      "number": "05",
+      "title": "Tiết kiệm các chi phí không thật sự cần thiết",
+      "description": "Bóc tách dự toán BOQ chính xác, cam kết không phát sinh."
+    },
+    {
+      "number": "06",
+      "title": "Định hướng sản phẩm theo phong cách khách hàng",
+      "description": "Hiện thực hóa phong cách cá nhân độc bản của gia chủ."
+    }
   ]
 }
+

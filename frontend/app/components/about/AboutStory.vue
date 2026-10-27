@@ -2,12 +2,12 @@
   <section class="about-story" aria-label="Tầm nhìn và sứ mệnh WECONS">
     <article class="about-story-column about-vision">
       <div class="about-story-copy">
-        <p class="about-story-kicker">{{ t('about_page.vision_label') }}<span></span></p>
-        <h2 id="about-story-title">{{ t('about_page.vision_title') }}</h2>
-        <p>{{ t('about_page.vision_description') }}</p>
+        <p class="about-story-kicker">{{ aboutStory.vision_badge || t('about_page.vision_label') }}<span></span></p>
+        <h2 id="about-story-title">{{ aboutStory.vision_title || t('about_page.vision_title') }}</h2>
+        <p>{{ aboutStory.vision_description || t('about_page.vision_description') }}</p>
       </div>
       <img
-        src="/images/imae-home-1.png"
+        :src="aboutStory.vision_image || '/images/imae-home-1.png'"
         :alt="t('about_page.vision_image_alt')"
         loading="lazy"
         width="780"
@@ -16,16 +16,16 @@
     </article>
     <article class="about-story-column about-mission">
       <img
-        src="/images/image-1.png"
+        :src="aboutStory.mission_image || '/images/image-1.png'"
         :alt="t('about_page.mission_image_alt')"
         loading="lazy"
         width="780"
         height="665"
       >
       <div class="about-story-copy">
-        <p class="about-story-kicker">{{ t('about_page.mission_label') }}<span></span></p>
-        <h2>{{ t('about_page.mission_title') }}</h2>
-        <p>{{ t('about_page.mission_description') }}</p>
+        <p class="about-story-kicker">{{ aboutStory.mission_badge || t('about_page.mission_label') }}<span></span></p>
+        <h2>{{ aboutStory.mission_title || t('about_page.mission_title') }}</h2>
+        <p>{{ aboutStory.mission_description || t('about_page.mission_description') }}</p>
       </div>
     </article>
   </section>
@@ -33,8 +33,10 @@
 
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
+const { aboutStory } = useSiteSettings()
 </script>
 
 <style scoped>

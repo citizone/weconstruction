@@ -103,6 +103,79 @@ class SettingController extends BaseController
         $heroTitle = setting('weconstruction_hero_title', 'Kiến tạo không gian sống - Vững bền cùng thời gian');
         $heroSubtitle = setting('weconstruction_hero_subtitle', 'Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.');
         $heroBannerImage = $this->resolveMediaUrl(setting('weconstruction_hero_banner_image'), null);
+        $heroVideoUrl = setting('weconstruction_hero_video_url', 'https://admin.wecons.vn/storage/introwecons.mp4');
+        $trustIntroImage = $this->resolveMediaUrl(setting('weconstruction_trust_intro_image'), 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d');
+
+        $defaultHomeValues = [
+            [
+                'title' => 'Tư Vấn Tận Tâm',
+                'subtitle' => 'Lắng Nghe Mọi Mong Muốn',
+                'description' => 'Chúng tôi dành thời gian thấu hiểu phong cách sống và nhu cầu thực tế của từng gia chủ để đưa ra giải pháp phù hợp nhất.',
+            ],
+            [
+                'title' => 'Thiết Kế Đột Phá',
+                'subtitle' => 'Tối Ưu Hóa Không Gian',
+                'description' => 'Mỗi bản vẽ là sự kết hợp hài hòa giữa thẩm mỹ tinh tế và công năng sử dụng, mang đậm dấu ấn cá nhân.',
+            ],
+            [
+                'title' => 'Thi Công Chuẩn Mực',
+                'subtitle' => 'Cam Kết Tiến Độ & Chất Lượng',
+                'description' => 'Quy trình kiểm soát chất lượng nghiêm ngặt, sử dụng vật liệu chính hãng và đảm bảo bàn giao đúng tiến độ cam kết.',
+            ],
+        ];
+        $homeValuesRaw = setting('weconstruction_home_values_json');
+        $homeValues = $homeValuesRaw ? (json_decode($homeValuesRaw, true) ?: $defaultHomeValues) : $defaultHomeValues;
+
+        $defaultAboutOverview = [
+            'title' => '17+ Năm Kinh Nghiệm Kiến Tạo Công Trình Đẳng Cấp',
+            'subtitle' => 'Hành trình phát triển bền vững',
+            'description' => 'Khởi đầu từ một văn phòng tư vấn thiết kế nhỏ vào năm 2007, WECONS đã vươn mình trở thành một trong những thương hiệu uy tín hàng đầu trong lĩnh vực thiết kế và thi công xây dựng cao cấp.',
+            'image' => $this->resolveMediaUrl(setting('weconstruction_about_overview_image'), '/images/bg-3.png'),
+        ];
+        $aboutOverviewRaw = setting('weconstruction_about_overview_json');
+        $aboutOverview = $aboutOverviewRaw ? (json_decode($aboutOverviewRaw, true) ?: $defaultAboutOverview) : $defaultAboutOverview;
+
+        $defaultAboutPortfolio = [
+            'title' => 'Dự Án Tiêu Biểu & Đẳng Cấp',
+            'description' => 'Mỗi công trình là một kiệt tác kiến trúc được kiến tạo bởi tâm huyết và chuyên môn vững vàng của đội ngũ WECONS.',
+            'image' => $this->resolveMediaUrl(setting('weconstruction_about_portfolio_image'), '/images/image-2.png'),
+        ];
+        $aboutPortfolioRaw = setting('weconstruction_about_portfolio_json');
+        $aboutPortfolio = $aboutPortfolioRaw ? (json_decode($aboutPortfolioRaw, true) ?: $defaultAboutPortfolio) : $defaultAboutPortfolio;
+
+        $defaultAboutStory = [
+            'history_title' => 'Hành Trình Kiến Tạo & Phát Triển',
+            'history_badge' => 'CÂU CHUYỆN THƯƠNG HIỆU',
+            'history_description' => 'Trải qua gần hai thập kỷ xây dựng và khẳng định vị thế, WECONS đã đồng hành cùng hàng trăm dự án biệt thự, dinh thự và căn hộ cao cấp trên khắp Việt Nam.',
+            'history_image' => $this->resolveMediaUrl(setting('weconstruction_about_history_image'), '/images/imae-home-1.png'),
+            'milestones' => [
+                ['year' => '2007', 'title' => 'Thành lập công ty', 'description' => 'Khởi đầu với các công trình nhà ở riêng lẻ tại TP.HCM.'],
+                ['year' => '2015', 'title' => 'Mở rộng quy mô', 'description' => 'Phát triển dịch vụ tổng thầu thiết kế và thi công trọn gói.'],
+                ['year' => '2020', 'title' => 'Chuẩn hóa quy trình', 'description' => 'Áp dụng công nghệ quản lý hiện đại và hệ thống kiểm soát chất lượng 5 sao.'],
+                ['year' => '2026', 'title' => 'Vươn tầm vị thế', 'description' => 'Định vị thương hiệu xây dựng cao cấp với vốn điều lệ 99 tỷ đồng.'],
+            ],
+            'vision_badge' => 'TẦM NHÌN CHIẾN LƯỢC',
+            'vision_title' => 'Định Hình Đẳng Cấp Sống Đương Đại',
+            'vision_description' => 'WECONS hướng tới vị thế dẫn đầu trong phân khúc kiến trúc & xây dựng cao cấp, kiến tạo những không gian sống đậm chất nghệ thuật và trường tồn cùng năm tháng.',
+            'vision_image' => $this->resolveMediaUrl(setting('weconstruction_about_vision_image'), '/images/imae-home-1.png'),
+            'mission_badge' => 'SỨ MỆNH PHỤC VỤ',
+            'mission_title' => 'Hiện Thực Hóa Không Gian Ước Mơ',
+            'mission_description' => 'Chúng tôi cam kết mang lại sự an tâm tuyệt đối cho khách hàng thông qua sự minh bạch, chuẩn mực kỹ thuật và cái tâm trong từng đường nét thi công.',
+            'mission_image' => $this->resolveMediaUrl(setting('weconstruction_about_mission_image'), '/images/image-1.png'),
+        ];
+        $aboutStoryRaw = setting('weconstruction_about_story_json');
+        $aboutStory = $aboutStoryRaw ? (json_decode($aboutStoryRaw, true) ?: $defaultAboutStory) : $defaultAboutStory;
+
+        $defaultCompanyValues = [
+            ['title' => 'Chất Lượng Vượt Trội', 'description' => 'Tiêu chuẩn kỹ thuật cao, vật liệu chính hãng, độ bền dài lâu.', 'icon' => 'fa-solid fa-award'],
+            ['title' => 'Thiết Kế Độc Bản', 'description' => 'Không gian sống mang dấu ấn riêng biệt của từng chủ nhân.', 'icon' => 'fa-solid fa-compass-drafting'],
+            ['title' => 'Minh Bạch Chi Phí', 'description' => 'Dự toán chính xác, cam kết không phát sinh chi phí vô lý.', 'icon' => 'fa-solid fa-comments'],
+            ['title' => 'Đúng Tiến Độ', 'description' => 'Kỷ luật thi công nghiêm ngặt, bàn giao công trình đúng hẹn.', 'icon' => 'fa-solid fa-screwdriver-wrench'],
+            ['title' => 'Bảo Hành Dài Hạn', 'description' => 'Chính sách bảo hành và bảo trì chu đáo trọn đời công trình.', 'icon' => 'fa-solid fa-piggy-bank'],
+            ['title' => 'Pháp Lý An Toàn', 'description' => 'Đầy đủ hồ sơ năng lực, giấy phép xây dựng và an toàn lao động.', 'icon' => 'fa-solid fa-house-circle-check'],
+        ];
+        $companyValuesRaw = setting('weconstruction_company_values_json');
+        $companyValues = $companyValuesRaw ? (json_decode($companyValuesRaw, true) ?: $defaultCompanyValues) : $defaultCompanyValues;
 
         $defaultMetrics = [
             ['value' => '17+', 'label' => 'NĂM KINH NGHIỆM (TỪ 2007)'],
@@ -145,6 +218,13 @@ class SettingController extends BaseController
             'hero_title' => $heroTitle,
             'hero_subtitle' => $heroSubtitle,
             'hero_banner_image' => $heroBannerImage,
+            'hero_video_url' => $heroVideoUrl,
+            'trust_intro_image' => $trustIntroImage,
+            'home_values' => $homeValues,
+            'about_overview' => $aboutOverview,
+            'about_portfolio' => $aboutPortfolio,
+            'about_story' => $aboutStory,
+            'company_values' => $companyValues,
             'metrics' => $metrics,
             'cost_estimation' => \Botble\RealEstate\Http\Controllers\Settings\CostEstimationSettingController::getSettings(),
 
@@ -198,49 +278,92 @@ class SettingController extends BaseController
     }
 
     /**
-     * Serialize an enum class to a [{value,label}] option list.
-     *
-     * @param  class-string<Enum>  $enum
+     * Get dedicated UI settings for Frontend
      */
-    protected function enumOptions(string $enum): array
+    public function ui(): JsonResponse
     {
-        return collect($enum::labels())
-            ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])
-            ->values()
-            ->all();
+        $response = $this->index();
+        $allData = $response->getData(true);
+        $data = $allData['data'] ?? [];
+
+        $uiKeys = [
+            'hotline', 'phone_secondary', 'contact_email', 'email_support', 'address', 'working_hours',
+            'map_iframe', 'social_zalo', 'social_facebook', 'social_tiktok', 'social_youtube',
+            'logo', 'logo_dark', 'favicon', 'header_cta_text', 'header_cta_link', 'header_nav',
+            'footer_company_name', 'footer_tax_id', 'footer_about_text', 'footer_copyright',
+            'footer_explore_links', 'footer_services_links', 'site_title', 'site_description',
+            'seo_keywords', 'seo_og_image', 'hero_title', 'hero_subtitle', 'hero_banner_image',
+            'hero_video_url', 'trust_intro_image', 'home_values', 'about_overview',
+            'about_portfolio', 'about_story', 'company_values', 'metrics',
+        ];
+
+        $uiData = array_intersect_key($data, array_flip($uiKeys));
+
+        return response()->json([
+            'error' => false,
+            'data' => $uiData,
+            'message' => 'Lấy thông tin cấu hình giao diện thành công',
+        ]);
     }
 
     /**
-     * Mortgage defaults from the fob-mortgage-calculator plugin settings (empty when inactive).
+     * Update settings via API Key or Auth
      */
-    protected function mortgageDefaults(): array
+    public function update(Request $request): JsonResponse
     {
-        if (! is_plugin_active('fob-mortgage-calculator') || ! class_exists(MortgageCalculatorConfig::class)) {
-            return [];
+        $this->authorizeApiKey($request);
+
+        $payload = $request->all();
+        $jsonKeys = [
+            'header_nav' => 'weconstruction_header_nav_json',
+            'footer_explore_links' => 'weconstruction_footer_explore_links_json',
+            'footer_services_links' => 'weconstruction_footer_services_links_json',
+            'metrics' => 'weconstruction_metrics_json',
+            'home_values' => 'weconstruction_home_values_json',
+            'about_overview' => 'weconstruction_about_overview_json',
+            'about_portfolio' => 'weconstruction_about_portfolio_json',
+            'about_story' => 'weconstruction_about_story_json',
+            'company_values' => 'weconstruction_company_values_json',
+        ];
+
+        $settingData = [];
+        foreach ($payload as $key => $val) {
+            if (isset($jsonKeys[$key])) {
+                $settingKey = $jsonKeys[$key];
+                $settingData[$settingKey] = is_array($val) ? json_encode($val, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : $val;
+            } elseif (str_starts_with($key, 'weconstruction_')) {
+                $settingData[$key] = is_array($val) ? json_encode($val, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : $val;
+            } else {
+                $settingKey = 'weconstruction_' . $key;
+                $settingData[$settingKey] = is_array($val) ? json_encode($val, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : $val;
+            }
         }
 
-        return [
-            'default_interest_rate' => (float) setting(
-                'mortgage_calculator_default_interest_rate',
-                MortgageCalculatorConfig::DEFAULT_INTEREST_RATE
-            ),
-            'default_term_years' => (int) setting(
-                'mortgage_calculator_default_term_years',
-                MortgageCalculatorConfig::DEFAULT_TERM_YEARS
-            ),
-            'default_down_payment_type' => setting(
-                'mortgage_calculator_default_down_payment_type',
-                MortgageCalculatorConfig::DEFAULT_DOWN_PAYMENT_TYPE
-            ),
-            'default_down_payment_value' => (float) setting(
-                'mortgage_calculator_default_down_payment_value',
-                MortgageCalculatorConfig::DEFAULT_DOWN_PAYMENT_VALUE
-            ),
-            'term_options' => array_values(array_map(
-                'intval',
-                array_filter(explode(',', MortgageCalculatorConfig::DEFAULT_TERM_OPTIONS))
-            )),
-        ];
+        if (!empty($settingData)) {
+            setting($settingData)->save();
+        }
+
+        return response()->json([
+            'error' => false,
+            'message' => 'Cập nhật cấu hình giao diện thành công',
+            'data' => $settingData,
+        ]);
+    }
+
+    /**
+     * Validate X-API-KEY header
+     */
+    protected function authorizeApiKey(Request $request): void
+    {
+        $validKey = 'NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7';
+        $providedKey = $request->header('X-API-KEY') ?: $request->query('api_key');
+
+        if ($providedKey !== $validKey) {
+            abort(response()->json([
+                'error' => true,
+                'message' => 'Unauthorized: Khóa API (X-API-KEY) không hợp lệ',
+            ], 401));
+        }
     }
 
     /**
@@ -257,7 +380,7 @@ class SettingController extends BaseController
         }
 
         if (class_exists(RvMedia::class)) {
-            return RvMedia::getImageUrl($path, $fallback, true);
+            return RvMedia::getImageUrl($path, $fallback, false);
         }
 
         return $path;
