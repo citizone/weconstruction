@@ -2,7 +2,7 @@
   <article class="article-card">
     <NuxtLink
       class="article-image"
-      :to="`/bai-viet/${post.slug}`"
+      :to="`/tin-tuc/${post.slug}`"
       :aria-label="t('blog_page.read_article_aria', { title: post.title })"
     >
       <img
@@ -23,9 +23,9 @@
         <time :datetime="post.date">{{ formatDate(post.date) }}</time>
       </p>
       <h3>
-        <NuxtLink :to="`/bai-viet/${post.slug}`">{{ post.title }}</NuxtLink>
+        <NuxtLink :to="`/tin-tuc/${post.slug}`">{{ post.title }}</NuxtLink>
       </h3>
-      <NuxtLink class="text-link" :to="`/bai-viet/${post.slug}`">
+      <NuxtLink class="text-link" :to="`/tin-tuc/${post.slug}`">
         {{ t('blog_page.read_link') }} <span aria-hidden="true">›</span>
       </NuxtLink>
     </div>

@@ -2,7 +2,13 @@
   <div class="article-body">
     <p v-if="lead" class="article-lead">{{ lead }}</p>
     <template v-for="(block, index) in blocks" :key="`${block.kind}-${index}`">
-      <h2 v-if="block.kind === 'heading'">{{ block.text }}</h2>
+      <component
+        :is="block.level && block.level > 2 ? 'h3' : 'h2'"
+        v-if="block.kind === 'heading'"
+        :id="headingIds[index]"
+      >
+        {{ block.text }}
+      </component>
       <blockquote v-else-if="block.kind === 'quote'">{{ block.text }}</blockquote>
       <div v-else-if="block.kind === 'video'" class="article-video">
         <iframe
@@ -17,7 +23,12 @@
       <figure v-else-if="block.kind === 'image'" class="article-inline-image">
         <img :src="block.text" :alt="block.alt || ''" loading="lazy">
       </figure>
-      <p v-else>{{ block.text }}</p>
+      <ul v-else-if="block.kind === 'list-item'">
+        <li><template v-for="(segment, segmentIndex) in block.segments || [{ text: block.text }]" :key="segmentIndex"><a v-if="segment.href" :href="segment.href">{{ segment.text }}</a><template v-else>{{ segment.text }}</template></template></li>
+      </ul>
+      <p v-else>
+        <template v-for="(segment, segmentIndex) in block.segments || [{ text: block.text }]" :key="segmentIndex"><a v-if="segment.href" :href="segment.href">{{ segment.text }}</a><template v-else>{{ segment.text }}</template></template>
+      </p>
     </template>
     <NuxtLink class="text-link article-consult-cta" to="/lien-he#consultation-form">
       {{ t('article_detail.consult_cta') }} <span aria-hidden="true">↗</span>
@@ -32,6 +43,7 @@ import type { ArticleBlock } from '~/utils/articleContent'
 defineProps<{
   lead?: string
   blocks: ArticleBlock[]
+  headingIds: string[]
 }>()
 
 const { t } = useI18n()
@@ -55,12 +67,33 @@ const { t } = useI18n()
   padding-bottom: 8px;
 }
 
-.article-body h2 {
+.article-body h2,
+.article-body h3 {
   margin-top: 18px;
   color: var(--color-text);
   font-size: clamp(20px, 2.5vw, 26px);
   font-weight: 500;
   line-height: 1.35;
+}
+
+.article-body h3 {
+  font-size: clamp(18px, 2vw, 22px);
+}
+
+.article-body a {
+  color: var(--color-champagne);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 3px;
+}
+
+.article-body ul {
+  margin-left: 1.25em;
+  padding-left: 0.5em;
+}
+
+.article-body li {
+  padding-left: 0.25em;
 }
 
 .article-body blockquote {

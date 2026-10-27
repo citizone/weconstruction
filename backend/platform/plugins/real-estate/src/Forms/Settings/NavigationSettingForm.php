@@ -28,7 +28,7 @@ class NavigationSettingForm extends SettingForm
             ['label' => 'Dự án', 'pageHref' => '/du-an'],
             ['label' => 'Sản phẩm', 'pageHref' => '/danh-muc-san-pham'],
             ['label' => 'Báo giá', 'pageHref' => '/bao-gia'],
-            ['label' => 'Bài viết', 'pageHref' => '/bai-viet'],
+            ['label' => 'Bài viết', 'pageHref' => '/tin-tuc'],
             ['label' => 'Liên hệ', 'pageHref' => '/lien-he'],
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
@@ -37,7 +37,7 @@ class NavigationSettingForm extends SettingForm
             ['label' => 'Dịch vụ', 'url' => '/dich-vu'],
             ['label' => 'Dự án', 'url' => '/du-an'],
             ['label' => 'Sản phẩm', 'url' => '/danh-muc-san-pham'],
-            ['label' => 'Bài viết', 'url' => '/bai-viet'],
+            ['label' => 'Bài viết', 'url' => '/tin-tuc'],
             ['label' => 'Liên hệ', 'url' => '/lien-he'],
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 

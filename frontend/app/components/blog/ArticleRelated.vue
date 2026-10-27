@@ -1,93 +1,128 @@
 <template>
-  <aside v-if="posts.length" class="related-articles">
-    <p class="eyebrow"><span></span> {{ t('article_detail.related_eyebrow') }}</p>
-    <article v-for="related in posts" :key="related.id">
-      <NuxtLink :to="`/bai-viet/${related.slug}`">
-        {{ related.title }} <span aria-hidden="true">↗</span>
+  <aside class="article-sidebar">
+    <section v-if="posts.length" class="related-articles">
+      <p class="sidebar-heading">{{ t('article_detail.related_title') }}</p>
+      <article v-for="related in posts" :key="related.id">
+        <NuxtLink :to="`/tin-tuc/${related.slug}`">
+          <img v-if="related.image" :src="related.image" :alt="related.title" loading="lazy">
+          <span class="related-copy">
+            <time v-if="related.date" :datetime="related.date">{{ formatDate(related.date) }}</time>
+            <span class="related-title">{{ related.title }}</span>
+          </span>
+        </NuxtLink>
+      </article>
+    </section>
+    <section v-if="categories.length" class="article-categories">
+      <p class="sidebar-heading">{{ t('article_detail.categories_title') }}</p>
+      <NuxtLink v-for="category in categories" :key="category.slug" :to="{ path: '/tin-tuc', query: { category: category.slug } }">
+        {{ category.name }}
       </NuxtLink>
-    </article>
-    <NuxtLink class="back-to-blog" to="/bai-viet">
-      {{ t('article_detail.all_articles') }}
-    </NuxtLink>
+    </section>
+    <NuxtLink class="back-to-blog" to="/tin-tuc">{{ t('article_detail.all_articles') }}</NuxtLink>
   </aside>
 </template>
 
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
+import { formatDate } from '~/utils/formatters'
 
 export interface RelatedArticle {
   id: number | string
   slug: string
   title: string
+  image: string
+  date: string
 }
 
 defineProps<{
   posts: RelatedArticle[]
+  categories: Array<{ name: string; slug: string }>
 }>()
 
 const { t } = useI18n()
 </script>
 
 <style scoped>
-.related-articles {
+.article-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-left: clamp(20px, 3.5vw, 40px);
-  border-left: 1px solid var(--color-border);
+  gap: 34px;
 }
 
-.eyebrow {
+.sidebar-heading {
   display: flex;
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
 }
 
-.eyebrow > span {
-  width: 24px;
-  height: 1px;
-  background: currentColor;
+.related-articles,
+.article-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .related-articles article {
   padding-bottom: 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.related-articles article:last-of-type {
-  border-bottom: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .related-articles a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
   width: 100%;
   color: var(--color-text);
-  font-size: 13px;
-  line-height: 1.6;
   text-decoration: none;
   transition: color 0.25s ease;
+}
+
+.related-articles img {
+  width: 82px;
+  aspect-ratio: 1.2;
+  flex: 0 0 82px;
+  object-fit: cover;
+}
+
+.related-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.related-copy time {
+  color: var(--color-subtle);
+  font-size: 10px;
+}
+
+.related-title {
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 .related-articles a:hover {
   color: var(--color-gold);
 }
 
-.related-articles a > span {
-  color: var(--color-gold);
+.article-categories a {
+  color: var(--color-muted);
   font-size: 12px;
-  margin-left: 8px;
-  flex-shrink: 0;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.article-categories a:hover {
+  color: var(--color-gold);
 }
 
 .back-to-blog {
-  display: inline-block;
-  margin-top: 10px;
   color: var(--color-champagne);
   font-size: 9px;
   font-weight: 600;
@@ -101,13 +136,4 @@ const { t } = useI18n()
   transform: translateX(-3px);
 }
 
-@media (max-width: 900px) {
-  .related-articles {
-    padding-left: 0;
-    border-left: none;
-    border-top: 1px solid var(--color-border);
-    padding-top: 30px;
-    margin-top: 20px;
-  }
-}
 </style>

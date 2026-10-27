@@ -2,6 +2,8 @@ export interface ArticleBlock {
   kind: 'heading' | 'paragraph' | 'quote' | 'list-item' | 'video' | 'image'
   text: string
   alt?: string
+  level?: number
+  segments?: Array<{ text: string; href?: string }>
 }
 
 const adminStorageUrl = 'https://admin.wecons.vn'
@@ -83,6 +85,30 @@ function toPlainText(value: string): string {
   ).trim()
 }
 
+function toInlineSegments(value: string): Array<{ text: string; href?: string }> {
+  const segments: Array<{ text: string; href?: string }> = []
+  const links = /<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi
+  let match: RegExpExecArray | null
+  let cursor = 0
+
+  while ((match = links.exec(value))) {
+    const before = toPlainText(value.slice(cursor, match.index))
+    if (before) segments.push({ text: before })
+
+    const text = toPlainText(match[2])
+    const href = decodeEntities(getAttribute(match[1], 'href')).trim()
+    if (text) {
+      const safeHref = /^(https?:|mailto:|tel:|\/|#)/i.test(href) ? href : ''
+      segments.push(safeHref ? { text, href: safeHref } : { text })
+    }
+    cursor = match.index + match[0].length
+  }
+
+  const trailing = toPlainText(value.slice(cursor))
+  if (trailing) segments.push({ text: trailing })
+  return segments
+}
+
 export function articleContentToBlocks(content?: string): ArticleBlock[] {
   if (!content?.trim()) return []
 
@@ -106,13 +132,16 @@ export function articleContentToBlocks(content?: string): ArticleBlock[] {
     const tagName = match[1].toLowerCase()
     const body = element.replace(/^<[^>]+>/, '').replace(/<\/[^>]+>$/, '')
     const kind = tagName.startsWith('h') ? 'heading' : tagName === 'li' ? 'list-item' : tagName === 'blockquote' ? 'quote' : 'paragraph'
+    const level = kind === 'heading' ? Number(tagName.slice(1)) : undefined
     const embeds = /\[youtube-video\](https?:\/\/[^\[]+)\[\/youtube-video\]|<img\b[^>]*\/?>/gi
     let embedMatch: RegExpExecArray | null
     let textStart = 0
 
     while ((embedMatch = embeds.exec(body))) {
-      const text = toPlainText(body.slice(textStart, embedMatch.index))
-      if (text) blocks.push({ kind, text })
+      const text = body.slice(textStart, embedMatch.index)
+      const segments = toInlineSegments(text)
+      const blockText = segments.map(segment => segment.text).join('')
+      if (blockText) blocks.push({ kind, text: blockText, ...(level ? { level } : {}), segments })
 
       if (/^<img\b/i.test(embedMatch[0])) {
         pushArticleImage(blocks, embedMatch[0])
@@ -123,8 +152,10 @@ export function articleContentToBlocks(content?: string): ArticleBlock[] {
       textStart = embedMatch.index + embedMatch[0].length
     }
 
-    const trailingText = toPlainText(body.slice(textStart))
-    if (trailingText) blocks.push({ kind, text: trailingText })
+    const trailingText = body.slice(textStart)
+    const trailingSegments = toInlineSegments(trailingText)
+    const trailingBlockText = trailingSegments.map(segment => segment.text).join('')
+    if (trailingBlockText) blocks.push({ kind, text: trailingBlockText, ...(level ? { level } : {}), segments: trailingSegments })
   }
 
   if (blocks.length) return blocks

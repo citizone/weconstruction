@@ -1,20 +1,19 @@
 <template>
   <article class="service-item">
+    <div class="service-item-heading">
+      <span class="service-item-number">{{ service.category }}</span>
+      <h3>{{ service.title }}</h3>
+    </div>
     <div class="service-item-image">
       <img :src="service.image" :alt="service.alt" loading="lazy" width="1100" height="740">
-      <span>{{ service.category }}</span>
     </div>
     <div class="service-item-copy">
-      <h3>{{ service.title }}</h3>
       <p>{{ service.description }}</p>
-      <ul v-if="deliverables && deliverables.length">
-        <li v-for="deliverable in deliverables" :key="deliverable">{{ deliverable }}</li>
-      </ul>
       <NuxtLink
         class="text-link"
-        :to="{ path: '/lien-he', hash: '#consultation-form', query: { service: service.title } }"
+        :to="service.slug ? `/dich-vu/${service.slug}` : { path: '/lien-he', hash: '#consultation-form', query: { service: service.title } }"
       >
-        {{ t('services_page.cta_discuss') }} <span aria-hidden="true">↗</span>
+        {{ t('services_page.view_details') }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </div>
   </article>
@@ -24,10 +23,7 @@
 import { useI18n } from '~/composables/useI18n'
 import type { ServiceHighlight } from '~/types/content'
 
-defineProps<{
-  service: ServiceHighlight
-  deliverables?: string[]
-}>()
+defineProps<{ service: ServiceHighlight }>()
 
 const { t } = useI18n()
 </script>
@@ -35,21 +31,40 @@ const { t } = useI18n()
 <style scoped>
 .service-item {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(40px, 8vw, 110px);
-  padding: clamp(55px, 7vw, 95px) 0;
+  gap: clamp(20px, 3.2vw, 52px);
+  padding: clamp(30px, 3.8vw, 48px) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.service-item:first-child {
   border-top: 1px solid var(--color-border);
+}
+
+.service-item-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.service-item-number {
+  color: var(--color-gold);
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.5vw, 36px);
+  font-style: italic;
+  line-height: 1;
 }
 
 .service-item-image {
   position: relative;
-  aspect-ratio: 1.45;
+  aspect-ratio: 1.5;
   overflow: hidden;
   background: var(--color-surface);
 }
 
 .service-item-image img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -60,52 +75,27 @@ const { t } = useI18n()
   transform: scale(1.025);
 }
 
-.service-item-image > span {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  padding: 13px 18px;
-  background: #141414;
-  color: var(--color-champagne);
-  font-size: 8px;
-  letter-spacing: 1.2px;
-}
-
-.service-item-copy h3 {
+.service-item-heading h3 {
   color: var(--color-text);
-  font-size: clamp(26px, 3.2vw, 42px);
-  font-weight: 500;
-  letter-spacing: -1px;
+  font-size: clamp(17px, 1.4vw, 22px);
+  font-weight: 600;
+  letter-spacing: -.4px;
 }
 
 .service-item-copy > p {
   max-width: 480px;
-  margin-top: 16px;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.9;
-}
-
-.service-item-copy ul {
-  max-width: 480px;
-  margin: 22px 0 0;
-  padding-left: 17px;
   color: var(--color-muted);
   font-size: 12px;
-  line-height: 1.85;
-}
-
-.service-item-copy li + li {
-  margin-top: 6px;
+  line-height: 1.7;
 }
 
 .service-item-copy .text-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 26px;
+  margin-top: 18px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;
@@ -120,7 +110,20 @@ const { t } = useI18n()
 @media (max-width: 760px) {
   .service-item {
     grid-template-columns: 1fr;
-    gap: 30px;
+    gap: 18px;
+    padding: 28px 0;
+  }
+
+  .service-item-heading {
+    gap: 10px;
+  }
+
+  .service-item-heading h3 {
+    font-size: clamp(24px, 6vw, 32px);
+  }
+
+  .service-item-image {
+    aspect-ratio: 1.55;
   }
 }
 

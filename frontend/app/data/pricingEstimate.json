@@ -21,9 +21,15 @@
     },
     {
       "value": "premium",
-      "label": "Xây nhà trọn gói · nâng cao",
+      "label": "Xây nhà trọn gói · cao cấp",
       "description": "Mức demo trên mỗi m² diện tích sàn.",
       "ratePerSqm": 9400000
+    },
+    {
+      "value": "luxury",
+      "label": "Xây nhà trọn gói · sang trọng",
+      "description": "Mức demo trên mỗi m² diện tích sàn.",
+      "ratePerSqm": 11000000
     }
   ],
   "designServiceRate": 250000,

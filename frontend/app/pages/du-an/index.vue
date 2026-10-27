@@ -6,7 +6,8 @@
       :title="t('projects_page.hero_title')"
       :title-accent="t('projects_page.hero_title_accent')"
       :description="t('projects_page.hero_desc')"
-      image="/images/pg.webp"
+      :image="cmsPage?.image || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || '/images/pg-mobile.webp'"
       :image-alt="t('projects_page.hero_image_alt')"
       :cta-label="t('projects_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
@@ -90,11 +91,15 @@ async function loadProjects(): Promise<void> {
         id: item.id,
         name: item.name || item.title || t('project_detail.breadcrumb_fallback'),
         slug: item.slug || item.slugable?.key,
-        image: typeof item.image === 'string' ? item.image : item.image?.url || item.image?.thumb,
+        image: typeof item.image === 'string'
+          ? item.image
+          : item.image?.url || item.image?.thumb || item.images?.[0],
         location: item.location || item.city?.name || '',
         area: item.area || item.square || '',
         type: item.project_type || item.type || '',
-        category: item.categories?.map(category => category.name).filter(Boolean).join(' · ') || '',
+        category: item.categories?.map(category => category.name).filter(Boolean).join(' · ')
+          || item.category?.name
+          || '',
       }))
   } catch (error) {
     console.error('[Projects page] Failed to load projects:', error)
@@ -113,7 +118,7 @@ useHead({
 
 onMounted(loadProjects)
 
-await useCmsPageMeta('projects', { title, description })
+const cmsPage = await useCmsPageMeta('projects', { title, description })
 </script>
 
 <style scoped>

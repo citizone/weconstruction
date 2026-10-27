@@ -3,8 +3,10 @@ export const useApi = () => {
   const apiBase = config.public.apiBase || 'http://localhost/api/v1'
 
   const fetchApi = async <T = any>(endpoint: string, options: any = {}): Promise<{ success: boolean; data: T; message?: string; meta?: any }> => {
-    const url = endpoint.startsWith('http') ? endpoint : `${apiBase.replace(/\/$/, '')}/${endpoint.replace(/^\//, '')}`
-    
+    const url = endpoint.startsWith('http')
+      ? endpoint
+      : `/api-proxy/${endpoint.replace(/^\//, '')}`
+
     try {
       const response = await $fetch<any>(url, {
         headers: {
@@ -13,7 +15,10 @@ export const useApi = () => {
         },
         ...options,
       })
-      return response
+      return {
+        ...response,
+        success: response.success ?? !response.error,
+      }
     } catch (err: any) {
       console.error(`[API Error] ${endpoint}:`, err)
       return {

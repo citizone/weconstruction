@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
     { loc: `${siteUrl}/danh-muc-dich-vu`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
     { loc: `${siteUrl}/san-pham`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
     { loc: `${siteUrl}/danh-muc-san-pham`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
-    { loc: `${siteUrl}/bai-viet`, changefreq: 'daily', priority: 0.9, lastmod: formatDate() },
+    { loc: `${siteUrl}/tin-tuc`, changefreq: 'daily', priority: 0.9, lastmod: formatDate() },
     { loc: `${siteUrl}/danh-muc-bai-viet`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
     { loc: `${siteUrl}/bao-gia`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
     { loc: `${siteUrl}/pricing`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
@@ -84,13 +84,13 @@ export default defineEventHandler(async (event) => {
       fetchWithTimeout(`${apiBase}/categories`)
     ])
 
-    // 1. Posts (/bai-viet/:slug)
+    // 1. Posts (/tin-tuc/:slug)
     if (postsRes.status === 'fulfilled' && postsRes.value?.data && Array.isArray(postsRes.value.data)) {
       postsRes.value.data.forEach((item: any) => {
         const slug = item.slug || item.id
         if (slug) {
           urls.push({
-            loc: `${siteUrl}/bai-viet/${slug}`,
+            loc: `${siteUrl}/tin-tuc/${slug}`,
             lastmod: formatDate(item.updated_at || item.created_at),
             changefreq: 'weekly',
             priority: 0.8,

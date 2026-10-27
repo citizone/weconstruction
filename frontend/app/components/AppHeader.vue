@@ -17,17 +17,7 @@
         >
           {{ item.label }}
         </NuxtLink>
-        <NuxtLink :to="headerCtaLink" class="nav-quote nav-quote-mobile" @click="closeMobileMenu">
-          {{ headerCtaText }}
-          <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
-        </NuxtLink>
       </nav>
-
-      <!-- <NuxtLink :to="headerCtaLink" class="nav-quote" @click="closeMobileMenu">
-        {{ headerCtaText }}
-        <span class="nav-arrow" aria-hidden="true"><img src="/images/right-arrow.svg" alt="" width="24" height="14"></span>
-      </NuxtLink> -->
-
 
       <button
         class="mobile-toggle"
@@ -52,25 +42,20 @@ import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
-const { logo, headerCtaText, headerCtaLink, headerNav, settings } = useSiteSettings()
+const { logo, settings } = useSiteSettings()
 const brandName = computed(() => settings.siteName || 'WE Construction')
 const isMobileMenuOpen = ref(false)
 const route = useRoute()
 const isHome = computed(() => route.path === '/')
 
-const navItems = computed(() => {
-  if (headerNav.value && headerNav.value.length > 0) {
-    return headerNav.value
-  }
-  return [
-    { label: t('nav.about'), pageHref: '/gioi-thieu' },
-    { label: t('nav.services'), pageHref: '/dich-vu' },
-    { label: t('nav.products'), pageHref: '/danh-muc-san-pham' },
-    { label: t('nav.quote'), pageHref: '/bao-gia' },
-    { label: t('nav.news'), pageHref: '/bai-viet' },
-    { label: t('nav.contact'), pageHref: '/lien-he' },
-  ]
-})
+const navItems = computed(() => [
+  { label: t('nav.header_about'), pageHref: '/gioi-thieu' },
+  { label: t('nav.header_services'), pageHref: '/dich-vu' },
+  { label: t('nav.header_house_models'), pageHref: '/danh-muc-san-pham' },
+  { label: t('nav.header_quote'), pageHref: '/bao-gia' },
+  { label: t('nav.header_news'), pageHref: '/tin-tuc' },
+  { label: t('nav.header_contact'), pageHref: '/lien-he' },
+])
 
 
 const isActivePage = (href: string) => route.path === href || route.path.startsWith(`${href}/`)
@@ -130,23 +115,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 .nav-links { display: flex; align-items: center; justify-self: center; }
 .nav-item { position: relative; padding: 12px clamp(8px, 1vw, 14px); color: rgba(245, 242, 235, 0.76); font-size: 14px; font-weight: 500; letter-spacing: 1.1px; text-decoration: none; white-space: nowrap; transition: color 0.2s; }
-.site-header .nav-item,
-.site-header .nav-quote { font-size: 18px !important; }
+.site-header .nav-item { font-size: 18px !important; }
 .nav-item + .nav-item::before { position: absolute; top: 50%; left: 0; color: rgba(245, 242, 235, 0.45); content: "|"; font-weight: 400; transform: translateY(-50%); }
 .nav-item::after { content: ""; position: absolute; right: 100%; bottom: 5px; left: 0; height: 1px; background: #d6b36a; transition: right 0.2s ease; }
 .nav-item:hover, .nav-item:focus-visible, .nav-item.is-active { color: #e8d6ae; }
 .nav-item:hover::after, .nav-item:focus-visible::after, .nav-item.is-active::after { right: 0; }
-.nav-quote { display: inline-flex; align-items: center; justify-self: end; gap: 8px; flex-shrink: 0; padding: 13px 17px; background: #d6b36a; color: #090909; font-size: 9px; font-weight: 600; letter-spacing: 1px; text-decoration: none; white-space: nowrap; transition: background 0.2s; }
-.nav-quote-mobile { display: none; }
-.nav-quote:hover { background: #e7c986; }
-.nav-arrow { position: relative; display: inline-block; width: 24px; height: 16px; overflow: hidden; flex: 0 0 24px; }
-.nav-arrow img { position: absolute; top: 1px; left: 0; width: 24px; max-width: none; height: 13.5px; }
-
 .mobile-toggle { display: none; }
 
 @media (max-width: 1180px) and (min-width: 993px) {
   .nav-item { padding-right: 7px; padding-left: 7px; }
-  .nav-quote { padding: 12px 10px; }
 }
 
 @media (max-width: 992px) {
@@ -162,8 +139,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   .nav-links.nav-open { opacity: 1; visibility: visible; transform: translateY(0); }
   .nav-item { padding: 13px 4px; border-bottom: 1px solid rgba(245, 242, 235, 0.08); }
   .nav-item::after, .nav-item + .nav-item::before { display: none; }
-  .nav-quote { display: none; }
-  .nav-quote-mobile { display: inline-flex; justify-content: center; margin-top: 16px; text-align: center; }
 }
 
 @media (max-width: 380px) {

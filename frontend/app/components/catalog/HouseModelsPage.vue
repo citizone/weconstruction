@@ -1,14 +1,17 @@
 <template>
   <main class="house-models-page">
-    <section class="models-hero" aria-labelledby="models-title">
-      <img class="hero-image" src="/images/pg.webp" :alt="t('house_models_page.hero_image_alt')" fetchpriority="high" width="1600" height="900">
-      <div class="hero-shade"></div>
-      <div class="hero-content">
-        <AppBreadcrumb :items="breadcrumbItems" :aria-label="t('house_models_page.breadcrumb_label')" />
-        <p class="hero-eyebrow">{{ t('house_models_page.hero_eyebrow') }}</p>
-        <h1 id="models-title">{{ t('house_models_page.hero_title') }}</h1>
-      </div>
-    </section>
+    <EditorialPageHero
+      title-id="models-title"
+      compact
+      :breadcrumb-home="t('house_models_page.breadcrumb_home')"
+      :breadcrumb-label="t('house_models_page.breadcrumb_current')"
+      :eyebrow="t('house_models_page.hero_eyebrow')"
+      :title="t('house_models_page.hero_title')"
+      :description="t('house_models_page.collection_desc')"
+      image="/images/pg.webp"
+      image-mobile="/images/pg-mobile.webp"
+      :image-alt="t('house_models_page.hero_image_alt')"
+    />
 
     <FeaturedProjectsSlider :projects="featuredProjects" />
 
@@ -43,12 +46,39 @@
         />
       </div>
 
-      <AppPagination
-        :current-page="currentPage"
-        :page-count="pageCount"
-        :aria-label="t('house_models_page.pagination_label')"
-        @change="changePage"
-      />
+      <nav v-if="pageCount > 1" class="pagination" :aria-label="t('house_models_page.pagination_label')">
+        <button
+          class="page-control"
+          type="button"
+          :disabled="currentPage === 1"
+          :aria-label="t('house_models_page.previous_page')"
+          @click="changePage(currentPage - 1)"
+        >
+          ‹
+        </button>
+        <button
+          v-for="page in pageCount"
+          :key="page"
+          class="page-number"
+          :class="{ 'is-active': page === currentPage }"
+          type="button"
+          :aria-current="page === currentPage ? 'page' : undefined"
+          @click="changePage(page)"
+        >
+          {{ page }}
+        </button>
+        <span v-if="pageCount > 3" class="page-ellipsis" aria-hidden="true">…</span>
+        <span v-if="pageCount > 3" class="page-total">{{ pageCount }}</span>
+        <button
+          class="page-control"
+          type="button"
+          :disabled="currentPage === pageCount"
+          :aria-label="t('house_models_page.next_page')"
+          @click="changePage(currentPage + 1)"
+        >
+          ›
+        </button>
+      </nav>
     </section>
   </main>
 </template>
@@ -56,8 +86,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
-import AppPagination from '~/components/common/AppPagination.vue'
 import ModelCard from '~/components/catalog/ModelCard.vue'
+import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import homeData from '~/data/homeContent.json'
 import type { HomeImageItem } from '~/types/content'
@@ -163,13 +193,6 @@ function changePage(page: number): void {
 .breadcrumb [aria-current="page"] { color: var(--color-gold); }
 
 .hero-eyebrow,
-.section-kicker {
-  color: var(--color-gold);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.8px;
-}
-
 .hero-content h1 {
   margin-top: 8px;
   color: #f5f2eb;
@@ -178,6 +201,13 @@ function changePage(page: number): void {
   font-weight: 400;
   letter-spacing: -2px;
   line-height: 1.08;
+}
+
+.section-kicker {
+  color: var(--color-gold);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
 }
 
 .collection-section {
@@ -246,16 +276,42 @@ function changePage(page: number): void {
   gap: 18px;
 }
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
+  color: var(--color-text);
+}
+
+.page-control,
+.page-number {
+  display: grid;
+  min-width: 30px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.page-control { font-size: 20px; }
+.page-control:disabled { color: #62605b; cursor: default; }
+.page-number:hover,
+.page-number.is-active { border-bottom-color: var(--color-gold); color: var(--color-gold); }
+.page-ellipsis,
+.page-total { color: var(--color-muted); font-size: 11px; }
+
 @media (max-width: 900px) {
   .models-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .category-tabs { justify-content: flex-start; }
 }
 
 @media (max-width: 600px) {
-  .models-hero { min-height: clamp(380px, 62svh, 520px); }
-  .hero-content { padding-bottom: 34px; }
-  .breadcrumb { margin-bottom: 20px; }
-  .hero-content h1 { letter-spacing: -1.2px; }
   .collection-section { padding-top: 52px; }
   .models-grid { grid-template-columns: 1fr; gap: 22px; }
   .category-tabs { margin-right: calc(var(--page-gutter) * -1); margin-left: calc(var(--page-gutter) * -1); padding: 0 var(--page-gutter); }

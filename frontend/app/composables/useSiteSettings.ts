@@ -51,6 +51,7 @@ export const useSiteSettings = () => {
     isFetching.value = true
     try {
       const res = await getSettings()
+      console.log('[useSiteSettings] Fetched settings:', res)
       if (res && res.success && res.data) {
         settingsState.value = { ...defaultSettings, ...res.data }
         isLoaded.value = true

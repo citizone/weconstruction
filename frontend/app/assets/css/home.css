@@ -1771,10 +1771,11 @@
   pointer-events: none;
 }
 .hero-content-group {
+  width: 1515px;
   position: absolute;
-  right: max(var(--home-gutter), calc((100vw - 1320px) / 2));
+  right: max(var(--home-gutter), calc((100vw - 1515px) / 2));
   bottom: clamp(90px, 14vh, 160px);
-  left: max(var(--home-gutter), calc((100vw - 1320px) / 2));
+  left: max(var(--home-gutter), calc((100vw - 1515px) / 2));
   transform: translate3d(0, var(--hero-scroll-y, 0px), 0);
   will-change: transform;
 }
@@ -1926,7 +1927,7 @@
 .services-section {
   width: 100%;
   max-width: none;
-  padding: 84px var(--home-gutter) 86px;
+  padding: 84px 0 86px;
   background: #292929;
 }
 .services-section > .section-heading {

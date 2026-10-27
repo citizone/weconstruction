@@ -9,28 +9,28 @@ import type {
 } from '~/types/content'
 
 export const useEstimateCalculator = () => {
-  const landWidth = ref(5)
-  const landLength = ref(20)
+  const landArea = ref(200)
   const floorCount = ref(3)
+  const basementCount = ref(0)
+  const groundFloorHeight = ref(3.6)
   const foundation = ref('tape')
   const roof = ref('reinforced')
   const yard = ref('none')
   const packageType = ref<ConstructionPackage>('standard')
 
   const packages = pricingData.constructionPackages as ConstructionPackageOption[]
+  const materialPackages = packages.filter(option => option.value !== 'structural')
   const foundationOptions = pricingData.foundationOptions as FoundationOption[]
   const roofOptions = pricingData.roofOptions as RoofOption[]
   const yardOptions = pricingData.yardOptions as YardOption[]
   const floorOptions = pricingData.floorCountOptions as number[]
+  const basementOptions = [0, 1, 2, 3]
+  const groundFloorHeightOptions = [3.3, 3.6, 4, 4.5]
 
-  const landArea = computed(() => {
-    const width = Number(landWidth.value) || 0
-    const length = Number(landLength.value) || 0
-    return Math.round(width * length * 10) / 10
-  })
+  const validatedLandArea = computed(() => Math.max(0, Number(landArea.value) || 0))
 
   const floorArea = computed(() => {
-    return Math.round(landArea.value * (Number(floorCount.value) || 1) * 10) / 10
+    return Math.round(validatedLandArea.value * (Number(floorCount.value) || 1) * 10) / 10
   })
 
   const selectedFoundation = computed(() => {
@@ -50,7 +50,7 @@ export const useEstimateCalculator = () => {
   })
 
   const equivalentArea = computed(() => {
-    const base = landArea.value
+    const base = validatedLandArea.value
     const fRatio = selectedFoundation.value.ratio
     const rRatio = selectedRoof.value.ratio
     const yRatio = selectedYard.value.ratio
@@ -58,10 +58,12 @@ export const useEstimateCalculator = () => {
 
     const foundationSqm = base * fRatio
     const floorsSqm = base * floors
+    const basementSqm = base * (Number(basementCount.value) || 0) * 1.5
     const roofSqm = base * rRatio
     const yardSqm = base * yRatio
+    const heightAdjustmentSqm = base * Math.max(0, Number(groundFloorHeight.value) - 3.3) * 0.05
 
-    return Math.round((foundationSqm + floorsSqm + roofSqm + yardSqm) * 10) / 10
+    return Math.round((foundationSqm + floorsSqm + basementSqm + roofSqm + yardSqm + heightAdjustmentSqm) * 10) / 10
   })
 
   const estimatedTotal = computed(() => {
@@ -77,19 +79,22 @@ export const useEstimateCalculator = () => {
   }
 
   return {
-    landWidth,
-    landLength,
+    landArea,
     floorCount,
+    basementCount,
+    groundFloorHeight,
     foundation,
     roof,
     yard,
     packageType,
     packages,
+    materialPackages,
     foundationOptions,
     roofOptions,
     yardOptions,
     floorOptions,
-    landArea,
+    basementOptions,
+    groundFloorHeightOptions,
     floorArea,
     equivalentArea,
     selectedPackage,

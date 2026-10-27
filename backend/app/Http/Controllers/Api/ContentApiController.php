@@ -109,7 +109,7 @@ class ContentApiController extends BaseApiController
             ['label' => 'Dịch vụ', 'pageHref' => '/dich-vu'],
             ['label' => 'Sản phẩm', 'pageHref' => '/danh-muc-san-pham'],
             ['label' => 'Báo giá', 'pageHref' => '/bao-gia'],
-            ['label' => 'Bài viết', 'pageHref' => '/bai-viet'],
+            ['label' => 'Bài viết', 'pageHref' => '/tin-tuc'],
             ['label' => 'Liên hệ', 'pageHref' => '/lien-he'],
         ];
 
@@ -118,7 +118,7 @@ class ContentApiController extends BaseApiController
             ['label' => 'Dịch vụ', 'url' => '/dich-vu'],
             ['label' => 'Dự án', 'url' => '/du-an'],
             ['label' => 'Sản phẩm', 'url' => '/danh-muc-san-pham'],
-            ['label' => 'Bài viết', 'url' => '/bai-viet'],
+            ['label' => 'Bài viết', 'url' => '/tin-tuc'],
             ['label' => 'Liên hệ', 'url' => '/lien-he'],
         ];
 
