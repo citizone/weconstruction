@@ -177,6 +177,7 @@
   "designs": [
     {
       "title": "Biệt thự hiện đại với khoảng xanh riêng tư",
+      "slug": "biet-thu-hien-dai-khoang-xanh",
       "category": "BIỆT THỰ HIỆN ĐẠI",
       "categorySlug": "biet-thu-hien-dai",
       "image": "/images/pg.webp",
@@ -185,6 +186,7 @@
     },
     {
       "title": "Biệt thự sân vườn đương đại",
+      "slug": "biet-thu-san-vuon-duong-dai",
       "category": "BIỆT THỰ HIỆN ĐẠI",
       "categorySlug": "biet-thu-hien-dai",
       "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
@@ -193,6 +195,7 @@
     },
     {
       "title": "Biệt thự tân cổ điển thanh lịch",
+      "slug": "biet-thu-tan-co-dien-thanh-lich",
       "category": "BIỆT THỰ TÂN CỔ ĐIỂN",
       "categorySlug": "biet-thu-tan-co-dien",
       "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
@@ -201,6 +204,7 @@
     },
     {
       "title": "Biệt thự mái Nhật cân đối",
+      "slug": "biet-thu-mai-nhat-can-doi",
       "category": "BIỆT THỰ TÂN CỔ ĐIỂN",
       "categorySlug": "biet-thu-tan-co-dien",
       "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
@@ -209,6 +213,7 @@
     },
     {
       "title": "Nhà phố ba tầng đón sáng tự nhiên",
+      "slug": "nha-pho-ba-tang-don-sang",
       "category": "NHÀ PHỐ",
       "categorySlug": "nha-pho",
       "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
@@ -217,6 +222,7 @@
     },
     {
       "title": "Nhà phố tối giản với mặt tiền nhiều lớp",
+      "slug": "nha-pho-toi-gian-mat-tien-nhieu-lop",
       "category": "NHÀ PHỐ",
       "categorySlug": "nha-pho",
       "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
@@ -225,6 +231,7 @@
     },
     {
       "title": "Căn hộ hiện đại với không gian mở",
+      "slug": "can-ho-hien-dai-khong-gian-mo",
       "category": "CĂN HỘ",
       "categorySlug": "can-ho",
       "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
@@ -233,6 +240,7 @@
     },
     {
       "title": "Căn hộ tinh giản, tiện nghi",
+      "slug": "can-ho-tinh-gian-tien-nghi",
       "category": "CĂN HỘ",
       "categorySlug": "can-ho",
       "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
@@ -241,6 +249,7 @@
     },
     {
       "title": "Khu nghỉ dưỡng hòa cùng thiên nhiên",
+      "slug": "khu-nghi-duong-hoa-cung-thien-nhien",
       "category": "HOTEL - RESORT",
       "categorySlug": "hotel-resort",
       "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
@@ -249,6 +258,7 @@
     },
     {
       "title": "Resort đương đại bên triền xanh",
+      "slug": "resort-duong-dai-ben-trien-xanh",
       "category": "HOTEL - RESORT",
       "categorySlug": "hotel-resort",
       "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
@@ -257,6 +267,7 @@
     },
     {
       "title": "Nhà hàng sân vườn thoáng mở",
+      "slug": "nha-hang-san-vuon-thoang-mo",
       "category": "NHÀ HÀNG - CÀ PHÊ",
       "categorySlug": "nha-hang-ca-phe",
       "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
@@ -265,6 +276,7 @@
     },
     {
       "title": "Quán cà phê mang dấu ấn kiến trúc",
+      "slug": "quan-ca-phe-dau-an-kien-truc",
       "category": "NHÀ HÀNG - CÀ PHÊ",
       "categorySlug": "nha-hang-ca-phe",
       "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
@@ -273,6 +285,7 @@
     },
     {
       "title": "Văn phòng hiện đại nhiều ánh sáng",
+      "slug": "van-phong-hien-dai-nhieu-anh-sang",
       "category": "VĂN PHÒNG",
       "categorySlug": "van-phong",
       "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e",
@@ -281,6 +294,7 @@
     },
     {
       "title": "Văn phòng linh hoạt, kết nối",
+      "slug": "van-phong-linh-hoat-ket-noi",
       "category": "VĂN PHÒNG",
       "categorySlug": "van-phong",
       "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
