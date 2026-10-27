@@ -14,12 +14,12 @@ function normalizeApiBase(base: string): string {
   return `${base.replace(/(?:\/v1)+\/?$/i, '').replace(/\/$/, '')}/v1`
 }
 
-function normalizeCmsImageUrl(image?: string | null): string | null {
+function normalizeCmsImageUrl(image: string | null | undefined, storageBase: string): string | null {
   if (!image || typeof image !== 'string') return image || null
   return image
-    .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, 'https://admin.wecons.vn/storage/')
-    .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//gi, 'https://admin.wecons.vn/storage/')
-    .replace(/^\/?storage\//gi, 'https://admin.wecons.vn/storage/')
+    .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, `${storageBase}/`)
+    .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//gi, `${storageBase}/`)
+    .replace(/^\/?storage\//gi, `${storageBase}/`)
 }
 
 export default defineCachedEventHandler(async (event) => {
@@ -32,6 +32,8 @@ export default defineCachedEventHandler(async (event) => {
   const internalBase = normalizeApiBase(process.env.BACKEND_API_INTERNAL_URL || 'http://backend:80/api')
   const publicBase = normalizeApiBase(String(config.cmsApiBase || process.env.NUXT_CMS_API_BASE || 'https://api.wecons.vn/api/v1'))
   const apiKey = String(config.blogApiKey || process.env.KEY_API || 'NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7')
+  const backendHost = process.env.BACKEND_HOST || (config?.public?.adminUrl ? new URL(config.public.adminUrl as string).host : 'admin.wecons.vn')
+  const storageBase = (config?.public?.storageBaseUrl || process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (config?.public?.adminUrl ? `${config.public.adminUrl}/storage` : 'https://admin.wecons.vn/storage')).replace(/\/$/, '')
 
   const candidateUrls = [
     `${internalBase}/pages/${id}`,
@@ -48,7 +50,7 @@ export default defineCachedEventHandler(async (event) => {
         headers['X-API-KEY'] = apiKey
       }
       if (isInternal) {
-        headers['Host'] = 'admin.wecons.vn'
+        headers['Host'] = backendHost
       }
 
       const res = await $fetch<CmsPageResponse>(url, {
@@ -56,7 +58,7 @@ export default defineCachedEventHandler(async (event) => {
         timeout: 5000,
       })
       if (res && res.data) {
-        res.data.image = normalizeCmsImageUrl(res.data.image)
+        res.data.image = normalizeCmsImageUrl(res.data.image, storageBase)
         console.info(`Successfully fetched CMS page from ${url}`)
         firstPageResponse ||= res
 

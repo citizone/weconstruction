@@ -96,7 +96,7 @@
         ref="projectVideo"
         class="completed-project-video"
         v-show="!showProjectImage"
-        src="https://admin.wecons.vn/storage/introwecons.mp4"
+        :src="heroVideoUrl"
         :poster="getOptimizedImageUrl(selectedProject.image, 900)"
         muted
         loop
@@ -135,10 +135,12 @@ import homeData from "~/data/homeContent.json";
 import type { HomeImageItem } from "~/types/content";
 import { getOptimizedImageUrl, getImageSrcset } from "~/utils/imageHelper";
 import { useI18n } from "~/composables/useI18n";
+import { useSiteSettings } from "~/composables/useSiteSettings";
 import SectionHeading from "~/components/common/SectionHeading.vue";
 import FeaturedProjectsSlider from "~/components/project/FeaturedProjectsSlider.vue";
 
 const { t } = useI18n();
+const { heroVideoUrl } = useSiteSettings();
 
 interface HomeProjectItem extends HomeImageItem {
   idProject: string;

@@ -151,6 +151,7 @@ export default defineNuxtConfig({
       gtagIds: rawGtagIds,
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://api.wecons.vn/api/v1',
       adminUrl: process.env.NUXT_PUBLIC_ADMIN_URL || 'https://admin.wecons.vn',
+      storageBaseUrl: process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (process.env.NUXT_PUBLIC_ADMIN_URL ? `${process.env.NUXT_PUBLIC_ADMIN_URL.replace(/\/$/, '')}/storage` : 'https://admin.wecons.vn/storage'),
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://wecons.vn',
       siteName: process.env.NUXT_PUBLIC_SITE_NAME || 'WECONS JSC',
       menuSlug: process.env.NUXT_PUBLIC_MENU_SLUG || 'main-menu'

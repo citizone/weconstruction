@@ -13,8 +13,8 @@ export function buildSeoMeta(options: SeoMetadataOptions) {
   const {
     title,
     description,
-    image = 'https://admin.wecons.vn/storage/general/logo.png',
-    url = 'https://wecons.vn',
+    image = '/images/logo.png',
+    url = '/',
     type = 'website',
     keywords = 'wecons, xây dựng, kiến trúc, nội thất, thiết kế thi công',
     publishedTime,
@@ -60,8 +60,8 @@ export function buildOrganizationJsonLd(settings?: {
     '@type': 'GeneralContractor',
     name: settings?.name || 'CÔNG TY CỔ PHẦN XÂY DỰNG WECONS',
     alternateName: 'WECONS JSC',
-    url: settings?.url || 'https://wecons.vn',
-    logo: settings?.logo || 'https://admin.wecons.vn/storage/general/logo.png',
+    url: settings?.url || '/',
+    logo: settings?.logo || '/images/logo.png',
     telephone: settings?.hotline || '+84 353 34 93 92',
     taxID: settings?.taxId || '0305361561',
     address: {

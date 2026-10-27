@@ -40,28 +40,32 @@ interface PostApiResponse {
   data: BlogPost
 }
 
+import { normalizeImageUrl } from '~/utils/imageHelper'
+
 export const DEFAULT_POST_IMAGES = [
-  'https://admin.wecons.vn/storage/baiviet/492536886-1291188203016092-6311466195178556235-n.jpg',
-  'https://admin.wecons.vn/storage/baiviet/476461538-2154135418338671-205613224683527185-n.jpg',
-  'https://admin.wecons.vn/storage/baiviet/476313331-2154135671671979-2585084009610320091-n.jpg',
-  'https://admin.wecons.vn/storage/baiviet/476282480-2154135778338635-7678392319224563497-n.jpg',
-  'https://admin.wecons.vn/storage/baiviet/123242820-1098150883937135-7732433185182210545-n.jpg',
+  'baiviet/492536886-1291188203016092-6311466195178556235-n.jpg',
+  'baiviet/476461538-2154135418338671-205613224683527185-n.jpg',
+  'baiviet/476313331-2154135671671979-2585084009610320091-n.jpg',
+  'baiviet/476282480-2154135778338635-7678392319224563497-n.jpg',
+  'baiviet/123242820-1098150883937135-7732433185182210545-n.jpg',
 ]
 
 export function getDefaultPostImage(seed?: number | string): string {
-  if (seed === undefined || seed === null || seed === '') {
-    return DEFAULT_POST_IMAGES[0]
+  let relativePath = DEFAULT_POST_IMAGES[0]
+  if (seed !== undefined && seed !== null && seed !== '') {
+    if (typeof seed === 'number' && !isNaN(seed)) {
+      relativePath = DEFAULT_POST_IMAGES[Math.abs(seed) % DEFAULT_POST_IMAGES.length]
+    } else {
+      const str = String(seed)
+      let hash = 0
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash << 5) - hash + str.charCodeAt(i)
+        hash |= 0
+      }
+      relativePath = DEFAULT_POST_IMAGES[Math.abs(hash) % DEFAULT_POST_IMAGES.length]
+    }
   }
-  if (typeof seed === 'number' && !isNaN(seed)) {
-    return DEFAULT_POST_IMAGES[Math.abs(seed) % DEFAULT_POST_IMAGES.length]
-  }
-  const str = String(seed)
-  let hash = 0
-  for (let i = 0; i < str.length; i++) {
-    hash = (hash << 5) - hash + str.charCodeAt(i)
-    hash |= 0
-  }
-  return DEFAULT_POST_IMAGES[Math.abs(hash) % DEFAULT_POST_IMAGES.length]
+  return normalizeImageUrl(`storage/${relativePath}`)
 }
 
 function normalizePostImage(post: BlogPost): BlogPost {
@@ -79,31 +83,9 @@ function normalizePostImage(post: BlogPost): BlogPost {
     }
   }
 
-  const trimmed = image.trim()
-  if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\/(.*)/i.test(trimmed)) {
-    return {
-      ...post,
-      image: `https://admin.wecons.vn/storage/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//i, '')}`,
-    }
-  }
-  if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/(.*)/i.test(trimmed)) {
-    return {
-      ...post,
-      image: `https://admin.wecons.vn/storage/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//i, '')}`,
-    }
-  }
-
-  if (/^https?:\/\//i.test(trimmed)) {
-    return {
-      ...post,
-      image: trimmed,
-    }
-  }
-
-  const path = trimmed.replace(/^\/+/, '').replace(/^storage\//, '')
   return {
     ...post,
-    image: `https://admin.wecons.vn/storage/${path}`,
+    image: normalizeImageUrl(image.trim()),
   }
 }
 

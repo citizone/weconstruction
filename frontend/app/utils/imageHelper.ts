@@ -2,7 +2,28 @@
  * Image optimization & responsive srcset helper for Nuxt & Unsplash
  */
 
-const ADMIN_STORAGE_BASE = 'https://admin.wecons.vn/storage'
+function getStorageBase(): string {
+  try {
+    const config = useRuntimeConfig()
+    if (config?.public?.storageBaseUrl) {
+      return (config.public.storageBaseUrl as string).replace(/\/$/, '')
+    }
+    if (config?.public?.adminUrl) {
+      return `${(config.public.adminUrl as string).replace(/\/$/, '')}/storage`
+    }
+  } catch {
+    // SSR context or outside Nuxt setup
+  }
+
+  if (typeof process !== 'undefined' && process.env?.NUXT_PUBLIC_STORAGE_BASE_URL) {
+    return process.env.NUXT_PUBLIC_STORAGE_BASE_URL.replace(/\/$/, '')
+  }
+  if (typeof process !== 'undefined' && process.env?.NUXT_PUBLIC_ADMIN_URL) {
+    return `${process.env.NUXT_PUBLIC_ADMIN_URL.replace(/\/$/, '')}/storage`
+  }
+
+  return 'https://admin.wecons.vn/storage'
+}
 
 /**
  * Normalizes any image URL, replacing internal Docker hostnames
@@ -13,21 +34,23 @@ export function normalizeImageUrl(src?: string | null): string {
   const trimmed = String(src).trim()
   if (!trimmed) return ''
 
+  const storageBase = getStorageBase()
+
   // Replace internal docker hostnames or localhost
   if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\/(.*)/i.test(trimmed)) {
-    return `${ADMIN_STORAGE_BASE}/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//i, '')}`
+    return `${storageBase}/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//i, '')}`
   }
 
   if (/^backend(?::\d+)?\/storage\/(.*)/i.test(trimmed)) {
-    return `${ADMIN_STORAGE_BASE}/${trimmed.replace(/^backend(?::\d+)?\/storage\//i, '')}`
+    return `${storageBase}/${trimmed.replace(/^backend(?::\d+)?\/storage\//i, '')}`
   }
 
   if (/^\/?storage\/(.*)/i.test(trimmed)) {
-    return `${ADMIN_STORAGE_BASE}/${trimmed.replace(/^\/?storage\//i, '')}`
+    return `${storageBase}/${trimmed.replace(/^\/?storage\//i, '')}`
   }
 
   if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/(.*)/i.test(trimmed)) {
-    return `${ADMIN_STORAGE_BASE}/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//i, '')}`
+    return `${storageBase}/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//i, '')}`
   }
 
   return trimmed

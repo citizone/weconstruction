@@ -21,13 +21,16 @@ export default defineEventHandler(async (event) => {
     headers['X-API-KEY'] = apiKey
   }
 
+  const backendHost = process.env.BACKEND_HOST || (config?.public?.adminUrl ? new URL(config.public.adminUrl as string).host : 'admin.wecons.vn')
+  const storageBase = (config?.public?.storageBaseUrl || process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (config?.public?.adminUrl ? `${config.public.adminUrl}/storage` : 'https://admin.wecons.vn/storage')).replace(/\/$/, '')
+
   let lastError: unknown
   for (const base of [...new Set([internalBase, publicBase])]) {
     try {
       const isInternal = base.includes('://backend')
       const reqHeaders = { ...headers }
       if (isInternal) {
-        reqHeaders['Host'] = 'admin.wecons.vn'
+        reqHeaders['Host'] = backendHost
       }
 
       const res: any = await $fetch(`${base}/${path}${requestUrl.search}`, {
@@ -37,8 +40,8 @@ export default defineEventHandler(async (event) => {
       })
       if (res && typeof res === 'object') {
         const jsonStr = JSON.stringify(res)
-          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, 'https://admin.wecons.vn/storage/')
-          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//gi, 'https://admin.wecons.vn/storage/')
+          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, `${storageBase}/`)
+          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//gi, `${storageBase}/`)
         return JSON.parse(jsonStr)
       }
       return res

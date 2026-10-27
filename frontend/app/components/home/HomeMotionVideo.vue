@@ -29,9 +29,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
-const videoSource = 'https://admin.wecons.vn/storage/introwecons.mp4'
+const { heroVideoUrl } = useSiteSettings()
+const videoSource = heroVideoUrl.value
 const videoElement = ref<HTMLVideoElement | null>(null)
 const prefersReducedMotion = ref(false)
 

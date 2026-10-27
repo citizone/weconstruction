@@ -1,3 +1,5 @@
+import { normalizeImageUrl } from './imageHelper'
+
 export interface ArticleBlock {
   kind: 'heading' | 'paragraph' | 'quote' | 'list-item' | 'video' | 'image'
   text: string
@@ -5,8 +7,6 @@ export interface ArticleBlock {
   level?: number
   segments?: Array<{ text: string; href?: string }>
 }
-
-const adminStorageUrl = 'https://admin.wecons.vn'
 
 function getYouTubeEmbedUrl(value: string): string | null {
   try {
@@ -31,14 +31,8 @@ function getYouTubeEmbedUrl(value: string): string | null {
 function getArticleImageUrl(value: string): string | null {
   try {
     const raw = decodeEntities(value.trim())
-    if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\/(.*)/i.test(raw)) {
-      return `${adminStorageUrl}/storage/${raw.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//i, '')}`
-    }
-    const url = new URL(raw, adminStorageUrl)
-    if (url.hostname === 'backend' || url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
-      return `${adminStorageUrl}${url.pathname}${url.search}`
-    }
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null
+    const normalized = normalizeImageUrl(raw)
+    return normalized || null
   } catch {
     return null
   }

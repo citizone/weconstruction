@@ -12,13 +12,14 @@ const allowedQueryParams = [
   'is_featured'
 ]
 
-function getCandidateUrls(pathSuffix: string): string[] {
+function getCandidateUrls(config: any, pathSuffix: string): string[] {
   const urls: string[] = []
   const internalBase = process.env.BACKEND_API_INTERNAL_URL
   if (internalBase) {
     urls.push(`${internalBase.replace(/\/$/, '')}/v1/posts${pathSuffix}`)
   }
-  urls.push(`https://admin.wecons.vn/api/v1/posts${pathSuffix}`)
+  const adminUrl = (config?.public?.adminUrl || process.env.NUXT_PUBLIC_ADMIN_URL || 'https://admin.wecons.vn').replace(/\/$/, '')
+  urls.push(`${adminUrl}/api/v1/posts${pathSuffix}`)
   return urls
 }
 
@@ -42,23 +43,23 @@ export async function fetchAdminPosts(event: H3Event, postId?: string) {
     ? `/${encodeURIComponent(postId)}${queryString ? `?${queryString}` : ''}`
     : (queryString ? `?${queryString}` : '')
 
-  const candidateUrls = getCandidateUrls(pathSuffix)
-  return await fetchWithFallback(candidateUrls, apiKey)
+  const candidateUrls = getCandidateUrls(config, pathSuffix)
+  return await fetchWithFallback(candidateUrls, apiKey, config)
 }
 
-function normalizePostDataImages(data: any): any {
+function normalizePostDataImages(data: any, storageBase: string): any {
   if (!data) return data
   if (Array.isArray(data)) {
-    return data.map(normalizePostDataImages)
+    return data.map(item => normalizePostDataImages(item, storageBase))
   }
   if (typeof data === 'object') {
     const copy = { ...data }
     for (const key of ['image', 'thumbnail', 'feature_image']) {
       if (typeof copy[key] === 'string') {
         copy[key] = copy[key]
-          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, 'https://admin.wecons.vn/storage/')
-          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//gi, 'https://admin.wecons.vn/storage/')
-          .replace(/^\/?storage\//gi, 'https://admin.wecons.vn/storage/')
+          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, `${storageBase}/`)
+          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//gi, `${storageBase}/`)
+          .replace(/^\/?storage\//gi, `${storageBase}/`)
       }
     }
     return copy
@@ -66,7 +67,10 @@ function normalizePostDataImages(data: any): any {
   return data
 }
 
-async function fetchWithFallback(endpoints: string[], apiKey: string) {
+async function fetchWithFallback(endpoints: string[], apiKey: string, config: any) {
+  const backendHost = process.env.BACKEND_HOST || (config?.public?.adminUrl ? new URL(config.public.adminUrl).host : 'admin.wecons.vn')
+  const storageBase = (config?.public?.storageBaseUrl || process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (config?.public?.adminUrl ? `${config.public.adminUrl}/storage` : 'https://admin.wecons.vn/storage')).replace(/\/$/, '')
+
   let lastError: any = null
   for (const endpoint of endpoints) {
     try {
@@ -76,7 +80,7 @@ async function fetchWithFallback(endpoints: string[], apiKey: string) {
         'X-API-KEY': apiKey,
       }
       if (isInternal) {
-        headers['Host'] = 'admin.wecons.vn'
+        headers['Host'] = backendHost
       }
 
       const res: any = await $fetch(endpoint, {
@@ -84,7 +88,7 @@ async function fetchWithFallback(endpoints: string[], apiKey: string) {
         timeout: 7000,
       })
       if (res && res.data) {
-        res.data = normalizePostDataImages(res.data)
+        res.data = normalizePostDataImages(res.data, storageBase)
       }
       return res
     } catch (err: any) {
