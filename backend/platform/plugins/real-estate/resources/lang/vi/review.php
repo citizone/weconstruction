@@ -23,4 +23,6 @@ return [
     'please_log_in_to_write_review' => 'Vui lòng đăng nhập để viết đánh giá!',
     'submit_review' => 'Gửi đánh giá',
     'write_a_review' => 'Viết đánh giá',
+    'review_deleted' => 'Xóa đánh giá thành công!',
+    'not_authorized_update' => 'Bạn không có quyền chỉnh sửa đánh giá này!',
 ];

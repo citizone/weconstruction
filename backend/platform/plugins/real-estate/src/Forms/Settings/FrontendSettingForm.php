@@ -211,7 +211,7 @@ class FrontendSettingForm extends SettingForm
                 'weconstruction_hero_video_url',
                 TextField::class,
                 TextFieldOption::make()
-                    ->label('Video Intro / Hero (URL MP4)')
+                    ->label(trans('plugins/real-estate::real-estate.fields.hero_video_url'))
                     ->placeholder('https://admin.wecons.vn/storage/introwecons.mp4')
                     ->value(setting('weconstruction_hero_video_url', 'https://admin.wecons.vn/storage/introwecons.mp4'))
             )
@@ -219,35 +219,35 @@ class FrontendSettingForm extends SettingForm
                 'weconstruction_trust_intro_image',
                 MediaImageField::class,
                 MediaImageFieldOption::make()
-                    ->label('Hình ảnh Giới thiệu Trang chủ (Trust Section)')
+                    ->label(trans('plugins/real-estate::real-estate.fields.trust_intro_image'))
                     ->value(setting('weconstruction_trust_intro_image', 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d'))
             )
             ->add(
                 'weconstruction_about_overview_image',
                 MediaImageField::class,
                 MediaImageFieldOption::make()
-                    ->label('Hình ảnh Tổng quan Giới thiệu (About Overview)')
+                    ->label(trans('plugins/real-estate::real-estate.fields.about_overview_image'))
                     ->value(setting('weconstruction_about_overview_image', '/images/bg-3.png'))
             )
             ->add(
                 'weconstruction_about_vision_image',
                 MediaImageField::class,
                 MediaImageFieldOption::make()
-                    ->label('Hình ảnh Tầm nhìn (About Vision)')
+                    ->label(trans('plugins/real-estate::real-estate.fields.about_vision_image'))
                     ->value(setting('weconstruction_about_vision_image', '/images/imae-home-1.png'))
             )
             ->add(
                 'weconstruction_about_mission_image',
                 MediaImageField::class,
                 MediaImageFieldOption::make()
-                    ->label('Hình ảnh Sứ mệnh (About Mission)')
+                    ->label(trans('plugins/real-estate::real-estate.fields.about_mission_image'))
                     ->value(setting('weconstruction_about_mission_image', '/images/image-1.png'))
             )
             ->add(
                 'weconstruction_about_portfolio_image',
                 MediaImageField::class,
                 MediaImageFieldOption::make()
-                    ->label('Hình ảnh Dự án tiêu biểu (About Portfolio)')
+                    ->label(trans('plugins/real-estate::real-estate.fields.about_portfolio_image'))
                     ->value(setting('weconstruction_about_portfolio_image', '/images/image-2.png'))
             )
             ->add(

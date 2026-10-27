@@ -338,6 +338,64 @@
         }
       }
     },
+    "/reviews/{id}": {
+      "get": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "summary": "Chi tiết một đánh giá theo ID",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Lấy chi tiết đánh giá thành công" },
+          "404": { "description": "Không tìm thấy đánh giá" }
+        }
+      },
+      "put": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "summary": "Cập nhật đánh giá (Yêu cầu tài khoản sở hữu)",
+        "security": [
+          { "BearerAuth": [] }
+        ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["star", "content"],
+                "properties": {
+                  "star": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 },
+                  "content": { "type": "string", "example": "Nội dung đánh giá đã cập nhật" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Cập nhật thành công" },
+          "401": { "description": "Chưa đăng nhập" },
+          "404": { "description": "Không tìm thấy hoặc không có quyền" }
+        }
+      },
+      "delete": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "summary": "Xóa đánh giá (Yêu cầu tài khoản sở hữu)",
+        "security": [
+          { "BearerAuth": [] }
+        ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Xóa đánh giá thành công" },
+          "401": { "description": "Chưa đăng nhập" },
+          "404": { "description": "Không tìm thấy hoặc không có quyền" }
+        }
+      }
+    },
     "/projects": {
       "get": {
         "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],

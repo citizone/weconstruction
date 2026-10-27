@@ -14,6 +14,11 @@ class ReviewController extends BaseController
 {
     public function __construct(protected ReviewInterface $reviewRepository)
     {
+        parent::__construct();
+
+        $this
+            ->breadcrumb()
+            ->add(trans('plugins/real-estate::review.name'), route('review.index'));
     }
 
     public function index(ReviewTable $dataTable)
