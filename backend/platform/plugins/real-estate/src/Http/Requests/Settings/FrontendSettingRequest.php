@@ -43,9 +43,13 @@ class FrontendSettingRequest extends Request
             'weconstruction_about_overview_json' => ['nullable', 'string'],
             'weconstruction_about_story_json' => ['nullable', 'string'],
             'weconstruction_company_values_json' => ['nullable', 'string'],
+            'weconstruction_service_highlights_json' => ['nullable', 'string'],
+            'weconstruction_process_steps_json' => ['nullable', 'string'],
             'metrics' => ['nullable', 'array'],
             'metrics.*.value' => ['nullable', 'string', 'max:100'],
             'metrics.*.label' => ['nullable', 'string', 'max:255'],
+            'service_highlights' => ['nullable', 'array'],
+            'process_steps' => ['nullable', 'array'],
         ];
     }
 }

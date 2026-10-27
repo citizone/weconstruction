@@ -149,6 +149,22 @@
                       { "value": "99 TỶ", "label": "VỐN ĐIỀU LỆ" },
                       { "value": "0305361561", "label": "MST / GPKD TP.HCM" },
                       { "value": "100%", "label": "MINH BẠCH PHÁP LÝ" }
+                    ],
+                    "service_highlights": [
+                      {
+                        "title": "Thiết Kế Nội Thất Đẳng Cấp",
+                        "description": "Sáng tạo không gian sống hoàn mỹ...",
+                        "icon": "fa-solid fa-compass-drafting",
+                        "slug": "thiet-ke-noi-that"
+                      }
+                    ],
+                    "process_steps": [
+                      {
+                        "step": "01",
+                        "title": "Tiếp Nhận & Khảo Sát Hiện Trạng",
+                        "description": "Lắng nghe nhu cầu, mong muốn và tiến hành đo đạc hiện trạng...",
+                        "icon": "fa-solid fa-comments"
+                      }
                     ]
                   }
                 }
@@ -176,7 +192,13 @@
                   "contact_email": "chanh.pth76@gmail.com",
                   "hero_title": "Kiến tạo không gian sống - Vững bền cùng thời gian",
                   "hero_video_url": "https://admin.wecons.vn/storage/introwecons.mp4",
-                  "trust_intro_image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d"
+                  "trust_intro_image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+                  "service_highlights": [
+                    { "title": "Thiết Kế Nội Thất", "description": "Mô tả dịch vụ", "icon": "fa-solid fa-compass-drafting", "slug": "thiet-ke-noi-that" }
+                  ],
+                  "process_steps": [
+                    { "step": "01", "title": "Tiếp Nhận Khảo Sát", "description": "Mô tả bước 1", "icon": "fa-solid fa-comments" }
+                  ]
                 }
               }
             }

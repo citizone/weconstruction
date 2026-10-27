@@ -186,6 +186,70 @@ class SettingController extends BaseController
         $metricsRaw = setting('weconstruction_metrics_json');
         $metrics = $metricsRaw ? (json_decode($metricsRaw, true) ?: $defaultMetrics) : $defaultMetrics;
 
+        $defaultServiceHighlights = [
+            [
+                'title' => 'Thiết Kế Nội Thất Đẳng Cấp',
+                'description' => 'Sáng tạo không gian sống hoàn mỹ, tối ưu hóa công năng và thẩm mỹ theo phong cách riêng của gia chủ.',
+                'icon' => 'fa-solid fa-compass-drafting',
+                'slug' => 'thiet-ke-noi-that',
+            ],
+            [
+                'title' => 'Thi Công Xây Dựng Trọn Gói',
+                'description' => 'Đảm bảo tiến độ, chất lượng tiêu chuẩn 5 sao với quy trình giám sát nghiêm ngặt từ phần thô đến hoàn thiện.',
+                'icon' => 'fa-solid fa-trowel-bricks',
+                'slug' => 'thi-cong-xay-dung',
+            ],
+            [
+                'title' => 'Thiết Kế Kiến Trúc',
+                'description' => 'Giải pháp kiến trúc hiện đại, bền vững, kết hợp hài hòa giữa công năng và yếu tố phong thủy.',
+                'icon' => 'fa-solid fa-building',
+                'slug' => 'thiet-ke-kien-truc',
+            ],
+            [
+                'title' => 'Cải Tạo & Nâng Cấp Công Trình',
+                'description' => 'Hô biến không gian cũ thành diện mạo mới sang trọng, hiện đại với chi phí tối ưu nhất.',
+                'icon' => 'fa-solid fa-hammer',
+                'slug' => 'cai-tao-nha',
+            ],
+        ];
+        $serviceHighlightsRaw = setting('weconstruction_service_highlights_json');
+        $serviceHighlights = $serviceHighlightsRaw ? (json_decode($serviceHighlightsRaw, true) ?: $defaultServiceHighlights) : $defaultServiceHighlights;
+
+        $defaultProcessSteps = [
+            [
+                'step' => '01',
+                'title' => 'Tiếp Nhận & Khảo Sát Hiện Trạng',
+                'description' => 'Lắng nghe nhu cầu, mong muốn và tiến hành đo đạc hiện trạng thực tế công trình để đưa ra định hướng ban đầu.',
+                'icon' => 'fa-solid fa-comments',
+            ],
+            [
+                'step' => '02',
+                'title' => 'Lên Phương Án Mặt Bằng & Ý Tưởng 3D',
+                'description' => 'Thiết kế bố trí mặt bằng công năng và phối cảnh không gian 3D chi tiết để khách hàng hình dung rõ nét.',
+                'icon' => 'fa-solid fa-compass-drafting',
+            ],
+            [
+                'step' => '03',
+                'title' => 'Báo Giá Dự Toán & Ký Hợp Đồng',
+                'description' => 'Bóc tách khối lượng chi tiết, báo giá minh bạch từng hạng mục và ký kết hợp đồng thi công rõ ràng.',
+                'icon' => 'fa-solid fa-file-signature',
+            ],
+            [
+                'step' => '04',
+                'title' => 'Triển Khai Thi Công & Giám Sát',
+                'description' => 'Thi công chuẩn kỹ thuật theo bản vẽ, đảm bảo an toàn lao động và có đội ngũ kỹ sư giám sát hàng ngày.',
+                'icon' => 'fa-solid fa-helmet-safety',
+            ],
+            [
+                'step' => '05',
+                'title' => 'Nghiệm Thu, Bàn Giao & Bảo Hành',
+                'description' => 'Vệ sinh công nghiệp sạch sẽ, cùng chủ đầu tư nghiệm thu từng hạng mục, bàn giao chìa khóa trao tay và kích hoạt bảo hành.',
+                'icon' => 'fa-solid fa-key',
+            ],
+        ];
+        $processStepsRaw = setting('weconstruction_process_steps_json');
+        $processSteps = $processStepsRaw ? (json_decode($processStepsRaw, true) ?: $defaultProcessSteps) : $defaultProcessSteps;
+
         $data = [
             // Flat settings consumed by NuxtJS useSiteSettings composable:
             'hotline' => $hotline,
@@ -226,6 +290,8 @@ class SettingController extends BaseController
             'about_story' => $aboutStory,
             'company_values' => $companyValues,
             'metrics' => $metrics,
+            'service_highlights' => $serviceHighlights,
+            'process_steps' => $processSteps,
             'cost_estimation' => \Botble\RealEstate\Http\Controllers\Settings\CostEstimationSettingController::getSettings(),
 
             // Core & Mobile App compatibility keys:
@@ -295,6 +361,7 @@ class SettingController extends BaseController
             'seo_keywords', 'seo_og_image', 'hero_title', 'hero_subtitle', 'hero_banner_image',
             'hero_video_url', 'trust_intro_image', 'home_values', 'about_overview',
             'about_portfolio', 'about_story', 'company_values', 'metrics',
+            'service_highlights', 'process_steps',
         ];
 
         $uiData = array_intersect_key($data, array_flip($uiKeys));
@@ -319,6 +386,8 @@ class SettingController extends BaseController
             'footer_explore_links' => 'weconstruction_footer_explore_links_json',
             'footer_services_links' => 'weconstruction_footer_services_links_json',
             'metrics' => 'weconstruction_metrics_json',
+            'service_highlights' => 'weconstruction_service_highlights_json',
+            'process_steps' => 'weconstruction_process_steps_json',
             'home_values' => 'weconstruction_home_values_json',
             'about_overview' => 'weconstruction_about_overview_json',
             'about_portfolio' => 'weconstruction_about_portfolio_json',

@@ -132,11 +132,32 @@ function resetCalculator(): void {
   selectedAddons.value = []
 }
 
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import { buildOrganizationJsonLd } from '~/utils/seoHelper'
+
+const { footerCompanyName, hotline, address, footerTaxId, logo } = useSiteSettings()
+
 const pageTitle = computed(() => t('pricing_page.meta_title'))
 const pageDescription = computed(() => t('pricing_page.meta_desc'))
+const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/bao-gia`
 
 useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/bao-gia` }],
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+  script: [
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify(
+        buildOrganizationJsonLd({
+          name: footerCompanyName.value,
+          url: canonicalUrl,
+          logo: logo.value,
+          hotline: hotline.value,
+          address: address.value,
+          taxId: footerTaxId.value,
+        }),
+      ),
+    },
+  ],
 })
 
 const cmsPage = await useCmsPageMeta('pricing', {

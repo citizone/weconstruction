@@ -70,6 +70,31 @@ onBeforeUnmount(() => {
   motionPreference?.removeEventListener('change', updateMotionPreference)
 })
 
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useNavigation } from '~/composables/useNavigation'
+import { buildOrganizationJsonLd } from '~/utils/seoHelper'
+
+const { siteUrl } = useNavigation()
+const { footerCompanyName, hotline, address, footerTaxId, logo } = useSiteSettings()
+
+useHead({
+  script: [
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify(
+        buildOrganizationJsonLd({
+          name: footerCompanyName.value,
+          url: `${siteUrl.replace(/\/$/, '')}/`,
+          logo: logo.value,
+          hotline: hotline.value,
+          address: address.value,
+          taxId: footerTaxId.value,
+        }),
+      ),
+    },
+  ],
+})
+
 await useCmsPageMeta('home', {
   title: computed(() => t('home.meta_title')),
   description: computed(() => t('home.meta_desc')),

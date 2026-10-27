@@ -32,21 +32,43 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
 import pageData from '~/data/pageContent.json'
 import type { ProcessDetail } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
+
+import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
 const { t } = useI18n()
-const processDetails = pageData.processDetails as ProcessDetail[]
+const { processSteps, footerCompanyName, hotline, address, footerTaxId, logo } = useSiteSettings()
+const processDetails = computed(() => (processSteps.value?.length ? processSteps.value : pageData.processDetails as ProcessDetail[]))
 
 const { siteUrl } = useNavigation()
 const title = t('process_page.meta_title')
 const description = t('process_page.meta_desc')
+const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/process`
+
 useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/process` }],
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+  script: [
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify(
+        buildOrganizationJsonLd({
+          name: footerCompanyName.value,
+          url: canonicalUrl,
+          logo: logo.value,
+          hotline: hotline.value,
+          address: address.value,
+          taxId: footerTaxId.value,
+        }),
+      ),
+    },
+  ],
 })
 
 await useCmsPageMeta('process', { title, description })

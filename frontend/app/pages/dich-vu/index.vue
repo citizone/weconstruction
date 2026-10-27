@@ -45,22 +45,41 @@ import pageData from '~/data/pageContent.json'
 import type { HomeImageItem, ServiceHighlight } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 
 definePageMeta({ alias: ['/services'] })
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
-const serviceHighlights = pageData.serviceHighlights as ServiceHighlight[]
+import { buildOrganizationJsonLd } from '~/utils/seoHelper'
+
+const { serviceHighlights: siteServices, footerCompanyName, hotline, address, footerTaxId, logo } = useSiteSettings()
+const serviceHighlights = computed(() => (siteServices.value?.length ? siteServices.value : pageData.serviceHighlights as ServiceHighlight[]))
 const featuredProjects = homeData.projects as HomeImageItem[]
 
 const pageTitle = computed(() => t('services_page.meta_title'))
 const pageDescription = computed(() => t('services_page.meta_desc'))
+const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/dich-vu`
 
 useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/services` }],
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+  script: [
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify(
+        buildOrganizationJsonLd({
+          name: footerCompanyName.value,
+          url: canonicalUrl,
+          logo: logo.value,
+          hotline: hotline.value,
+          address: address.value,
+          taxId: footerTaxId.value,
+        }),
+      ),
+    },
+  ],
 })
-
-import { normalizeImageUrl } from '~/utils/imageHelper'
 
 const cmsPage = await useCmsPageMeta('services', {
   title: pageTitle,

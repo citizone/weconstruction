@@ -114,6 +114,69 @@
       "title": "Định hướng sản phẩm theo phong cách khách hàng",
       "description": "Hiện thực hóa phong cách cá nhân độc bản của gia chủ."
     }
+  ],
+  "service_highlights": [
+    {
+      "title": "Thiết kế nội thất",
+      "description": "WECONS phát triển giải pháp thiết kế nội thất dựa trên nhu cầu sống thực tế, phong cách cá nhân và mức đầu tư của từng gia chủ.",
+      "image": "/images/image-3.png",
+      "alt": "Không gian nội thất phòng khách hiện đại do WECONS thiết kế",
+      "category": "01"
+    },
+    {
+      "title": "Thi công nội thất",
+      "description": "Bóc tách báo giá theo từng hạng mục, minh bạch quy chuẩn nghiệm thu đạt chuẩn trước khi bàn giao.",
+      "image": "/images/image-4.png",
+      "alt": "Đội ngũ đang thi công hoàn thiện không gian nội thất",
+      "category": "02"
+    },
+    {
+      "title": "Thiết kế kiến trúc",
+      "description": "Dấu ấn trong lĩnh vực thi công xây dựng kiến trúc, đa dạng phân khúc có độ hoàn thiện cao và thẩm mỹ tinh tế.",
+      "image": "/images/image-5.png",
+      "alt": "Phối cảnh nhà ở hiện đại do WECONS thiết kế kiến trúc",
+      "category": "03"
+    },
+    {
+      "title": "Xây nhà trọn gói",
+      "description": "Giải pháp chìa khóa trao tay giúp gia chủ an tâm, tiết kiệm thời gian, bảo hành dài hạn.",
+      "image": "/images/image-6.png",
+      "alt": "Nhà phố đang được xây dựng và giám sát tại công trường",
+      "category": "04"
+    },
+    {
+      "title": "Quản lý dự án",
+      "description": "Quy hoạch dự án, định hướng thiết kế, hồ sơ gọi thầu và trực tiếp giám sát kiểm soát rủi ro cho chủ đầu tư.",
+      "image": "/images/image-7.png",
+      "alt": "Không gian phòng họp phục vụ công tác quản lý dự án",
+      "category": "05"
+    }
+  ],
+  "process_steps": [
+    {
+      "title": "Tiếp nhận nhu cầu",
+      "description": "Tìm hiểu loại công trình, mục tiêu sử dụng, địa điểm và định hướng ban đầu của gia chủ."
+    },
+    {
+      "title": "Khảo sát hiện trạng",
+      "description": "Trao đổi về hiện trạng khu đất hoặc công trình và các thông tin cần thiết cho phương án."
+    },
+    {
+      "title": "Tư vấn và lên phương án",
+      "description": "Định hình giải pháp kiến trúc, công năng và phạm vi công việc phù hợp với nhu cầu."
+    },
+    {
+      "title": "Thiết kế và dự toán",
+      "description": "Phát triển hồ sơ và dự toán theo phạm vi, vật liệu và các yêu cầu được thống nhất."
+    },
+    {
+      "title": "Thống nhất triển khai",
+      "description": "Làm rõ hồ sơ, phạm vi công việc và các điều khoản trước khi bắt đầu thi công."
+    },
+    {
+      "title": "Thi công, nghiệm thu và bàn giao",
+      "description": "Tổ chức thi công, theo dõi các mốc công việc, nghiệm thu và bàn giao theo thỏa thuận."
+    }
   ]
 }
 

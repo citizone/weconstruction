@@ -279,6 +279,18 @@ class FrontendSettingForm extends SettingForm
                 HiddenField::class,
                 HiddenFieldOption::make()
                     ->value(setting('weconstruction_company_values_json'))
+            )
+            ->add(
+                'weconstruction_service_highlights_json',
+                HiddenField::class,
+                HiddenFieldOption::make()
+                    ->value(setting('weconstruction_service_highlights_json'))
+            )
+            ->add(
+                'weconstruction_process_steps_json',
+                HiddenField::class,
+                HiddenFieldOption::make()
+                    ->value(setting('weconstruction_process_steps_json'))
             );
     }
 }

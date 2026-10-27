@@ -54,6 +54,8 @@ export interface SiteSettings {
     mission_image: string
   }
   company_values?: Array<{ title: string; description: string; icon: string }>
+  service_highlights?: Array<{ title: string; description: string; image: string; alt: string; category: string }>
+  process_steps?: Array<{ title: string; description: string }>
   metrics?: Array<{ value: string; label: string }>
   featured_project_slugs?: string[]
   featured_post_slugs?: string[]
@@ -124,6 +126,8 @@ export const useSiteSettings = () => {
   const aboutPortfolio = computed(() => settingsState.value.about_portfolio || defaultSettings.about_portfolio!)
   const aboutStory = computed(() => settingsState.value.about_story || defaultSettings.about_story!)
   const companyValues = computed(() => settingsState.value.company_values || defaultSettings.company_values!)
+  const serviceHighlights = computed(() => settingsState.value.service_highlights || defaultSettings.service_highlights!)
+  const processSteps = computed(() => settingsState.value.process_steps || defaultSettings.process_steps!)
   const metrics = computed(() => settingsState.value.metrics || defaultSettings.metrics!)
 
   return {
@@ -165,6 +169,8 @@ export const useSiteSettings = () => {
     aboutPortfolio,
     aboutStory,
     companyValues,
+    serviceHighlights,
+    processSteps,
     metrics,
   }
 }
