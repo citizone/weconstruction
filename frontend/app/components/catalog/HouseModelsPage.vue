@@ -8,8 +8,8 @@
       :eyebrow="t('house_models_page.hero_eyebrow')"
       :title="t('house_models_page.hero_title')"
       :description="t('house_models_page.collection_desc')"
-      image="/images/pg.webp"
-      image-mobile="/images/pg-mobile.webp"
+      :image="props.image"
+      :image-mobile="props.imageMobile"
       :image-alt="t('house_models_page.hero_image_alt')"
     />
 
@@ -107,6 +107,14 @@ const designs = homeData.designs as DesignItem[]
 const activeCategory = ref('all')
 const currentPage = ref(1)
 const pageSize = 12
+
+const props = withDefaults(defineProps<{
+  image: string
+  imageMobile?: string
+}>(), {
+  image: '/images/pg.webp',
+  imageMobile: '/images/pg-mobile.webp',
+})
 
 const categories = computed(() => [
   { id: 'all', label: t('house_models_page.category_all') },
