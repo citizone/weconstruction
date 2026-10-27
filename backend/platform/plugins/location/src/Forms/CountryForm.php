@@ -5,6 +5,7 @@ namespace Botble\Location\Forms;
 use Botble\Base\Forms\FieldOptions\IsDefaultFieldOption;
 use Botble\Base\Forms\FieldOptions\MediaImageFieldOption;
 use Botble\Base\Forms\FieldOptions\NameFieldOption;
+use Botble\Base\Forms\FieldOptions\OnOffFieldOption;
 use Botble\Base\Forms\FieldOptions\SortOrderFieldOption;
 use Botble\Base\Forms\FieldOptions\StatusFieldOption;
 use Botble\Base\Forms\FieldOptions\TextFieldOption;
@@ -21,7 +22,7 @@ class CountryForm extends FormAbstract
 {
     public function setup(): void
     {
-        $this
+        $form = $this
             ->model(Country::class)
             ->setValidatorClass(CountryRequest::class)
             ->add('name', TextField::class, NameFieldOption::make()->required())
@@ -44,7 +45,20 @@ class CountryForm extends FormAbstract
                     ->maxLength(120)
             )
             ->add('order', NumberField::class, SortOrderFieldOption::make())
-            ->add('is_default', OnOffField::class, IsDefaultFieldOption::make())
+            ->add('is_default', OnOffField::class, IsDefaultFieldOption::make());
+
+        if (auth()->guard()->user()?->isSuperUser()) {
+            $form->add(
+                'is_hidden',
+                OnOffField::class,
+                OnOffFieldOption::make()
+                    ->label(trans('plugins/location::country.is_hidden'))
+                    ->value((bool) ($this->getModel()?->is_hidden ?? false))
+                    ->helperText(trans('plugins/location::country.is_hidden_helper'))
+            );
+        }
+
+        $form
             ->add('status', SelectField::class, StatusFieldOption::make())
             ->add('image', MediaImageField::class, MediaImageFieldOption::make())
             ->setBreakFieldPoint('status');

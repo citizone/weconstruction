@@ -11,7 +11,7 @@ class CountryRequest extends Request
 {
     public function rules(): array
     {
-        return [
+        $rules = [
             'name' => ['required', 'string', 'max:250'],
             'code' => ['required', 'string', 'max:1230'],
             'nationality' => ['nullable', 'string', 'max:120'],
@@ -19,5 +19,11 @@ class CountryRequest extends Request
             'status' => [Rule::in(BaseStatusEnum::values())],
             'is_default' => [new OnOffRule()],
         ];
+
+        if ($this->user()?->isSuperUser()) {
+            $rules['is_hidden'] = [new OnOffRule()];
+        }
+
+        return $rules;
     }
 }
