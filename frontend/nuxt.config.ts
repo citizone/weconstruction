@@ -25,7 +25,7 @@ export default defineNuxtConfig({
     '@/app': fileURLToPath(new URL('./app', import.meta.url))
   },
 
-  devtools: { enabled: true },
+  devtools: { enabled: false },
 
   app: {
     head: {
@@ -100,7 +100,7 @@ export default defineNuxtConfig({
       script: [
         {
           type: 'text/javascript',
-          children: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);${rawGtagIds.map(id => `gtag('config', '${id}');`).join('')}}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:2000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,1000);});}`
+          children: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);${rawGtagIds.map(id => `gtag('config', '${id}');`).join('')}}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:4000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,3000);});}['scroll','mousemove','touchstart','click','keydown'].forEach(function(e){window.addEventListener(e,loadGtm,{once:true,passive:true});});`
         },
         {
           type: 'application/ld+json',
@@ -159,7 +159,8 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    compressPublicAssets: true
+    compressPublicAssets: true,
+    minify: true
   },
 
   routeRules: {
@@ -176,7 +177,12 @@ export default defineNuxtConfig({
     },
     '/images/**': {
       headers: {
-        'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400'
+        'Cache-Control': 'public, max-age=31536000, immutable'
+      }
+    },
+    '/favicon.ico': {
+      headers: {
+        'Cache-Control': 'public, max-age=604800, s-maxage=2592000'
       }
     },
     '/api/**': {

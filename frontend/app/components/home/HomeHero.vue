@@ -8,12 +8,12 @@
       <video
         class="hero-image"
         :src="heroVideoUrl"
-        poster="/images/pg.webp"
+        :poster="heroPoster"
         autoplay
         muted
         loop
         playsinline
-        preload="auto"
+        preload="none"
         aria-hidden="true"
         tabindex="-1"
         width="1920"
@@ -98,15 +98,11 @@ let scrollFrame = 0
 let motionPreference: MediaQueryList | undefined
 let prefersReducedMotion = false
 
-useHead({
-  link: [
-    {
-      rel: 'preload',
-      as: 'video',
-      href: heroVideoUrl.value,
-      type: 'video/mp4',
-    },
-  ],
+const heroPoster = computed(() => {
+  if (import.meta.client && window.innerWidth > 768) {
+    return '/images/pg.webp'
+  }
+  return '/images/pg-mobile.webp'
 })
 
 const createHeadingWords = (text: string, initialIndex = 0) => {

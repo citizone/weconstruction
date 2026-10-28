@@ -79,6 +79,11 @@ export function getOptimizedImageUrl(src?: string, width = 800, quality = 80): s
     return `${cleanUrl}${sep}auto=format&fit=crop&w=${width}&q=${quality}`
   }
 
+  // Prefer WebP for converted local assets
+  if (/\.(png|jpg|jpeg)$/i.test(normalized) && !normalized.includes('logo.png') && !normalized.includes('favicon')) {
+    return normalized.replace(/\.(png|jpg|jpeg)$/i, '.webp')
+  }
+
   return normalized
 }
 

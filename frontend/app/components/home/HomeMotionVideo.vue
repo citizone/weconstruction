@@ -10,7 +10,7 @@
         loop
         playsinline
         preload="none"
-        poster="/images/pg.webp"
+        :poster="videoPoster"
         :aria-label="t('home.motion.video_label')"
         @canplay="startPlayback"
       ></video>
@@ -27,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 
@@ -36,6 +36,13 @@ const { heroVideoUrl } = useSiteSettings()
 const videoSource = heroVideoUrl.value
 const videoElement = ref<HTMLVideoElement | null>(null)
 const prefersReducedMotion = ref(false)
+
+const videoPoster = computed(() => {
+  if (import.meta.client && window.innerWidth > 768) {
+    return '/images/pg.webp'
+  }
+  return '/images/pg-mobile.webp'
+})
 
 let observer: IntersectionObserver | undefined
 let motionPreference: MediaQueryList | undefined
