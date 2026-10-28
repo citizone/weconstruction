@@ -2,6 +2,57 @@ function normalizeApiBase(base: string): string {
   return `${base.replace(/(?:\/v1)+\/?$/i, '').replace(/\/$/, '')}/v1`
 }
 
+const IMAGE_KEYS = new Set(['image', 'thumbnail', 'feature_image', 'logo', 'icon', 'banner', 'avatar', 'thumb'])
+
+/**
+ * Recursively walk a parsed API response and rewrite any internal Docker/localhost
+ * image URLs to the public storageBase.  Handles both string values and
+ * object shapes like { url, thumb }.
+ */
+function rewriteInternalUrls(obj: any, storageBase: string): any {
+  if (!obj || typeof obj !== 'object') return obj
+  if (Array.isArray(obj)) return obj.map(item => rewriteInternalUrls(item, storageBase))
+
+  const copy: Record<string, any> = {}
+  for (const [k, v] of Object.entries(obj)) {
+    if (IMAGE_KEYS.has(k)) {
+      copy[k] = rewriteImageField(v, storageBase)
+    } else if (v && typeof v === 'object') {
+      copy[k] = rewriteInternalUrls(v, storageBase)
+    } else if (typeof v === 'string') {
+      copy[k] = rewriteStringUrl(v, storageBase)
+    } else {
+      copy[k] = v
+    }
+  }
+  return copy
+}
+
+function rewriteImageField(val: any, storageBase: string): any {
+  if (!val) return val
+  if (typeof val === 'string') return rewriteStringUrl(val, storageBase)
+  if (typeof val === 'object') {
+    const copy: Record<string, any> = {}
+    for (const [k, v] of Object.entries(val)) {
+      copy[k] = typeof v === 'string' ? rewriteStringUrl(v, storageBase) : v
+    }
+    return copy
+  }
+  return val
+}
+
+const INTERNAL_STORAGE_RE = /(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi
+const INTERNAL_HOST_RE = /(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)(?=\/)/gi
+const RELATIVE_STORAGE_RE = /^\/?storage\//i
+
+function rewriteStringUrl(v: string, storageBase: string): string {
+  if (!v.trim()) return v
+  return v
+    .replace(INTERNAL_STORAGE_RE, `${storageBase}/`)
+    .replace(INTERNAL_HOST_RE, storageBase)
+    .replace(RELATIVE_STORAGE_RE, `${storageBase}/`)
+}
+
 export default defineEventHandler(async (event) => {
   const path = getRouterParam(event, 'path')
   if (!path || path.split('/').some(segment => segment === '.' || segment === '..')) {
@@ -38,13 +89,7 @@ export default defineEventHandler(async (event) => {
         headers: reqHeaders,
         body,
       })
-      if (res && typeof res === 'object') {
-        const jsonStr = JSON.stringify(res)
-          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, `${storageBase}/`)
-          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//gi, `${storageBase}/`)
-        return JSON.parse(jsonStr)
-      }
-      return res
+      return rewriteInternalUrls(res, storageBase)
     } catch (error) {
       lastError = error
       console.warn(`[API proxy] Request to ${base}/${path} failed; trying next API endpoint.`, error)

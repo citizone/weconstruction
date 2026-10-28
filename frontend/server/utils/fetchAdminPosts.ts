@@ -47,6 +47,23 @@ export async function fetchAdminPosts(event: H3Event, postId?: string) {
   return await fetchWithFallback(candidateUrls, apiKey, config)
 }
 
+/**
+ * Resolve an image field which may be a string path/URL or an object {url, thumb}.
+ * Replaces internal Docker/localhost hostnames with the public storage base URL.
+ */
+function resolveImageField(val: any, storageBase: string): string | null {
+  if (!val) return null
+  // Unwrap object {url, thumb, ...}
+  if (typeof val === 'object') {
+    val = val.url || val.thumb || ''
+  }
+  if (typeof val !== 'string' || !val.trim()) return null
+  return val.trim()
+    .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, `${storageBase}/`)
+    .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)(?=\/)/gi, storageBase)
+    .replace(/^\/?storage\//gi, `${storageBase}/`)
+}
+
 function normalizePostDataImages(data: any, storageBase: string): any {
   if (!data) return data
   if (Array.isArray(data)) {
@@ -55,11 +72,8 @@ function normalizePostDataImages(data: any, storageBase: string): any {
   if (typeof data === 'object') {
     const copy = { ...data }
     for (const key of ['image', 'thumbnail', 'feature_image']) {
-      if (typeof copy[key] === 'string') {
-        copy[key] = copy[key]
-          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//gi, `${storageBase}/`)
-          .replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//gi, `${storageBase}/`)
-          .replace(/^\/?storage\//gi, `${storageBase}/`)
+      if (copy[key] !== undefined && copy[key] !== null) {
+        copy[key] = resolveImageField(copy[key], storageBase)
       }
     }
     return copy

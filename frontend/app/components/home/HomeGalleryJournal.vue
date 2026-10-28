@@ -34,7 +34,7 @@
 import { computed } from 'vue'
 import homeData from '~/data/homeContent.json'
 import type { HomeImageItem } from '~/types/content'
-import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
+import { getOptimizedImageUrl, getImageSrcset, normalizeImageUrl } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 import { useBlog } from '~/composables/useBlog'
 import SectionHeading from '~/components/common/SectionHeading.vue'
@@ -50,13 +50,17 @@ const { data: blogPosts } = await useAsyncData(
       if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
         return res.data.map((item: any) => {
           const imageValue = item.image || item.thumbnail || item.feature_image
-          const imagePath = typeof imageValue === 'string'
-            ? imageValue
-            : imageValue?.url || imageValue?.thumb || ''
+          let imagePath = ''
+          if (typeof imageValue === 'string') {
+            imagePath = imageValue.trim()
+          } else if (imageValue && typeof imageValue === 'object') {
+            imagePath = (imageValue.url || imageValue.thumb || '').trim()
+          }
+          const resolvedImage = normalizeImageUrl(imagePath) || '/images/image-1.webp'
           return {
             title: item.name || item.title,
             category: item.categories?.[0]?.name || 'TIN TỨC',
-            image: imagePath || '/images/image-1.webp',
+            image: resolvedImage,
             alt: item.name || item.title,
             detail: item.description || item.excerpt || '',
             slug: item.slugable?.key || item.slug,

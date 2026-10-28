@@ -70,22 +70,24 @@ export function getDefaultPostImage(seed?: number | string): string {
 
 function normalizePostImage(post: BlogPost): BlogPost {
   const seed = post.id ?? post.slug ?? post.slugable?.key ?? post.name ?? ''
-  let image = post.image
 
-  if (typeof image === 'object' && image !== null) {
-    image = image.url || image.thumb || ''
+  // Try image fields in priority order; each can be string or {url, thumb}
+  function extractUrl(val: any): string {
+    if (!val) return ''
+    if (typeof val === 'object') return (val.url || val.thumb || '').trim()
+    return typeof val === 'string' ? val.trim() : ''
   }
 
-  if (typeof image !== 'string' || !image.trim()) {
-    return {
-      ...post,
-      image: getDefaultPostImage(seed),
-    }
+  const raw = extractUrl(post.image) || extractUrl(post.feature_image) || extractUrl(post.thumbnail)
+
+  if (!raw) {
+    return { ...post, image: getDefaultPostImage(seed) }
   }
 
+  const normalized = normalizeImageUrl(raw)
   return {
     ...post,
-    image: normalizeImageUrl(image.trim()),
+    image: normalized || getDefaultPostImage(seed),
   }
 }
 
