@@ -2,7 +2,7 @@
   <nav class="floating-contacts" :aria-label="t('common.quick_contact')">
     <a
       v-if="hotline"
-      class="floating-contact"
+      class="floating-contact contact-phone"
       :href="'tel:' + hotline.replace(/\s+/g, '')"
       :aria-label="t('common.call_action', { name: brandName })"
       :title="t('common.call_action', { name: brandName })"
@@ -11,25 +11,18 @@
     </a>
     <a
       v-if="socialZalo"
-      class="floating-contact"
+      class="floating-contact contact-zalo"
       :href="socialZalo"
       target="_blank"
       rel="noopener noreferrer"
       :aria-label="t('common.zalo_contact', { name: brandName })"
       title="Zalo"
     >
-      <img
-        class="zalo-icon"
-        src="/images/icons/icon-zalo-chat-white.webp"
-        alt="Zalo"
-        aria-hidden="true"
-        width="30"
-        height="30"
-      >
+      <span class="zalo-text">Zalo</span>
     </a>
     <a
       v-if="socialFacebook"
-      class="floating-contact"
+      class="floating-contact contact-facebook"
       :href="socialFacebook"
       target="_blank"
       rel="noopener noreferrer"
@@ -37,6 +30,16 @@
       title="Facebook"
     >
       <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+    </a>
+    <a
+      class="floating-contact contact-messenger"
+      :href="messengerUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      :aria-label="t('common.messenger_contact', { name: brandName })"
+      title="Messenger"
+    >
+      <i class="fa-brands fa-facebook-messenger" aria-hidden="true"></i>
     </a>
   </nav>
 </template>
@@ -48,39 +51,53 @@ import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
 const { hotline, socialZalo, socialFacebook, settings } = useSiteSettings()
-const brandName = computed(() => settings.siteName || 'WECONS')
+const brandName = computed(() => settings.value?.site_title || 'WECONS')
+
+const messengerUrl = computed(() => {
+  const fb = socialFacebook.value || ''
+  const clean = fb.replace(/^https?:\/\/(www\.)?facebook\.com\//i, '').replace(/\/$/, '')
+  return clean ? `https://m.me/${clean}` : 'https://m.me/'
+})
 </script>
 
 <style scoped>
 .floating-contacts {
   position: fixed;
-  right: clamp(16px, 3vw, 36px);
-  bottom: calc(clamp(16px, 3vw, 36px) + 0px + 0px);
-  z-index: 40;
+  right: clamp(16px, 2.5vw, 28px);
+  bottom: clamp(24px, 4vw, 42px);
+  z-index: 50;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .floating-contact {
-  display: grid;
-  width: 56px;
-  height: 56px;
-  place-items: center;
-  border: 1px solid rgba(245, 242, 235, 0.65);
+  position: relative;
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 50%;
+  background: rgba(18, 18, 18, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #fff;
   text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    transform 180ms ease;
+    border-color 220ms ease,
+    background-color 220ms ease,
+    transform 220ms ease,
+    box-shadow 220ms ease;
 }
 
 .floating-contact:hover {
-  border-color: var(--color-gold);
-  background: rgba(214, 179, 106, 0.14);
-  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(30, 30, 30, 0.95);
+  transform: scale(1.08);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
 }
 
 .floating-contact:focus-visible {
@@ -89,23 +106,49 @@ const brandName = computed(() => settings.siteName || 'WECONS')
 }
 
 .floating-contact i {
-  font-size: 25px;
+  font-size: 20px;
+  line-height: 1;
 }
 
-.zalo-icon {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
+.contact-phone i {
+  font-size: 19px;
+  transform: rotate(-10deg);
+}
+
+.zalo-text {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: #fff;
+}
+
+.contact-facebook i {
+  font-size: 21px;
+}
+
+.contact-messenger i {
+  font-size: 20px;
 }
 
 @media (max-width: 600px) {
   .floating-contacts {
-    gap: 8px;
+    right: 14px;
+    bottom: 20px;
+    gap: 10px;
   }
 
   .floating-contact {
-    width: 48px;
-    height: 48px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .floating-contact i {
+    font-size: 17px;
+  }
+
+  .zalo-text {
+    font-size: 11px;
   }
 }
 
