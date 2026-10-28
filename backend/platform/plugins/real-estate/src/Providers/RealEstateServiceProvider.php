@@ -330,6 +330,15 @@ class RealEstateServiceProvider extends ServiceProvider
                     'permissions' => ['property_category.index'],
                 ])
                 ->registerItem([
+                    'id' => 'cms-plugins-real-estate-frontend-settings',
+                    'priority' => 5,
+                    'parent_id' => 'cms-plugins-real-estate',
+                    'name' => 'Cấu hình Frontend & Banner',
+                    'icon' => 'ti ti-layout-grid',
+                    'url' => fn () => route('real-estate.settings.frontend'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
                     'id' => 'cms-plugins-real-estate-reports',
                     'priority' => 999,
                     'parent_id' => 'cms-plugins-real-estate',

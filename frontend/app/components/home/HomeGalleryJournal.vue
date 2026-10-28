@@ -55,7 +55,7 @@ const { data: blogPosts } = await useAsyncData(
   'home-journal-posts',
   async () => {
     try {
-      const res = await getPosts({ per_page: 3 })
+      const res = await getPosts({ per_page: 4 })
       if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
         return res.data.map((item: any) => {
           const imageValue = item.image || item.thumbnail || item.feature_image
@@ -65,11 +65,12 @@ const { data: blogPosts } = await useAsyncData(
           } else if (imageValue && typeof imageValue === 'object') {
             imagePath = (imageValue.url || imageValue.thumb || '').trim()
           }
-          const resolvedImage = normalizeImageUrl(imagePath) || '/images/image-1.webp'
+          const isPlaceholder = !imagePath || imagePath.includes('resido.local') || imagePath.includes('600x600')
+          const resolvedImage = isPlaceholder ? '' : normalizeImageUrl(imagePath)
           return {
             title: item.name || item.title,
             category: item.categories?.[0]?.name || 'TIN TỨC',
-            image: resolvedImage,
+            image: resolvedImage || '/images/image-1.webp',
             alt: item.name || item.title,
             detail: item.description || item.excerpt || '',
             slug: item.slugable?.key || item.slug,
