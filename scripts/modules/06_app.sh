@@ -90,13 +90,17 @@ do_sync_frontend_media() {
     echo -e "${BLUE}========================================================================${NC}"
     echo -e "${CYAN}🖼️  ĐỒNG BỘ TOÀN BỘ HÌNH ẢNH FRONTEND LÊN BACKEND BOTBLE CMS (DOCKER)   ${NC}"
     echo -e "${BLUE}========================================================================${NC}"
-    echo -e "${YELLOW}→ [1/3] Đảm bảo liên kết storage symbolic link (storage:link)...${NC}"
+    echo -e "${YELLOW}→ [1/4] Đảm bảo liên kết storage symbolic link (storage:link)...${NC}"
     $COMPOSE exec -T backend php artisan storage:link 2>/dev/null || true
+    $COMPOSE exec -T backend chown -R www-data:www-data storage bootstrap/cache public/storage 2>/dev/null || true
 
-    echo -e "${YELLOW}→ [2/3] Quét và đăng ký hình ảnh vào Media Gallery & Thư mục CMS...${NC}"
+    echo -e "${YELLOW}→ [2/4] Quét và đăng ký hình ảnh vào Media Gallery & Chuẩn hóa Settings...${NC}"
     $COMPOSE exec backend php artisan cms:real-estate:sync-media
 
-    echo -e "${YELLOW}→ [3/3] Xóa sạch cache hệ thống CMS (optimize:clear)...${NC}"
+    echo -e "${YELLOW}→ [3/4] Sinh toàn bộ ảnh thu nhỏ (Thumbnails) cho Media Gallery...${NC}"
+    $COMPOSE exec backend php artisan cms:media:thumbnail:generate --override 2>/dev/null || true
+
+    echo -e "${YELLOW}→ [4/4] Xóa sạch cache hệ thống CMS (optimize:clear)...${NC}"
     $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
 
     echo -e "${GREEN}========================================================================${NC}"

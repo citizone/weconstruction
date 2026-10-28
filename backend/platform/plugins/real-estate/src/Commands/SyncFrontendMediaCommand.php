@@ -2,6 +2,7 @@
 
 namespace Botble\RealEstate\Commands;
 
+use Botble\Media\Facades\RvMedia;
 use Botble\Media\Models\MediaFile;
 use Botble\Media\Models\MediaFolder;
 use Illuminate\Console\Command;
@@ -54,7 +55,8 @@ class SyncFrontendMediaCommand extends Command
                 $mimeType = File::mimeType($storageDisk->path($filePath)) ?: "image/{$ext}";
                 $fileSize = $storageDisk->size($filePath);
 
-                MediaFile::query()->firstOrCreate(
+                /** @var MediaFile $mediaFile */
+                $mediaFile = MediaFile::query()->firstOrCreate(
                     ['url' => $filePath],
                     [
                         'name' => $fileName,
@@ -64,6 +66,13 @@ class SyncFrontendMediaCommand extends Command
                         'user_id' => 0,
                     ]
                 );
+
+                if ($mediaFile->canGenerateThumbnails()) {
+                    try {
+                        RvMedia::generateThumbnails($mediaFile);
+                    } catch (\Throwable) {
+                    }
+                }
 
                 $totalSynced++;
             }
@@ -81,7 +90,8 @@ class SyncFrontendMediaCommand extends Command
             $mimeType = File::mimeType($storageDisk->path($filePath)) ?: "image/{$ext}";
             $fileSize = $storageDisk->size($filePath);
 
-            MediaFile::query()->firstOrCreate(
+            /** @var MediaFile $mediaFile */
+            $mediaFile = MediaFile::query()->firstOrCreate(
                 ['url' => $filePath],
                 [
                     'name' => $fileName,
@@ -92,10 +102,51 @@ class SyncFrontendMediaCommand extends Command
                 ]
             );
 
+            if ($mediaFile->canGenerateThumbnails()) {
+                try {
+                    RvMedia::generateThumbnails($mediaFile);
+                } catch (\Throwable) {
+                }
+            }
+
             $totalSynced++;
         }
 
-        $this->components->info("Media sync completed. Synced {$totalSynced} media files into Media Gallery.");
+        // Normalize legacy image settings to use relative storage media paths
+        $settingsToNormalize = [
+            'weconstruction_logo' => 'logo/logo.png',
+            'weconstruction_logo_dark' => 'logo/logo.png',
+            'weconstruction_favicon' => 'logo/favicon.ico',
+            'weconstruction_default_page_banner' => 'banners/pg.webp',
+            'weconstruction_default_page_banner_mobile' => 'banners/pg-mobile.webp',
+            'weconstruction_about_overview_image' => 'banners/bg-3.png',
+            'weconstruction_about_vision_image' => 'about/imae-home-1.png',
+            'weconstruction_about_mission_image' => 'about/image-1.png',
+            'weconstruction_about_portfolio_image' => 'about/image-2.png',
+            'weconstruction_about_banner' => 'banners/bg-3.png',
+            'weconstruction_projects_banner' => 'banners/pg.webp',
+            'weconstruction_services_banner' => 'banners/pg.webp',
+            'weconstruction_pricing_banner' => 'banners/pg.webp',
+            'weconstruction_news_banner' => 'banners/pg.webp',
+            'weconstruction_contact_banner' => 'banners/pg.webp',
+            'weconstruction_contact_sidebar_image' => 'services/image-3.png',
+            'weconstruction_hero_banner_image' => 'banners/bg-3.png',
+        ];
+
+        foreach ($settingsToNormalize as $key => $default) {
+            $current = (string) setting($key);
+            if (! $current || str_starts_with($current, '/images/') || str_starts_with($current, 'images/') || ! $storageDisk->exists($current)) {
+                $cleaned = ltrim(str_replace(['/images/', 'images/'], '', $current), '/');
+                if ($cleaned && $storageDisk->exists($cleaned)) {
+                    setting()->set($key, $cleaned);
+                } elseif ($storageDisk->exists($default)) {
+                    setting()->set($key, $default);
+                }
+            }
+        }
+        setting()->save();
+
+        $this->components->info("Media sync completed. Synced {$totalSynced} media files and normalized settings.");
 
         return self::SUCCESS;
     }
