@@ -35,6 +35,15 @@ export interface SiteSettings {
   hero_banner_image?: string | null
   hero_video_url?: string
   trust_intro_image?: string
+  default_page_banner?: string
+  default_page_banner_mobile?: string
+  about_banner?: string
+  projects_banner?: string
+  services_banner?: string
+  pricing_banner?: string
+  news_banner?: string
+  contact_banner?: string
+  contact_sidebar_image?: string
   home_values?: Array<{ title: string; subtitle: string; description: string }>
   about_overview?: { title: string; subtitle: string; description: string; image: string }
   about_portfolio?: { title: string; description: string; image: string }

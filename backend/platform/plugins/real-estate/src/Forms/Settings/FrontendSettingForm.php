@@ -251,6 +251,69 @@ class FrontendSettingForm extends SettingForm
                     ->value(setting('weconstruction_about_portfolio_image', '/images/image-2.png'))
             )
             ->add(
+                'weconstruction_default_page_banner',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.default_page_banner'))
+                    ->value(setting('weconstruction_default_page_banner', '/images/pg.webp'))
+            )
+            ->add(
+                'weconstruction_default_page_banner_mobile',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.default_page_banner_mobile'))
+                    ->value(setting('weconstruction_default_page_banner_mobile', '/images/pg-mobile.webp'))
+            )
+            ->add(
+                'weconstruction_about_banner',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.about_banner'))
+                    ->value(setting('weconstruction_about_banner', '/images/bg-3.png'))
+            )
+            ->add(
+                'weconstruction_projects_banner',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.projects_banner'))
+                    ->value(setting('weconstruction_projects_banner', '/images/pg.webp'))
+            )
+            ->add(
+                'weconstruction_services_banner',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.services_banner'))
+                    ->value(setting('weconstruction_services_banner', '/images/pg.webp'))
+            )
+            ->add(
+                'weconstruction_pricing_banner',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.pricing_banner'))
+                    ->value(setting('weconstruction_pricing_banner', '/images/pg.webp'))
+            )
+            ->add(
+                'weconstruction_news_banner',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.news_banner'))
+                    ->value(setting('weconstruction_news_banner', '/images/pg.webp'))
+            )
+            ->add(
+                'weconstruction_contact_banner',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.contact_banner'))
+                    ->value(setting('weconstruction_contact_banner', '/images/pg.webp'))
+            )
+            ->add(
+                'weconstruction_contact_sidebar_image',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.contact_sidebar_image'))
+                    ->value(setting('weconstruction_contact_sidebar_image', '/images/image-3.png'))
+            )
+            ->add(
                 'weconstruction_metrics_json',
                 HiddenField::class,
                 HiddenFieldOption::make()

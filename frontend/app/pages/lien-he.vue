@@ -8,8 +8,8 @@
       :eyebrow="t('consultation_page.hero_eyebrow')"
       :title="t('consultation_page.banner_title')"
       :description="t('consultation_page.hero_desc')"
-      :image="cmsPage?.image || '/images/pg.webp'"
-      :image-mobile="cmsPage?.image || '/images/pg-mobile.webp'"
+      :image="cmsPage?.image || settings?.contact_banner || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || settings?.default_page_banner_mobile || '/images/pg-mobile.webp'"
       :image-alt="t('consultation_page.hero_title_1')"
     />
 
@@ -23,7 +23,7 @@
           <ConsultationLeadForm />
         </div>
 
-        <ContactInfoSidebar image="/images/image-3.png" />
+        <ContactInfoSidebar :image="settings?.contact_sidebar_image || '/images/image-3.png'" />
       </div>
     </section>
   </main>
@@ -41,7 +41,7 @@ import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
-const { hotline, contactEmail, address, footerCompanyName, footerTaxId, logo } = useSiteSettings()
+const { settings, hotline, contactEmail, address, footerCompanyName, footerTaxId, logo } = useSiteSettings()
 
 const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/lien-he`
 const pageTitle = computed(() => t('consultation_page.meta_title'))

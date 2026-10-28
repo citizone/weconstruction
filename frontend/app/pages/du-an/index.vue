@@ -6,8 +6,8 @@
       :title="t('projects_page.hero_title')"
       :title-accent="t('projects_page.hero_title_accent')"
       :description="t('projects_page.hero_desc')"
-      :image="cmsPage?.image || '/images/pg.webp'"
-      :image-mobile="cmsPage?.image || '/images/pg-mobile.webp'"
+      :image="cmsPage?.image || settings?.projects_banner || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || settings?.default_page_banner_mobile || '/images/pg-mobile.webp'"
       :image-alt="t('projects_page.hero_image_alt')"
       :cta-label="t('projects_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
@@ -67,10 +67,12 @@ import type { ApiProject, PublishedProject } from '~/types/project'
 import { useRealEstate } from '~/composables/useRealEstate'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 
 definePageMeta({ alias: ['/projects'] })
 
 const { t } = useI18n()
+const { settings } = useSiteSettings()
 const projects = ref<PublishedProject[]>([])
 const loading = ref(true)
 const errorMessage = ref('')

@@ -8,8 +8,8 @@
       :eyebrow="t('pricing_page.hero_eyebrow')"
       :title="t('pricing_page.banner_title')"
       :description="t('pricing_page.hero_desc')"
-      :image="cmsPage?.image || '/images/pg.webp'"
-      :image-mobile="cmsPage?.image || '/images/pg-mobile.webp'"
+      :image="cmsPage?.image || settings?.pricing_banner || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || settings?.default_page_banner_mobile || '/images/pg-mobile.webp'"
       :image-alt="t('pricing_page.hero_image_alt')"
       :cta-label="t('pricing_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
@@ -66,11 +66,13 @@ import PricingControls from '~/components/pricing/PricingControls.vue'
 import PricingSummary from '~/components/pricing/PricingSummary.vue'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 import pricingData from '~/data/pricingEstimate.json'
 import type { BuildingType, ConstructionPackage, ConstructionPackageOption } from '~/types/content'
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
+const { settings } = useSiteSettings()
 
 const {
   buildingTypes,

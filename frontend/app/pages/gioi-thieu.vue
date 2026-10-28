@@ -8,8 +8,8 @@
       :eyebrow="t('about_page.hero_eyebrow')"
       :title="t('about_page.banner_title')"
       :description="t('about_page.hero_desc')"
-      :image="cmsPage?.image || '/images/bg-3.png'"
-      :image-mobile="cmsPage?.image || '/images/bg-3.png'"
+      :image="cmsPage?.image || settings?.about_banner || '/images/bg-3.png'"
+      :image-mobile="cmsPage?.image || settings?.about_banner || '/images/bg-3.png'"
       :image-alt="t('about_page.hero_image_alt')"
       :cta-label="t('about_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
@@ -69,6 +69,7 @@ definePageMeta({ alias: ['/about'] })
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 const {
+  settings,
   aboutOverview,
   aboutPortfolio,
   companyValues: settingsCompanyValues,

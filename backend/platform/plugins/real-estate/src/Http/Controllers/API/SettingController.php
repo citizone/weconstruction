@@ -106,6 +106,16 @@ class SettingController extends BaseController
         $heroVideoUrl = setting('weconstruction_hero_video_url', 'https://admin.wecons.vn/storage/introwecons.mp4');
         $trustIntroImage = $this->resolveMediaUrl(setting('weconstruction_trust_intro_image'), 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d');
 
+        $defaultPageBanner = $this->resolveMediaUrl(setting('weconstruction_default_page_banner'), '/images/pg.webp');
+        $defaultPageBannerMobile = $this->resolveMediaUrl(setting('weconstruction_default_page_banner_mobile'), '/images/pg-mobile.webp');
+        $aboutBanner = $this->resolveMediaUrl(setting('weconstruction_about_banner'), '/images/bg-3.png');
+        $projectsBanner = $this->resolveMediaUrl(setting('weconstruction_projects_banner'), '/images/pg.webp');
+        $servicesBanner = $this->resolveMediaUrl(setting('weconstruction_services_banner'), '/images/pg.webp');
+        $pricingBanner = $this->resolveMediaUrl(setting('weconstruction_pricing_banner'), '/images/pg.webp');
+        $newsBanner = $this->resolveMediaUrl(setting('weconstruction_news_banner'), '/images/pg.webp');
+        $contactBanner = $this->resolveMediaUrl(setting('weconstruction_contact_banner'), '/images/pg.webp');
+        $contactSidebarImage = $this->resolveMediaUrl(setting('weconstruction_contact_sidebar_image'), '/images/image-3.png');
+
         $defaultHomeValues = [
             [
                 'title' => 'Tư Vấn Tận Tâm',
@@ -284,6 +294,15 @@ class SettingController extends BaseController
             'hero_banner_image' => $heroBannerImage,
             'hero_video_url' => $heroVideoUrl,
             'trust_intro_image' => $trustIntroImage,
+            'default_page_banner' => $defaultPageBanner,
+            'default_page_banner_mobile' => $defaultPageBannerMobile,
+            'about_banner' => $aboutBanner,
+            'projects_banner' => $projectsBanner,
+            'services_banner' => $servicesBanner,
+            'pricing_banner' => $pricingBanner,
+            'news_banner' => $newsBanner,
+            'contact_banner' => $contactBanner,
+            'contact_sidebar_image' => $contactSidebarImage,
             'home_values' => $homeValues,
             'about_overview' => $aboutOverview,
             'about_portfolio' => $aboutPortfolio,

@@ -6,8 +6,8 @@
       :eyebrow="t('blog_page.hero_eyebrow')"
       :title="t('blog_page.banner_title')"
       :description="t('blog_page.hero_desc')"
-      :image="cmsPage?.image || '/images/pg.webp'"
-      :image-mobile="cmsPage?.image || '/images/pg-mobile.webp'"
+      :image="cmsPage?.image || settings?.news_banner || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || settings?.default_page_banner_mobile || '/images/pg-mobile.webp'"
       :image-alt="t('blog_page.hero_image_alt')"
       :compact="true"
       :breadcrumb-label="t('blog_page.banner_title')"
@@ -110,6 +110,7 @@ import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import { useBlog, getDefaultPostImage } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 import { getImageUrl, truncateText } from '~/utils/formatters'
 
 definePageMeta({ alias: ['/blog'] })
@@ -124,6 +125,7 @@ const route = useRoute()
 const { t } = useI18n()
 const { getPosts } = useBlog()
 const { siteUrl } = useNavigation()
+const { settings } = useSiteSettings()
 
 const posts = ref<ArticleSummary[]>([])
 const featuredPosts = ref<ArticleSummary[]>([])

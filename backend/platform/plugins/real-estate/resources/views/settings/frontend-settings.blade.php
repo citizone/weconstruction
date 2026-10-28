@@ -63,6 +63,7 @@
             <x-core::tab.item id="tab-home" :label="trans('plugins/real-estate::real-estate.tabs.home')" icon="ti ti-home" />
             <x-core::tab.item id="tab-services-process" :label="trans('plugins/real-estate::real-estate.tabs.services_process')" icon="ti ti-briefcase" />
             <x-core::tab.item id="tab-about" :label="trans('plugins/real-estate::real-estate.tabs.about')" icon="ti ti-photo" />
+            <x-core::tab.item id="tab-contents" :label="trans('plugins/real-estate::real-estate.tabs.contents')" icon="ti ti-photo-edit" />
         </x-core::tab>
 
         {{-- Hidden JSON inputs --}}
@@ -293,6 +294,39 @@
                     </div>
                     <div class="col-md-6">
                         {!! $form->getField('weconstruction_about_mission_image')->render() !!}
+                    </div>
+                </div>
+            </x-core::tab.pane>
+
+            {{-- TAB 8: Nội dung & Hình ảnh các trang --}}
+            <x-core::tab.pane id="tab-contents">
+                <div class="row">
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_default_page_banner')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_default_page_banner_mobile')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_about_banner')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_projects_banner')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_services_banner')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_pricing_banner')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_news_banner')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_contact_banner')->render() !!}
+                    </div>
+                    <div class="col-md-6">
+                        {!! $form->getField('weconstruction_contact_sidebar_image')->render() !!}
                     </div>
                 </div>
             </x-core::tab.pane>
