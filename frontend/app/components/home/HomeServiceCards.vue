@@ -1,0 +1,57 @@
+<template>
+  <section id="services" class="section services-section">
+    <SectionHeading
+      :eyebrow="eyebrow"
+      :title="title"
+    />
+
+    <div class="service-grid">
+      <article
+        v-for="(service, index) in services"
+        :key="service.title"
+        class="service-card"
+      >
+        <NuxtLink
+          class="service-image"
+          :to="service.slug ? `/dich-vu/${service.slug}` : defaultServicePath"
+          :aria-label="`${exploreLabel} - ${service.title}`"
+        >
+          <img
+            :src="getOptimizedImageUrl(service.image, 768)"
+            :srcset="getImageSrcset(service.image, [480, 768, 1100])"
+            sizes="(max-width: 768px) 100vw, 550px"
+            :alt="service.alt"
+            loading="lazy"
+            width="1100"
+            height="740"
+          >
+          <span class="service-number">0{{ index + 1 }}</span>
+          <div class="service-copy">
+            <p class="card-kicker">{{ service.category }}</p>
+            <h3>{{ service.title }}</h3>
+            <p class="service-detail">{{ service.detail }}</p>
+            <span class="text-link">
+              {{ exploreLabel }} <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+        </NuxtLink>
+      </article>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import SectionHeading from '~/components/common/SectionHeading.vue'
+import type { HomeImageItem } from '~/types/content'
+import { getImageSrcset, getOptimizedImageUrl } from '~/utils/imageHelper'
+
+withDefaults(defineProps<{
+  eyebrow: string
+  title: string
+  exploreLabel: string
+  services: HomeImageItem[]
+  defaultServicePath?: string
+}>(), {
+  defaultServicePath: '/danh-muc-dich-vu',
+})
+</script>
