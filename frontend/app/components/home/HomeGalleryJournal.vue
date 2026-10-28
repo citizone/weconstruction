@@ -18,6 +18,7 @@
             loading="lazy"
             width="900"
             height="620"
+            @error="onImgError"
           >
           <span aria-hidden="true">↗</span>
         </NuxtLink>
@@ -41,6 +42,14 @@ import SectionHeading from '~/components/common/SectionHeading.vue'
 
 const { t } = useI18n()
 const { getPosts } = useBlog()
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/image-1.webp'
+  }
+}
 
 const { data: blogPosts } = await useAsyncData(
   'home-journal-posts',

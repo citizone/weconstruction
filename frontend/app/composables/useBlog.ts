@@ -43,11 +43,13 @@ interface PostApiResponse {
 import { normalizeImageUrl } from '~/utils/imageHelper'
 
 export const DEFAULT_POST_IMAGES = [
-  'baiviet/492536886-1291188203016092-6311466195178556235-n.jpg',
-  'baiviet/476461538-2154135418338671-205613224683527185-n.jpg',
-  'baiviet/476313331-2154135671671979-2585084009610320091-n.jpg',
-  'baiviet/476282480-2154135778338635-7678392319224563497-n.jpg',
-  'baiviet/123242820-1098150883937135-7732433185182210545-n.jpg',
+  'image-1.webp',
+  'image-2.webp',
+  'image-3.webp',
+  'image-4.webp',
+  'image-5.webp',
+  'image-6.webp',
+  'image-7.webp',
 ]
 
 export function getDefaultPostImage(seed?: number | string): string {
@@ -65,7 +67,7 @@ export function getDefaultPostImage(seed?: number | string): string {
       relativePath = DEFAULT_POST_IMAGES[Math.abs(hash) % DEFAULT_POST_IMAGES.length]
     }
   }
-  return normalizeImageUrl(`storage/${relativePath}`)
+  return `/images/${relativePath}`
 }
 
 function normalizePostImage(post: BlogPost): BlogPost {

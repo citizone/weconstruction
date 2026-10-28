@@ -80,6 +80,12 @@ if [ ! -L "/var/www/html/public/storage" ]; then
 fi
 chmod -R 775 /var/www/html/storage/app/public 2>/dev/null || true
 
+# Ensure fallback images directory exists for posts/news
+mkdir -p /var/www/html/public/storage/baiviet 2>/dev/null || true
+if [ -d "/var/www/html/public/storage/news" ] && [ -z "$(ls -A /var/www/html/public/storage/baiviet 2>/dev/null)" ]; then
+    cp -rn /var/www/html/public/storage/news/* /var/www/html/public/storage/baiviet/ 2>/dev/null || true
+fi
+
 # Tự động nạp database.sql nếu hệ thống chưa cài đặt (chưa có tables)
 if [ -f "/var/www/html/database.sql" ]; then
     echo "========================================================"
