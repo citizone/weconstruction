@@ -1,5 +1,5 @@
 <template>
-  <HouseModelsPage />
+  <HouseModelsPage :image="cmsPage?.image || '/images/pg.webp'" :image-mobile="cmsPage?.imageMobile || '/images/pg-mobile.webp'" />
 </template>
 
 <script setup lang="ts">
@@ -16,5 +16,5 @@ useHead({
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/danh-muc-san-pham` }],
 })
 
-await useCmsPageMeta('productCategories', { title, description })
+const cmsPage = await useCmsPageMeta('productCategories', { title, description })
 </script>

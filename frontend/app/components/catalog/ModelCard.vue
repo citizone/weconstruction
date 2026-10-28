@@ -2,8 +2,10 @@
   <article class="model-card">
     <NuxtLink
       class="model-image"
-      :to="{ path: '/lien-he', hash: '#consultation-form', query: { model: model.title } }"
-      :aria-label="t('house_models_page.aria_discuss', { name: model.title })"
+      :to="model.slug
+        ? `/danh-muc-san-pham/${model.slug}`
+        : { path: '/lien-he', hash: '#consultation-form', query: { model: model.title } }"
+      :aria-label="model.slug ? model.title : t('house_models_page.aria_discuss', { name: model.title })"
     >
       <img
         :src="normalizeImageUrl(model.image)"

@@ -4,6 +4,7 @@ export interface HomeImageItem {
   image: string
   alt: string
   detail: string
+  slug?: string
 }
 
 export interface MetricItem {

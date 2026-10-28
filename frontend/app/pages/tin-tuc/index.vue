@@ -6,7 +6,8 @@
       :eyebrow="t('blog_page.hero_eyebrow')"
       :title="t('blog_page.banner_title')"
       :description="t('blog_page.hero_desc')"
-      image="/images/pg.png"
+      :image="cmsPage?.image || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || '/images/pg-mobile.webp'"
       :image-alt="t('blog_page.hero_image_alt')"
       :compact="true"
       :breadcrumb-label="t('blog_page.banner_title')"
@@ -258,7 +259,7 @@ watch(() => route.query.category, (category) => {
   void loadPosts()
 })
 
-await useCmsPageMeta('articles', {
+const cmsPage = await useCmsPageMeta('articles', {
   title: pageTitle,
   description: pageDescription,
 })
