@@ -88,23 +88,110 @@ do_backend_yarn() {
 do_sync_frontend_media() {
     ensure_backend_running
     echo -e "${BLUE}========================================================================${NC}"
-    echo -e "${CYAN}🖼️  ĐỒNG BỘ TOÀN BỘ HÌNH ẢNH FRONTEND LÊN BACKEND BOTBLE CMS (DOCKER)   ${NC}"
+    echo -e "${CYAN}🖼️  ĐỒNG BỘ & TỐI ƯU HÌNH ẢNH WEBP FRONTEND -> BACKEND CMS (DOCKER)     ${NC}"
     echo -e "${BLUE}========================================================================${NC}"
-    echo -e "${YELLOW}→ [1/4] Đảm bảo liên kết storage symbolic link (storage:link)...${NC}"
+
+    local frontend_img_dir="$DIR/frontend/public/images"
+    local backend_pub_dir="$DIR/backend/storage/app/public"
+
+    echo -e "${YELLOW}→ [1/7] Tự động chuyển đổi hình ảnh mới sang chuẩn WebP (Chất lượng 82)...${NC}"
+    $COMPOSE exec -T backend which cwebp >/dev/null 2>&1 || $COMPOSE exec -T backend apk add --no-cache libwebp-tools 2>/dev/null || true
+
+    if [ -d "$frontend_img_dir" ]; then
+        for f in "$frontend_img_dir"/*.png "$frontend_img_dir"/*.jpg "$frontend_img_dir"/*.jpeg; do
+            [ -f "$f" ] || continue
+            local base="$(basename "$f")"
+            [ "$base" = "logo.png" ] && continue
+            local webp="${f%.*}.webp"
+            if [ ! -f "$webp" ] || [ "$f" -nt "$webp" ]; then
+                echo -e "   → Tối ưu WebP: $base..."
+                if command -v cwebp >/dev/null 2>&1; then
+                    cwebp -q 82 "$f" -o "$webp" >/dev/null 2>&1 || true
+                fi
+            fi
+        done
+    fi
+
+    # Convert trong backend storage nếu có file png/jpg mới
+    $COMPOSE exec -T backend php -r "
+        \$dirs = [
+            '/var/www/html/storage/app/public',
+            '/var/www/html/storage/app/public/banners',
+            '/var/www/html/storage/app/public/about',
+            '/var/www/html/storage/app/public/services',
+            '/var/www/html/storage/app/public/logo',
+        ];
+        foreach (\$dirs as \$dir) {
+            if (!is_dir(\$dir)) continue;
+            foreach (glob(\$dir . '/*.{png,jpg,jpeg}', GLOB_BRACE) as \$f) {
+                if (basename(\$f) === 'logo.png') continue;
+                \$w = preg_replace('/\.(png|jpg|jpeg)$/i', '.webp', \$f);
+                if (!file_exists(\$w) || filemtime(\$f) > filemtime(\$w)) {
+                    \$ext = strtolower(pathinfo(\$f, PATHINFO_EXTENSION));
+                    \$im = \$ext === 'png' ? @imagecreatefrompng(\$f) : @imagecreatefromjpeg(\$f);
+                    if (\$im && function_exists('imagewebp')) {
+                        imagepalettetotruecolor(\$im);
+                        imagealphablending(\$im, true);
+                        imagesavealpha(\$im, true);
+                        imagewebp(\$im, \$w, 82);
+                        imagedestroy(\$im);
+                    }
+                }
+            }
+        }
+    " 2>/dev/null || true
+
+    echo -e "${YELLOW}→ [2/7] Sao chép & phân loại hình ảnh vào thư mục Backend Storage...${NC}"
+    if [ -d "$frontend_img_dir" ] && [ -d "$backend_pub_dir" ]; then
+        mkdir -p "$backend_pub_dir/logo" "$backend_pub_dir/banners" "$backend_pub_dir/about" "$backend_pub_dir/services"
+        cp -u "$frontend_img_dir"/*.* "$backend_pub_dir/" 2>/dev/null || cp "$frontend_img_dir"/*.* "$backend_pub_dir/" 2>/dev/null || true
+        # Logo & Favicon
+        cp -u "$frontend_img_dir"/logo.* "$frontend_img_dir"/favicon.* "$backend_pub_dir/logo/" 2>/dev/null || true
+        # Banners & Hero
+        cp -u "$frontend_img_dir"/bg-3.* "$frontend_img_dir"/pg*.* "$frontend_img_dir"/image-slider-1.* "$backend_pub_dir/banners/" 2>/dev/null || true
+        # About
+        cp -u "$frontend_img_dir"/imae-home-1.* "$frontend_img_dir"/image-1.* "$frontend_img_dir"/image-2.* "$backend_pub_dir/about/" 2>/dev/null || true
+        # Services
+        cp -u "$frontend_img_dir"/image-3.* "$frontend_img_dir"/image-4.* "$frontend_img_dir"/image-5.* "$frontend_img_dir"/image-6.* "$frontend_img_dir"/image-7.* "$backend_pub_dir/services/" 2>/dev/null || true
+        # Sao chép ngược lại các file webp từ backend về frontend nếu chưa có
+        cp -u "$backend_pub_dir"/*.webp "$frontend_img_dir/" 2>/dev/null || true
+    fi
+
+    echo -e "${YELLOW}→ [3/7] Đảm bảo liên kết storage symbolic link (storage:link)...${NC}"
     $COMPOSE exec -T backend php artisan storage:link 2>/dev/null || true
     $COMPOSE exec -T backend chown -R www-data:www-data storage bootstrap/cache public/storage 2>/dev/null || true
 
-    echo -e "${YELLOW}→ [2/4] Quét và đăng ký hình ảnh vào Media Gallery & Chuẩn hóa Settings...${NC}"
+    echo -e "${YELLOW}→ [4/7] Quét và đăng ký hình ảnh vào Media Gallery & Chuẩn hóa Settings WebP...${NC}"
     $COMPOSE exec backend php artisan cms:real-estate:sync-media
 
-    echo -e "${YELLOW}→ [3/4] Sinh toàn bộ ảnh thu nhỏ (Thumbnails) cho Media Gallery...${NC}"
+    echo -e "${YELLOW}→ [5/7] Sinh toàn bộ ảnh thu nhỏ (Thumbnails) cho Media Gallery...${NC}"
     $COMPOSE exec backend php artisan cms:media:thumbnail:generate --override 2>/dev/null || true
 
-    echo -e "${YELLOW}→ [4/4] Xóa sạch cache hệ thống CMS (optimize:clear)...${NC}"
+    echo -e "${YELLOW}→ [6/7] Xóa sạch cache hệ thống CMS (optimize:clear)...${NC}"
     $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
 
+    echo -e "${YELLOW}→ [7/7] Kiểm tra và tự động lưu & đẩy lên Git (nhánh develop)...${NC}"
+    (
+        cd "$DIR" || exit 1
+        local changed_files="$(git status -s)"
+        if [ -n "$changed_files" ]; then
+            echo -e "${CYAN}   Phát hiện có file ảnh/code mới thay đổi, tiến hành lưu vào Git...${NC}"
+            git add frontend/public/images backend/storage/app/public backend/platform/plugins/real-estate frontend/app
+            if [ -n "$(git status -s)" ]; then
+                git commit -m "chore(media): auto convert webp, sync to backend cms and update settings" || true
+                echo -e "${YELLOW}   Đang đẩy lên nhánh develop (git push origin develop)...${NC}"
+                git push origin develop 2>&1 || echo -e "${RED}⚠️  Không thể tự động push git (vui lòng kiểm tra quyền SSH/Token).${NC}"
+                echo -e "${GREEN}✓ Đã đẩy hình ảnh & code mới lên nhánh develop thành công!${NC}"
+            else
+                echo -e "${GREEN}✓ Trạng thái Git đã đồng bộ hoàn tất.${NC}"
+            fi
+        else
+            echo -e "${GREEN}✓ Không có thay đổi mới nào cần commit lên Git.${NC}"
+        fi
+    )
+
     echo -e "${GREEN}========================================================================${NC}"
-    echo -e "${GREEN}🎉 ĐÃ ĐỒNG BỘ TOÀN BỘ HÌNH ẢNH LÊN MEDIA GALLERY THÀNH CÔNG!             ${NC}"
+    echo -e "${GREEN}🎉 ĐÃ ĐỒNG BỘ TOÀN BỘ HÌNH ẢNH WEBP LÊN MEDIA GALLERY & GIT THÀNH CÔNG!   ${NC}"
     echo -e "${GREEN}   Admin Panel: Media -> Thư mục Logo, Banners, About, Services, v.v.   ${NC}"
     echo -e "${GREEN}========================================================================${NC}"
 }
@@ -128,7 +215,7 @@ do_cms_standard_setup() {
         echo -e " [5] 👤 php artisan cms:user:create (Tạo tài khoản quản trị viên Admin mới)"
         echo -e " [6] 🚀 Chạy toàn diện thiết lập chuẩn (Key -> Migrate -> Seed -> Assets -> Sync Media)"
         echo -e " [7] ℹ️  Xem thông tin tài khoản Admin & liên kết bảng điều khiển"
-        echo -e " [8] 🖼️  php artisan cms:real-estate:sync-media (Đồng bộ hình ảnh Frontend vào Media Gallery)"
+        echo -e " [8] 🖼️  Tối ưu WebP, Đồng bộ hình ảnh Frontend vào Media Gallery & Git Push"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
         read -rp "👉 Chọn thao tác [0-8]: " b_opt

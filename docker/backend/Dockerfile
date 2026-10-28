@@ -13,6 +13,7 @@ RUN apk add --no-cache \
     libpng-dev \
     libjpeg-turbo-dev \
     libwebp-dev \
+    libwebp-tools \
     freetype-dev \
     libxml2-dev \
     icu-dev \

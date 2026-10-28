@@ -172,7 +172,7 @@ menu_backend() {
         echo -e " [6] 🧶 Chạy Yarn Backend (yarn / yarn dev...)"
         echo -e " [7] 👑 Thiết Lập Chuẩn Backend CMS (Key -> Migrate -> Seed -> Publish Assets)"
         echo -e " [8] 📜 Xem logs Cron Jobs (backend_cron)"
-        echo -e " [9] 🖼️  Đồng bộ tất cả hình ảnh Frontend vào Media Gallery (sync-media)"
+        echo -e " [9] 🖼️  Tối ưu WebP, Đồng bộ hình ảnh vào Media Gallery & Git Push (sync-media)"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
         read -rp "👉 Chọn thao tác [0-9]: " sub
