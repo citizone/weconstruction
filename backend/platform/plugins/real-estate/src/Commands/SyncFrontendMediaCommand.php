@@ -17,6 +17,20 @@ class SyncFrontendMediaCommand extends Command
     {
         $this->components->info('Scanning storage for frontend media...');
 
+        // Purge any recursive or duplicate thumbnail records from database
+        try {
+            MediaFile::query()
+                ->where(function ($query) {
+                    $query->where('url', 'LIKE', '%-150x150%')
+                        ->orWhere('url', 'LIKE', '%-1024xauto%')
+                        ->orWhere('url', 'LIKE', '%-400xauto%')
+                        ->orWhere('url', 'LIKE', '%-640xauto%')
+                        ->orWhere('url', 'LIKE', '%-autox%');
+                })
+                ->delete();
+        } catch (\Throwable) {
+        }
+
         $folderMapping = [
             'logo' => 'Logo & Favicon',
             'banners' => 'Banners & Hero',
@@ -46,6 +60,14 @@ class SyncFrontendMediaCommand extends Command
 
             $files = $storageDisk->files($folderSlug);
             foreach ($files as $filePath) {
+                // Reject all thumbnail files
+                if (preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)/i', $filePath)) {
+                    if (preg_match('/(-\d+x\d+){2,}/i', $filePath)) {
+                        $storageDisk->delete($filePath);
+                    }
+                    continue;
+                }
+
                 $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
                 if (! in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif', 'ico'])) {
                     continue;
@@ -56,7 +78,7 @@ class SyncFrontendMediaCommand extends Command
                 $fileSize = $storageDisk->size($filePath);
 
                 /** @var MediaFile $mediaFile */
-                $mediaFile = MediaFile::query()->firstOrCreate(
+                MediaFile::query()->firstOrCreate(
                     ['url' => $filePath],
                     [
                         'name' => $fileName,
@@ -67,13 +89,6 @@ class SyncFrontendMediaCommand extends Command
                     ]
                 );
 
-                if ($mediaFile->canGenerateThumbnails()) {
-                    try {
-                        RvMedia::generateThumbnails($mediaFile);
-                    } catch (\Throwable) {
-                    }
-                }
-
                 $totalSynced++;
             }
         }
@@ -81,6 +96,14 @@ class SyncFrontendMediaCommand extends Command
         // Also check root images in storage
         $rootFiles = $storageDisk->files('');
         foreach ($rootFiles as $filePath) {
+            // Reject all thumbnail files
+            if (preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)/i', $filePath)) {
+                if (preg_match('/(-\d+x\d+){2,}/i', $filePath)) {
+                    $storageDisk->delete($filePath);
+                }
+                continue;
+            }
+
             $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
             if (! in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif', 'ico'])) {
                 continue;
@@ -91,7 +114,7 @@ class SyncFrontendMediaCommand extends Command
             $fileSize = $storageDisk->size($filePath);
 
             /** @var MediaFile $mediaFile */
-            $mediaFile = MediaFile::query()->firstOrCreate(
+            MediaFile::query()->firstOrCreate(
                 ['url' => $filePath],
                 [
                     'name' => $fileName,
@@ -101,13 +124,6 @@ class SyncFrontendMediaCommand extends Command
                     'user_id' => 0,
                 ]
             );
-
-            if ($mediaFile->canGenerateThumbnails()) {
-                try {
-                    RvMedia::generateThumbnails($mediaFile);
-                } catch (\Throwable) {
-                }
-            }
 
             $totalSynced++;
         }

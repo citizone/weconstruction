@@ -62,14 +62,18 @@ class FrontendSettingController extends BaseSettingController
             if (File::isDirectory($frontendImgDir)) {
                 $files = File::files($frontendImgDir);
                 foreach ($files as $file) {
+                    $fn = $file->getFilename();
+                    if (preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)/i', $fn)) {
+                        continue;
+                    }
                     $ext = strtolower($file->getExtension());
                     if (! in_array($ext, ['png', 'jpg', 'jpeg'])) {
                         continue;
                     }
-                    if ($file->getFilename() === 'logo.png') {
+                    if ($fn === 'logo.png') {
                         continue;
                     }
-                    $webpPath = $file->getPath() . '/' . pathinfo($file->getFilename(), PATHINFO_FILENAME) . '.webp';
+                    $webpPath = $file->getPath() . '/' . pathinfo($fn, PATHINFO_FILENAME) . '.webp';
                     if (! File::exists($webpPath) || $file->getMTime() > File::lastModified($webpPath)) {
                         $this->convertToWebp($file->getRealPath(), $webpPath, $ext);
                     }
@@ -83,6 +87,10 @@ class FrontendSettingController extends BaseSettingController
 
                 foreach (File::files($frontendImgDir) as $file) {
                     $fn = $file->getFilename();
+                    if (preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)/i', $fn)) {
+                        continue;
+                    }
+
                     @copy($file->getRealPath(), $storagePath . '/' . $fn);
 
                     if (str_starts_with($fn, 'logo.') || str_starts_with($fn, 'favicon.')) {
@@ -100,12 +108,17 @@ class FrontendSettingController extends BaseSettingController
                 }
             }
 
-            // 3. Chạy các lệnh Artisan đồng bộ media và cập nhật CSDL settings
-            Artisan::call('cms:real-estate:sync-media');
-            try {
-                Artisan::call('cms:media:thumbnail:generate', ['--override' => true]);
-            } catch (\Throwable) {
+            // Dọn dẹp file thumbnail rác đa tầng trên đĩa nếu có
+            if (File::isDirectory($storagePath)) {
+                foreach (File::allFiles($storagePath) as $storageFile) {
+                    if (preg_match('/(-\d+x\d+){2,}/i', $storageFile->getFilename())) {
+                        @File::delete($storageFile->getRealPath());
+                    }
+                }
             }
+
+            // 3. Chạy lệnh Artisan đồng bộ media và cập nhật CSDL settings
+            Artisan::call('cms:real-estate:sync-media');
             Artisan::call('optimize:clear');
 
             // 4. Tự động commit và đẩy lên Git develop nếu có repo
@@ -113,9 +126,11 @@ class FrontendSettingController extends BaseSettingController
             try {
                 $repoDir = base_path('..');
                 if (File::isDirectory($repoDir . '/.git')) {
+                    // Loại bỏ bất kỳ file thumbnail nào khỏi git cache
+                    shell_exec("cd {$repoDir} && git rm --cached -r backend/storage/app/public/*-*x*.* 2>/dev/null || true");
                     $status = shell_exec("cd {$repoDir} && git status -s 2>&1");
                     if ($status && trim((string) $status) !== '') {
-                        shell_exec("cd {$repoDir} && git add frontend/public/images backend/storage/app/public backend/platform/plugins/real-estate frontend/app 2>&1");
+                        shell_exec("cd {$repoDir} && git add .gitignore frontend/public/images backend/storage/app/public backend/platform/plugins/real-estate frontend/app 2>&1");
                         shell_exec("cd {$repoDir} && git commit -m \"chore(media): auto convert webp and sync media to backend\" 2>&1");
                         shell_exec("cd {$repoDir} && git push origin develop 2>&1");
                         $gitPushed = true;

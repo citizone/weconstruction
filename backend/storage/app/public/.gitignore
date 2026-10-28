@@ -1,2 +1,12 @@
 # Allow sample media assets to be tracked in git
 !.gitignore
+
+# Ignore all generated thumbnail cache files
+*-150x150.*
+*-1024xauto.*
+*-400xauto.*
+*-640xauto.*
+*-autox610.*
+*-*x*.*
+*/*-*x*.*
+*/*/*-*x*.*

@@ -94,7 +94,14 @@ do_sync_frontend_media() {
     local frontend_img_dir="$DIR/frontend/public/images"
     local backend_pub_dir="$DIR/backend/storage/app/public"
 
-    echo -e "${YELLOW}→ [1/7] Tự động chuyển đổi hình ảnh mới sang chuẩn WebP (Chất lượng 82)...${NC}"
+    echo -e "${YELLOW}→ [1/7] Dọn dẹp thumbnail rác và chuyển đổi ảnh mới sang chuẩn WebP...${NC}"
+    # Xóa sạch các file thumbnail rác đa tầng hoặc cache thumbnail cũ
+    find "$backend_pub_dir" -type f -name "*-150x150*" -delete 2>/dev/null || true
+    find "$backend_pub_dir" -type f -name "*-1024xauto*" -delete 2>/dev/null || true
+    find "$backend_pub_dir" -type f -name "*-400xauto*" -delete 2>/dev/null || true
+    find "$backend_pub_dir" -type f -name "*-640xauto*" -delete 2>/dev/null || true
+    find "$backend_pub_dir" -type f -name "*-autox610*" -delete 2>/dev/null || true
+
     $COMPOSE exec -T backend which cwebp >/dev/null 2>&1 || $COMPOSE exec -T backend apk add --no-cache libwebp-tools 2>/dev/null || true
 
     if [ -d "$frontend_img_dir" ]; then
@@ -102,6 +109,9 @@ do_sync_frontend_media() {
             [ -f "$f" ] || continue
             local base="$(basename "$f")"
             [ "$base" = "logo.png" ] && continue
+            if echo "$base" | grep -qE "(-[0-9]+x[0-9]+|-autox[0-9]+|-[0-9]+xauto)"; then
+                continue
+            fi
             local webp="${f%.*}.webp"
             if [ ! -f "$webp" ] || [ "$f" -nt "$webp" ]; then
                 echo -e "   → Tối ưu WebP: $base..."
@@ -112,7 +122,7 @@ do_sync_frontend_media() {
         done
     fi
 
-    # Convert trong backend storage nếu có file png/jpg mới
+    # Convert trong backend storage nếu có file png/jpg mới (bỏ qua thumbnail)
     $COMPOSE exec -T backend php -r "
         \$dirs = [
             '/var/www/html/storage/app/public',
@@ -124,7 +134,10 @@ do_sync_frontend_media() {
         foreach (\$dirs as \$dir) {
             if (!is_dir(\$dir)) continue;
             foreach (glob(\$dir . '/*.{png,jpg,jpeg}', GLOB_BRACE) as \$f) {
-                if (basename(\$f) === 'logo.png') continue;
+                \$base = basename(\$f);
+                if (\$base === 'logo.png') continue;
+                if (preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)/i', \$base)) continue;
+
                 \$w = preg_replace('/\.(png|jpg|jpeg)$/i', '.webp', \$f);
                 if (!file_exists(\$w) || filemtime(\$f) > filemtime(\$w)) {
                     \$ext = strtolower(pathinfo(\$f, PATHINFO_EXTENSION));
@@ -164,8 +177,9 @@ do_sync_frontend_media() {
     echo -e "${YELLOW}→ [4/7] Quét và đăng ký hình ảnh vào Media Gallery & Chuẩn hóa Settings WebP...${NC}"
     $COMPOSE exec backend php artisan cms:real-estate:sync-media
 
-    echo -e "${YELLOW}→ [5/7] Sinh toàn bộ ảnh thu nhỏ (Thumbnails) cho Media Gallery...${NC}"
-    $COMPOSE exec backend php artisan cms:media:thumbnail:generate --override 2>/dev/null || true
+    echo -e "${YELLOW}→ [5/7] Làm sạch thumbnail cache cũ...${NC}"
+    # Không tạo thêm file rác vào git, xóa cache media thừa
+    $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
 
     echo -e "${YELLOW}→ [6/7] Xóa sạch cache hệ thống CMS (optimize:clear)...${NC}"
     $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
@@ -173,12 +187,16 @@ do_sync_frontend_media() {
     echo -e "${YELLOW}→ [7/7] Kiểm tra và tự động lưu & đẩy lên Git (nhánh develop)...${NC}"
     (
         cd "$DIR" || exit 1
+        # Gỡ toàn bộ thumbnail khỏi git cache nếu lỡ bị track
+        git rm --cached -r backend/storage/app/public/*-*x*.* 2>/dev/null || true
+        git rm --cached -r backend/storage/app/public/*/*-*x*.* 2>/dev/null || true
+
         local changed_files="$(git status -s)"
         if [ -n "$changed_files" ]; then
             echo -e "${CYAN}   Phát hiện có file ảnh/code mới thay đổi, tiến hành lưu vào Git...${NC}"
-            git add frontend/public/images backend/storage/app/public backend/platform/plugins/real-estate frontend/app
+            git add .gitignore backend/storage/app/public/.gitignore frontend/public/images backend/storage/app/public backend/platform/plugins/real-estate frontend/app
             if [ -n "$(git status -s)" ]; then
-                git commit -m "chore(media): auto convert webp, sync to backend cms and update settings" || true
+                git commit -m "chore(media): purge duplicate thumbnails, standardize media files and sync develop" || true
                 echo -e "${YELLOW}   Đang đẩy lên nhánh develop (git push origin develop)...${NC}"
                 git push origin develop 2>&1 || echo -e "${RED}⚠️  Không thể tự động push git (vui lòng kiểm tra quyền SSH/Token).${NC}"
                 echo -e "${GREEN}✓ Đã đẩy hình ảnh & code mới lên nhánh develop thành công!${NC}"

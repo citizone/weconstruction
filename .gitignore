@@ -51,6 +51,11 @@ backend/bootstrap/cache/*.php
 backend/public/storage
 backend/public/hot
 
+# Generated CMS Thumbnails (Never track in git)
+backend/storage/app/public/*-*x*.*
+backend/storage/app/public/*/*-*x*.*
+backend/storage/app/public/*/*/*-*x*.*
+
 # Certbot & Docker runtime volumes
 docker/certbot/conf/archive/
 docker/certbot/conf/renewal/
