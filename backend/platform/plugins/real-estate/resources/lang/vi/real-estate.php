@@ -8,7 +8,7 @@ return [
     'seo_settings' => 'Cấu hình SEO & Meta',
     'seo_settings_description' => 'Cấu hình Meta SEO, OpenGraph và từ khóa mặc định cho Frontend NuxtJS.',
     'navigation_settings' => 'Cấu hình Menu & Liên kết',
-    'navigation_settings_description' => 'Cấu hình danh sách điều hướng Header và Footer dạng JSON cho Frontend NuxtJS.',
+    'navigation_settings_description' => 'Cấu hình danh sách điều hướng Header và Footer.',
     'cost_estimation_settings' => 'Dự toán xây nhà',
     'tabs' => [
         'contact' => 'Thông tin liên hệ',

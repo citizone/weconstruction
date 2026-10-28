@@ -8,7 +8,7 @@ return [
     'seo_settings' => 'SEO & Meta Settings',
     'seo_settings_description' => 'Configure default Meta SEO, OpenGraph and keywords for Frontend NuxtJS.',
     'navigation_settings' => 'Menu & Navigation Settings',
-    'navigation_settings_description' => 'Configure Header & Footer navigation menu JSON for Frontend NuxtJS.',
+    'navigation_settings_description' => 'Configure Header & Footer navigation menu.',
     'cost_estimation_settings' => 'Cost Estimation',
     'tabs' => [
         'contact' => 'Contact Info',
