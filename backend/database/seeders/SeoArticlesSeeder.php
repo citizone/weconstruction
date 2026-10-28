@@ -43,7 +43,19 @@ class SeoArticlesSeeder extends BaseSeeder
             ['author_id' => $authorId, 'author_type' => User::class]
         );
 
-        foreach ($items as $item) {
+        $sampleImages = [
+            'imae-home-1.png',
+            'image-1.png',
+            'image-2.png',
+            'image-3.png',
+            'image-4.png',
+            'image-5.png',
+            'image-6.png',
+            'image-7.png',
+        ];
+
+        foreach ($items as $idx => $item) {
+            $assignedImage = $sampleImages[$idx % count($sampleImages)];
             $cleanSlug = trim($item['clean_slug'] ?? str_replace('/', '', $item['slug']));
             $name = $item['meta_title'] ?? $item['focus_keyword'];
             $description = $item['meta_description'] ?? '';
@@ -78,14 +90,18 @@ class SeoArticlesSeeder extends BaseSeeder
                     'author_type' => User::class,
                     'views' => rand(100, 500),
                     'is_featured' => ($item['seo_category'] ?? '') === 'pillar',
-                    'image' => 'news/1.jpg',
+                    'image' => $assignedImage,
                 ]);
             } else {
-                $post->update([
+                $updateData = [
                     'name' => $name,
                     'description' => $description,
                     'status' => 'published',
-                ]);
+                ];
+                if (empty($post->image) || str_contains($post->image, 'news/1.jpg') || str_contains($post->image, '600x600')) {
+                    $updateData['image'] = $assignedImage;
+                }
+                $post->update($updateData);
             }
 
             // Sync category

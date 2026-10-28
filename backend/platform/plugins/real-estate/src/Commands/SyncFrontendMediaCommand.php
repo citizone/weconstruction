@@ -168,6 +168,31 @@ class SyncFrontendMediaCommand extends Command
         }
         setting()->save();
 
+        // Normalize all blog post images to valid real media assets
+        if (class_exists(\Botble\Blog\Models\Post::class)) {
+            try {
+                $realImages = [
+                    'imae-home-1.png',
+                    'image-1.png',
+                    'image-2.png',
+                    'image-3.png',
+                    'image-4.png',
+                    'image-5.png',
+                    'image-6.png',
+                    'image-7.png',
+                ];
+                $posts = \Botble\Blog\Models\Post::query()->get();
+                foreach ($posts as $idx => $post) {
+                    $img = trim((string) $post->image);
+                    if (empty($img) || str_contains($img, 'news/1.jpg') || str_contains($img, '600x600')) {
+                        $assigned = $realImages[$idx % count($realImages)];
+                        $post->update(['image' => $assigned]);
+                    }
+                }
+            } catch (\Throwable) {
+            }
+        }
+
         $this->components->info("Media sync completed. Synced {$totalSynced} media files and normalized settings.");
 
         return self::SUCCESS;

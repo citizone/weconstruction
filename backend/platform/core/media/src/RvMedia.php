@@ -221,11 +221,16 @@ class RvMedia
             $fileName = File::name($url);
             $fileExtension = File::extension($url);
 
-            $url = str_replace(
+            $thumbUrl = str_replace(
                 $fileName . '.' . $fileExtension,
                 $fileName . '-' . $this->getSize($size) . '.' . $fileExtension,
                 $url
             );
+
+            $thumbPath = $this->getRealPath($thumbUrl);
+            if ($this->isUsingCloud() || ($thumbPath && File::exists($thumbPath))) {
+                $url = $thumbUrl;
+            }
         }
 
         if ($relativePath) {

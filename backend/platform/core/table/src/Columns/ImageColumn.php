@@ -66,7 +66,11 @@ class ImageColumn extends FormattedColumn implements FormattedColumnContract
         return Html::image(
             $this->getImageUrl($value, $this->mediaSize),
             trans('core/base::tables.image'),
-            ['width' => $this->width]
+            [
+                'width' => $this->width,
+                'class' => 'rounded object-fit-cover',
+                'onerror' => "if (!this.dataset.fallbackApplied) { this.dataset.fallbackApplied='true'; this.src='/storage/imae-home-1.png'; }",
+            ]
         )->toHtml();
     }
 
