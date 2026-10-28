@@ -38,8 +38,24 @@ fi
 
 $COMPOSE run --rm --entrypoint certbot certbot renew --webroot -w /var/www/certbot || true
 
+# ==============================================================================
+# ĐỒNG BỘ CERT SAU GIA HẠN
+# Trên Windows host, certbot tạo thư mục mới (vd: wecons.vn-0001) thay vì
+# cập nhật symlink. Cần copy file thực về đúng vị trí Nginx đang đọc.
+# ==============================================================================
 for dom in "${DOMAINS[@]}"; do
     CERT_DIR="docker/certbot/conf/live/${dom}"
+
+    # Tìm thư mục lineage mới nhất do certbot tạo (vd: wecons.vn-0001, wecons.vn-0002)
+    LATEST_DIR="$(ls -d "docker/certbot/conf/live/${dom}-"[0-9]* 2>/dev/null | sort -V | tail -1)"
+    if [ -n "$LATEST_DIR" ] && [ -f "$LATEST_DIR/fullchain.pem" ]; then
+        echo -e "${GREEN}↪ Đồng bộ cert mới từ: $LATEST_DIR → ${CERT_DIR}/${NC}"
+        mkdir -p "$CERT_DIR"
+        cp -Lf "$LATEST_DIR/fullchain.pem" "$CERT_DIR/fullchain.pem"
+        cp -Lf "$LATEST_DIR/privkey.pem"   "$CERT_DIR/privkey.pem"
+        chmod 644 "$CERT_DIR/"*.pem 2>/dev/null || true
+    fi
+
     if [ -f "${CERT_DIR}/fullchain.pem" ]; then
         echo -e "${GREEN}✓ Chứng chỉ ${dom}: Hoạt động${NC}"
     fi
