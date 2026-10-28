@@ -461,7 +461,14 @@
     "deliverable_renov_2": "Space usability and flow optimization",
     "deliverable_renov_3": "Phased execution minimizing disruption",
     "meta_title": "Design & Construction Services | WE Construction",
-    "meta_desc": "Explore our architectural design, general contracting, and bespoke turnkey construction services by WE Construction."
+    "meta_desc": "Explore our architectural design, general contracting, and bespoke turnkey construction services by WE Construction.",
+    "workflow_title": "Execution Workflow",
+    "workflow_subtitle": "Systematic and transparent project phases",
+    "values_title": "Quality Commitments",
+    "values_subtitle": "Core values embedded in every WECONS project",
+    "related_projects_title": "Featured Projects",
+    "contact_service_cta": "Request Consultation for this Service",
+    "all_services": "View All Services"
   },
   "pricing_page": {
     "banner_title": "Estimate & Quotation",

@@ -59,10 +59,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ProjectCard from '~/components/project/ProjectCard.vue'
 import AppFeedbackState from '~/components/common/AppFeedbackState.vue'
+import homeData from '~/data/homeContent.json'
 import type { ApiProject, PublishedProject } from '~/types/project'
 import { useRealEstate } from '~/composables/useRealEstate'
 import { useNavigation } from '~/composables/useNavigation'
@@ -73,21 +74,38 @@ definePageMeta({ alias: ['/projects'] })
 
 const { t } = useI18n()
 const { settings } = useSiteSettings()
-const projects = ref<PublishedProject[]>([])
-const loading = ref(true)
-const errorMessage = ref('')
 const { getProjects } = useRealEstate()
+const { siteUrl } = useNavigation()
 
-async function loadProjects(): Promise<void> {
-  loading.value = true
-  errorMessage.value = ''
-  try {
-    const response = await getProjects({ per_page: 24 })
-    if (!response.success || !Array.isArray(response.data)) {
-      errorMessage.value = response.message || t('projects_page.error_load')
-      return
-    }
-    projects.value = response.data
+const { data: response, pending: loading, error, refresh: loadProjects } = await useAsyncData(
+  'projects-list-page',
+  () => getProjects({ per_page: 24 }),
+)
+
+const errorMessage = computed(() => {
+  if (error.value) return t('projects_page.error_load')
+  if (response.value && !response.value.success && response.value.message) return response.value.message
+  return ''
+})
+
+const defaultProjects = computed<PublishedProject[]>(() => {
+  const fallbackList = homeData.projects || []
+  return fallbackList.map((item, index) => ({
+    id: item.idProject || index + 1,
+    name: item.title || t('project_detail.breadcrumb_fallback'),
+    slug: item.idProject || `du-an-${index + 1}`,
+    image: item.image || '/images/pg.webp',
+    location: item.detail || '',
+    area: '',
+    type: item.category || '',
+    category: item.category || '',
+  }))
+})
+
+const projects = computed<PublishedProject[]>(() => {
+  const data = response.value?.data
+  if (Array.isArray(data) && data.length) {
+    return data
       .filter((item: ApiProject): item is ApiProject & { id: number | string } => item?.id !== undefined && Boolean(item.name || item.title))
       .map((item: ApiProject) => ({
         id: item.id,
@@ -95,7 +113,7 @@ async function loadProjects(): Promise<void> {
         slug: item.slug || item.slugable?.key,
         image: typeof item.image === 'string'
           ? item.image
-          : item.image?.url || item.image?.thumb || item.images?.[0],
+          : item.image?.url || item.image?.thumb || item.images?.[0] || '/images/pg.webp',
         location: item.location || item.city?.name || '',
         area: item.area || item.square || '',
         type: item.project_type || item.type || '',
@@ -103,22 +121,15 @@ async function loadProjects(): Promise<void> {
           || item.category?.name
           || '',
       }))
-  } catch (error) {
-    console.error('[Projects page] Failed to load projects:', error)
-    errorMessage.value = t('projects_page.error_load')
-  } finally {
-    loading.value = false
   }
-}
+  return defaultProjects.value
+})
 
-const { siteUrl } = useNavigation()
 const title = t('projects_page.meta_title')
 const description = t('projects_page.meta_desc')
 useHead({
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/projects` }],
 })
-
-onMounted(loadProjects)
 
 const cmsPage = await useCmsPageMeta('projects', { title, description })
 </script>

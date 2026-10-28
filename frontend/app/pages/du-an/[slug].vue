@@ -59,9 +59,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
+import homeData from '~/data/homeContent.json'
 import type { ProjectDetail } from '~/types/project'
 import { useRealEstate } from '~/composables/useRealEstate'
 import { useNavigation } from '~/composables/useNavigation'
@@ -75,11 +76,65 @@ const { t } = useI18n()
 const route = useRoute()
 const { getProject } = useRealEstate()
 const { siteUrl } = useNavigation()
-const project = ref<ProjectDetail | null>(null)
-const loading = ref(true)
-const notFound = ref(false)
-const errorMessage = ref('')
+
 const slug = computed(() => String(route.params.slug || ''))
+
+const { data: response, pending: loading, error, refresh: loadProject } = await useAsyncData(
+  () => `project-detail-${slug.value}`,
+  () => slug.value ? getProject(slug.value) : Promise.resolve(null),
+  { watch: [slug] },
+)
+
+function normalizeProject(item: Record<string, any>): ProjectDetail {
+  const imageValue = item.image || item.thumbnail || item.feature_image
+  const categories = Array.isArray(item.categories) ? item.categories : []
+  return {
+    id: item.id,
+    slug: item.slugable?.key || item.slug || slug.value,
+    name: item.name || item.title || t('project_detail.breadcrumb_fallback'),
+    image: typeof imageValue === 'string'
+      ? getImageUrl(imageValue, '/images/pg.webp')
+      : getImageUrl(imageValue?.url || imageValue?.thumb, '/images/pg.webp'),
+    location: item.location || item.city?.name || '',
+    area: String(item.area || item.square || ''),
+    type: item.project_type || item.type || '',
+    category: categories.map((category: { name?: string }) => category.name).filter(Boolean).join(' · '),
+    description: item.description || item.content || '',
+  }
+}
+
+const fallbackProject = computed<ProjectDetail | null>(() => {
+  const item = (homeData.projects || []).find(p => p.idProject === slug.value)
+  if (!item) return null
+  return {
+    id: item.idProject,
+    slug: item.idProject,
+    name: item.title,
+    image: item.image || '/images/pg.webp',
+    location: item.detail || '',
+    area: '',
+    type: item.category || '',
+    category: item.category || '',
+    description: item.detail || '',
+  }
+})
+
+const project = computed<ProjectDetail | null>(() => {
+  if (response.value?.success && response.value.data) {
+    return normalizeProject(response.value.data)
+  }
+  return fallbackProject.value
+})
+
+const notFound = computed(() => !loading.value && !project.value)
+const errorMessage = computed(() => {
+  if (error.value) return t('projects_page.error_load')
+  if (response.value && !response.value.success && response.value.message && !notFound.value) {
+    return response.value.message
+  }
+  return ''
+})
+
 const breadcrumbItems = computed(() => [
   { label: t('project_detail.breadcrumb_home'), to: '/' },
   { label: t('project_detail.breadcrumb_projects'), to: '/projects' },
@@ -98,69 +153,19 @@ const description = computed(() =>
 )
 const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/projects/${encodeURIComponent(slug.value)}`)
 
-function normalizeProject(item: Record<string, any>): ProjectDetail {
-  const imageValue = item.image || item.thumbnail || item.feature_image
-  const categories = Array.isArray(item.categories) ? item.categories : []
-  return {
-    id: item.id,
-    slug: item.slugable?.key || item.slug || slug.value,
-    name: item.name || item.title || t('project_detail.breadcrumb_fallback'),
-    image: typeof imageValue === 'string'
-      ? getImageUrl(imageValue, '')
-      : getImageUrl(imageValue?.url || imageValue?.thumb, ''),
-    location: item.location || item.city?.name || '',
-    area: String(item.area || item.square || ''),
-    type: item.project_type || item.type || '',
-    category: categories.map((category: { name?: string }) => category.name).filter(Boolean).join(' · '),
-    description: item.description || item.content || '',
-  }
-}
-
-async function loadProject(): Promise<void> {
-  if (!slug.value) {
-    notFound.value = true
-    loading.value = false
-    return
-  }
-
-  loading.value = true
-  notFound.value = false
-  errorMessage.value = ''
-  project.value = null
-
-  try {
-    const response = await getProject(slug.value)
-    if (!response.success || !response.data) {
-      if (/not found|404/i.test(response.message || '')) notFound.value = true
-      else errorMessage.value = response.message || t('projects_page.error_load')
-      return
-    }
-    project.value = normalizeProject(response.data)
-  } catch (error) {
-    console.error('[Project detail] Failed to load project:', error)
-    errorMessage.value = t('projects_page.error_load')
-  } finally {
-    loading.value = false
-  }
-}
-
-useHead({
+useHead(() => ({
+  title: pageTitle.value,
   meta: [
+    { name: 'description', content: description.value },
     { property: 'og:type', content: 'article' },
-    { property: 'og:url', content: canonicalUrl },
-    { property: 'og:image', content: computed(() => project.value?.image || '') },
-    { name: 'robots', content: computed(() => notFound.value ? 'noindex, nofollow' : 'index, follow') },
+    { property: 'og:title', content: pageTitle.value },
+    { property: 'og:description', content: description.value },
+    { property: 'og:url', content: canonicalUrl.value },
+    { property: 'og:image', content: project.value?.image || '' },
+    { name: 'robots', content: notFound.value ? 'noindex, nofollow' : 'index, follow' },
   ],
-  link: [{ rel: 'canonical', href: canonicalUrl }],
-})
-
-onMounted(loadProject)
-watch(slug, loadProject)
-
-await useCmsPageMeta('projectDetail', {
-  title: pageTitle,
-  description,
-})
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+}))
 </script>
 
 <style scoped>

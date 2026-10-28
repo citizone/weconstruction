@@ -6,7 +6,7 @@
       :title="categoryTitle"
       :title-accent="t('blog_page.section_title_accent')"
       :description="t('blog_page.hero_desc')"
-      image="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85"
+      image="/images/pg.webp"
       :image-alt="categoryTitle"
       :caption="t('blog_page.hero_caption')"
     />
@@ -15,7 +15,7 @@
       <AppBreadcrumb :items="breadcrumbItems" />
 
       <BlogLoadingState v-if="loading" :label="t('blog_page.loading')" />
-      <div v-else-if="posts.length" class="article-grid">
+      <div v-else-if="formattedPosts.length" class="article-grid">
         <BlogCard
           v-for="post in formattedPosts"
           :key="post.id"
@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
@@ -45,6 +45,7 @@ import { useBlog } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { getImageUrl, truncateText } from '~/utils/formatters'
+import seoArticlesData from '~/data/seoArticles.json'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -59,8 +60,33 @@ const breadcrumbItems = computed(() => [
   { label: slug.value },
 ])
 
-const loading = ref(true)
-const posts = ref<any[]>([])
+const { data: rawPosts, pending: loading } = await useAsyncData(
+  `category-blog-${slug.value}`,
+  async () => {
+    try {
+      const res = await getPosts({ category: slug.value, per_page: 12 })
+      if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        return res.data
+      }
+    } catch (error) {
+      console.error('[Category blog] Failed to load posts:', error)
+    }
+
+    // SSR fallback to local SEO articles
+    return seoArticlesData.slice(0, 6).map(item => ({
+      id: item.source_code,
+      slug: item.clean_slug,
+      name: item.meta_title.split('|')[0].trim(),
+      description: item.meta_description,
+      image: '/images/pg.webp',
+      categories: [{ name: slug.value.replace(/-/g, ' ').toUpperCase() }],
+      created_at: '2026-03-01',
+    }))
+  },
+  { watch: [slug] },
+)
+
+const posts = computed(() => rawPosts.value || [])
 
 function normalizePost(item: any): ArticleSummary {
   const imageValue = item.image || item.thumbnail || item.feature_image
@@ -77,29 +103,11 @@ function normalizePost(item: any): ArticleSummary {
 
 const formattedPosts = computed(() => posts.value.map(normalizePost))
 
-const fetchData = async () => {
-  loading.value = true
-  try {
-    const res = await getPosts({ category: slug.value, per_page: 12 })
-    if (res && res.success && Array.isArray(res.data)) {
-      posts.value = res.data
-    }
-  } catch (error) {
-    console.error('[Category blog] Failed to load posts:', error)
-  } finally {
-    loading.value = false
-  }
-}
-
 const metaTitle = computed(() => `${categoryTitle.value} | ${t('blog_page.meta_title')}`)
 const metaDesc = computed(() => `${t('blog_page.meta_desc')} - ${categoryTitle.value}`)
 
 useHead({
   link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/danh-muc-bai-viet/${encodeURIComponent(slug.value)}` }],
-})
-
-onMounted(() => {
-  void fetchData()
 })
 
 await useCmsPageMeta('articleCategory', {

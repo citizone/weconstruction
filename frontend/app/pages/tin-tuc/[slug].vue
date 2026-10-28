@@ -106,60 +106,10 @@ const { t } = useI18n()
 const { getPost, getPosts } = useBlog()
 const { siteUrl } = useNavigation()
 
-const post = ref<Article | null>(null)
-const relatedPosts = ref<RelatedArticle[]>([])
-const postCategories = ref<Array<{ name: string; slug: string }>>([])
-const loading = ref(true)
-const notFound = ref(false)
-const errorMessage = ref('')
-
 const slug = computed(() => String(route.params.slug || ''))
 const activeTocId = ref('')
 let tocObserver: IntersectionObserver | undefined
-const breadcrumbItems = computed(() => [
-  { label: t('article_detail.breadcrumb_home'), to: '/' },
-  { label: t('article_detail.breadcrumb_blog'), to: '/tin-tuc' },
-  { label: post.value?.title || t('article_detail.breadcrumb_fallback') },
-])
-const contentBlocks = computed(() => articleContentToBlocks(post.value?.content))
-const headingIds = computed(() => {
-  const counts = new Map<string, number>()
-  return contentBlocks.value.map((block, index) => {
-    if (block.kind !== 'heading') return ''
-    const base = slugifyHeading(block.text) || `section-${index + 1}`
-    const count = counts.get(base) || 0
-    counts.set(base, count + 1)
-    return count ? `${base}-${count + 1}` : base
-  })
-})
-const tableOfContents = computed(() => contentBlocks.value.flatMap((block, index) => {
-  if (block.kind !== 'heading') return []
-  return [{ id: headingIds.value[index], title: block.text, level: block.level || 2 }]
-}))
-
-const matchedSeo = computed(() => {
-  const current = slug.value.replace(/^\/|\/$/g, '')
-  return seoArticlesData.find(item => item.clean_slug === current || item.slug.replace(/^\/|\/$/g, '') === current)
-})
-
-const pageTitle = computed(() => {
-  if (matchedSeo.value?.meta_title) return matchedSeo.value.meta_title
-  return post.value
-    ? `${post.value.title} | ${t('article_detail.meta_title_suffix')}`
-    : `${t('article_detail.breadcrumb_fallback')} | ${t('article_detail.meta_title_suffix')}`
-})
-const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/tin-tuc/${encodeURIComponent(slug.value)}`)
-const description = computed(() => {
-  if (matchedSeo.value?.meta_description) return matchedSeo.value.meta_description
-  return post.value?.excerpt || t('article_detail.meta_desc_default')
-})
-const keywords = computed(() => {
-  if (matchedSeo.value) {
-    return [matchedSeo.value.focus_keyword, ...(matchedSeo.value.secondary_keywords || [])].filter(Boolean).join(', ')
-  }
-  return ''
-})
-const robots = computed(() => matchedSeo.value?.robots || 'index,follow')
+const errorMessage = ref('')
 
 function normalizeArticle(item: BlogPost): Article {
   const imageValue = item.image || item.thumbnail || item.feature_image
@@ -224,67 +174,143 @@ function scrollToHeading(id: string): void {
   activeTocId.value = id
 }
 
-async function loadArticle(): Promise<void> {
-  if (!slug.value) {
-    notFound.value = true
-    loading.value = false
-    return
-  }
-
-  loading.value = true
-  notFound.value = false
-  errorMessage.value = ''
-  post.value = null
-  relatedPosts.value = []
-  postCategories.value = []
-  activeTocId.value = ''
-
-  try {
-    const response = await getPost(slug.value)
-    if (!response.success || !response.data) {
-      if (/not found|404/i.test(response.message || '')) notFound.value = true
-      else errorMessage.value = response.message || t('article_detail.not_found_desc')
-      return
+const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await useAsyncData(
+  `article-${slug.value}`,
+  async () => {
+    if (!slug.value) return null
+    try {
+      const response = await getPost(slug.value)
+      if (response && response.success && response.data) {
+        return normalizeArticle(response.data)
+      }
+    } catch {
+      // fallback
     }
 
-    post.value = normalizeArticle(response.data)
-    const relatedResponse = await getPosts({ per_page: 24 })
-    if (relatedResponse.success && Array.isArray(relatedResponse.data)) {
-      const candidates = relatedResponse.data
-        .filter((item: any) => String(item.id) !== String(post.value?.id))
-      relatedPosts.value = candidates.slice(0, 4).map((item: any) => {
-        const imageValue = item.image || item.thumbnail || item.feature_image
-        const imagePath = typeof imageValue === 'string'
-          ? imageValue
-          : imageValue?.url || imageValue?.thumb || ''
-        return ({
-          id: item.id,
-          slug: item.slugable?.key || item.slug || String(item.id),
-          title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
-          image: getImageUrl(imagePath, '') || getDefaultPostImage(item.id || item.slug || ''),
-          date: item.created_at || item.published_at || '',
-        })
-      })
-      const categoryMap = new Map<string, { name: string; slug: string }>()
-      for (const item of candidates) {
-        for (const category of item.categories || []) {
-          const name = category?.name || ''
-          const categorySlug = category?.slug || (name ? slugifyHeading(name) : '')
-          if (name && categorySlug) categoryMap.set(categorySlug, { name, slug: categorySlug })
-        }
+    const current = slug.value.replace(/^\/|\/$/g, '')
+    const matched = seoArticlesData.find(item => item.clean_slug === current || item.slug.replace(/^\/|\/$/g, '') === current)
+    if (matched) {
+      return {
+        id: matched.source_code,
+        slug: matched.clean_slug,
+        title: matched.meta_title.split('|')[0].trim(),
+        excerpt: matched.meta_description,
+        content: `<h2>${matched.focus_keyword}</h2><p>${matched.meta_description}</p>`,
+        image: '/images/pg.webp',
+        category: matched.market || 'TP.HCM',
+        categories: [{ name: matched.market || 'TP.HCM', slug: 'tin-tuc' }],
+        date: '2026-03-01',
+        author: 'WE Construction',
       }
-      for (const category of post.value?.categories || []) {
-        categoryMap.set(category.slug, category)
-      }
-      postCategories.value = [...categoryMap.values()]
     }
-  } catch (error) {
-    console.error('[Article detail] Failed to load article:', error)
-    errorMessage.value = t('article_detail.not_found_desc')
-  } finally {
-    loading.value = false
+    return null
+  },
+  { watch: [slug] },
+)
+
+const post = computed(() => asyncArticle.value)
+const notFound = computed(() => !loading.value && !post.value)
+
+const { data: relatedData } = await useAsyncData(
+  `article-related-${slug.value}`,
+  async () => {
+    try {
+      const relatedResponse = await getPosts({ per_page: 24 })
+      if (relatedResponse && relatedResponse.success && Array.isArray(relatedResponse.data)) {
+        return relatedResponse.data
+      }
+    } catch {
+      // ignore
+    }
+    return []
+  },
+  { default: () => [] },
+)
+
+const breadcrumbItems = computed(() => [
+  { label: t('article_detail.breadcrumb_home'), to: '/' },
+  { label: t('article_detail.breadcrumb_blog'), to: '/tin-tuc' },
+  { label: post.value?.title || t('article_detail.breadcrumb_fallback') },
+])
+
+const contentBlocks = computed(() => articleContentToBlocks(post.value?.content))
+
+const headingIds = computed(() => {
+  const counts = new Map<string, number>()
+  return contentBlocks.value.map((block, index) => {
+    if (block.kind !== 'heading') return ''
+    const base = slugifyHeading(block.text) || `section-${index + 1}`
+    const count = counts.get(base) || 0
+    counts.set(base, count + 1)
+    return count ? `${base}-${count + 1}` : base
+  })
+})
+
+const tableOfContents = computed(() => contentBlocks.value.flatMap((block, index) => {
+  if (block.kind !== 'heading') return []
+  return [{ id: headingIds.value[index], title: block.text, level: block.level || 2 }]
+}))
+
+const matchedSeo = computed(() => {
+  const current = slug.value.replace(/^\/|\/$/g, '')
+  return seoArticlesData.find(item => item.clean_slug === current || item.slug.replace(/^\/|\/$/g, '') === current)
+})
+
+const pageTitle = computed(() => {
+  if (matchedSeo.value?.meta_title) return matchedSeo.value.meta_title
+  return post.value
+    ? `${post.value.title} | ${t('article_detail.meta_title_suffix')}`
+    : `${t('article_detail.breadcrumb_fallback')} | ${t('article_detail.meta_title_suffix')}`
+})
+
+const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/tin-tuc/${encodeURIComponent(slug.value)}`)
+
+const description = computed(() => {
+  if (matchedSeo.value?.meta_description) return matchedSeo.value.meta_description
+  return post.value?.excerpt || t('article_detail.meta_desc_default')
+})
+
+const keywords = computed(() => {
+  if (matchedSeo.value) {
+    return [matchedSeo.value.focus_keyword, ...(matchedSeo.value.secondary_keywords || [])].filter(Boolean).join(', ')
   }
-}
+  return ''
+})
+
+const robots = computed(() => matchedSeo.value?.robots || 'index,follow')
+
+const relatedPosts = computed<RelatedArticle[]>(() => {
+  const candidates = (relatedData.value || [])
+    .filter((item: any) => String(item.id) !== String(post.value?.id))
+  return candidates.slice(0, 4).map((item: any) => {
+    const imageValue = item.image || item.thumbnail || item.feature_image
+    const imagePath = typeof imageValue === 'string'
+      ? imageValue
+      : imageValue?.url || imageValue?.thumb || ''
+    return {
+      id: item.id,
+      slug: item.slugable?.key || item.slug || String(item.id),
+      title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
+      image: getImageUrl(imagePath, '') || getDefaultPostImage(item.id || item.slug || ''),
+      date: item.created_at || item.published_at || '',
+    }
+  })
+})
+
+const postCategories = computed<Array<{ name: string; slug: string }>>(() => {
+  const categoryMap = new Map<string, { name: string; slug: string }>()
+  for (const item of (relatedData.value || [])) {
+    for (const category of item.categories || []) {
+      const name = category?.name || ''
+      const categorySlug = category?.slug || (name ? slugifyHeading(name) : '')
+      if (name && categorySlug) categoryMap.set(categorySlug, { name, slug: categorySlug })
+    }
+  }
+  for (const category of post.value?.categories || []) {
+    categoryMap.set(category.slug, category)
+  }
+  return [...categoryMap.values()]
+})
 
 useHead({
   meta: [
@@ -296,19 +322,19 @@ useHead({
   link: [{ rel: 'canonical', href: canonicalUrl }],
 })
 
-watch(() => route.params.slug, () => {
-  void loadArticle()
-})
-
 watch(contentBlocks, () => {
   void nextTick(updateTocObserver)
 }, { flush: 'post' })
 
 onMounted(() => {
-  void loadArticle()
+  void nextTick(updateTocObserver)
 })
 
 onBeforeUnmount(() => tocObserver?.disconnect())
+
+function loadArticle(): void {
+  reloadArticle()
+}
 
 await useCmsPageMeta('articleDetail', {
   title: pageTitle,
