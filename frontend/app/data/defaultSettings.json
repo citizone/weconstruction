@@ -18,8 +18,7 @@
   "header_nav": [
     { "label": "Giới thiệu", "pageHref": "/gioi-thieu" },
     { "label": "Dịch vụ", "pageHref": "/dich-vu" },
-    { "label": "Dự án", "pageHref": "/du-an" },
-    { "label": "Sản phẩm", "pageHref": "/danh-muc-san-pham" },
+    { "label": "Mẫu Nhà Đẹp", "pageHref": "/danh-muc-san-pham" },
     { "label": "Báo giá", "pageHref": "/bao-gia" },
     { "label": "Bài viết", "pageHref": "/tin-tuc" },
     { "label": "Liên hệ", "pageHref": "/lien-he" }
