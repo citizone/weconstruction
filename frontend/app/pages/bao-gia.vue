@@ -8,8 +8,8 @@
       :eyebrow="t('quote_page.hero_eyebrow')"
       :title="t('quote_page.hero_title')"
       :description="t('quote_page.hero_description')"
-      image="/images/pg.webp"
-      image-mobile="/images/pg-mobile.webp"
+      :image="cmsPage?.image || settings?.contact_banner || '/images/pg.webp'"
+      :image-mobile="cmsPage?.image || settings?.default_page_banner_mobile || '/images/pg-mobile.webp'"
       :image-alt="t('quote_page.hero_image_alt')"
     />
 
@@ -355,6 +355,7 @@ const project = ref({
   roof: 'concrete'
 })
 
+const { settings } = useSiteSettings()
 const pageTitle = computed(() => t('quote_page.meta_title'))
 const pageDescription = computed(() => t('quote_page.meta_description'))
 const selectedFloors = ref([...defaultSelectedFloors])
