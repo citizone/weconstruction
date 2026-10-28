@@ -73,6 +73,7 @@ const {
   aboutOverview,
   aboutPortfolio,
   companyValues: settingsCompanyValues,
+  metrics: settingsMetrics,
   footerCompanyName,
   hotline,
   address,
@@ -80,12 +81,13 @@ const {
   logo,
 } = useSiteSettings()
 const companyValues = computed(() => (settingsCompanyValues.value?.length ? settingsCompanyValues.value : pageData.companyValues as CompanyValue[]))
-const metrics = [
+const defaultMetrics = [
   { value: '10+', label: t('about_page.metric_experience'), icon: 'fa-solid fa-award' },
   { value: '98%', label: t('about_page.metric_satisfaction'), icon: 'fa-solid fa-face-smile' },
   { value: '300+', label: t('about_page.metric_construction'), icon: 'fa-solid fa-helmet-safety' },
   { value: '300+', label: t('about_page.metric_design'), icon: 'fa-solid fa-pen-ruler' },
 ]
+const metrics = computed(() => (settingsMetrics.value?.length ? settingsMetrics.value.map((m, idx) => ({ ...defaultMetrics[idx % defaultMetrics.length], ...m })) : defaultMetrics))
 
 const pageTitle = computed(() => t('about_page.meta_title'))
 const pageDescription = computed(() => t('about_page.meta_desc'))

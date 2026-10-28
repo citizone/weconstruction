@@ -102,6 +102,8 @@
         loop
         playsinline
         preload="none"
+        width="1200"
+        height="675"
         :aria-label="t('home.projects.video_project_aria', { title: selectedProject.title })"
         @play="videoIsPlaying = true"
         @pause="videoIsPlaying = false"
@@ -130,27 +132,56 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import homeData from "~/data/homeContent.json";
 import type { HomeImageItem } from "~/types/content";
 import { getOptimizedImageUrl, getImageSrcset } from "~/utils/imageHelper";
 import { useI18n } from "~/composables/useI18n";
 import { useSiteSettings } from "~/composables/useSiteSettings";
+import { useRealEstate } from "~/composables/useRealEstate";
 import SectionHeading from "~/components/common/SectionHeading.vue";
 import FeaturedProjectsSlider from "~/components/project/FeaturedProjectsSlider.vue";
 
 const { t } = useI18n();
 const { heroVideoUrl } = useSiteSettings();
+const { getProjects } = useRealEstate();
 
 interface HomeProjectItem extends HomeImageItem {
   idProject: string;
 }
 
-const projects = homeData.projects as HomeProjectItem[];
+const defaultProjects = homeData.projects as HomeProjectItem[];
 const services = homeData.services as HomeImageItem[];
 
+const { data: remoteProjects } = await useAsyncData<HomeProjectItem[] | null>('home-featured-projects', async () => {
+  try {
+    const res = await getProjects({ per_page: 8, is_featured: 1 });
+    if (res && res.data && Array.isArray(res.data) && res.data.length > 0) {
+      return res.data.map((item: any, idx: number) => ({
+        idProject: String(item.id || idx),
+        title: item.name || '',
+        category: item.category?.name || 'Biệt thự cao cấp',
+        image: item.image || item.images?.[0] || '/images/projects/project-1.webp',
+        alt: item.name || '',
+        detail: item.description || item.location || '',
+        slug: item.slug || '',
+      }));
+    }
+  } catch (e) {
+    // Graceful fallback to defaultProjects
+  }
+  return null;
+});
+
+const projects = computed<HomeProjectItem[]>(() => {
+  if (remoteProjects.value && remoteProjects.value.length > 0) {
+    return remoteProjects.value;
+  }
+  return defaultProjects;
+});
+
 const projectVideo = ref<HTMLVideoElement | null>(null);
-const initialProject: HomeProjectItem = projects[0] || {
+const initialProject: HomeProjectItem = defaultProjects[0] || {
   idProject: '',
   title: '',
   category: '',
@@ -158,7 +189,14 @@ const initialProject: HomeProjectItem = projects[0] || {
   alt: '',
   detail: '',
 };
-const selectedProject = ref<HomeProjectItem>(initialProject);
+const selectedProject = ref<HomeProjectItem>(projects.value[0] || initialProject);
+
+watch(projects, (newProjects) => {
+  if (newProjects.length > 0 && (!selectedProject.value.idProject || !newProjects.some(p => p.idProject === selectedProject.value.idProject))) {
+    selectedProject.value = newProjects[0];
+  }
+}, { immediate: true });
+
 const videoIsPlaying = ref(false);
 const showProjectImage = ref(false);
 const isActive = computed(
@@ -166,7 +204,7 @@ const isActive = computed(
 );
 
 const selectProject = async (idProject: string) => {
-  const project = projects.find((item) => item.idProject === idProject);
+  const project = projects.value.find((item) => item.idProject === idProject);
   if (!project) {
     console.error("[HomeServicesProjects] Unknown project id:", idProject);
     return;

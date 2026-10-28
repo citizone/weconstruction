@@ -128,16 +128,27 @@
 
     <div class="footer-bottom">
       <span>{{ footerCopyright }}</span>
-      <a href="https://wecons.vn">wecons.vn</a>
+      <a :href="siteUrl">{{ siteHost }}</a>
     </div>
   </footer>
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { useI18n } from "~/composables/useI18n";
+import { useNavigation } from "~/composables/useNavigation";
 import { useSiteSettings } from "~/composables/useSiteSettings";
 
 const { t } = useI18n();
+const { siteUrl } = useNavigation();
+const siteHost = computed(() => {
+  try {
+    return new URL(siteUrl).hostname.replace(/^www\./, "");
+  } catch {
+    return "wecons.vn";
+  }
+});
+
 const {
   hotline,
   contactEmail,
@@ -154,15 +165,6 @@ const {
   footerExploreLinks,
   footerServicesLinks,
 } = useSiteSettings();
-
-useHead({
-  link: [
-    {
-      rel: "stylesheet",
-      href: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css",
-    },
-  ],
-});
 </script>
 
 

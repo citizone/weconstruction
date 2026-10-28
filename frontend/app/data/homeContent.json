@@ -14,28 +14,28 @@
     {
       "title": "Thiết kế kiến trúc",
       "category": "01 / Ý TƯỞNG & THIẾT KẾ",
-      "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+      "image": "/images/image-5.webp",
       "alt": "Không gian kiến trúc nhà ở hiện đại với ánh sáng tự nhiên",
       "detail": "Từ ý tưởng, mặt bằng công năng đến phối cảnh 3D — mỗi chi tiết được cân nhắc theo nhu cầu sống riêng."
     },
     {
       "title": "Thi công phần thô",
       "category": "02 / KẾT CẤU & GIÁM SÁT",
-      "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e",
+      "image": "/images/image-6.webp",
       "alt": "Công trình nhà ở đang trong giai đoạn thi công",
       "detail": "Tổ chức thi công và kiểm soát từng giai đoạn, tạo nền tảng vững chắc cho chất lượng công trình."
     },
     {
       "title": "Xây nhà trọn gói",
       "category": "03 / HOÀN THIỆN & BÀN GIAO",
-      "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
+      "image": "/images/image-4.webp",
       "alt": "Ngôi nhà hiện đại hoàn thiện với không gian sống mở",
       "detail": "Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định."
     },
     {
       "title": "Quản lý dự án",
       "category": "04 / QUẢN LÝ & GIÁM SÁT",
-      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "image": "/images/image-7.webp",
       "alt": "Không gian nội thất hiện đại với vật liệu tự nhiên",
       "detail": "Theo dõi tiến độ và phối hợp các hạng mục trong suốt quá trình thực hiện công trình."
     }
@@ -53,7 +53,7 @@
       "idProject": "contemporary-townhouse",
       "title": "Nhà phố đương đại",
       "category": "NHÀ PHỐ · KIẾN TRÚC ĐƯƠNG ĐẠI",
-      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "image": "/images/image-1.webp",
       "alt": "Mặt tiền nhà ở đương đại với cây xanh và vật liệu tự nhiên",
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
     },
@@ -61,7 +61,7 @@
       "idProject": "resort-villa",
       "title": "Biệt thự nghỉ dưỡng",
       "category": "BIỆT THỰ · KHÔNG GIAN NGHỈ DƯỠNG",
-      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "image": "/images/image-2.webp",
       "alt": "Kiến trúc biệt thự nghỉ dưỡng hòa cùng cảnh quan xanh",
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
     },
@@ -69,10 +69,11 @@
       "idProject": "minimalist-home",
       "title": "Nhà ở tối giản",
       "category": "NHÀ Ở · NGÔN NGỮ TỐI GIẢN",
-      "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
+      "image": "/images/image-3.webp",
       "alt": "Không gian nhà ở tối giản với chất liệu gỗ và ánh sáng dịu",
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
-    },{
+    },
+    {
       "idProject": "modern-villa-1",
       "title": "Biệt thự hiện đại",
       "category": "BIỆT THỰ · THIẾT KẾ & THI CÔNG",
@@ -84,7 +85,7 @@
       "idProject": "contemporary-townhouse-1",
       "title": "Nhà phố đương đại",
       "category": "NHÀ PHỐ · KIẾN TRÚC ĐƯƠNG ĐẠI",
-      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "image": "/images/image-4.webp",
       "alt": "Mặt tiền nhà ở đương đại với cây xanh và vật liệu tự nhiên",
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
     },
@@ -92,7 +93,7 @@
       "idProject": "resort-villa-1",
       "title": "Biệt thự nghỉ dưỡng",
       "category": "BIỆT THỰ · KHÔNG GIAN NGHỈ DƯỠNG",
-      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "image": "/images/image-5.webp",
       "alt": "Kiến trúc biệt thự nghỉ dưỡng hòa cùng cảnh quan xanh",
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
     },
@@ -100,10 +101,11 @@
       "idProject": "minimalist-home-1",
       "title": "Nhà ở tối giản",
       "category": "NHÀ Ở · NGÔN NGỮ TỐI GIẢN",
-      "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
+      "image": "/images/image-6.webp",
       "alt": "Không gian nhà ở tối giản với chất liệu gỗ và ánh sáng dịu",
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
-    },{
+    },
+    {
       "idProject": "modern-villa-2",
       "title": "Biệt thự hiện đại",
       "category": "BIỆT THỰ · THIẾT KẾ & THI CÔNG",
@@ -115,7 +117,7 @@
       "idProject": "contemporary-townhouse-2",
       "title": "Nhà phố đương đại",
       "category": "NHÀ PHỐ · KIẾN TRÚC ĐƯƠNG ĐẠI",
-      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "image": "/images/image-7.webp",
       "alt": "Mặt tiền nhà ở đương đại với cây xanh và vật liệu tự nhiên",
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
     },
@@ -123,7 +125,7 @@
       "idProject": "resort-villa-2",
       "title": "Biệt thự nghỉ dưỡng",
       "category": "BIỆT THỰ · KHÔNG GIAN NGHỈ DƯỠNG",
-      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "image": "/images/image-2.webp",
       "alt": "Kiến trúc biệt thự nghỉ dưỡng hòa cùng cảnh quan xanh",
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
     },
@@ -131,7 +133,7 @@
       "idProject": "minimalist-home-2",
       "title": "Nhà ở tối giản",
       "category": "NHÀ Ở · NGÔN NGỮ TỐI GIẢN",
-      "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
+      "image": "/images/image-3.webp",
       "alt": "Không gian nhà ở tối giản với chất liệu gỗ và ánh sáng dịu",
       "detail": "Vị trí và diện tích: cập nhật theo hồ sơ dự án"
     }
@@ -148,7 +150,7 @@
     {
       "title": "Nhà phố",
       "category": "TỐI ƯU TRÊN TỪNG MÉT VUÔNG",
-      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "image": "/images/image-1.webp",
       "alt": "Nhà phố hiện đại với mặt tiền nhiều lớp",
       "detail": "Khám phá ý tưởng"
     },
@@ -162,14 +164,14 @@
     {
       "title": "Biệt thự tân cổ điển",
       "category": "NÉT THANH LỊCH VƯỢT THỜI GIAN",
-      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "image": "/images/image-2.webp",
       "alt": "Mặt đứng biệt thự sang trọng trong khung cảnh xanh",
       "detail": "Khám phá ý tưởng"
     },
     {
       "title": "Nhà vườn",
       "category": "SỐNG GẦN THIÊN NHIÊN",
-      "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
+      "image": "/images/image-3.webp",
       "alt": "Ngôi nhà mở ra khu vườn xanh yên tĩnh",
       "detail": "Khám phá ý tưởng"
     }
@@ -189,7 +191,7 @@
       "slug": "biet-thu-san-vuon-duong-dai",
       "category": "BIỆT THỰ HIỆN ĐẠI",
       "categorySlug": "biet-thu-hien-dai",
-      "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+      "image": "/images/image-1.webp",
       "alt": "Không gian biệt thự đương đại kết nối với khu vườn",
       "detail": "Gợi ý thiết kế"
     },
@@ -198,7 +200,7 @@
       "slug": "biet-thu-tan-co-dien-thanh-lich",
       "category": "BIỆT THỰ TÂN CỔ ĐIỂN",
       "categorySlug": "biet-thu-tan-co-dien",
-      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "image": "/images/image-2.webp",
       "alt": "Biệt thự thanh lịch giữa cảnh quan nhiều cây xanh",
       "detail": "Gợi ý thiết kế"
     },
@@ -207,7 +209,7 @@
       "slug": "biet-thu-mai-nhat-can-doi",
       "category": "BIỆT THỰ TÂN CỔ ĐIỂN",
       "categorySlug": "biet-thu-tan-co-dien",
-      "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
+      "image": "/images/image-3.webp",
       "alt": "Ngôi nhà phong cách cổ điển với vật liệu tự nhiên",
       "detail": "Gợi ý thiết kế"
     },
@@ -216,7 +218,7 @@
       "slug": "nha-pho-ba-tang-don-sang",
       "category": "NHÀ PHỐ",
       "categorySlug": "nha-pho",
-      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "image": "/images/image-4.webp",
       "alt": "Mặt tiền nhà phố hiện đại với cây xanh",
       "detail": "Gợi ý thiết kế"
     },
@@ -225,7 +227,7 @@
       "slug": "nha-pho-toi-gian-mat-tien-nhieu-lop",
       "category": "NHÀ PHỐ",
       "categorySlug": "nha-pho",
-      "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
+      "image": "/images/image-5.webp",
       "alt": "Nhà phố đương đại với đường nét tối giản",
       "detail": "Gợi ý thiết kế"
     },
@@ -234,7 +236,7 @@
       "slug": "can-ho-hien-dai-khong-gian-mo",
       "category": "CĂN HỘ",
       "categorySlug": "can-ho",
-      "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
+      "image": "/images/image-6.webp",
       "alt": "Không gian căn hộ hiện đại với nội thất ấm áp",
       "detail": "Gợi ý thiết kế"
     },
@@ -243,7 +245,7 @@
       "slug": "can-ho-tinh-gian-tien-nghi",
       "category": "CĂN HỘ",
       "categorySlug": "can-ho",
-      "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+      "image": "/images/image-7.webp",
       "alt": "Nội thất căn hộ tinh giản với ánh sáng tự nhiên",
       "detail": "Gợi ý thiết kế"
     },
@@ -252,7 +254,7 @@
       "slug": "khu-nghi-duong-hoa-cung-thien-nhien",
       "category": "HOTEL - RESORT",
       "categorySlug": "hotel-resort",
-      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+      "image": "/images/image-slider-1.webp",
       "alt": "Không gian nghỉ dưỡng hướng ra khu vườn xanh",
       "detail": "Gợi ý thiết kế"
     },
@@ -261,7 +263,7 @@
       "slug": "resort-duong-dai-ben-trien-xanh",
       "category": "HOTEL - RESORT",
       "categorySlug": "hotel-resort",
-      "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
+      "image": "/images/imae-home-1.webp",
       "alt": "Kiến trúc nghỉ dưỡng đương đại trong cảnh quan xanh",
       "detail": "Gợi ý thiết kế"
     },
@@ -270,7 +272,7 @@
       "slug": "nha-hang-san-vuon-thoang-mo",
       "category": "NHÀ HÀNG - CÀ PHÊ",
       "categorySlug": "nha-hang-ca-phe",
-      "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3",
+      "image": "/images/bg-3.webp",
       "alt": "Không gian nhà hàng với vật liệu tự nhiên và ánh sáng dịu",
       "detail": "Gợi ý thiết kế"
     },
@@ -279,7 +281,7 @@
       "slug": "quan-ca-phe-dau-an-kien-truc",
       "category": "NHÀ HÀNG - CÀ PHÊ",
       "categorySlug": "nha-hang-ca-phe",
-      "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
+      "image": "/images/image-1.webp",
       "alt": "Không gian quán cà phê hiện đại với nội thất tinh tế",
       "detail": "Gợi ý thiết kế"
     },
@@ -288,7 +290,7 @@
       "slug": "van-phong-hien-dai-nhieu-anh-sang",
       "category": "VĂN PHÒNG",
       "categorySlug": "van-phong",
-      "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e",
+      "image": "/images/image-2.webp",
       "alt": "Không gian làm việc hiện đại với thiết kế mở",
       "detail": "Gợi ý thiết kế"
     },
@@ -297,7 +299,7 @@
       "slug": "van-phong-linh-hoat-ket-noi",
       "category": "VĂN PHÒNG",
       "categorySlug": "van-phong",
-      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
+      "image": "/images/image-3.webp",
       "alt": "Kiến trúc văn phòng đương đại với cảnh quan xanh",
       "detail": "Gợi ý thiết kế"
     }
@@ -306,28 +308,28 @@
     {
       "title": "Kinh nghiệm chuẩn bị ngân sách xây nhà",
       "category": "LẬP KẾ HOẠCH",
-      "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
+      "image": "/images/image-1.webp",
       "alt": "Bản vẽ kiến trúc và vật liệu trong quá trình chuẩn bị thiết kế",
       "detail": "Những khoản mục cần trao đổi sớm để dự trù ngân sách sát với nhu cầu."
     },
     {
       "title": "Các yếu tố ảnh hưởng đến chi phí thi công",
       "category": "CHI PHÍ & VẬT LIỆU",
-      "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e",
+      "image": "/images/image-2.webp",
       "alt": "Chi tiết công trình xây dựng trong quá trình thi công",
       "detail": "Quy mô, hiện trạng khu đất và lựa chọn hoàn thiện đều tác động đến dự toán."
     },
     {
       "title": "Cách lựa chọn phong cách kiến trúc",
       "category": "CẢM HỨNG THIẾT KẾ",
-      "image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+      "image": "/images/image-3.webp",
       "alt": "Nội thất nhà ở đương đại với tông màu tự nhiên",
       "detail": "Bắt đầu từ lối sống và nhu cầu sử dụng để tìm ngôn ngữ kiến trúc phù hợp."
     },
     {
       "title": "Những lưu ý khi chọn vật liệu hoàn thiện",
       "category": "VẬT LIỆU & HOÀN THIỆN",
-      "image": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
+      "image": "/images/image-4.webp",
       "alt": "Chi tiết hoàn thiện nội thất với vật liệu gỗ và ánh sáng tự nhiên",
       "detail": "Cân nhắc công năng, độ bền và ngân sách để lựa chọn vật liệu phù hợp cho ngôi nhà."
     }

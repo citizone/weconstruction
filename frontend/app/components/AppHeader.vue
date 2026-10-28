@@ -2,7 +2,7 @@
   <header class="site-header site-header-home">
     <div class="nav-container">
       <NuxtLink to="/" class="brand-link" :aria-label="t('common.home_brand_aria', { name: brandName })" @click="closeMobileMenu">
-        <img class="brand-logo" :src="logo" :alt="`${brandName} Logo`" width="187" height="46">
+        <img class="brand-logo" :src="logo" :alt="`${brandName} Logo`" width="244" height="60">
       </NuxtLink>
 
       <nav id="primary-navigation" class="nav-links" :class="{ 'nav-open': isMobileMenuOpen }" :aria-label="t('common.main_nav')">
@@ -42,20 +42,25 @@ import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
-const { logo, settings } = useSiteSettings()
+const { logo, settings, headerNav } = useSiteSettings()
 const brandName = computed(() => settings.siteName || 'WE Construction')
 const isMobileMenuOpen = ref(false)
 const route = useRoute()
 const isHome = computed(() => route.path === '/')
 
-const navItems = computed(() => [
-  { label: t('nav.header_about'), pageHref: '/gioi-thieu' },
-  { label: t('nav.header_services'), pageHref: '/dich-vu' },
-  { label: t('nav.header_house_models'), pageHref: '/danh-muc-san-pham' },
-  { label: t('nav.header_quote'), pageHref: '/bao-gia' },
-  { label: t('nav.header_news'), pageHref: '/tin-tuc' },
-  { label: t('nav.header_contact'), pageHref: '/lien-he' },
-])
+const navItems = computed(() => {
+  if (headerNav.value && headerNav.value.length > 0) {
+    return headerNav.value
+  }
+  return [
+    { label: t('nav.header_about'), pageHref: '/gioi-thieu' },
+    { label: t('nav.header_services'), pageHref: '/dich-vu' },
+    { label: t('nav.header_house_models'), pageHref: '/danh-muc-san-pham' },
+    { label: t('nav.header_quote'), pageHref: '/bao-gia' },
+    { label: t('nav.header_news'), pageHref: '/tin-tuc' },
+    { label: t('nav.header_contact'), pageHref: '/lien-he' },
+  ]
+})
 
 
 const isActivePage = (href: string) => route.path === href || route.path.startsWith(`${href}/`)

@@ -9,7 +9,7 @@
     />
     <div class="journal-grid">
       <article v-for="article in articles" :key="article.title" class="journal-card">
-        <NuxtLink class="journal-image" to="/tin-tuc">
+        <NuxtLink class="journal-image" :to="article.slug ? `/tin-tuc/${article.slug}` : '/tin-tuc'">
           <img
             :src="getOptimizedImageUrl(article.image, 600)"
             :srcset="getImageSrcset(article.image, [360, 600, 900])"
@@ -21,22 +21,55 @@
           >
           <span aria-hidden="true">↗</span>
         </NuxtLink>
-        <div class="journal-meta"><span>{{ article.category }}</span><span>WECONS JOURNAL</span></div>
-        <h3><NuxtLink to="/tin-tuc">{{ article.title }}</NuxtLink></h3>
+        <div class="journal-meta"><span>{{ article.category }}</span><span>{{ t('home.journal.badge', 'WECONS JOURNAL') }}</span></div>
+        <h3><NuxtLink :to="article.slug ? `/tin-tuc/${article.slug}` : '/tin-tuc'">{{ article.title }}</NuxtLink></h3>
         <p>{{ article.detail }}</p>
-        <NuxtLink class="read-link" to="/tin-tuc">{{ t('home.journal.read_article') }} <span aria-hidden="true">→</span></NuxtLink>
+        <NuxtLink class="read-link" :to="article.slug ? `/tin-tuc/${article.slug}` : '/tin-tuc'">{{ t('home.journal.read_article') }} <span aria-hidden="true">→</span></NuxtLink>
       </article>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import homeData from '~/data/homeContent.json'
 import type { HomeImageItem } from '~/types/content'
 import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
+import { useBlog } from '~/composables/useBlog'
 import SectionHeading from '~/components/common/SectionHeading.vue'
 
 const { t } = useI18n()
-const articles = homeData.articles as HomeImageItem[]
+const { getPosts } = useBlog()
+
+const { data: blogPosts } = await useAsyncData(
+  'home-journal-posts',
+  async () => {
+    try {
+      const res = await getPosts({ per_page: 3 })
+      if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        return res.data.map((item: any) => {
+          const imageValue = item.image || item.thumbnail || item.feature_image
+          const imagePath = typeof imageValue === 'string'
+            ? imageValue
+            : imageValue?.url || imageValue?.thumb || ''
+          return {
+            title: item.name || item.title,
+            category: item.categories?.[0]?.name || 'TIN TỨC',
+            image: imagePath || '/images/image-1.webp',
+            alt: item.name || item.title,
+            detail: item.description || item.excerpt || '',
+            slug: item.slugable?.key || item.slug,
+          }
+        })
+      }
+    } catch {
+      // fallback
+    }
+    return homeData.articles as HomeImageItem[]
+  },
+  { default: () => homeData.articles as HomeImageItem[] },
+)
+
+const articles = computed(() => ((blogPosts.value && blogPosts.value.length > 0) ? blogPosts.value : homeData.articles) as HomeImageItem[])
 </script>

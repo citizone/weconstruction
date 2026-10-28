@@ -20,11 +20,11 @@
     >
       <img
         class="zalo-icon"
-        src="/images/icons/icon-zalo-chat-white.png"
+        src="/images/icons/icon-zalo-chat-white.webp"
         alt="Zalo"
         aria-hidden="true"
-        width="24"
-        height="24"
+        width="30"
+        height="30"
       >
     </a>
     <a

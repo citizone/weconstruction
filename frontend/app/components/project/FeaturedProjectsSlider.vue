@@ -39,7 +39,7 @@
         >
           <NuxtLink
             class="project-image"
-            to="/du-an"
+            :to="project.slug ? `/du-an/${project.slug}` : '/du-an'"
             :tabindex="Math.abs(index - activeProjectCard) <= 1 ? 0 : -1"
             :aria-label="t('home.projects.view_project', { name: project.title })"
           >

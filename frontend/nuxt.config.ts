@@ -95,6 +95,13 @@ export default defineNuxtConfig({
           href: '/images/pg.webp',
           media: '(min-width: 769px)',
           fetchpriority: 'high'
+        },
+        { rel: 'preconnect', href: 'https://cdnjs.cloudflare.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css',
+          media: 'print',
+          onload: "this.media='all'"
         }
       ],
       script: [
