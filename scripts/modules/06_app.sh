@@ -190,12 +190,15 @@ do_sync_frontend_media() {
         # Gỡ toàn bộ thumbnail khỏi git cache nếu lỡ bị track
         git rm --cached -r backend/storage/app/public/*-*x*.* 2>/dev/null || true
         git rm --cached -r backend/storage/app/public/*/*-*x*.* 2>/dev/null || true
+        # Khôi phục các file cache .gitignore nội bộ nếu bị container www-data chạm vào
+        git checkout -- backend/bootstrap/cache/.gitignore backend/storage/ 2>/dev/null || true
 
-        local changed_files="$(git status -s)"
+        local changed_files="$(git status -s frontend/public/images backend/storage/app/public backend/platform/plugins/real-estate frontend/app docker/swagger)"
         if [ -n "$changed_files" ]; then
             echo -e "${CYAN}   Phát hiện có file ảnh/code mới thay đổi, tiến hành lưu vào Git...${NC}"
-            git add .gitignore backend/storage/app/public/.gitignore frontend/public/images backend/storage/app/public backend/platform/plugins/real-estate frontend/app
-            if [ -n "$(git status -s)" ]; then
+            git add .gitignore backend/storage/app/public/.gitignore frontend/public/images backend/storage/app/public backend/platform/plugins/real-estate frontend/app docker/swagger
+            local staged_files="$(git diff --cached --name-only)"
+            if [ -n "$staged_files" ]; then
                 git commit -m "chore(media): purge duplicate thumbnails, standardize media files and sync develop" || true
                 echo -e "${YELLOW}   Đang đẩy lên nhánh develop (git push origin develop)...${NC}"
                 git push origin develop 2>&1 || echo -e "${RED}⚠️  Không thể tự động push git (vui lòng kiểm tra quyền SSH/Token).${NC}"
@@ -204,7 +207,7 @@ do_sync_frontend_media() {
                 echo -e "${GREEN}✓ Trạng thái Git đã đồng bộ hoàn tất.${NC}"
             fi
         else
-            echo -e "${GREEN}✓ Không có thay đổi mới nào cần commit lên Git.${NC}"
+            echo -e "${GREEN}✓ Không có file ảnh hoặc code nào thay đổi cần commit lên Git.${NC}"
         fi
     )
 
