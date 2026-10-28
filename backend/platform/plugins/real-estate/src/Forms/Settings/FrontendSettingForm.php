@@ -227,28 +227,28 @@ class FrontendSettingForm extends SettingForm
                 MediaImageField::class,
                 MediaImageFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.about_overview_image'))
-                    ->value($this->cleanMediaSetting('weconstruction_about_overview_image', 'banners/bg-3.png'))
+                    ->value($this->cleanMediaSetting('weconstruction_about_overview_image', 'banners/bg-3.webp'))
             )
             ->add(
                 'weconstruction_about_vision_image',
                 MediaImageField::class,
                 MediaImageFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.about_vision_image'))
-                    ->value($this->cleanMediaSetting('weconstruction_about_vision_image', 'about/imae-home-1.png'))
+                    ->value($this->cleanMediaSetting('weconstruction_about_vision_image', 'about/imae-home-1.webp'))
             )
             ->add(
                 'weconstruction_about_mission_image',
                 MediaImageField::class,
                 MediaImageFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.about_mission_image'))
-                    ->value($this->cleanMediaSetting('weconstruction_about_mission_image', 'about/image-1.png'))
+                    ->value($this->cleanMediaSetting('weconstruction_about_mission_image', 'about/image-1.webp'))
             )
             ->add(
                 'weconstruction_about_portfolio_image',
                 MediaImageField::class,
                 MediaImageFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.about_portfolio_image'))
-                    ->value($this->cleanMediaSetting('weconstruction_about_portfolio_image', 'about/image-2.png'))
+                    ->value($this->cleanMediaSetting('weconstruction_about_portfolio_image', 'about/image-2.webp'))
             )
             ->add(
                 'weconstruction_default_page_banner',
@@ -269,7 +269,7 @@ class FrontendSettingForm extends SettingForm
                 MediaImageField::class,
                 MediaImageFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.about_banner'))
-                    ->value($this->cleanMediaSetting('weconstruction_about_banner', 'banners/bg-3.png'))
+                    ->value($this->cleanMediaSetting('weconstruction_about_banner', 'banners/bg-3.webp'))
             )
             ->add(
                 'weconstruction_projects_banner',
@@ -311,7 +311,7 @@ class FrontendSettingForm extends SettingForm
                 MediaImageField::class,
                 MediaImageFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.contact_sidebar_image'))
-                    ->value($this->cleanMediaSetting('weconstruction_contact_sidebar_image', 'services/image-3.png'))
+                    ->value($this->cleanMediaSetting('weconstruction_contact_sidebar_image', 'services/image-3.webp'))
             )
             ->add(
                 'weconstruction_metrics_json',

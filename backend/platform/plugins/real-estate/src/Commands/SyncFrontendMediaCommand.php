@@ -112,35 +112,41 @@ class SyncFrontendMediaCommand extends Command
             $totalSynced++;
         }
 
-        // Normalize legacy image settings to use relative storage media paths
+        // Normalize legacy image settings to use relative storage media paths (.webp preferred)
         $settingsToNormalize = [
             'weconstruction_logo' => 'logo/logo.png',
             'weconstruction_logo_dark' => 'logo/logo.png',
             'weconstruction_favicon' => 'logo/favicon.ico',
             'weconstruction_default_page_banner' => 'banners/pg.webp',
             'weconstruction_default_page_banner_mobile' => 'banners/pg-mobile.webp',
-            'weconstruction_about_overview_image' => 'banners/bg-3.png',
-            'weconstruction_about_vision_image' => 'about/imae-home-1.png',
-            'weconstruction_about_mission_image' => 'about/image-1.png',
-            'weconstruction_about_portfolio_image' => 'about/image-2.png',
-            'weconstruction_about_banner' => 'banners/bg-3.png',
+            'weconstruction_about_overview_image' => 'banners/bg-3.webp',
+            'weconstruction_about_vision_image' => 'about/imae-home-1.webp',
+            'weconstruction_about_mission_image' => 'about/image-1.webp',
+            'weconstruction_about_portfolio_image' => 'about/image-2.webp',
+            'weconstruction_about_banner' => 'banners/bg-3.webp',
             'weconstruction_projects_banner' => 'banners/pg.webp',
             'weconstruction_services_banner' => 'banners/pg.webp',
             'weconstruction_pricing_banner' => 'banners/pg.webp',
             'weconstruction_news_banner' => 'banners/pg.webp',
             'weconstruction_contact_banner' => 'banners/pg.webp',
-            'weconstruction_contact_sidebar_image' => 'services/image-3.png',
-            'weconstruction_hero_banner_image' => 'banners/bg-3.png',
+            'weconstruction_contact_sidebar_image' => 'services/image-3.webp',
+            'weconstruction_hero_banner_image' => 'banners/bg-3.webp',
         ];
 
         foreach ($settingsToNormalize as $key => $default) {
             $current = (string) setting($key);
-            if (! $current || str_starts_with($current, '/images/') || str_starts_with($current, 'images/') || ! $storageDisk->exists($current)) {
+            $target = $storageDisk->exists($default) ? $default : str_replace('.webp', '.png', $default);
+
+            if (! $current || str_starts_with($current, '/images/') || str_starts_with($current, 'images/') || ! $storageDisk->exists($current) || str_ends_with($current, '.png')) {
                 $cleaned = ltrim(str_replace(['/images/', 'images/'], '', $current), '/');
-                if ($cleaned && $storageDisk->exists($cleaned)) {
+                $webpVersion = preg_replace('/\.(png|jpg|jpeg)$/i', '.webp', $cleaned);
+
+                if ($webpVersion && $storageDisk->exists($webpVersion)) {
+                    setting()->set($key, $webpVersion);
+                } elseif ($cleaned && $storageDisk->exists($cleaned)) {
                     setting()->set($key, $cleaned);
-                } elseif ($storageDisk->exists($default)) {
-                    setting()->set($key, $default);
+                } elseif ($storageDisk->exists($target)) {
+                    setting()->set($key, $target);
                 }
             }
         }
