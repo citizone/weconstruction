@@ -81,7 +81,7 @@ function onImageError(event: Event): void {
 }
 
 .gallery-thumbnail {
-  flex: 0 0 clamp(90px, 12vw, 150px);
+  /* flex: 0 0 clamp(90px, 12vw, 150px); */
   aspect-ratio: 16 / 10;
   padding: 0;
   border: 2px solid transparent;

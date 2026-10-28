@@ -22,14 +22,14 @@
       </template>
     </div>
 
-    <div class="documents">
+    <!-- <div class="documents">
       <h2>{{ localized(detailFallback?.documents_title, detailFallback?.documents_title_en) || t('product_detail.documents_title') }}</h2>
       <ul>
         <li v-for="document in architectureDocuments" :key="document">{{ document }}</li>
       </ul>
       <p class="documents-note">{{ localized(detailFallback?.documents_note, detailFallback?.documents_note_en) || t('product_detail.documents_note') }}</p>
       <p v-for="(paragraph, index) in closingParagraphs" :key="index" class="closing-paragraph">{{ paragraph }}</p>
-    </div>
+    </div> -->
   </section>
 </template>
 
@@ -63,8 +63,8 @@ function onImageError(event: Event): void {
 
 <style scoped>
 .description-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  /* display: grid; */
+  /* grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); */
   gap: clamp(34px, 5vw, 64px);
   padding: clamp(36px, 5vw, 64px) 0;
   border-top: 1px solid rgba(245, 242, 235, .1);
@@ -111,6 +111,7 @@ function onImageError(event: Event): void {
   color: rgba(245, 242, 235, .6);
   padding: 8px 0;
   font-style: italic;
+  text-align: center;
 }
 
 .description-copy p {
