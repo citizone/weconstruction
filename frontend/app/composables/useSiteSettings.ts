@@ -44,24 +44,26 @@ export interface SiteSettings {
   news_banner?: string
   contact_banner?: string
   contact_sidebar_image?: string
-  home_values?: Array<{ title: string; subtitle: string; description: string }>
-  about_overview?: { title: string; subtitle: string; description: string; image: string }
+  home_values?: Array<{ title: string; subtitle: string; description: string }> | string[]
+  about_overview?: { title: string; subtitle?: string; description: string; image: string }
   about_portfolio?: { title: string; description: string; image: string }
-  about_story?: {
+  about_story?: Partial<{
     history_title: string
     history_badge: string
     history_description: string
     history_image: string
     milestones: Array<{ year: string; title: string; description: string }>
     vision_badge: string
+    vision_label: string
     vision_title: string
     vision_description: string
     vision_image: string
     mission_badge: string
+    mission_label: string
     mission_title: string
     mission_description: string
     mission_image: string
-  }
+  }>
   company_values?: Array<{ title: string; description: string; icon: string }>
   service_highlights?: Array<{ title: string; description: string; image: string; alt: string; category: string }>
   process_steps?: Array<{ title: string; description: string }>
@@ -70,7 +72,7 @@ export interface SiteSettings {
   featured_post_slugs?: string[]
 }
 
-const defaultSettings: SiteSettings = defaultSettingsJson as SiteSettings
+const defaultSettings: SiteSettings = defaultSettingsJson as unknown as SiteSettings
 
 export const useSiteSettings = () => {
   const { getSettings } = useContent()

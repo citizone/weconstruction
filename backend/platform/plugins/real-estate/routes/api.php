@@ -55,6 +55,7 @@ Route::group([
     
     // Consultation
     Route::post('consults', 'ConsultController@store');
+    Route::post('consult', 'ConsultController@store');
     Route::get('consults/custom-fields', 'ConsultController@getCustomFields');
 
     // Home feed (one call for the mobile Home tab: banners, featured/latest properties,

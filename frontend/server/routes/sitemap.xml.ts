@@ -25,13 +25,14 @@ function escapeXml(unsafe: string): string {
 }
 
 function formatDate(dateStr?: string | Date): string {
-  if (!dateStr) return new Date().toISOString().split('T')[0]
+  const fallback = new Date().toISOString().slice(0, 10)
+  if (!dateStr) return fallback
   try {
     const d = new Date(dateStr)
-    if (isNaN(d.getTime())) return new Date().toISOString().split('T')[0]
-    return d.toISOString().split('T')[0]
+    if (isNaN(d.getTime())) return fallback
+    return d.toISOString().slice(0, 10)
   } catch {
-    return new Date().toISOString().split('T')[0]
+    return fallback
   }
 }
 

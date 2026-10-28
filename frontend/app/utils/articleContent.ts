@@ -18,7 +18,7 @@ function getYouTubeEmbedUrl(value: string): string | null {
     const segments = url.pathname.split('/').filter(Boolean)
     const videoId = host.endsWith('youtu.be')
       ? segments[0]
-      : url.searchParams.get('v') || (['embed', 'shorts', 'live'].includes(segments[0]) ? segments[1] : undefined)
+      : url.searchParams.get('v') || (['embed', 'shorts', 'live'].includes(segments[0] || '') ? segments[1] : undefined)
 
     return videoId && /^[\w-]{11}$/.test(videoId)
       ? `https://www.youtube-nocookie.com/embed/${videoId}`
@@ -96,8 +96,8 @@ function toInlineSegments(value: string): Array<{ text: string; href?: string }>
     const before = toPlainText(value.slice(cursor, match.index))
     if (before) segments.push({ text: before })
 
-    const text = toPlainText(match[2])
-    const href = decodeEntities(getAttribute(match[1], 'href')).trim()
+    const text = toPlainText(match[2] || '')
+    const href = decodeEntities(getAttribute(match[1] || '', 'href')).trim()
     if (text) {
       const safeHref = /^(https?:|mailto:|tel:|\/|#)/i.test(href) ? href : ''
       segments.push(safeHref ? { text, href: safeHref } : { text })
@@ -130,7 +130,7 @@ export function articleContentToBlocks(content?: string): ArticleBlock[] {
       continue
     }
 
-    const tagName = match[1].toLowerCase()
+    const tagName = (match[1] || '').toLowerCase()
     const body = element.replace(/^<[^>]+>/, '').replace(/<\/[^>]+>$/, '')
     const kind = tagName.startsWith('h') ? 'heading' : tagName === 'li' ? 'list-item' : tagName === 'blockquote' ? 'quote' : 'paragraph'
     const level = kind === 'heading' ? Number(tagName.slice(1)) : undefined
@@ -147,7 +147,7 @@ export function articleContentToBlocks(content?: string): ArticleBlock[] {
       if (/^<img\b/i.test(embedMatch[0])) {
         pushArticleImage(blocks, embedMatch[0])
       } else {
-        const embedUrl = getYouTubeEmbedUrl(embedMatch[1])
+        const embedUrl = getYouTubeEmbedUrl(embedMatch[1] || '')
         if (embedUrl) blocks.push({ kind: 'video', text: embedUrl })
       }
       textStart = embedMatch.index + embedMatch[0].length

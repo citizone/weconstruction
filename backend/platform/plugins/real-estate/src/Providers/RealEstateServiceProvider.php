@@ -201,12 +201,8 @@ class RealEstateServiceProvider extends ServiceProvider
             ->loadAndPublishViews()
             ->loadAndPublishTranslations()
             ->loadHelpers()
-            ->loadRoutes(['web', 'fronts'])
+            ->loadRoutes(['web', 'fronts', 'api'])
             ->publishAssets();
-
-        if (class_exists('ApiHelper')) {
-            $this->loadRoutes(['api']);
-        }
 
         $this->app->booted(function (): void {
             if (is_plugin_active('location')) {
@@ -582,7 +578,7 @@ class RealEstateServiceProvider extends ServiceProvider
                 );
         });
 
-        if (class_exists('ApiHelper')) {
+        if (class_exists('ApiHelper') || class_exists(ApiHelper::class)) {
             ApiHelper::setConfig([
                 'model' => Account::class,
                 'guard' => 'account',

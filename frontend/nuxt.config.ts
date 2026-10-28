@@ -57,9 +57,9 @@ export default defineNuxtConfig({
         { property: 'og:image:secure_url', content: 'https://wecons.vn/images/logo.png' },
 
         // Itemprop / Schema Microdata
-        { itemprop: 'name', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' },
-        { itemprop: 'description', content: 'Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp hàng đầu Việt Nam cho Biệt thự và Tòa nhà 5-20 tầng.' },
-        { itemprop: 'image', content: 'https://wecons.vn/images/logo.png' },
+        { itemprop: 'name', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' } as any,
+        { itemprop: 'description', content: 'Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp hàng đầu Việt Nam cho Biệt thự và Tòa nhà 5-20 tầng.' } as any,
+        { itemprop: 'image', content: 'https://wecons.vn/images/logo.png' } as any,
 
         // Twitter Cards
         { name: 'twitter:card', content: 'summary_large_image' },
@@ -79,7 +79,7 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'icon', type: 'image/png', href: '/images/logo.png' },
         { rel: 'canonical', href: 'https://wecons.vn/' },
-        { itemprop: 'url', href: 'https://wecons.vn/' },
+        { rel: 'canonical', itemprop: 'url', href: 'https://wecons.vn/' } as any,
         {
           rel: 'preload',
           as: 'image',
@@ -107,11 +107,11 @@ export default defineNuxtConfig({
       script: [
         {
           type: 'text/javascript',
-          children: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);${rawGtagIds.map(id => `gtag('config', '${id}');`).join('')}}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:4000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,3000);});}['scroll','mousemove','touchstart','click','keydown'].forEach(function(e){window.addEventListener(e,loadGtm,{once:true,passive:true});});`
+          innerHTML: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);${rawGtagIds.map(id => `gtag('config', '${id}');`).join('')}}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:4000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,3000);});}['scroll','mousemove','touchstart','click','keydown'].forEach(function(e){window.addEventListener(e,loadGtm,{once:true,passive:true});});`
         },
         {
           type: 'application/ld+json',
-          children: JSON.stringify({
+          textContent: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': ['Corporation', 'HomeAndConstructionBusiness'],
             name: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS',

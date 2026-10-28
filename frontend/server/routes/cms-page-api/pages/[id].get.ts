@@ -74,7 +74,7 @@ export default defineCachedEventHandler(async (event) => {
 
   if (firstPageResponse) {
     if (firstPageResponse.data) {
-      firstPageResponse.data.image = normalizeCmsImageUrl(firstPageResponse.data.image)
+      firstPageResponse.data.image = normalizeCmsImageUrl(firstPageResponse.data.image, storageBase)
     }
     return firstPageResponse
   }

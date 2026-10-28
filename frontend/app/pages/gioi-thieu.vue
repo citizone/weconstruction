@@ -124,7 +124,7 @@ useHead({
   script: [
     {
       type: 'application/ld+json',
-      children: JSON.stringify(
+      textContent: JSON.stringify(
         buildOrganizationJsonLd({
           name: footerCompanyName.value,
           url: `${siteUrl.replace(/\/$/, '')}/gioi-thieu`,

@@ -51,9 +51,9 @@ export const useEstimateCalculator = () => {
 
   const equivalentArea = computed(() => {
     const base = validatedLandArea.value
-    const fRatio = selectedFoundation.value.ratio
-    const rRatio = selectedRoof.value.ratio
-    const yRatio = selectedYard.value.ratio
+    const fRatio = selectedFoundation.value?.ratio ?? 0.5
+    const rRatio = selectedRoof.value?.ratio ?? 0.5
+    const yRatio = selectedYard.value?.ratio ?? 0.5
     const floors = Number(floorCount.value) || 1
 
     const foundationSqm = base * fRatio
@@ -67,7 +67,8 @@ export const useEstimateCalculator = () => {
   })
 
   const estimatedTotal = computed(() => {
-    return Math.round(equivalentArea.value * selectedPackage.value.ratePerSqm)
+    const ratePerSqm = selectedPackage.value?.ratePerSqm ?? 6800000
+    return Math.round(equivalentArea.value * ratePerSqm)
   })
 
   const formatNumber = (val: number): string => {

@@ -207,7 +207,7 @@ useHead({
   script: [
     {
       type: 'application/ld+json',
-      children: JSON.stringify(
+      textContent: JSON.stringify(
         buildOrganizationJsonLd({
           name: footerCompanyName.value,
           url: canonicalUrl,
@@ -220,7 +220,7 @@ useHead({
     },
     {
       type: 'application/ld+json',
-      children: JSON.stringify({
+      textContent: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'Service',
         name: currentService.value.title,
