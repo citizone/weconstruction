@@ -95,49 +95,161 @@
 
         <x-core::tab.content>
             {{-- TAB 1: Thông tin liên hệ --}}
+            {{-- TAB 1: Thông tin liên hệ --}}
             <x-core::tab.pane id="tab-contact" :is-active="true">
-                {!! $form->getField('weconstruction_hotline')->render() !!}
-                {!! $form->getField('weconstruction_phone_secondary')->render() !!}
-                {!! $form->getField('weconstruction_contact_email')->render() !!}
-                {!! $form->getField('weconstruction_email_support')->render() !!}
-                {!! $form->getField('weconstruction_address')->render() !!}
-                {!! $form->getField('weconstruction_working_hours')->render() !!}
-                {!! $form->getField('weconstruction_map_iframe')->render() !!}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_hotline')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_phone_secondary')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_contact_email')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_email_support')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_working_hours')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-12 col-lg-12">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_address')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-12 col-lg-12">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_map_iframe')->render() !!}
+                        </div>
+                    </div>
+                </div>
             </x-core::tab.pane>
 
             {{-- TAB 2: Mạng xã hội --}}
             <x-core::tab.pane id="tab-social">
-                {!! $form->getField('weconstruction_social_zalo')->render() !!}
-                {!! $form->getField('weconstruction_social_facebook')->render() !!}
-                {!! $form->getField('weconstruction_social_tiktok')->render() !!}
-                {!! $form->getField('weconstruction_social_youtube')->render() !!}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_social_zalo')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_social_facebook')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_social_tiktok')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_social_youtube')->render() !!}
+                        </div>
+                    </div>
+                </div>
             </x-core::tab.pane>
 
             {{-- TAB 3: Thương hiệu & Header --}}
             <x-core::tab.pane id="tab-brand">
-                {!! $form->getField('weconstruction_logo')->render() !!}
-                {!! $form->getField('weconstruction_logo_dark')->render() !!}
-                {!! $form->getField('weconstruction_favicon')->render() !!}
-                {!! $form->getField('weconstruction_header_cta_text')->render() !!}
-                {!! $form->getField('weconstruction_header_cta_link')->render() !!}
+                <div class="row row-cols-1 row-cols-md-3 g-3 mb-3">
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_logo')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_logo_dark')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_favicon')->render() !!}
+                        </div>
+                    </div>
+                </div>
+                <div class="row row-cols-1 row-cols-md-2 g-3">
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_header_cta_text')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_header_cta_link')->render() !!}
+                        </div>
+                    </div>
+                </div>
             </x-core::tab.pane>
 
             {{-- TAB 4: Chân trang (Footer) --}}
             <x-core::tab.pane id="tab-footer">
-                {!! $form->getField('weconstruction_footer_company_name')->render() !!}
-                {!! $form->getField('weconstruction_footer_tax_id')->render() !!}
-                {!! $form->getField('weconstruction_footer_about_text')->render() !!}
-                {!! $form->getField('weconstruction_footer_copyright')->render() !!}
+                <div class="row row-cols-1 row-cols-md-2 g-3 mb-3">
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_footer_company_name')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_footer_tax_id')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-12">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_footer_about_text')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-12">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_footer_copyright')->render() !!}
+                        </div>
+                    </div>
+                </div>
             </x-core::tab.pane>
 
             {{-- TAB 5: Trang chủ & Chỉ số nổi bật --}}
             <x-core::tab.pane id="tab-home">
-                {!! $form->getField('weconstruction_hero_title')->render() !!}
-                {!! $form->getField('weconstruction_hero_subtitle')->render() !!}
-                {!! $form->getField('weconstruction_hero_banner_image')->render() !!}
-                {!! $form->getField('weconstruction_hero_video_url')->render() !!}
-                {!! $form->getField('weconstruction_trust_intro_image')->render() !!}
-
+                <div class="row row-cols-1 row-cols-md-2 g-3 mb-3">
+                    <div class="col-12 col-md-12">
+                        <div class="card p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_hero_title')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-12">
+                        <div class="card p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_hero_subtitle')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_hero_banner_image')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_trust_intro_image')->render() !!}
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-12">
+                        <div class="card p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_hero_video_url')->render() !!}
+                        </div>
+                    </div>
+                </div>
                 <div class="mb-4">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.metrics.title') }}</label>
                     <p class="text-muted small">{{ trans('plugins/real-estate::real-estate.metrics.description') }}</p>
