@@ -1,4 +1,4 @@
-<template>
+ <template>
   <HouseModelsPage :image="cmsPage?.image || settings?.default_page_banner || '/images/pg.webp'" :image-mobile="cmsPage?.imageMobile || settings?.default_page_banner_mobile || '/images/pg-mobile.webp'" />
 </template>
 

@@ -47,14 +47,14 @@ import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
+import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
 definePageMeta({ alias: ['/services'] })
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
-import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
-const { settings, serviceHighlights: siteServices, footerCompanyName, hotline, address, footerTaxId, logo } = useSiteSettings()
+const { serviceHighlights: siteServices, footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
 const serviceHighlights = computed(() => (siteServices.value?.length ? siteServices.value : pageData.serviceHighlights as ServiceHighlight[]))
 const featuredProjects = homeData.projects as HomeImageItem[]
 
@@ -88,11 +88,11 @@ const cmsPage = await useCmsPageMeta('services', {
 
 const heroImage = computed(() => {
   const custom = normalizeImageUrl(cmsPage.value?.image)
-  return custom || settings.value?.services_banner || '/images/pg.webp'
+  return custom || servicesBanner.value || '/images/pg.webp'
 })
 
 const heroImageMobile = computed(() => {
-  return cmsPage.value?.image ? undefined : (settings.value?.default_page_banner_mobile || '/images/pg-mobile.webp')
+  return cmsPage.value?.image ? undefined : (defaultPageBannerMobile.value || '/images/pg-mobile.webp')
 })
 </script>
 

@@ -13,6 +13,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useNavigation } from '~/composables/useNavigation'
+import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 import HomeHero from '~/components/home/HomeHero.vue'
 import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
 import HomeServicesProjects from '~/components/home/HomeServicesProjects.vue'
@@ -69,10 +72,6 @@ onBeforeUnmount(() => {
   revealObserver?.disconnect()
   motionPreference?.removeEventListener('change', updateMotionPreference)
 })
-
-import { useSiteSettings } from '~/composables/useSiteSettings'
-import { useNavigation } from '~/composables/useNavigation'
-import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
 const { siteUrl } = useNavigation()
 const { footerCompanyName, hotline, address, footerTaxId, logo } = useSiteSettings()
