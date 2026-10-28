@@ -3,32 +3,27 @@
     <EditorialPageHero
       title-id="quote-page-title"
       compact
-      breadcrumb-home="Trang chủ"
-      breadcrumb-label="Báo giá xây dựng"
-      eyebrow="DỰ TOÁN THAM KHẢO"
-      title="Báo giá xây dựng"
-      description="Tùy chỉnh thông tin dự án để xem bảng dự toán minh họa."
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-label="t('quote_page.hero_breadcrumb')"
+      :eyebrow="t('quote_page.hero_eyebrow')"
+      :title="t('quote_page.hero_title')"
+      :description="t('quote_page.hero_description')"
       image="/images/pg.webp"
       image-mobile="/images/pg-mobile.webp"
-      image-alt="Công trình xây dựng WE Construction"
+      :image-alt="t('quote_page.hero_image_alt')"
     />
 
     <div class="quote-content">
-      <!-- <p class="quote-intro">
-        Nhập thông tin dự án và lựa chọn hạng mục để xem chi phí dự kiến được cập nhật trực tiếp.
-        Các đơn giá trên trang chỉ phục vụ minh họa, không phải báo giá chính thức.
-      </p> -->
-
       <section class="quote-section" aria-labelledby="project-section-title">
         <div class="section-title">
           <span class="section-number" aria-hidden="true">01</span>
-          <h2 id="project-section-title">Thông tin dự án</h2>
+          <h2 id="project-section-title">{{ t('quote_page.project_section') }}</h2>
         </div>
 
         <div class="project-grid">
           <div class="project-column">
             <div class="quote-field">
-              <label for="land-area">Diện tích đất (m²)</label>
+              <label for="land-area">{{ t('quote_page.land_area') }}</label>
               <input
                 id="land-area"
                 v-model.number="project.landArea"
@@ -37,41 +32,41 @@
                 max="100000"
                 step="0.1"
                 inputmode="decimal"
-                placeholder="Nhập diện tích đất"
+                :placeholder="t('quote_page.land_area_placeholder')"
                 :aria-invalid="Boolean(landAreaError)"
                 :aria-describedby="landAreaError ? 'land-area-error' : undefined"
               >
               <p v-if="landAreaError" id="land-area-error" class="field-error" role="alert">{{ landAreaError }}</p>
             </div>
             <div class="quote-field">
-              <label for="building-type">Loại công trình</label>
+              <label for="building-type">{{ t('quote_page.building_type') }}</label>
               <CustomSelect
                 id="building-type"
                 v-model="project.buildingType"
-                :options="projectOptions.buildingTypes"
+                :options="localizedOptions.buildingTypes"
               />
             </div>
             <div class="quote-field">
-              <label for="land-location">Vị trí khu đất</label>
+              <label for="land-location">{{ t('quote_page.land_location') }}</label>
               <CustomSelect
                 id="land-location"
                 v-model="project.landLocation"
-                :options="projectOptions.landLocations"
+                :options="localizedOptions.landLocations"
               />
             </div>
             <div class="quote-field">
-              <label for="electrical-package">Gói vật tư điện nước</label>
+              <label for="electrical-package">{{ t('quote_page.electrical_package') }}</label>
               <CustomSelect
                 id="electrical-package"
                 v-model="project.electricalPackage"
-                :options="projectOptions.materialPackages"
+                :options="localizedOptions.materialPackages"
               />
             </div>
           </div>
 
           <div class="project-column">
             <div class="quote-field">
-              <label for="construction-area">Diện tích xây dựng (m²)</label>
+              <label for="construction-area">{{ t('quote_page.construction_area') }}</label>
               <input
                 id="construction-area"
                 v-model.number="project.constructionArea"
@@ -80,7 +75,7 @@
                 max="100000"
                 step="0.1"
                 inputmode="decimal"
-                placeholder="Nhập diện tích xây dựng"
+                :placeholder="t('quote_page.construction_area_placeholder')"
                 :aria-invalid="Boolean(constructionAreaError)"
                 :aria-describedby="constructionAreaError ? 'construction-area-error' : undefined"
               >
@@ -89,37 +84,37 @@
               </p>
             </div>
             <div class="quote-field">
-              <label for="design-style">Phong cách thiết kế</label>
+              <label for="design-style">{{ t('quote_page.design_style') }}</label>
               <CustomSelect
                 id="design-style"
                 v-model="project.designStyle"
-                :options="projectOptions.designStyles"
+                :options="localizedOptions.designStyles"
               />
             </div>
             <div class="quote-field">
-              <label for="site-access">Cách thức tiếp cận khu đất</label>
+              <label for="site-access">{{ t('quote_page.site_access') }}</label>
               <CustomSelect
                 id="site-access"
                 v-model="project.siteAccess"
-                :options="projectOptions.siteAccess"
+                :options="localizedOptions.siteAccess"
               />
             </div>
             <div class="quote-field">
-              <label for="door-package">Gói vật tư hệ thống cửa và công trình</label>
+              <label for="door-package">{{ t('quote_page.door_package') }}</label>
               <CustomSelect
                 id="door-package"
                 v-model="project.doorPackage"
-                :options="projectOptions.materialPackages"
+                :options="localizedOptions.materialPackages"
               />
             </div>
           </div>
 
           <fieldset class="quote-field floor-field">
-            <legend>Chọn số tầng</legend>
+            <legend>{{ t('quote_page.floor_count') }}</legend>
             <div class="floor-options">
               <label v-for="floor in projectOptions.floors" :key="floor.value" class="check-option">
                 <input v-model="selectedFloors" type="checkbox" :value="floor.value">
-                <span>{{ floor.label }}</span>
+                <span>{{ t(`quote_page.${floor.labelKey}`) }}</span>
               </label>
             </div>
           </fieldset>
@@ -129,32 +124,32 @@
       <section class="quote-section" aria-labelledby="structure-section-title">
         <div class="section-title">
           <span class="section-number" aria-hidden="true">02</span>
-          <h2 id="structure-section-title">Kết cấu</h2>
+          <h2 id="structure-section-title">{{ t('quote_page.structure_section') }}</h2>
         </div>
 
         <div class="structure-grid">
           <div class="quote-field">
-            <label for="foundation">Móng</label>
+            <label for="foundation">{{ t('quote_page.foundation') }}</label>
             <CustomSelect
               id="foundation"
               v-model="project.foundation"
-              :options="projectOptions.foundations"
+              :options="localizedOptions.foundations"
             />
           </div>
           <div class="quote-field">
-            <label for="ground-floor-structure">Tầng 1 (Trệt)</label>
+            <label for="ground-floor-structure">{{ t('quote_page.ground_floor_structure') }}</label>
             <CustomSelect
               id="ground-floor-structure"
               v-model="project.groundFloorStructure"
-              :options="projectOptions.groundFloorStructures"
+              :options="localizedOptions.groundFloorStructures"
             />
           </div>
           <div class="quote-field">
-            <label for="roof">Mái</label>
+            <label for="roof">{{ t('quote_page.roof') }}</label>
             <CustomSelect
               id="roof"
               v-model="project.roof"
-              :options="projectOptions.roofs"
+              :options="localizedOptions.roofs"
             />
           </div>
         </div>
@@ -163,12 +158,12 @@
       <section class="quote-section" aria-labelledby="estimate-section-title">
         <div class="section-title">
           <span class="section-number" aria-hidden="true">03</span>
-          <h2 id="estimate-section-title">Bảng báo giá dự toán</h2>
+          <h2 id="estimate-section-title">{{ t('quote_page.estimate_section') }}</h2>
         </div>
 
-        <div class="table-scroll" tabindex="0" aria-label="Bảng báo giá dự toán, cuộn ngang để xem thêm">
+        <div class="table-scroll" tabindex="0" :aria-label="t('quote_page.horizontal_scroll_estimate')">
           <table class="estimate-table">
-            <caption class="visually-hidden">Các hạng mục và chi phí dự toán tham khảo</caption>
+            <caption class="visually-hidden">{{ t('quote_page.estimate_caption') }}</caption>
             <colgroup>
               <col class="item-column">
               <col class="area-column">
@@ -177,16 +172,16 @@
             </colgroup>
             <thead>
               <tr>
-                <th scope="col">Hạng mục</th>
-                <th scope="col">Diện tích (m²)</th>
-                <th scope="col">Đơn giá (VNĐ/m²)</th>
-                <th scope="col">Thành tiền (VNĐ)</th>
+                <th scope="col">{{ t('quote_page.column_item') }}</th>
+                <th scope="col">{{ t('quote_page.column_area') }}</th>
+                <th scope="col">{{ t('quote_page.column_unit_price') }}</th>
+                <th scope="col">{{ t('quote_page.column_amount') }}</th>
               </tr>
             </thead>
             <tbody>
               <template v-for="group in quoteGroups" :key="group.id">
                 <tr class="group-row">
-                  <th colspan="4" scope="colgroup">{{ group.label }}</th>
+                  <th colspan="4" scope="colgroup">{{ t(`quote_page.${group.labelKey}`) }}</th>
                 </tr>
                 <tr v-for="item in rowsForGroup(group.id)" :key="item.id">
                   <th scope="row" class="item-cell">
@@ -207,7 +202,7 @@
                       max="100000"
                       step="0.1"
                       inputmode="decimal"
-                      :aria-label="`Diện tích tính giá cho ${item.name}`"
+                      :aria-label="t('quote_page.area_for_item', { item: item.name })"
                     >
                   </td>
                   <td>{{ formatCurrency(item.unitPrice) }}</td>
@@ -219,12 +214,7 @@
             </tbody>
             <tfoot>
               <tr class="grand-total-row">
-                <th scope="row" colspan="3">
-                  <span>
-                    <p>Tổng giá trị báo giá dự toán</p>
-                    <span class="item-description">(Thiết kế: 0 đ + Thi công: 0 đ)</span>
-                  </span>
-                </th>
+                <th scope="row" colspan="3">{{ t('quote_page.estimate_total') }}</th>
                 <td class="money-cell">{{ formatCurrency(quoteTotal) }}</td>
               </tr>
             </tfoot>
@@ -235,33 +225,33 @@
       <section class="quote-section" aria-labelledby="summary-section-title">
         <div class="section-title">
           <span class="section-number" aria-hidden="true">04</span>
-          <h2 id="summary-section-title">Tổng hợp khái toán chi tiết</h2>
+          <h2 id="summary-section-title">{{ t('quote_page.summary_section') }}</h2>
         </div>
 
         <div class="estimate-area-banner">
-          <span>Tổng diện tích:</span>
+          <span>{{ t('quote_page.total_area') }}</span>
           <strong>{{ formatArea(validConstructionArea) }}</strong>
         </div>
-        <div class="table-scroll" tabindex="0" aria-label="Bảng tổng hợp khái toán, cuộn ngang để xem thêm">
+        <div class="table-scroll" tabindex="0" :aria-label="t('quote_page.horizontal_scroll_summary')">
           <table class="summary-table">
-            <caption class="visually-hidden">Tổng hợp khái toán xây dựng và hoàn thiện</caption>
+            <caption class="visually-hidden">{{ t('quote_page.summary_caption') }}</caption>
             <thead>
               <tr>
-                <th scope="col">Hạng mục</th>
-                <th scope="col">Hồ sơ hoàn thiện</th>
-                <th scope="col">Hồ sơ vị trí xây dựng</th>
-                <th scope="col">Thành tiền (VNĐ)</th>
+                <th scope="col">{{ t('quote_page.column_item') }}</th>
+                <th scope="col">{{ t('quote_page.column_finish_profile') }}</th>
+                <th scope="col">{{ t('quote_page.column_site_profile') }}</th>
+                <th scope="col">{{ t('quote_page.column_amount') }}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Phần thô và nhân công hoàn thiện</th>
-                <td>Phần thô + nhân công</td>
+                <th scope="row">{{ t('quote_page.rough_and_labor') }}</th>
+                <td>{{ t('quote_page.rough_and_labor_profile') }}</td>
                 <td>{{ locationDescription }}</td>
                 <td class="money-cell">{{ formatCurrency(constructionTotal) }}</td>
               </tr>
               <tr>
-                <th scope="row">Phần vật tư hoàn thiện</th>
+                <th scope="row">{{ t('quote_page.finishing_materials') }}</th>
                 <td>{{ selectedPackageLabel }}</td>
                 <td>{{ locationDescription }}</td>
                 <td class="money-cell">{{ formatCurrency(finishingMaterialsTotal) }}</td>
@@ -270,7 +260,7 @@
           </table>
         </div>
         <div class="summary-total">
-          <span>Chi phí đầu tư xây dựng và hoàn thiện cơ bản</span>
+          <span>{{ t('quote_page.basic_construction_total') }}</span>
           <strong>{{ formatCurrency(constructionAndFinishingTotal) }}</strong>
         </div>
       </section>
@@ -278,19 +268,19 @@
       <section class="quote-section investor-section" aria-labelledby="investor-section-title">
         <div class="section-title">
           <span class="section-number" aria-hidden="true">05</span>
-          <h2 id="investor-section-title">Thông tin chủ đầu tư</h2>
+          <h2 id="investor-section-title">{{ t('quote_page.investor_section') }}</h2>
         </div>
 
         <form class="investor-form" novalidate @submit.prevent="submitInvestorForm">
           <div class="investor-fields">
             <div class="quote-field">
-              <label for="investor-name">Họ và tên</label>
+              <label for="investor-name">{{ t('quote_page.investor_name') }}</label>
               <input
                 id="investor-name"
                 v-model="investor.name"
                 type="text"
                 autocomplete="name"
-                placeholder="Nhập họ và tên"
+                :placeholder="t('quote_page.investor_name_placeholder')"
                 :aria-invalid="Boolean(visibleFormErrors.name)"
                 :aria-describedby="visibleFormErrors.name ? 'investor-name-error' : undefined"
               >
@@ -299,14 +289,14 @@
               </p>
             </div>
             <div class="quote-field">
-              <label for="investor-phone">Số điện thoại</label>
+              <label for="investor-phone">{{ t('quote_page.investor_phone') }}</label>
               <input
                 id="investor-phone"
                 v-model="investor.phone"
                 type="tel"
                 inputmode="tel"
                 autocomplete="tel"
-                placeholder="Nhập số điện thoại"
+                :placeholder="t('quote_page.investor_phone_placeholder')"
                 :aria-invalid="Boolean(visibleFormErrors.phone)"
                 :aria-describedby="visibleFormErrors.phone ? 'investor-phone-error' : undefined"
               >
@@ -315,13 +305,13 @@
               </p>
             </div>
             <div class="quote-field">
-              <label for="investor-email">Email</label>
+              <label for="investor-email">{{ t('quote_page.investor_email') }}</label>
               <input
                 id="investor-email"
                 v-model="investor.email"
                 type="email"
                 autocomplete="email"
-                placeholder="Nhập email"
+                :placeholder="t('quote_page.investor_email_placeholder')"
                 :aria-invalid="Boolean(visibleFormErrors.email)"
                 :aria-describedby="visibleFormErrors.email ? 'investor-email-error' : undefined"
               >
@@ -332,7 +322,7 @@
           </div>
 
           <button class="button-gold investor-submit" type="submit" :disabled="isSubmitting">
-            {{ isSubmitting ? 'Đang xử lý yêu cầu…' : 'Liên hệ tư vấn & Nhận khái toán' }}
+            {{ isSubmitting ? t('quote_page.submit_loading') : t('quote_page.submit') }}
           </button>
           <p v-if="formStatus" class="form-status" role="status">{{ formStatus }}</p>
         </form>
@@ -345,8 +335,11 @@
 import { computed, ref, watch } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import CustomSelect from '~/components/common/CustomSelect.vue'
+import { useI18n } from '~/composables/useI18n'
 import { defaultSelectedFloors, defaultSelectedQuoteItems, projectOptions } from '~/data/quoteEstimate'
 import type { QuoteItem } from '~/data/quoteEstimate'
+
+const { t } = useI18n()
 
 const project = ref({
   landArea: 100,
@@ -362,17 +355,37 @@ const project = ref({
   roof: 'concrete'
 })
 
+const pageTitle = computed(() => t('quote_page.meta_title'))
+const pageDescription = computed(() => t('quote_page.meta_description'))
 const selectedFloors = ref([...defaultSelectedFloors])
 const selectedQuoteItems = ref([...defaultSelectedQuoteItems])
 const quoteGroups = [
-  { id: 'design', label: 'I. CHI PHÍ THIẾT KẾ' },
-  { id: 'construction', label: 'II. CHI PHÍ PHỤ TRỢ THI CÔNG' }
+  { id: 'design', labelKey: 'design_group' },
+  { id: 'construction', labelKey: 'construction_group' }
 ] as const
+
+function localizeOptions<T extends { value: string; labelKey: string }>(options: readonly T[]) {
+  return options.map(option => ({
+    ...option,
+    label: t(`quote_page.${option.labelKey}`)
+  }))
+}
+
+const localizedOptions = {
+  buildingTypes: computed(() => localizeOptions(projectOptions.buildingTypes)),
+  designStyles: computed(() => localizeOptions(projectOptions.designStyles)),
+  landLocations: computed(() => localizeOptions(projectOptions.landLocations)),
+  siteAccess: computed(() => localizeOptions(projectOptions.siteAccess)),
+  materialPackages: computed(() => localizeOptions(projectOptions.materialPackages)),
+  foundations: computed(() => localizeOptions(projectOptions.foundations)),
+  groundFloorStructures: computed(() => localizeOptions(projectOptions.groundFloorStructures)),
+  roofs: computed(() => localizeOptions(projectOptions.roofs))
+}
 
 const validLandArea = computed(() => validPositiveArea(project.value.landArea))
 const validConstructionArea = computed(() => validPositiveArea(project.value.constructionArea))
-const landAreaError = computed(() => validateArea(project.value.landArea, 'diện tích đất'))
-const constructionAreaError = computed(() => validateArea(project.value.constructionArea, 'diện tích xây dựng'))
+const landAreaError = computed(() => validateArea(project.value.landArea, t('quote_page.land_area')))
+const constructionAreaError = computed(() => validateArea(project.value.constructionArea, t('quote_page.construction_area')))
 
 const estimatedArea = computed(() => {
   const floorCoefficient = projectOptions.floors
@@ -433,6 +446,8 @@ const quoteRows = computed(() => projectOptions.items.map((item: QuoteItem) => {
   const unitPrice = Math.round(item.unitPrice * (item.group === 'construction' ? constructionFactor.value : 1))
   return {
     ...item,
+    name: t(`quote_page.${item.nameKey}`),
+    description: t(`quote_page.${item.descriptionKey}`),
     area,
     unitPrice,
     amount: Math.round(area * unitPrice)
@@ -446,7 +461,9 @@ const quoteTotal = computed(() => designTotal.value + constructionTotal.value)
 const selectedFinishPackage = computed(() =>
   projectOptions.materialPackages.find(option => option.value === project.value.doorPackage) || projectOptions.materialPackages[0]
 )
-const selectedPackageLabel = computed(() => `${selectedFinishPackage.value.label} — ${selectedPackage.value.label}`)
+const selectedPackageLabel = computed(() =>
+  `${t(`quote_page.${selectedFinishPackage.value.labelKey}`)} — ${t(`quote_page.${selectedPackage.value.labelKey}`)}`
+)
 const finishingMaterialsTotal = computed(() =>
   Math.round(
     validConstructionArea.value
@@ -455,7 +472,9 @@ const finishingMaterialsTotal = computed(() =>
   )
 )
 const constructionAndFinishingTotal = computed(() => constructionTotal.value + finishingMaterialsTotal.value)
-const locationDescription = computed(() => `${selectedLocation.value.label} · ${selectedAccess.value.label}`)
+const locationDescription = computed(() =>
+  `${t(`quote_page.${selectedLocation.value.labelKey}`)} · ${t(`quote_page.${selectedAccess.value.labelKey}`)}`
+)
 
 const investor = ref({ name: '', phone: '', email: '' })
 const submissionAttempted = ref(false)
@@ -464,13 +483,13 @@ const formStatus = ref('')
 const formErrors = computed(() => {
   const normalizedPhone = investor.value.phone.replace(/[\s().-]/g, '')
   return {
-    name: investor.value.name.trim() ? '' : 'Vui lòng nhập họ và tên.',
+    name: investor.value.name.trim() ? '' : t('quote_page.name_required'),
     phone: /^(?:\+?84|0)\d{8,10}$/.test(normalizedPhone)
       ? ''
-      : 'Vui lòng nhập số điện thoại hợp lệ.',
+      : t('quote_page.phone_invalid'),
     email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(investor.value.email.trim())
       ? ''
-      : 'Vui lòng nhập địa chỉ email hợp lệ.'
+      : t('quote_page.email_invalid')
   }
 })
 const visibleFormErrors = computed(() => submissionAttempted.value
@@ -485,8 +504,8 @@ function validPositiveArea(value: number): number {
 
 function validateArea(value: number, label: string): string {
   const area = Number(value)
-  if (!Number.isFinite(area) || area <= 0) return `Vui lòng nhập ${label} lớn hơn 0.`
-  if (area > 100_000) return `${label} không được vượt quá 100.000 m².`
+  if (!Number.isFinite(area) || area <= 0) return t('quote_page.area_too_small', { label })
+  if (area > 100_000) return t('quote_page.area_too_large', { label })
   return ''
 }
 
@@ -531,18 +550,18 @@ async function submitInvestorForm(): Promise<void> {
   isSubmitting.value = true
   await new Promise<void>(resolve => setTimeout(resolve, 650))
   isSubmitting.value = false
-  formStatus.value = 'Yêu cầu tư vấn đã được ghi nhận trong bản demo. Thông tin chưa được gửi hoặc lưu lên hệ thống.'
+  formStatus.value = t('quote_page.submit_success_demo')
 }
 
-useHead({
-  title: 'Báo giá xây dựng tham khảo',
-  meta: [
-    {
-      name: 'description',
-      content: 'Công cụ dự toán chi phí xây dựng tham khảo của WE Construction. Đơn giá trên trang chỉ phục vụ minh họa.'
-    }
-  ],
+useHead(() => ({
+  title: pageTitle,
+  meta: [{ name: 'description', content: pageDescription }],
   link: [{ rel: 'canonical', href: 'https://wecons.vn/bao-gia' }]
+}))
+
+const cmsPage = await useCmsPageMeta('pricing', {
+  title: pageTitle,
+  description: pageDescription,
 })
 </script>
 

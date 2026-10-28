@@ -471,6 +471,154 @@
     "contact_service_cta": "Request Consultation for this Service",
     "all_services": "View All Services"
   },
+  "quote_page": {
+    "hero_breadcrumb": "Construction quotation",
+    "hero_eyebrow": "INDICATIVE ESTIMATE",
+    "hero_title": "Construction quotation",
+    "hero_description": "Configure project details to view an illustrative estimate.",
+    "hero_image_alt": "WE Construction building project",
+    "project_section": "Project information",
+    "land_area": "Land area (m²)",
+    "land_area_placeholder": "Enter land area",
+    "construction_area": "Construction area (m²)",
+    "construction_area_placeholder": "Enter construction area",
+    "area_too_small": "Please enter a {label} greater than 0.",
+    "area_too_large": "{label} must not exceed 100,000 m².",
+    "building_type": "Building type",
+    "design_style": "Design style",
+    "land_location": "Land location",
+    "site_access": "Site access",
+    "electrical_package": "Electrical and plumbing package",
+    "door_package": "Doors and construction materials package",
+    "floor_count": "Select floors",
+    "structure_section": "Structure",
+    "foundation": "Foundation",
+    "ground_floor_structure": "Ground floor",
+    "roof": "Roof",
+    "estimate_section": "Indicative estimate",
+    "horizontal_scroll_estimate": "Estimate table, scroll horizontally to view more",
+    "estimate_caption": "Indicative estimate items and costs",
+    "horizontal_scroll_summary": "Cost summary table, scroll horizontally to view more",
+    "column_item": "Item",
+    "column_area": "Area (m²)",
+    "column_unit_price": "Unit price (VND/m²)",
+    "column_amount": "Amount (VND)",
+    "area_for_item": "Billable area for {item}",
+    "design_group": "I. DESIGN COSTS",
+    "construction_group": "II. CONSTRUCTION SUPPORT COSTS",
+    "estimate_total": "Total indicative quotation",
+    "summary_section": "Detailed cost summary",
+    "summary_caption": "Construction and finishing cost summary",
+    "total_area": "Total area:",
+    "column_finish_profile": "Finishing package",
+    "column_site_profile": "Site location",
+    "rough_and_labor": "Rough construction and finishing labor",
+    "rough_and_labor_profile": "Rough work + labor",
+    "finishing_materials": "Finishing materials",
+    "basic_construction_total": "Basic construction and finishing investment",
+    "investor_section": "Owner information",
+    "investor_name": "Full name",
+    "investor_name_placeholder": "Enter full name",
+    "investor_phone": "Phone number",
+    "investor_phone_placeholder": "Enter phone number",
+    "investor_email": "Email",
+    "investor_email_placeholder": "Enter email",
+    "name_required": "Please enter your full name.",
+    "phone_invalid": "Please enter a valid phone number.",
+    "email_invalid": "Please enter a valid email address.",
+    "submit_loading": "Processing request…",
+    "submit": "Request consultation & estimate",
+    "submit_success_demo": "Your consultation request has been recorded in this demo. No information has been sent or stored on a server.",
+    "meta_title": "Indicative construction quotation",
+    "meta_description": "WE Construction's indicative construction cost estimator. All prices on this page are for demonstration only.",
+    "options": {
+      "building_types": {
+        "townhouse": "Townhouse",
+        "villa": "Villa",
+        "single_storey": "Single-storey house"
+      },
+      "design_styles": {
+        "minimal": "Minimalist",
+        "modern": "Modern",
+        "neoclassical": "Neoclassical",
+        "classical": "Classical"
+      },
+      "land_locations": {
+        "main_road": "Main road frontage",
+        "internal_road": "Internal road",
+        "alley": "Alley"
+      },
+      "site_access": {
+        "large_truck": "Large truck access (> 5 tons)",
+        "small_truck": "Small truck access",
+        "narrow_alley": "Narrow alley access"
+      },
+      "material_packages": {
+        "standard": "Standard",
+        "premium": "Premium"
+      },
+      "floors": {
+        "foundation": "Foundation",
+        "basement": "Basement",
+        "ground": "Ground floor",
+        "mezzanine": "Mezzanine",
+        "floor_2": "Floor 2",
+        "floor_3": "Floor 3",
+        "floor_4": "Floor 4",
+        "floor_5": "Floor 5",
+        "rooftop": "Rooftop",
+        "roof": "Roof"
+      },
+      "foundations": {
+        "piles": "Pile foundation",
+        "strip": "Strip foundation",
+        "isolated": "Isolated footing"
+      },
+      "ground_floor_structures": {
+        "reinforced_concrete": "Reinforced concrete ground slab",
+        "alternative": "Alternative structural option"
+      },
+      "roofs": {
+        "tiled_concrete": "Tiled reinforced concrete roof",
+        "metal": "Metal roof",
+        "concrete": "Reinforced concrete roof"
+      }
+    },
+    "items": {
+      "architecture": {
+        "name": "Architectural design",
+        "description": "Conceptual floor plan and architectural design."
+      },
+      "mep": {
+        "name": "Electrical and plumbing design",
+        "description": "Electrical and water supply/drainage layouts."
+      },
+      "interior_3d": {
+        "name": "3D interior design",
+        "description": "3D views of interior spaces."
+      },
+      "technical_2d": {
+        "name": "2D technical construction drawings",
+        "description": "Detailed drawings for construction."
+      },
+      "landscape": {
+        "name": "Landscape and garden design",
+        "description": "Landscape concept for the site."
+      },
+      "pool": {
+        "name": "Swimming pool design",
+        "description": "Swimming pool design documents, if applicable."
+      },
+      "rough_construction": {
+        "name": "Estimated rough construction costs",
+        "description": "Rough construction and concealed electrical/plumbing work."
+      },
+      "finishing_labor": {
+        "name": "Estimated finishing labor costs",
+        "description": "Exterior plastering, tiling, painting, and fixture installation."
+      }
+    }
+  },
   "pricing_page": {
     "banner_title": "Estimate & Quotation",
     "hero_eyebrow": "PROJECT ESTIMATOR",

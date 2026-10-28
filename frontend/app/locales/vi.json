@@ -471,6 +471,154 @@
     "contact_service_cta": "Nhận tư vấn dịch vụ này",
     "all_services": "Xem tất cả dịch vụ"
   },
+  "quote_page": {
+    "hero_breadcrumb": "Báo giá xây dựng",
+    "hero_eyebrow": "DỰ TOÁN THAM KHẢO",
+    "hero_title": "Báo giá xây dựng",
+    "hero_description": "Tùy chỉnh thông tin dự án để xem bảng dự toán minh họa.",
+    "hero_image_alt": "Công trình xây dựng WE Construction",
+    "project_section": "Thông tin dự án",
+    "land_area": "Diện tích đất (m²)",
+    "land_area_placeholder": "Nhập diện tích đất",
+    "construction_area": "Diện tích xây dựng (m²)",
+    "construction_area_placeholder": "Nhập diện tích xây dựng",
+    "area_too_small": "Vui lòng nhập {label} lớn hơn 0.",
+    "area_too_large": "{label} không được vượt quá 100.000 m².",
+    "building_type": "Loại công trình",
+    "design_style": "Phong cách thiết kế",
+    "land_location": "Vị trí khu đất",
+    "site_access": "Cách thức tiếp cận khu đất",
+    "electrical_package": "Gói vật tư điện nước",
+    "door_package": "Gói vật tư hệ thống cửa và công trình",
+    "floor_count": "Chọn số tầng",
+    "structure_section": "Kết cấu",
+    "foundation": "Móng",
+    "ground_floor_structure": "Tầng 1 (Trệt)",
+    "roof": "Mái",
+    "estimate_section": "Bảng báo giá dự toán",
+    "horizontal_scroll_estimate": "Bảng báo giá dự toán, cuộn ngang để xem thêm",
+    "estimate_caption": "Các hạng mục và chi phí dự toán tham khảo",
+    "horizontal_scroll_summary": "Bảng tổng hợp khái toán, cuộn ngang để xem thêm",
+    "column_item": "Hạng mục",
+    "column_area": "Diện tích (m²)",
+    "column_unit_price": "Đơn giá (VNĐ/m²)",
+    "column_amount": "Thành tiền (VNĐ)",
+    "area_for_item": "Diện tích tính giá cho {item}",
+    "design_group": "I. CHI PHÍ THIẾT KẾ",
+    "construction_group": "II. CHI PHÍ PHỤ TRỢ THI CÔNG",
+    "estimate_total": "Tổng giá trị báo giá dự toán",
+    "summary_section": "Tổng hợp khái toán chi tiết",
+    "summary_caption": "Tổng hợp khái toán xây dựng và hoàn thiện",
+    "total_area": "Tổng diện tích:",
+    "column_finish_profile": "Hồ sơ hoàn thiện",
+    "column_site_profile": "Hồ sơ vị trí xây dựng",
+    "rough_and_labor": "Phần thô và nhân công hoàn thiện",
+    "rough_and_labor_profile": "Phần thô + nhân công",
+    "finishing_materials": "Phần vật tư hoàn thiện",
+    "basic_construction_total": "Chi phí đầu tư xây dựng và hoàn thiện cơ bản",
+    "investor_section": "Thông tin chủ đầu tư",
+    "investor_name": "Họ và tên",
+    "investor_name_placeholder": "Nhập họ và tên",
+    "investor_phone": "Số điện thoại",
+    "investor_phone_placeholder": "Nhập số điện thoại",
+    "investor_email": "Email",
+    "investor_email_placeholder": "Nhập email",
+    "name_required": "Vui lòng nhập họ và tên.",
+    "phone_invalid": "Vui lòng nhập số điện thoại hợp lệ.",
+    "email_invalid": "Vui lòng nhập địa chỉ email hợp lệ.",
+    "submit_loading": "Đang xử lý yêu cầu…",
+    "submit": "Liên hệ tư vấn & Nhận khái toán",
+    "submit_success_demo": "Yêu cầu tư vấn đã được ghi nhận trong bản demo. Thông tin chưa được gửi hoặc lưu lên hệ thống.",
+    "meta_title": "Báo giá xây dựng tham khảo",
+    "meta_description": "Công cụ dự toán chi phí xây dựng tham khảo của WE Construction. Đơn giá trên trang chỉ phục vụ minh họa.",
+    "options": {
+      "building_types": {
+        "townhouse": "Nhà phố",
+        "villa": "Biệt thự",
+        "single_storey": "Nhà cấp 4"
+      },
+      "design_styles": {
+        "minimal": "Tối giản",
+        "modern": "Hiện đại",
+        "neoclassical": "Tân cổ điển",
+        "classical": "Cổ điển"
+      },
+      "land_locations": {
+        "main_road": "Mặt tiền đường chính",
+        "internal_road": "Đường nội bộ",
+        "alley": "Hẻm"
+      },
+      "site_access": {
+        "large_truck": "Đường xe tải lớn (> 5 tấn)",
+        "small_truck": "Đường xe tải nhỏ",
+        "narrow_alley": "Đường hẻm nhỏ"
+      },
+      "material_packages": {
+        "standard": "Tiêu chuẩn",
+        "premium": "Cao cấp"
+      },
+      "floors": {
+        "foundation": "Móng",
+        "basement": "Tầng hầm",
+        "ground": "Tầng 1 (Trệt)",
+        "mezzanine": "Tầng lửng",
+        "floor_2": "Tầng 2",
+        "floor_3": "Tầng 3",
+        "floor_4": "Tầng 4",
+        "floor_5": "Tầng 5",
+        "rooftop": "Tầng thượng",
+        "roof": "Mái"
+      },
+      "foundations": {
+        "piles": "Móng cọc",
+        "strip": "Móng băng",
+        "isolated": "Móng đơn"
+      },
+      "ground_floor_structures": {
+        "reinforced_concrete": "Có đổ BTCT nền trệt",
+        "alternative": "Phương án kết cấu khác"
+      },
+      "roofs": {
+        "tiled_concrete": "Mái BTCT dán ngói",
+        "metal": "Mái tôn",
+        "concrete": "Mái BTCT"
+      }
+    },
+    "items": {
+      "architecture": {
+        "name": "Thiết kế kiến trúc",
+        "description": "Bản vẽ phương án thiết kế cơ sở mặt bằng."
+      },
+      "mep": {
+        "name": "Thiết kế hệ thống điện, nước",
+        "description": "Hồ sơ bố trí hệ thống điện và cấp thoát nước."
+      },
+      "interior_3d": {
+        "name": "Thiết kế 3D nội thất",
+        "description": "Phối cảnh 3D các không gian nội thất."
+      },
+      "technical_2d": {
+        "name": "Triển khai 2D chi tiết kỹ thuật thi công",
+        "description": "Bản vẽ chi tiết phục vụ triển khai thi công."
+      },
+      "landscape": {
+        "name": "Thiết kế cảnh quan sân vườn",
+        "description": "Phương án thiết kế cảnh quan khuôn viên."
+      },
+      "pool": {
+        "name": "Thiết kế hồ bơi",
+        "description": "Hồ sơ thiết kế hồ bơi, nếu có."
+      },
+      "rough_construction": {
+        "name": "Dự trù chi phí thi công phần thô",
+        "description": "Bao gồm chi phí xây thô các tầng và chi phí điện nước âm."
+      },
+      "finishing_labor": {
+        "name": "Dự trù chi phí công nhân hoàn thiện",
+        "description": "Trát ngoài, ốp lát, sơn bả và lắp đặt thiết bị."
+      }
+    }
+  },
   "pricing_page": {
     "banner_title": "Khái toán - Báo giá",
     "hero_eyebrow": "PROJECT ESTIMATOR",
