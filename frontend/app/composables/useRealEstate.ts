@@ -34,6 +34,17 @@ export const useRealEstate = () => {
     })
   }
 
+  const getCostEstimation = async () => {
+    return await fetchApi('settings/cost-estimation')
+  }
+
+  const calculateCostEstimation = async (data: Record<string, any>) => {
+    return await fetchApi('settings/cost-estimation/calculate', {
+      method: 'POST',
+      body: data,
+    })
+  }
+
   return {
     getProperties,
     getProperty,
@@ -42,5 +53,7 @@ export const useRealEstate = () => {
     getCategories,
     getFeatures,
     submitConsult,
+    getCostEstimation,
+    calculateCostEstimation,
   }
 }

@@ -67,29 +67,50 @@ import PricingSummary from '~/components/pricing/PricingSummary.vue'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useRealEstate } from '~/composables/useRealEstate'
 import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 import pricingData from '~/data/pricingEstimate.json'
 import type { BuildingType, ConstructionPackage, ConstructionPackageOption } from '~/types/content'
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
+const { getCostEstimation } = useRealEstate()
 const { settings, footerCompanyName, hotline, address, footerTaxId, logo } = useSiteSettings()
 
-const {
-  buildingTypes,
-  constructionPackages,
-  designServiceRate,
-  floorCountOptions,
-  optionalServices,
-  pricingEstimateNotice,
-} = pricingData as {
-  buildingTypes: Array<{ value: BuildingType; label: string }>
-  constructionPackages: ConstructionPackageOption[]
-  designServiceRate: number
-  floorCountOptions: number[]
-  optionalServices: Array<{ id: string; label: string; ratePerSqm: number }>
-  pricingEstimateNotice: string
-}
+const { data: remoteEstimation } = await useAsyncData(
+  'cost-estimation-config',
+  async () => {
+    try {
+      const res = await getCostEstimation()
+      if (res && res.success && res.data) {
+        return res.data
+      }
+    } catch {
+      // fallback
+    }
+    return null
+  },
+  { default: () => null },
+)
+
+const activeEstimationData = computed(() => {
+  const remote = remoteEstimation.value
+  return {
+    buildingTypes: (remote?.buildingTypes || pricingData.buildingTypes) as Array<{ value: BuildingType; label: string }>,
+    constructionPackages: (remote?.constructionPackages || pricingData.constructionPackages) as ConstructionPackageOption[],
+    designServiceRate: (remote?.designServiceRate ?? pricingData.designServiceRate) as number,
+    floorCountOptions: (remote?.floorCountOptions || pricingData.floorCountOptions) as number[],
+    optionalServices: (remote?.optionalServices || pricingData.optionalServices) as Array<{ id: string; label: string; ratePerSqm: number }>,
+    pricingEstimateNotice: (remote?.pricingEstimateNotice || pricingData.pricingEstimateNotice) as string,
+  }
+})
+
+const buildingTypes = computed(() => activeEstimationData.value.buildingTypes)
+const constructionPackages = computed(() => activeEstimationData.value.constructionPackages)
+const designServiceRate = computed(() => activeEstimationData.value.designServiceRate)
+const floorCountOptions = computed(() => activeEstimationData.value.floorCountOptions)
+const optionalServices = computed(() => activeEstimationData.value.optionalServices)
+const pricingEstimateNotice = computed(() => activeEstimationData.value.pricingEstimateNotice)
 
 const buildingType = ref<BuildingType>('townhouse')
 const floorArea = ref(100)
@@ -107,8 +128,8 @@ const areaError = computed(() => {
 
 const isValidArea = computed(() => !areaError.value)
 const totalArea = computed(() => floorArea.value * floorCount.value)
-const selectedPackage = computed(() => constructionPackages.find(item => item.value === packageType.value))
-const selectedBuildingTypeLabel = computed(() => buildingTypes.find(item => item.value === buildingType.value)?.label || '')
+const selectedPackage = computed(() => constructionPackages.value.find(item => item.value === packageType.value))
+const selectedBuildingTypeLabel = computed(() => buildingTypes.value.find(item => item.value === buildingType.value)?.label || '')
 
 const breakdown = computed(() => {
   if (!isValidArea.value || !selectedPackage.value) return []
@@ -116,9 +137,9 @@ const breakdown = computed(() => {
     { label: selectedPackage.value.label, amount: totalArea.value * selectedPackage.value.ratePerSqm },
   ]
   if (includeDesign.value) {
-    lines.push({ label: t('pricing_page.design_service'), amount: totalArea.value * designServiceRate })
+    lines.push({ label: t('pricing_page.design_service'), amount: totalArea.value * designServiceRate.value })
   }
-  optionalServices.filter(service => selectedAddons.value.includes(service.id)).forEach((service) => {
+  optionalServices.value.filter(service => selectedAddons.value.includes(service.id)).forEach((service) => {
     lines.push({ label: service.label, amount: totalArea.value * service.ratePerSqm })
   })
   return lines

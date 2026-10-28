@@ -23,7 +23,7 @@
           <ConsultationLeadForm />
         </div>
 
-        <ContactInfoSidebar :image="settings?.contact_sidebar_image || '/images/image-3.png'" />
+        <ContactInfoSidebar :image="settings?.contact_sidebar_image || '/images/image-3.webp'" />
       </div>
     </section>
   </main>

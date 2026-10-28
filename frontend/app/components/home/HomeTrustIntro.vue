@@ -11,8 +11,8 @@
   <section id="about" class="section intro-section">
     <div class="intro-image-wrap">
       <img
-        :src="getOptimizedImageUrl(trustIntroImage || 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d', 900)"
-        :srcset="getImageSrcset(trustIntroImage || 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d', [480, 800, 1200])"
+        :src="getOptimizedImageUrl(trustIntroImage || '/images/bg-3.webp', 900)"
+        :srcset="getImageSrcset(trustIntroImage || '/images/bg-3.webp', [480, 800, 1200])"
         sizes="(max-width: 768px) 100vw, 650px"
         :alt="t('home.trust.image_alt')"
         loading="lazy"

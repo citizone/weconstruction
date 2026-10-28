@@ -55,16 +55,16 @@
     { "value": "100%", "label": "MINH BẠCH PHÁP LÝ" }
   ],
   "hero_video_url": "https://admin.wecons.vn/storage/introwecons.mp4",
-  "trust_intro_image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
+  "trust_intro_image": "/images/bg-3.webp",
   "default_page_banner": "/images/pg.webp",
   "default_page_banner_mobile": "/images/pg-mobile.webp",
-  "about_banner": "/images/bg-3.png",
+  "about_banner": "/images/bg-3.webp",
   "projects_banner": "/images/pg.webp",
   "services_banner": "/images/pg.webp",
   "pricing_banner": "/images/pg.webp",
   "news_banner": "/images/pg.webp",
   "contact_banner": "/images/pg.webp",
-  "contact_sidebar_image": "/images/image-3.png",
+  "contact_sidebar_image": "/images/image-3.webp",
   "home_values": [
     "Thiết kế có chiều sâu",
     "Thi công minh bạch",
@@ -73,24 +73,24 @@
   "about_overview": {
     "title": "WECONS – Thiết kế và thi công trọn gói uy tín",
     "description": "Wecons hướng đến trở thành đơn vị thiết kế và thi công nhà ở được khách hàng tin tưởng lựa chọn khi tìm kiếm sự chỉn chu, hiện đại và bền vững trong không gian sống. Chúng tôi mong muốn tạo nên những công trình mang tính cá nhân hóa cao, nơi mỗi gia đình đều có thể tìm thấy sự thoải mái, tiện nghi và giá trị thẩm mỹ dài lâu. Bằng việc liên tục cập nhật xu hướng, ứng dụng công nghệ và nâng cao năng lực đội ngũ, Wecons đặt mục tiêu đóng góp vào sự phát triển của kiến trúc nhà ở hiện đại.",
-    "image": "/images/bg-3.png"
+    "image": "/images/bg-3.webp"
   },
   "about_portfolio": {
     "title": "Dự án tiêu biểu",
     "description": "Mỗi công trình là một tác phẩm nghệ thuật kiến trúc chứa đựng tâm huyết của đội ngũ WECONS.",
     "description_secondary": "Khám phá các công trình biệt thự, nhà phố và tòa nhà đã được bàn giao với độ hoàn thiện cao nhất.",
     "link": "/du-an",
-    "image": "/images/image-2.png"
+    "image": "/images/image-2.webp"
   },
   "about_story": {
     "vision_label": "TẦM NHÌN",
     "vision_title": "Tầm nhìn chiến lược trong hành trình kiến tạo không gian sống ",
     "vision_description": "Wecons hướng đến trở thành đơn vị thiết kế và thi công nhà ở được khách hàng tin tưởng lựa chọn khi tìm kiếm sự chỉn chu, hiện đại và bền vững trong không gian sống. Chúng tôi mong muốn tạo nên những công trình mang tính cá nhân hóa cao, nơi mỗi gia đình đều có thể tìm thấy sự thoải mái, tiện nghi và giá trị thẩm mỹ dài lâu. Bằng việc liên tục cập nhật xu hướng, ứng dụng công nghệ và nâng cao năng lực đội ngũ, Wecons đặt mục tiêu đóng góp vào sự phát triển của kiến trúc nhà ở hiện đại.",
-    "vision_image": "/images/imae-home-1.png",
+    "vision_image": "/images/imae-home-1.webp",
     "mission_label": "SỨ MỆNH",
     "mission_title": "Sứ mệnh mang đến những giá trị bền vững trong thiết kế và thi công nhà ở",
     "mission_description": "Sứ mệnh của Wecons là kiến tạo những không gian sống tối ưu, kết hợp hài hòa giữa thẩm mỹ và công năng, mang đến trải nghiệm trọn vẹn cho khách hàng. Chúng tôi cam kết minh bạch trong quy trình, tận tâm trong từng chi tiết và luôn lấy nhu cầu của gia chủ làm trọng tâm cho mọi quyết định. Mỗi công trình hoàn thiện là minh chứng cho nỗ lực cải tiến không ngừng, nhằm mang lại những giá trị sống tốt đẹp và bền vững cho cộng đồng.",
-    "mission_image": "/images/image-1.png"
+    "mission_image": "/images/image-1.webp"
   },
   "company_values": [
     {

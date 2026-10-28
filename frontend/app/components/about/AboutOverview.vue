@@ -7,7 +7,7 @@
       </div>
       <img
         class="about-overview-image"
-        :src="overview?.image || '/images/bg-3.png'"
+        :src="overview?.image || '/images/bg-3.webp'"
         :alt="t('about_page.overview_image_alt')"
         loading="lazy"
         width="1600"

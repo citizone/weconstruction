@@ -28,7 +28,7 @@
     </ul>
     <img
       class="contact-interior-image"
-      :src="image || '/images/image-3.png'"
+      :src="image || '/images/image-3.webp'"
       :alt="t('contact_page.interior_image_alt')"
       loading="lazy"
       width="1400"

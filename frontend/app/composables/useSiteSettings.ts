@@ -140,13 +140,13 @@ export const useSiteSettings = () => {
   const metrics = computed(() => settingsState.value.metrics || defaultSettings.metrics!)
   const defaultPageBanner = computed(() => settingsState.value.default_page_banner || defaultSettings.default_page_banner || '/images/pg.webp')
   const defaultPageBannerMobile = computed(() => settingsState.value.default_page_banner_mobile || defaultSettings.default_page_banner_mobile || '/images/pg-mobile.webp')
-  const aboutBanner = computed(() => settingsState.value.about_banner || defaultSettings.about_banner || '/images/bg-3.png')
+  const aboutBanner = computed(() => settingsState.value.about_banner || defaultSettings.about_banner || '/images/bg-3.webp')
   const projectsBanner = computed(() => settingsState.value.projects_banner || defaultSettings.projects_banner || '/images/pg.webp')
   const servicesBanner = computed(() => settingsState.value.services_banner || defaultSettings.services_banner || '/images/pg.webp')
   const pricingBanner = computed(() => settingsState.value.pricing_banner || defaultSettings.pricing_banner || '/images/pg.webp')
   const newsBanner = computed(() => settingsState.value.news_banner || defaultSettings.news_banner || '/images/pg.webp')
   const contactBanner = computed(() => settingsState.value.contact_banner || defaultSettings.contact_banner || '/images/pg.webp')
-  const contactSidebarImage = computed(() => settingsState.value.contact_sidebar_image || defaultSettings.contact_sidebar_image || '/images/image-3.png')
+  const contactSidebarImage = computed(() => settingsState.value.contact_sidebar_image || defaultSettings.contact_sidebar_image || '/images/image-3.webp')
 
   return {
     settings: settingsState,

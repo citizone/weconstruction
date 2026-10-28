@@ -21,8 +21,10 @@
       <img
         class="zalo-icon"
         src="/images/icons/icon-zalo-chat-white.png"
-        alt=""
+        alt="Zalo"
         aria-hidden="true"
+        width="24"
+        height="24"
       >
     </a>
     <a

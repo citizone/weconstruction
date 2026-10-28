@@ -21,6 +21,10 @@
           <i class="fa-solid fa-house" aria-hidden="true"></i>
           {{ breadcrumbHome }}
         </NuxtLink>
+        <template v-if="breadcrumbParent">
+          <span aria-hidden="true">·</span>
+          <NuxtLink :to="breadcrumbParent.to">{{ breadcrumbParent.label }}</NuxtLink>
+        </template>
         <span aria-hidden="true">·</span>
         <span aria-current="page">{{ breadcrumbLabel }}</span>
       </nav>
@@ -52,6 +56,7 @@ const props = withDefaults(defineProps<{
   imageAlt: string
   compact?: boolean
   breadcrumbHome?: string
+  breadcrumbParent?: { label: string; to: string }
   breadcrumbLabel?: string
   ctaLabel?: string
   ctaTo?: string
@@ -64,6 +69,7 @@ const props = withDefaults(defineProps<{
   caption: '',
   compact: false,
   breadcrumbHome: '',
+  breadcrumbParent: undefined,
   breadcrumbLabel: '',
 })
 

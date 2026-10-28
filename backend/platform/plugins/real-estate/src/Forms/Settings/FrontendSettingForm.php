@@ -220,7 +220,7 @@ class FrontendSettingForm extends SettingForm
                 MediaImageField::class,
                 MediaImageFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.trust_intro_image'))
-                    ->value(setting('weconstruction_trust_intro_image', 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d'))
+                    ->value($this->cleanMediaSetting('weconstruction_trust_intro_image', 'banners/bg-3.webp'))
             )
             ->add(
                 'weconstruction_about_overview_image',

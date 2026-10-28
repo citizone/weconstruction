@@ -74,8 +74,8 @@ html {
 
 body {
   font-family: var(--font-sans);
-  color: #1e293b;
-  background-color: #ffffff;
+  color: var(--color-text);
+  background-color: var(--color-bg);
   line-height: 1.5;
 }
 
