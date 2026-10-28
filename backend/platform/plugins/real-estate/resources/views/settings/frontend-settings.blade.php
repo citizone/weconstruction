@@ -303,51 +303,77 @@
 
             {{-- TAB 7: Trang Giới Thiệu & Hình Ảnh --}}
             <x-core::tab.pane id="tab-about">
-                <div class="row">
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_about_overview_image')->render() !!}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_about_overview_image')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_about_portfolio_image')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_about_portfolio_image')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_about_vision_image')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_about_vision_image')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_about_mission_image')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_about_mission_image')->render() !!}
+                        </div>
                     </div>
                 </div>
             </x-core::tab.pane>
 
-            {{-- TAB 8: Nội dung & Hình ảnh các trang --}}
+            {{-- TAB 8: Nội dung & Hình ảnh banner các trang --}}
             <x-core::tab.pane id="tab-contents">
-                <div class="row">
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_default_page_banner')->render() !!}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-3">
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_default_page_banner')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_default_page_banner_mobile')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_default_page_banner_mobile')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_about_banner')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_about_banner')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_projects_banner')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_projects_banner')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_services_banner')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_services_banner')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_pricing_banner')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_pricing_banner')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_news_banner')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_news_banner')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_contact_banner')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_contact_banner')->render() !!}
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        {!! $form->getField('weconstruction_contact_sidebar_image')->render() !!}
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_contact_sidebar_image')->render() !!}
+                        </div>
                     </div>
                 </div>
             </x-core::tab.pane>
