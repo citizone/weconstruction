@@ -66,6 +66,66 @@ class HookServiceProvider extends ServiceProvider
     {
         $this->app->booted(function (): void {
             add_filter(BASE_FILTER_TOP_HEADER_LAYOUT, [$this, 'registerTopHeaderNotification'], 130);
+            add_filter('core_layout_before_content', function ($html) {
+                $routeName = Route::currentRouteName() ?? '';
+                $uri = request()->route() ? request()->route()->uri() : request()->path();
+
+                $isRealEstate = str_starts_with($routeName, 'property.')
+                    || str_starts_with($routeName, 'project.')
+                    || str_starts_with($routeName, 'property_')
+                    || str_starts_with($routeName, 'facility.')
+                    || str_starts_with($routeName, 'investor.')
+                    || str_starts_with($routeName, 'consult.')
+                    || str_starts_with($routeName, 'real-estate.')
+                    || str_contains($uri, 'interior-design')
+                    || str_contains($uri, 'real-estate');
+
+                if (! $isRealEstate) {
+                    return $html;
+                }
+
+                $style = <<<CSS
+<style id="re-fullwidth-optimize">
+    /* Toàn màn hình tràn viền tối ưu, giữ chừa padding nhẹ 16px */
+    .page-wrapper .page-body.page-content > div[class*="container"] {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
+    .page-header .container-xl,
+    .page-header .container-fluid {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
+    /* Chuyển layout cài đặt form 2 cột (title bên trái 3 col / nội dung 9 col) thành xếp tầng 12 col */
+    .page-body.page-content .row.mb-5.d-block.d-md-flex {
+        display: block !important;
+    }
+    .page-body.page-content .row.mb-5.d-block.d-md-flex > .col-12.col-md-3 {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-bottom: 1rem !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 0.75rem !important;
+    }
+    .page-body.page-content .row.mb-5.d-block.d-md-flex > .col-12.col-md-9 {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    /* Tối ưu bảng dữ liệu và card */
+    .card {
+        width: 100% !important;
+        border-radius: 8px !important;
+    }
+</style>
+CSS;
+                return $html . $style;
+            }, 999);
             add_filter(BASE_FILTER_APPEND_MENU_NAME, [$this, 'getUnReadCount'], 130, 2);
             add_filter(BASE_FILTER_MENU_ITEMS_COUNT, [$this, 'getMenuItemCount'], 130);
 
