@@ -1209,11 +1209,37 @@ do_git_push() {
     echo -e "${GREEN}✅ Đã push thành công!${NC}"
 }
 
-do_git_pull() {
-    echo -e "${YELLOW}📥 Đang kéo code mới từ origin/${DEFAULT_BRANCH}...${NC}"
-    git pull origin "${DEFAULT_BRANCH}"
+safe_git_pull() {
+    local branch="${1:-$DEFAULT_BRANCH}"
+    echo -e "${YELLOW}📥 Đang kéo code mới từ origin/${branch}...${NC}"
+
+    # 1. Thử git pull bình thường
+    if git pull origin "${branch}"; then
+        ensure_env
+        echo -e "${GREEN}✓ Đã cập nhật code mới từ Git thành công!${NC}"
+        return 0
+    fi
+
+    # 2. Xử lý xung đột do untracked files hoặc local storage changes
+    echo -e "${YELLOW}⚠️ Phát hiện xung đột tệp cục bộ (untracked files/storage). Tự động dọn dẹp để cập nhật an toàn...${NC}"
+    git stash --include-untracked -m "auto-stash-storage-$(date +%s)" 2>/dev/null || git stash 2>/dev/null || true
+
+    if git pull origin "${branch}"; then
+        ensure_env
+        echo -e "${GREEN}✓ Kéo code mới thành công sau khi xử lý xung đột!${NC}"
+        return 0
+    fi
+
+    # 3. Fallback: đồng bộ sạch theo origin/branch
+    echo -e "${YELLOW}⚠️ Đang tự động fetch và đồng bộ theo origin/${branch}...${NC}"
+    git fetch origin "${branch}"
+    git reset --hard "origin/${branch}"
     ensure_env
-    echo -e "${GREEN}✓ Đã cập nhật code mới từ Git!${NC}"
+    echo -e "${GREEN}✓ Đã đồng bộ sạch theo origin/${branch}!${NC}"
+}
+
+do_git_pull() {
+    safe_git_pull "${DEFAULT_BRANCH}"
 }
 
 do_git_branch() {
@@ -1360,8 +1386,7 @@ do_git_fetch_pull_smart_update() {
     fi
 
     echo -e "${YELLOW}📥 [2/4] Đang kéo code mới (git pull origin ${DEFAULT_BRANCH})...${NC}"
-    git pull origin "${DEFAULT_BRANCH}"
-    ensure_env
+    safe_git_pull "${DEFAULT_BRANCH}"
 
     local new_commit=""
     new_commit="$(git rev-parse HEAD 2>/dev/null || true)"
@@ -1438,6 +1463,12 @@ do_git_fetch_pull_smart_update() {
             $COMPOSE exec -T backend php artisan migrate --force --no-interaction 2>/dev/null || true
         fi
 
+        if echo "$changed_files" | grep -qE 'backend/storage/|frontend/public/images/|backend/platform/plugins/real-estate'; then
+            echo -e "${YELLOW}  🖼️ Phát hiện cập nhật media/ảnh -> Tự động đồng bộ Media Gallery...${NC}"
+            $COMPOSE exec -T backend php artisan storage:link 2>/dev/null || true
+            $COMPOSE exec -T backend php artisan cms:real-estate:sync-media 2>/dev/null || true
+        fi
+
         $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
         $COMPOSE restart $BACKEND_SERVICES
         echo -e "${GREEN}✓ Đã cập nhật xong Backend!${NC}"
@@ -1502,6 +1533,27 @@ do_backend_yarn() {
     fi
 }
 
+# 24b. Đồng bộ toàn bộ hình ảnh Frontend vào Botble Media Gallery (Docker)
+do_sync_frontend_media() {
+    ensure_backend_running
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${CYAN}🖼️  ĐỒNG BỘ TOÀN BỘ HÌNH ẢNH FRONTEND LÊN BACKEND BOTBLE CMS (DOCKER)   ${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${YELLOW}→ [1/3] Đảm bảo liên kết storage symbolic link (storage:link)...${NC}"
+    $COMPOSE exec -T backend php artisan storage:link 2>/dev/null || true
+
+    echo -e "${YELLOW}→ [2/3] Quét và đăng ký hình ảnh vào Media Gallery & Thư mục CMS...${NC}"
+    $COMPOSE exec backend php artisan cms:real-estate:sync-media
+
+    echo -e "${YELLOW}→ [3/3] Xóa sạch cache hệ thống CMS (optimize:clear)...${NC}"
+    $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+
+    echo -e "${GREEN}========================================================================${NC}"
+    echo -e "${GREEN}🎉 ĐÃ ĐỒNG BỘ TOÀN BỘ HÌNH ẢNH LÊN MEDIA GALLERY THÀNH CÔNG!             ${NC}"
+    echo -e "${GREEN}   Admin Panel: Media -> Thư mục Logo, Banners, About, Services, v.v.   ${NC}"
+    echo -e "${GREEN}========================================================================${NC}"
+}
+
 # 25. Thiết lập chuẩn mực Backend CMS (Headless API & Admin)
 do_cms_standard_setup() {
     ensure_backend_running
@@ -1519,11 +1571,12 @@ do_cms_standard_setup() {
         echo -e " [3] 🌱 php artisan db:seed (Nạp dữ liệu mẫu - Sample data từ nhà cung cấp)"
         echo -e " [4] 📦 php artisan cms:publish:assets (Publish giao diện Admin & assets)"
         echo -e " [5] 👤 php artisan cms:user:create (Tạo tài khoản quản trị viên Admin mới)"
-        echo -e " [6] 🚀 Chạy toàn diện thiết lập chuẩn (Key -> Migrate -> Seed -> Assets)"
+        echo -e " [6] 🚀 Chạy toàn diện thiết lập chuẩn (Key -> Migrate -> Seed -> Assets -> Sync Media)"
         echo -e " [7] ℹ️  Xem thông tin tài khoản Admin & liên kết bảng điều khiển"
+        echo -e " [8] 🖼️  php artisan cms:real-estate:sync-media (Đồng bộ hình ảnh Frontend vào Media Gallery)"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
-        read -rp "👉 Chọn thao tác [0-7]: " b_opt
+        read -rp "👉 Chọn thao tác [0-8]: " b_opt
         b_opt="${b_opt//$'\r'/}"
         case "${b_opt// /}" in
             1)
@@ -1562,12 +1615,16 @@ do_cms_standard_setup() {
                 $COMPOSE exec -T backend php artisan migrate --force --no-interaction || true
                 $COMPOSE exec -T backend php artisan db:seed --force --no-interaction || true
                 $COMPOSE exec -T backend php artisan cms:publish:assets --no-interaction || true
+                $COMPOSE exec -T backend php artisan cms:real-estate:sync-media 2>/dev/null || true
                 $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
                 echo -e "${GREEN}✅ Thiết lập toàn diện Backend CMS hoàn tất!${NC}"
                 show_cms_credentials
                 ;;
             7)
                 show_cms_credentials
+                ;;
+            8)
+                do_sync_frontend_media
                 ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
@@ -1763,9 +1820,10 @@ menu_backend() {
         echo -e " [6] 🧶 Chạy Yarn Backend (yarn / yarn dev...)"
         echo -e " [7] 👑 Thiết Lập Chuẩn Backend CMS (Key -> Migrate -> Seed -> Publish Assets)"
         echo -e " [8] 📜 Xem logs Cron Jobs (backend_cron)"
+        echo -e " [9] 🖼️  Đồng bộ tất cả hình ảnh Frontend vào Media Gallery (sync-media)"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
-        read -rp "👉 Chọn thao tác [0-8]: " sub
+        read -rp "👉 Chọn thao tác [0-9]: " sub
         sub="${sub//$'\r'/}"
         case "${sub// /}" in
             1) ensure_backend_running; do_service_cmd "backend" "restart"; do_service_cmd "backend_cron" "restart" ;;
@@ -1776,6 +1834,7 @@ menu_backend() {
             6) do_backend_yarn dev ;;
             7) do_cms_standard_setup ;;
             8) do_cron_logs ;;
+            9) do_sync_frontend_media ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
         esac
@@ -2270,6 +2329,9 @@ case "${1:-}" in
     smart-pull|pull-smart|smart-update|fetch-pull)
         do_git_fetch_pull_smart_update
         ;;
+    sync-media|media-sync|sync-frontend-media)
+        do_sync_frontend_media
+        ;;
     sync-main|main-sync|develop-to-main|sync-to-main)
         shift
         do_sync_to_main "$@"
@@ -2278,7 +2340,7 @@ case "${1:-}" in
         shift
         do_cms_standard_setup "$@"
         ;;
-    key:generate|migrate|db:seed|cms:publish:assets|cms:user:create)
+    key:generate|migrate|db:seed|cms:publish:assets|cms:user:create|cms:real-estate:sync-media)
         cmd="$1"
         shift
         do_backend_artisan "$cmd" "$@"
