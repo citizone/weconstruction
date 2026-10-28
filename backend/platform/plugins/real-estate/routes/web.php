@@ -122,6 +122,12 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 'permission' => 'real-estate.settings',
             ]);
 
+            Route::post('frontend/sync-media', [
+                'as' => 'frontend.sync-media',
+                'uses' => 'Settings\FrontendSettingController@syncMedia',
+                'permission' => 'real-estate.settings',
+            ]);
+
             Route::get('seo', [
                 'as' => 'seo',
                 'uses' => 'Settings\SeoSettingController@edit',

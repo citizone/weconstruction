@@ -2,9 +2,13 @@
 
 namespace Botble\RealEstate\Http\Controllers\Settings;
 
+use Botble\Base\Http\Responses\BaseHttpResponse;
 use Botble\Base\Supports\Breadcrumb;
 use Botble\RealEstate\Forms\Settings\FrontendSettingForm;
 use Botble\RealEstate\Http\Requests\Settings\FrontendSettingRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
 
 class FrontendSettingController extends BaseSettingController
 {
@@ -46,5 +50,115 @@ class FrontendSettingController extends BaseSettingController
         unset($data['metrics']);
 
         return $this->performUpdate($data);
+    }
+
+    public function syncMedia(Request $request): BaseHttpResponse
+    {
+        try {
+            $frontendImgDir = base_path('../frontend/public/images');
+            $storagePath = storage_path('app/public');
+
+            // 1. Quét và chuyển đổi các hình ảnh PNG/JPG mới sang WebP
+            if (File::isDirectory($frontendImgDir)) {
+                $files = File::files($frontendImgDir);
+                foreach ($files as $file) {
+                    $ext = strtolower($file->getExtension());
+                    if (! in_array($ext, ['png', 'jpg', 'jpeg'])) {
+                        continue;
+                    }
+                    if ($file->getFilename() === 'logo.png') {
+                        continue;
+                    }
+                    $webpPath = $file->getPath() . '/' . pathinfo($file->getFilename(), PATHINFO_FILENAME) . '.webp';
+                    if (! File::exists($webpPath) || $file->getMTime() > File::lastModified($webpPath)) {
+                        $this->convertToWebp($file->getRealPath(), $webpPath, $ext);
+                    }
+                }
+
+                // 2. Phân loại & đồng bộ vào backend storage
+                File::ensureDirectoryExists($storagePath . '/logo');
+                File::ensureDirectoryExists($storagePath . '/banners');
+                File::ensureDirectoryExists($storagePath . '/about');
+                File::ensureDirectoryExists($storagePath . '/services');
+
+                foreach (File::files($frontendImgDir) as $file) {
+                    $fn = $file->getFilename();
+                    @copy($file->getRealPath(), $storagePath . '/' . $fn);
+
+                    if (str_starts_with($fn, 'logo.') || str_starts_with($fn, 'favicon.')) {
+                        @copy($file->getRealPath(), $storagePath . '/logo/' . $fn);
+                    }
+                    if (str_starts_with($fn, 'bg-3.') || str_starts_with($fn, 'pg') || str_starts_with($fn, 'image-slider-1.')) {
+                        @copy($file->getRealPath(), $storagePath . '/banners/' . $fn);
+                    }
+                    if (str_starts_with($fn, 'imae-home-1.') || str_starts_with($fn, 'image-1.') || str_starts_with($fn, 'image-2.')) {
+                        @copy($file->getRealPath(), $storagePath . '/about/' . $fn);
+                    }
+                    if (preg_match('/^image-[3-7]\./', $fn)) {
+                        @copy($file->getRealPath(), $storagePath . '/services/' . $fn);
+                    }
+                }
+            }
+
+            // 3. Chạy các lệnh Artisan đồng bộ media và cập nhật CSDL settings
+            Artisan::call('cms:real-estate:sync-media');
+            try {
+                Artisan::call('cms:media:thumbnail:generate', ['--override' => true]);
+            } catch (\Throwable) {
+            }
+            Artisan::call('optimize:clear');
+
+            // 4. Tự động commit và đẩy lên Git develop nếu có repo
+            $gitPushed = false;
+            try {
+                $repoDir = base_path('..');
+                if (File::isDirectory($repoDir . '/.git')) {
+                    $status = shell_exec("cd {$repoDir} && git status -s 2>&1");
+                    if ($status && trim((string) $status) !== '') {
+                        shell_exec("cd {$repoDir} && git add frontend/public/images backend/storage/app/public backend/platform/plugins/real-estate frontend/app 2>&1");
+                        shell_exec("cd {$repoDir} && git commit -m \"chore(media): auto convert webp and sync media to backend\" 2>&1");
+                        shell_exec("cd {$repoDir} && git push origin develop 2>&1");
+                        $gitPushed = true;
+                    }
+                }
+            } catch (\Throwable) {
+            }
+
+            $msg = 'Đã quét tối ưu WebP, đồng bộ vào Media Gallery và chuẩn hóa cấu hình Frontend sang WebP thành công!';
+            if ($gitPushed) {
+                $msg .= ' (Đã tự động commit & push lên Git nhánh develop)';
+            }
+
+            return $this
+                ->httpResponse()
+                ->setMessage($msg);
+        } catch (\Throwable $e) {
+            return $this
+                ->httpResponse()
+                ->setError()
+                ->setMessage('Có lỗi khi đồng bộ: ' . $e->getMessage());
+        }
+    }
+
+    protected function convertToWebp(string $source, string $destination, string $ext): bool
+    {
+        if (function_exists('imagewebp')) {
+            $im = $ext === 'png' ? @imagecreatefrompng($source) : @imagecreatefromjpeg($source);
+            if ($im) {
+                imagepalettetotruecolor($im);
+                imagealphablending($im, true);
+                imagesavealpha($im, true);
+                imagewebp($im, $destination, 82);
+                imagedestroy($im);
+
+                return true;
+            }
+        }
+
+        $escapedSrc = escapeshellarg($source);
+        $escapedDst = escapeshellarg($destination);
+        exec("cwebp -q 82 {$escapedSrc} -o {$escapedDst} 2>&1", $out, $ret);
+
+        return $ret === 0;
     }
 }

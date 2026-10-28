@@ -55,6 +55,27 @@
         :title="$formOptions['section_title'] ?? ''"
         :description="$formOptions['section_description'] ?? ''"
     >
+        {{-- Action Bar: Đồng bộ ảnh WebP, Media Gallery & Git Push --}}
+        <div class="card mb-4 border-info shadow-sm">
+            <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h4 class="card-title text-info mb-1 d-flex align-items-center gap-2">
+                        <i class="ti ti-photo-check fs-2"></i>
+                        <span>Đồng Bộ & Tối Ưu Hình Ảnh WebP (Frontend ➔ Backend & Git)</span>
+                    </h4>
+                    <p class="text-muted mb-0 small">
+                        Tự động quét các hình ảnh mới từ Frontend, nén tối ưu sang chuẩn WebP, nạp vào Media Gallery CMS, cập nhật cấu hình Plugin sang WebP và tự động lưu & đẩy lên Git nhánh <code>develop</code>.
+                    </p>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-info d-flex align-items-center gap-2 px-3 py-2" id="btn-sync-frontend-media">
+                        <i class="ti ti-refresh" id="icon-sync-media"></i>
+                        <span id="text-sync-media">Đồng Bộ WebP & Git Push</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <x-core::tab class="card-header-tabs mb-4">
             <x-core::tab.item id="tab-contact" :label="trans('plugins/real-estate::real-estate.tabs.contact')" icon="ti ti-phone-call" :is-active="true" />
             <x-core::tab.item id="tab-social" :label="trans('plugins/real-estate::real-estate.tabs.social')" icon="ti ti-share" />
@@ -604,6 +625,65 @@
                     syncServices();
                     syncProcess();
                     syncHomeValues();
+                });
+            }
+
+            // Sync Media AJAX Handler
+            const syncMediaBtn = document.getElementById('btn-sync-frontend-media');
+            if (syncMediaBtn) {
+                syncMediaBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (syncMediaBtn.disabled) return;
+
+                    const icon = document.getElementById('icon-sync-media');
+                    const text = document.getElementById('text-sync-media');
+
+                    syncMediaBtn.disabled = true;
+                    if (icon) icon.classList.add('ti-spin');
+                    if (text) text.textContent = 'Đang tối ưu WebP & đồng bộ...';
+
+                    fetch('{{ route('real-estate.settings.frontend.sync-media') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}',
+                            'Accept': 'application/json',
+                        },
+                        body: JSON.stringify({})
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        syncMediaBtn.disabled = false;
+                        if (icon) icon.classList.remove('ti-spin');
+                        if (text) text.textContent = 'Đồng Bộ WebP & Git Push';
+
+                        if (data.error) {
+                            if (window.Botble && Botble.showError) {
+                                Botble.showError(data.message);
+                            } else {
+                                alert(data.message);
+                            }
+                        } else {
+                            if (window.Botble && Botble.showSuccess) {
+                                Botble.showSuccess(data.message);
+                            } else {
+                                alert(data.message);
+                            }
+                            setTimeout(() => window.location.reload(), 1500);
+                        }
+                    })
+                    .catch(err => {
+                        syncMediaBtn.disabled = false;
+                        if (icon) icon.classList.remove('ti-spin');
+                        if (text) text.textContent = 'Đồng Bộ WebP & Git Push';
+
+                        const errMsg = err?.message || 'Có lỗi xảy ra khi thực hiện đồng bộ!';
+                        if (window.Botble && Botble.showError) {
+                            Botble.showError(errMsg);
+                        } else {
+                            alert(errMsg);
+                        }
+                    });
                 });
             }
         });
