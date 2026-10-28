@@ -132,7 +132,7 @@ class PropertyController extends BaseController
                 ->httpResponse()
                 ->setError()
                 ->setCode(404)
-                ->setMessage('Property not found');
+                ->setMessage(trans('plugins/real-estate::property.not_found') ?: 'Property not found');
         }
 
         $property = Property::query()
@@ -146,7 +146,7 @@ class PropertyController extends BaseController
                 ->httpResponse()
                 ->setError()
                 ->setCode(404)
-                ->setMessage('Property not found');
+                ->setMessage(trans('plugins/real-estate::property.not_found') ?: 'Property not found');
         }
 
         return $this
@@ -174,7 +174,7 @@ class PropertyController extends BaseController
                 ->httpResponse()
                 ->setError()
                 ->setCode(404)
-                ->setMessage('Property not found');
+                ->setMessage(trans('plugins/real-estate::property.not_found') ?: 'Property not found');
         }
 
         return $this

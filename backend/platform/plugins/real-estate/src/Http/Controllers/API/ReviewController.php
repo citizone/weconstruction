@@ -217,7 +217,7 @@ class ReviewController extends BaseController
             ->httpResponse()
             ->setError()
             ->setCode(404)
-            ->setMessage('Property not found')
+            ->setMessage(trans('plugins/real-estate::property.not_found') ?: 'Property not found')
             ->toApiResponse();
     }
 
@@ -227,7 +227,7 @@ class ReviewController extends BaseController
             ->httpResponse()
             ->setError()
             ->setCode(404)
-            ->setMessage($message ?: 'Review not found')
+            ->setMessage($message ?: (trans('plugins/real-estate::review.not_found') ?: trans('plugins/real-estate::review.name') . ' not found'))
             ->toApiResponse();
     }
 }

@@ -254,6 +254,47 @@
         }
       }
     },
+    "/settings/cost-estimation": {
+      "get": {
+        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "summary": "Lấy cấu hình dự toán xây dựng (đơn giá, hệ số móng, mái, hầm)",
+        "description": "Trả về công thức tính, hệ số diện tích và đơn giá các gói thi công (phần thô, tiêu chuẩn, cao cấp).",
+        "responses": {
+          "200": { "description": "Lấy cấu hình thành công" }
+        }
+      }
+    },
+    "/settings/cost-estimation/calculate": {
+      "post": {
+        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "summary": "Tính toán chi phí dự toán xây nhà theo diện tích và gói",
+        "description": "Gửi thông số chiều dài, chiều rộng, số tầng, hệ số móng/mái/sân và đơn giá gói để nhận kết quả tổng diện tích quy đổi và tổng chi phí.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["width", "length", "package_price"],
+                "properties": {
+                  "width": { "type": "number", "example": 5.0, "description": "Chiều rộng đất (m)" },
+                  "length": { "type": "number", "example": 20.0, "description": "Chiều dài đất (m)" },
+                  "floors": { "type": "integer", "example": 3, "description": "Số tầng lầu" },
+                  "foundation_percent": { "type": "number", "example": 30, "description": "Hệ số móng (%)" },
+                  "roof_percent": { "type": "number", "example": 50, "description": "Hệ số mái (%)" },
+                  "yard_percent": { "type": "number", "example": 20, "description": "Hệ số sân (%)" },
+                  "package_price": { "type": "number", "example": 6800000, "description": "Đơn giá theo m2 (VNĐ)" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Tính toán dự toán thành công" },
+          "422": { "description": "Dữ liệu đầu vào không hợp lệ" }
+        }
+      }
+    },
     "/properties": {
       "get": {
         "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
@@ -701,7 +742,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-API-KEY",
-        "description": "API Key chứng thực cho hệ thống WE Construction (X-API-KEY)"
+        "description": "API Key chứng thực hệ thống: NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7 (Nhập key này vào ô Value và nhấn Authorize để test trực tiếp tất cả API)"
       },
       "BearerAuth": {
         "type": "http",

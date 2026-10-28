@@ -10,6 +10,7 @@ return [
     'navigation_settings' => 'Cấu hình Menu & Liên kết',
     'navigation_settings_description' => 'Cấu hình danh sách điều hướng Header và Footer.',
     'cost_estimation_settings' => 'Dự toán xây nhà',
+    'cost_estimation_settings_description' => 'Cấu hình công thức tính, hệ số diện tích và đơn giá các gói thi công xây dựng.',
     'tabs' => [
         'contact' => 'Thông tin liên hệ',
         'social' => 'Mạng xã hội',

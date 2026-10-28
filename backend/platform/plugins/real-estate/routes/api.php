@@ -71,6 +71,8 @@ Route::group([
     Route::post('settings/ui', 'SettingController@update');
     Route::get('cost-estimation', 'SettingController@costEstimation');
     Route::post('cost-estimation/calculate', 'SettingController@calculateCostEstimation');
+    Route::get('settings/cost-estimation', 'SettingController@costEstimation');
+    Route::post('settings/cost-estimation/calculate', 'SettingController@calculateCostEstimation');
 
     // Currencies (currency switcher + price formatting).
     Route::get('currencies', 'CurrencyController@index');

@@ -136,7 +136,7 @@ class ProjectController extends BaseController
                 ->httpResponse()
                 ->setError()
                 ->setCode(404)
-                ->setMessage('Project not found');
+                ->setMessage(trans('plugins/real-estate::project.not_found') ?: 'Project not found');
         }
 
         $project = Project::query()
@@ -150,7 +150,7 @@ class ProjectController extends BaseController
                 ->httpResponse()
                 ->setError()
                 ->setCode(404)
-                ->setMessage('Project not found');
+                ->setMessage(trans('plugins/real-estate::project.not_found') ?: 'Project not found');
         }
 
         return $this
@@ -178,7 +178,7 @@ class ProjectController extends BaseController
                 ->httpResponse()
                 ->setError()
                 ->setCode(404)
-                ->setMessage('Project not found');
+                ->setMessage(trans('plugins/real-estate::project.not_found') ?: 'Project not found');
         }
 
         return $this
@@ -210,7 +210,7 @@ class ProjectController extends BaseController
                 ->httpResponse()
                 ->setError()
                 ->setCode(404)
-                ->setMessage('Project not found');
+                ->setMessage(trans('plugins/real-estate::project.not_found') ?: 'Project not found');
         }
 
         $perPage = $request->integer('per_page', 10);

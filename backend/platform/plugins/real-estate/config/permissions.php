@@ -95,7 +95,7 @@ return [
     ],
 
     [
-        'name' => 'Reviews',
+        'name' => 'plugins/real-estate::review.name',
         'flag' => 'review.index',
         'parent_flag' => 'plugins.real-estate',
     ],

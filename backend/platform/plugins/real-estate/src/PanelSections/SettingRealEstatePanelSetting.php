@@ -54,20 +54,26 @@ class SettingRealEstatePanelSetting extends PanelSection
                     ->setTitle(trans('plugins/real-estate::real-estate.frontend_settings'))
                     ->withIcon('ti ti-layout-dashboard')
                     ->withPriority(70)
-                    ->withDescription('Cấu hình hotline, social, logo, footer cho Frontend NuxtJS')
+                    ->withDescription(trans('plugins/real-estate::real-estate.frontend_settings_description'))
                     ->withRoute('real-estate.settings.frontend'),
                 PanelSectionItem::make('settings.real-estate.seo_settings')
                     ->setTitle(trans('plugins/real-estate::real-estate.seo_settings'))
                     ->withIcon('ti ti-seo')
                     ->withPriority(80)
-                    ->withDescription('Cấu hình Meta Title, Description, Keywords mặc định')
+                    ->withDescription(trans('plugins/real-estate::real-estate.seo_settings_description'))
                     ->withRoute('real-estate.settings.seo'),
                 PanelSectionItem::make('settings.real-estate.navigation_settings')
                     ->setTitle(trans('plugins/real-estate::real-estate.navigation_settings'))
                     ->withIcon('ti ti-menu-2')
                     ->withPriority(90)
-                    ->withDescription('Cấu hình Menu Header và Footer Links dạng JSON')
+                    ->withDescription(trans('plugins/real-estate::real-estate.navigation_settings_description'))
                     ->withRoute('real-estate.settings.navigation'),
+                PanelSectionItem::make('settings.real-estate.cost_estimation_settings')
+                    ->setTitle(trans('plugins/real-estate::real-estate.cost_estimation_settings'))
+                    ->withIcon('ti ti-calculator')
+                    ->withPriority(100)
+                    ->withDescription(trans('plugins/real-estate::real-estate.cost_estimation_settings_description') ?: 'Cấu hình công thức và đơn giá dự toán xây dựng')
+                    ->withRoute('real-estate.settings.cost-estimation'),
             ]);
     }
 }

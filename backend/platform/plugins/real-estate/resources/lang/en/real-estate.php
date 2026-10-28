@@ -10,6 +10,7 @@ return [
     'navigation_settings' => 'Menu & Navigation Settings',
     'navigation_settings_description' => 'Configure Header & Footer navigation menu.',
     'cost_estimation_settings' => 'Cost Estimation',
+    'cost_estimation_settings_description' => 'Configure construction estimation formula, area multipliers and pricing packages.',
     'tabs' => [
         'contact' => 'Contact Info',
         'social' => 'Social Media',
