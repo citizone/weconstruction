@@ -258,6 +258,13 @@ return [
             'register' => 'Đăng ký',
             'reset_password' => 'Đặt lại mật khẩu',
         ],
+        'location_seo' => 'Mẫu SEO Vị trí (Location)',
+        'location_seo_description' => 'Cấu hình siêu dữ liệu SEO tự động cho các trang vị trí. Sử dụng các biến {City}, {State}, {ZIP}, {Country}, {site_name}. Để trống để sử dụng mẫu mặc định.',
+        'city_seo_title' => 'Mẫu Tiêu đề SEO Trang Thành phố',
+        'city_seo_description' => 'Mẫu Mô tả SEO Trang Thành phố',
+        'state_seo_title' => 'Mẫu Tiêu đề SEO Trang Tiểu bang/Tỉnh',
+        'state_seo_description' => 'Mẫu Mô tả SEO Trang Tiểu bang/Tỉnh',
+        'seo_placeholders_help' => 'Các biến có sẵn: {City}, {State}, {ZIP}, {Country}, {state_abbr}, {site_name}',
     ],
     'email_templates' => [
         'field_name' => 'Tên:',
