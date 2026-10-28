@@ -1301,6 +1301,14 @@ class RvMedia
             return function_exists('imageavif');
         }
 
+        if ($mimeType === 'image/webp') {
+            if ($this->getImageProcessingLibrary() === 'imagick' && extension_loaded('imagick')) {
+                return ! empty(\Imagick::queryFormats('WEBP'));
+            }
+
+            return function_exists('imagecreatefromwebp');
+        }
+
         return true;
     }
 

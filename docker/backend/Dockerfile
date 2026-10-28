@@ -12,6 +12,7 @@ RUN apk add --no-cache \
     libzip-dev \
     libpng-dev \
     libjpeg-turbo-dev \
+    libwebp-dev \
     freetype-dev \
     libxml2-dev \
     icu-dev \
@@ -23,7 +24,7 @@ RUN apk add --no-cache \
     yarn
 
 # Configure and compile PHP extensions required by Botble CMS
-RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j$(nproc) \
         pdo_mysql \
         mbstring \

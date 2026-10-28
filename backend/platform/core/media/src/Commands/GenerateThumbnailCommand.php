@@ -64,7 +64,7 @@ class GenerateThumbnailCommand extends Command
                     RvMedia::generateThumbnails($file, overrideExisting: $overrideExisting);
                     $progress->advance();
                     $processed++;
-                } catch (Exception $exception) {
+                } catch (\Throwable $exception) {
                     $errors[] = $file->url;
                     $progress->advance();
                     $this->components->error($exception->getMessage());
