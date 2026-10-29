@@ -127,6 +127,14 @@ class CategoryController extends BaseController
         }
 
         if (! $category) {
+            $category = Category::query()
+                ->where('name', 'LIKE', str_replace('-', ' ', $slug))
+                ->where('status', BaseStatusEnum::PUBLISHED)
+                ->with(['slugable', 'children'])
+                ->first();
+        }
+
+        if (! $category) {
             return $this
                 ->httpResponse()
                 ->setError()

@@ -154,6 +154,14 @@ class PropertyController extends BaseController
         }
 
         if (! $property) {
+            $property = Property::query()
+                ->where('name', 'LIKE', str_replace('-', ' ', $slug))
+                ->where(RealEstateHelper::getPropertyDisplayQueryConditions())
+                ->with(RealEstateHelper::getPropertyApiDetailRelations())
+                ->first();
+        }
+
+        if (! $property) {
             return $this
                 ->httpResponse()
                 ->setError()

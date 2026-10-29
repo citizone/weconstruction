@@ -158,6 +158,14 @@ class ProjectController extends BaseController
         }
 
         if (! $project) {
+            $project = Project::query()
+                ->where('name', 'LIKE', str_replace('-', ' ', $slug))
+                ->where(RealEstateHelper::getProjectDisplayQueryConditions())
+                ->with(RealEstateHelper::getProjectApiDetailRelations())
+                ->first();
+        }
+
+        if (! $project) {
             return $this
                 ->httpResponse()
                 ->setError()
