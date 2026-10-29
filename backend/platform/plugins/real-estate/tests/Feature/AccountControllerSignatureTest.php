@@ -44,3 +44,4 @@ class AccountControllerSignatureTest extends TestCase
         );
     }
 }
+

@@ -77,3 +77,4 @@ class InvestorApiTest extends TestCase
         $response->assertNotFound();
     }
 }
+

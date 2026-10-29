@@ -388,7 +388,7 @@ class SettingController extends BaseController
         return response()->json([
             'error' => false,
             'data' => $uiData,
-            'message' => 'Lấy thông tin cấu hình giao diện thành công',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.get_ui_settings_success'),
         ]);
     }
 
@@ -433,7 +433,7 @@ class SettingController extends BaseController
 
         return response()->json([
             'error' => false,
-            'message' => 'Cập nhật cấu hình giao diện thành công',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.update_ui_settings_success'),
             'data' => $settingData,
         ]);
     }
@@ -449,7 +449,7 @@ class SettingController extends BaseController
         if ($providedKey !== $validKey) {
             abort(response()->json([
                 'error' => true,
-                'message' => 'Unauthorized: Khóa API (X-API-KEY) không hợp lệ',
+                'message' => trans('plugins/real-estate::real-estate.api_messages.unauthorized_api_key'),
             ], 401));
         }
     }
@@ -532,7 +532,7 @@ class SettingController extends BaseController
                 'total_converted_area' => $totalConvertedArea,
                 'package_price' => $packagePrice,
                 'total_price' => $totalPrice,
-                'formatted_total_price' => number_format($totalPrice, 0, ',', '.') . ' đồng',
+                'formatted_total_price' => number_format($totalPrice, 0, ',', '.') . ' ' . trans('plugins/real-estate::real-estate.api_messages.currency_vnd'),
             ],
         ]);
     }

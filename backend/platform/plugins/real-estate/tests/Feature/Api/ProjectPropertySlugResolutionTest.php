@@ -118,3 +118,4 @@ class ProjectPropertySlugResolutionTest extends TestCase
             ->assertJsonStructure(['data']);
     }
 }
+

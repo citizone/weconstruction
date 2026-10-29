@@ -61,16 +61,16 @@
                 <div>
                     <h4 class="card-title text-info mb-1 d-flex align-items-center gap-2">
                         <i class="ti ti-photo-check fs-2"></i>
-                        <span>Đồng Bộ & Tối Ưu Hình Ảnh WebP (Frontend ➔ Backend & Git)</span>
+                        <span>{{ trans('plugins/real-estate::real-estate.sync_media.title') }}</span>
                     </h4>
                     <p class="text-muted mb-0 small">
-                        Tự động quét các hình ảnh mới từ Frontend, nén tối ưu sang chuẩn WebP, nạp vào Media Gallery CMS, cập nhật cấu hình Plugin sang WebP và tự động lưu & đẩy lên Git nhánh <code>develop</code>.
+                        {{ trans('plugins/real-estate::real-estate.sync_media.description') }}
                     </p>
                 </div>
                 <div>
                     <button type="button" class="btn btn-info d-flex align-items-center gap-2 px-3 py-2" id="btn-sync-frontend-media">
                         <i class="ti ti-refresh" id="icon-sync-media"></i>
-                        <span id="text-sync-media">Đồng Bộ WebP & Git Push</span>
+                        <span id="text-sync-media">{{ trans('plugins/real-estate::real-estate.sync_media.button') }}</span>
                     </button>
                 </div>
             </div>
@@ -778,7 +778,7 @@
 
                     syncMediaBtn.disabled = true;
                     if (icon) icon.classList.add('ti-spin');
-                    if (text) text.textContent = 'Đang tối ưu WebP & đồng bộ...';
+                    if (text) text.textContent = '{{ trans('plugins/real-estate::real-estate.sync_media.syncing') }}';
 
                     fetch('{{ route('real-estate.settings.frontend.sync-media') }}', {
                         method: 'POST',
@@ -793,7 +793,7 @@
                     .then(data => {
                         syncMediaBtn.disabled = false;
                         if (icon) icon.classList.remove('ti-spin');
-                        if (text) text.textContent = 'Đồng Bộ WebP & Git Push';
+                        if (text) text.textContent = '{{ trans('plugins/real-estate::real-estate.sync_media.button') }}';
 
                         if (data.error) {
                             if (window.Botble && Botble.showError) {
@@ -813,9 +813,9 @@
                     .catch(err => {
                         syncMediaBtn.disabled = false;
                         if (icon) icon.classList.remove('ti-spin');
-                        if (text) text.textContent = 'Đồng Bộ WebP & Git Push';
+                        if (text) text.textContent = '{{ trans('plugins/real-estate::real-estate.sync_media.button') }}';
 
-                        const errMsg = err?.message || 'Có lỗi xảy ra khi thực hiện đồng bộ!';
+                        const errMsg = err?.message || '{{ trans('plugins/real-estate::real-estate.sync_media.default_error') }}';
                         if (window.Botble && Botble.showError) {
                             Botble.showError(errMsg);
                         } else {
