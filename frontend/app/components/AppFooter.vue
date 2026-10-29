@@ -5,83 +5,80 @@
         <NuxtLink
           to="/"
           class="footer-brand-link"
-          :aria-label="t('common.home_brand_aria', { name: footerCompanyName || 'WECONS' })"
+          :aria-label="t('common.home_brand_aria', { name: t('footer.brand_name') })"
         >
           <img
             :src="logoDark || logo"
-            :alt="footerCompanyName || 'WECONS'"
+            :alt="t('footer.brand_name')"
             width="187"
             height="46"
             loading="lazy"
           />
         </NuxtLink>
-        <!-- <p class="company-name">{{ footerCompanyName }}</p> -->
         <ul class="contact-list">
           <li>
             <i class="fa-solid fa-house contact-icon" aria-hidden="true"></i>
-            <span>{{ t("footer.address_label") }} {{ address }}</span>
+            <span>{{ t("footer.address_label") }} {{ t("footer.address_val") }}</span>
           </li>
           <li>
             <i class="fa-solid fa-phone contact-icon" aria-hidden="true"></i>
             <span>
               {{ t("footer.hotline_label") }}
-              <a :href="'tel:' + hotline.replace(/\s+/g, '')">{{ hotline }}</a>
+              <a :href="'tel:' + t('footer.phone_val').replace(/\s+/g, '')">{{ t("footer.phone_val") }}</a>
             </span>
           </li>
           <li>
             <i class="fa-solid fa-envelope contact-icon" aria-hidden="true"></i>
             <span>
               {{ t("footer.email_label") }}
-              <a :href="'mailto:' + contactEmail">{{ contactEmail }}</a>
+              <a :href="'mailto:' + t('footer.email_val')">{{ t("footer.email_val") }}</a>
             </span>
           </li>
           <li>
             <i class="fa-regular fa-clock contact-icon" aria-hidden="true"></i>
             <span>
-              {{ t("footer.working_hours_label") }} {{ workingHours }}
+              {{ t("footer.working_hours_label") }} {{ t("footer.working_hours_val") }}
             </span>
           </li>
         </ul>
       </div>
 
+      <img
+        class="footer-dmca-badge"
+        src="/images/qr-zl/dmca.png"
+        :alt="t('footer.dmca_badge_alt')"
+        width="150"
+        height="30"
+        loading="lazy"
+      >
+
       <nav class="footer-column" :aria-label="t('footer.explore_title')">
         <h2>{{ t("footer.explore_title") }}</h2>
-        <template v-if="footerExploreLinks && footerExploreLinks.length > 0">
-          <NuxtLink
-            v-for="(link, idx) in footerExploreLinks"
-            :key="idx"
-            :to="link.url"
-          >
-            {{ link.label }}
-          </NuxtLink>
-        </template>
-        <template v-else>
-          <NuxtLink to="/gioi-thieu">{{ t("nav.about") }}</NuxtLink>
-          <NuxtLink to="/dich-vu">{{ t("nav.services") }}</NuxtLink>
-          <NuxtLink to="/du-an">{{ t("nav.projects") }}</NuxtLink>
-          <NuxtLink to="/danh-muc-san-pham">{{ t("nav.products") }}</NuxtLink>
-          <NuxtLink to="/tin-tuc">{{ t("nav.news") }}</NuxtLink>
-          <NuxtLink to="/lien-he">{{ t("nav.contact") }}</NuxtLink>
-        </template>
+        <NuxtLink v-for="link in exploreLinks" :key="link.url" :to="link.url">
+          {{ link.label }}
+        </NuxtLink>
       </nav>
 
       <nav class="footer-column" :aria-label="t('footer.services_title')">
         <h2>{{ t("footer.services_title") }}</h2>
-        <template v-if="footerServicesLinks && footerServicesLinks.length > 0">
-          <NuxtLink
-            v-for="(link, idx) in footerServicesLinks"
-            :key="idx"
-            :to="link.url"
-          >
-            {{ link.label }}
-          </NuxtLink>
-        </template>
-        <template v-else>
-          <NuxtLink to="/bao-gia">{{ t("nav.pricing") }}</NuxtLink>
-          <NuxtLink to="/process">{{ t("nav.process") }}</NuxtLink>
-          <NuxtLink to="/lien-he#consultation-form">{{ t("nav.consult") }}</NuxtLink>
-        </template>
+        <NuxtLink v-for="link in policyLinks" :key="link.url" :to="link.url">
+          {{ link.label }}
+        </NuxtLink>
       </nav>
+
+      <div class="footer-mobile-contact-row">
+        <FooterQuickContactForm />
+        <a
+          class="footer-zalo-qr"
+          :href="socialZalo"
+          target="_blank"
+          rel="noopener noreferrer"
+          :aria-label="t('footer.zalo_qr_label')"
+        >
+          <span>{{ t("footer.zalo_qr_title") }}</span>
+          <img src="/images/qr-zl/zalo-qr.png" :alt="t('footer.zalo_qr_alt')" width="88" height="88" loading="lazy">
+        </a>
+      </div>
 
       <div class="footer-map-social">
         <h2>{{ t("footer.map_title") }}</h2>
@@ -98,7 +95,7 @@
             :href="socialFacebook"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Facebook"
+            :aria-label="t('footer.facebook_label')"
           >
             <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
           </a>
@@ -106,7 +103,7 @@
             :href="socialZalo"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Zalo"
+            :aria-label="t('footer.zalo_label')"
           >
             <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
           </a>
@@ -115,11 +112,11 @@
             :href="socialTiktok"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="TikTok"
+            :aria-label="t('footer.tiktok_label')"
           >
             <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
           </a>
-          <a :href="'mailto:' + contactEmail" aria-label="Email">
+          <a :href="'mailto:' + t('footer.email_val')" :aria-label="t('footer.email_label')">
             <i class="fa-regular fa-envelope" aria-hidden="true"></i>
           </a>
         </div>
@@ -127,7 +124,7 @@
     </div>
 
     <div class="footer-bottom">
-      <span>{{ footerCopyright }}</span>
+      <span>{{ t("footer.copyright") }}</span>
       <a :href="siteUrl">{{ siteHost }}</a>
     </div>
   </footer>
@@ -138,6 +135,7 @@ import { computed } from "vue";
 import { useI18n } from "~/composables/useI18n";
 import { useNavigation } from "~/composables/useNavigation";
 import { useSiteSettings } from "~/composables/useSiteSettings";
+import FooterQuickContactForm from "~/components/FooterQuickContactForm.vue";
 
 const { t } = useI18n();
 const { siteUrl } = useNavigation();
@@ -145,25 +143,32 @@ const siteHost = computed(() => {
   try {
     return new URL(siteUrl).hostname.replace(/^www\./, "");
   } catch {
-    return "wecons.vn";
+    return t("footer.website_val");
   }
 });
 
+const exploreLinks = computed(() => [
+  { label: t("footer.explore_about"), url: "/gioi-thieu" },
+  { label: t("footer.explore_services"), url: "/dich-vu" },
+  { label: t("footer.explore_projects"), url: "/du-an" },
+  { label: t("footer.explore_products"), url: "/danh-muc-san-pham" },
+  { label: t("footer.explore_news"), url: "/tin-tuc" },
+  { label: t("footer.explore_contact"), url: "/lien-he" },
+]);
+
+const policyLinks = computed(() => [
+  { label: t("footer.policy_pricing"), url: "/bao-gia" },
+  { label: t("footer.policy_process"), url: "/process" },
+  { label: t("footer.policy_consult"), url: "/lien-he#consultation-form" },
+]);
+
 const {
-  hotline,
-  contactEmail,
-  address,
-  workingHours,
   mapIframe,
   socialZalo,
   socialFacebook,
   socialTiktok,
   logo,
   logoDark,
-  footerCompanyName,
-  footerCopyright,
-  footerExploreLinks,
-  footerServicesLinks,
 } = useSiteSettings();
 </script>
 
@@ -291,6 +296,12 @@ const {
   justify-content: flex-start;
   align-items: flex-start;
 }
+.footer-mobile-contact-row {
+  display: none;
+}
+.footer-dmca-badge {
+  display: none;
+}
 .footer-map {
   display: block;
   width: 100%;
@@ -373,65 +384,121 @@ const {
 
 @media (max-width: 767px) {
   .site-footer {
-    padding: 34px 18px 16px;
+    padding: 24px 16px 12px;
   }
   .footer-main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 16px;
+    gap: 20px 14px;
+    padding-bottom: 18px;
   }
   .footer-brand {
     grid-column: 1 / -1;
   }
+  .footer-dmca-badge {
+    display: block;
+    grid-column: 1 / -1;
+    width: 112px;
+    height: auto;
+    margin-top: -12px;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .footer-mobile-contact-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+  }
+  .footer-zalo-qr {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    color: var(--color-text);
+    font-size: 9px;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .footer-zalo-qr img {
+    display: block;
+    width: 76px;
+    height: 76px;
+    flex: 0 0 76px;
+    padding: 4px;
+    border: 1px solid rgba(245, 242, 235, 0.32);
+    background: #fff;
+    image-rendering: pixelated;
+  }
   .footer-map-social {
-    grid-column: auto;
-    max-width: 100%;
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
     max-height: none;
-    gap: 10px;
+    gap: 8px;
   }
   .footer-brand-link img {
-    width: min(190px, 100%);
+    width: min(170px, 100%);
     height: auto;
   }
   .contact-list {
-    gap: 7px;
+    gap: 6px;
+    margin-top: 6px;
   }
   .contact-list li {
-    grid-template-columns: 12px minmax(0, 1fr);
-    gap: 9px;
-    font-size: 11px;
-    line-height: 1.55;
+    grid-template-columns: 13px minmax(0, 1fr);
+    align-items: start;
+    gap: 7px;
+    font-size: 10px;
+    line-height: 1.5;
     overflow-wrap: anywhere;
   }
+  .contact-icon {
+    width: 13px;
+    margin-top: 2px;
+    font-size: 10px;
+  }
   .footer-column {
-    gap: 8px;
+    min-width: 0;
+    gap: 7px;
   }
   .footer-column h2,
   .footer-map-social h2 {
-    font-size: 13px;
+    margin: 0 0 2px;
+    font-size: 12px;
+    line-height: 1.4;
   }
   .footer-column a {
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: 11px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
   }
   .footer-map {
-    max-height: 120px;
-    aspect-ratio: 1.4;
+    width: 100%;
+    max-height: 128px;
+    aspect-ratio: 2.2;
   }
   .social-heading {
-    margin-top: 8px !important;
+    margin-top: 4px !important;
   }
   .social-links {
     flex-wrap: wrap;
+    gap: 7px;
   }
   .social-links a {
-    width: 34px;
-    height: 34px;
-    font-size: 18px;
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
   }
   .footer-bottom {
     flex-direction: column;
-    gap: 8px;
-    font-size: 9px;
+    align-items: flex-start;
+    gap: 4px;
+    padding-top: 10px;
+    font-size: 8px;
+    line-height: 1.5;
   }
 }
 </style>
