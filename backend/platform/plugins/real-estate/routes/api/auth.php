@@ -9,3 +9,4 @@ Route::prefix('auth')->middleware('throttle:5,1')->group(function (): void {
     Route::post('forgot-password', 'AuthController@forgotPassword');
     Route::post('reset-password', 'AuthController@resetPassword');
 });
+

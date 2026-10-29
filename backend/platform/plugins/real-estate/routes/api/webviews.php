@@ -16,3 +16,4 @@ Route::get('account/invoices/{id}/pdf', 'Account\InvoiceController@stream')
     ->where('id', '[0-9]+')
     ->name('api.account.invoices.pdf')
     ->middleware('signed');
+

@@ -143,3 +143,4 @@ Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function
         'permission' => 'real-estate.settings',
     ]);
 });
+

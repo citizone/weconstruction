@@ -30,3 +30,4 @@ Route::prefix('custom-fields')->name('real-estate.custom-fields.')->group(functi
         'permission' => false,
     ]);
 });
+

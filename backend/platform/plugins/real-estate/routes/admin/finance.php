@@ -22,3 +22,4 @@ Route::group(['prefix' => 'reports', 'as' => 'reports.'], function (): void {
         'permission' => 'reports.index',
     ]);
 });
+

@@ -79,3 +79,4 @@ Route::group(['prefix' => 'coupons', 'as' => 'coupons.'], function (): void {
         'permission' => 'coupons.destroy',
     ]);
 });
+

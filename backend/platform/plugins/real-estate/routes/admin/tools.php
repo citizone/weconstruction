@@ -53,3 +53,4 @@ Route::prefix('tools/data-synchronize')->name('tools.data-synchronize.')->group(
         });
     });
 });
+

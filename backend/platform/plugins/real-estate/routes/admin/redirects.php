@@ -14,3 +14,4 @@ Route::group([
         return redirect()->to($interiorDesignPrefix . '/' . $any . ($queryString ? '?' . $queryString : ''));
     })->where('any', '.*');
 });
+

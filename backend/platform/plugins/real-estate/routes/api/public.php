@@ -81,3 +81,4 @@ Route::get('currencies', 'CurrencyController@index');
 // Locations
 Route::get('cities', 'LocationController@cities');
 Route::get('states', 'LocationController@states');
+

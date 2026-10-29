@@ -52,3 +52,4 @@ Route::post('ajax/review/{slug}', [ReviewController::class, 'store'])
 Route::get('ajax/review/{slug}', [ReviewController::class, 'index'])
     ->middleware(RequiresJsonRequestMiddleware::class)
     ->name('public.ajax.review.index');
+

@@ -72,3 +72,4 @@ Route::group(['middleware' => ['web', 'core', 'account', EnsureAccountIsApproved
 
     Route::post('payments/checkout', 'CheckoutController@postCheckout')->name('payments.checkout');
 });
+

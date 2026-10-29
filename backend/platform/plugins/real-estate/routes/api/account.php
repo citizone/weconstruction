@@ -66,3 +66,4 @@ Route::prefix('account')->group(function (): void {
         Route::get('consults/{id}', 'Account\ConsultController@show')->where('id', '[0-9]+');
     });
 });
+

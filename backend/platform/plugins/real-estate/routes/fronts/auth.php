@@ -27,3 +27,4 @@ Route::name('public.account.')->group(function (): void {
             Route::get('{user}', [RegisterController::class, 'confirm'])->name('confirm');
         });
 });
+

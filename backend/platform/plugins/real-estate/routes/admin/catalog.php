@@ -60,3 +60,4 @@ Route::group(['prefix' => 'investors', 'as' => 'investor.'], function (): void {
     Route::resource('', 'InvestorController')
         ->parameters(['' => 'investor']);
 });
+
