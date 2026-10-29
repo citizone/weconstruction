@@ -41,6 +41,7 @@ use Botble\RealEstate\Models\Facility;
 use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\Property;
+use Illuminate\Support\Facades\Route;
 use stdClass;
 
 class PropertyForm extends FormAbstract
@@ -528,7 +529,9 @@ class PropertyForm extends FormAbstract
                             'options' => CustomFieldEnum::labels(),
                             'customFields' => $customFields,
                             'model' => $this->model,
-                            'ajax' => is_in_admin(true) ? route('real-estate.custom-fields.get-info') : route('public.account.custom-fields.get-info'),
+                            'ajax' => Route::has('real-estate.custom-fields.get-info')
+                                ? route('real-estate.custom-fields.get-info')
+                                : (Route::has('public.account.custom-fields.get-info') ? route('public.account.custom-fields.get-info') : ''),
                         ]),
                         'priority' => 0,
                     ],
