@@ -77,3 +77,4 @@ class InvestorController extends BaseController
             ->toApiResponse();
     }
 }
+
