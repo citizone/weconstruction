@@ -536,5 +536,60 @@ class SettingController extends BaseController
             ],
         ]);
     }
+
+    /**
+     * Serialize an enum class to a [{value,label}] option list.
+     *
+     * @param  class-string  $enum
+     */
+    protected function enumOptions(string $enum): array
+    {
+        if (! class_exists($enum) || ! method_exists($enum, 'labels')) {
+            return [];
+        }
+
+        return collect($enum::labels())
+            ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Mortgage defaults from the fob-mortgage-calculator plugin settings (empty when inactive).
+     */
+    protected function mortgageDefaults(): array
+    {
+        if (! is_plugin_active('fob-mortgage-calculator')) {
+            return [];
+        }
+
+        $configClass = 'FriendsOfBotble\\MortgageCalculator\\Enums\\MortgageCalculatorConfig';
+        if (! class_exists($configClass)) {
+            return [];
+        }
+
+        return [
+            'default_interest_rate' => (float) setting(
+                'mortgage_calculator_default_interest_rate',
+                $configClass::DEFAULT_INTEREST_RATE
+            ),
+            'default_term_years' => (int) setting(
+                'mortgage_calculator_default_term_years',
+                $configClass::DEFAULT_TERM_YEARS
+            ),
+            'default_down_payment_type' => setting(
+                'mortgage_calculator_default_down_payment_type',
+                $configClass::DEFAULT_DOWN_PAYMENT_TYPE
+            ),
+            'default_down_payment_value' => (float) setting(
+                'mortgage_calculator_default_down_payment_value',
+                $configClass::DEFAULT_DOWN_PAYMENT_VALUE
+            ),
+            'term_options' => array_values(array_map(
+                'intval',
+                array_filter(explode(',', $configClass::DEFAULT_TERM_OPTIONS))
+            )),
+        ];
+    }
 }
 
