@@ -141,6 +141,12 @@ class ProjectController extends BaseController
 
         if (! $project) {
             $slugModel = SlugHelper::getSlug($slug, SlugHelper::getPrefix(Project::class));
+            if (! $slugModel) {
+                $slugModel = \Botble\Slug\Models\Slug::query()
+                    ->where('key', $slug)
+                    ->where('reference_type', Project::class)
+                    ->first();
+            }
 
             if ($slugModel) {
                 $project = Project::query()
@@ -211,6 +217,13 @@ class ProjectController extends BaseController
                 ->first();
         } else {
             $slugModel = SlugHelper::getSlug($id, SlugHelper::getPrefix(Project::class));
+            if (! $slugModel) {
+                $slugModel = \Botble\Slug\Models\Slug::query()
+                    ->where('key', $id)
+                    ->where('reference_type', Project::class)
+                    ->first();
+            }
+
             if ($slugModel) {
                 $project = Project::query()
                     ->where('id', $slugModel->reference_id)

@@ -209,6 +209,13 @@ class ReviewController extends BaseController
 
         $slug = \Botble\Slug\Facades\SlugHelper::getSlug($propertyId, \Botble\Slug\Facades\SlugHelper::getPrefix(Property::class));
         if (! $slug) {
+            $slug = \Botble\Slug\Models\Slug::query()
+                ->where('key', $propertyId)
+                ->where('reference_type', Property::class)
+                ->first();
+        }
+
+        if (! $slug) {
             return null;
         }
 

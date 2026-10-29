@@ -137,6 +137,12 @@ class PropertyController extends BaseController
 
         if (! $property) {
             $slugModel = SlugHelper::getSlug($slug, SlugHelper::getPrefix(Property::class));
+            if (! $slugModel) {
+                $slugModel = \Botble\Slug\Models\Slug::query()
+                    ->where('key', $slug)
+                    ->where('reference_type', Property::class)
+                    ->first();
+            }
 
             if ($slugModel) {
                 $property = Property::query()

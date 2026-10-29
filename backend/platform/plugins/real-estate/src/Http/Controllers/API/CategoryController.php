@@ -108,6 +108,12 @@ class CategoryController extends BaseController
 
         if (! $category) {
             $slugModel = SlugHelper::getSlug($slug, SlugHelper::getPrefix(Category::class));
+            if (! $slugModel) {
+                $slugModel = \Botble\Slug\Models\Slug::query()
+                    ->where('key', $slug)
+                    ->where('reference_type', Category::class)
+                    ->first();
+            }
 
             if ($slugModel) {
                 $category = Category::query()
@@ -185,6 +191,13 @@ class CategoryController extends BaseController
                 ->first();
         } else {
             $slugModel = SlugHelper::getSlug($id, SlugHelper::getPrefix(Category::class));
+            if (! $slugModel) {
+                $slugModel = \Botble\Slug\Models\Slug::query()
+                    ->where('key', $id)
+                    ->where('reference_type', Category::class)
+                    ->first();
+            }
+
             if ($slugModel) {
                 $category = Category::query()
                     ->where([
@@ -200,8 +213,6 @@ class CategoryController extends BaseController
                 ->httpResponse()
                 ->setError()
                 ->setCode(404)
-                ->setMessage('Category not found');
-        }
                 ->setMessage('Category not found');
         }
 
