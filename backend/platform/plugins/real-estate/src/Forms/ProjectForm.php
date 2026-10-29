@@ -62,7 +62,7 @@ class ProjectForm extends FormAbstract
              */
             $project = $this->getModel();
 
-            $selectedFeatures = $project->features()->pluck('id')->all();
+            $selectedFeatures = $project->features()->pluck('re_features.id')->all();
         }
 
         $features = Feature::query()->select(['id', 'name'])->get();

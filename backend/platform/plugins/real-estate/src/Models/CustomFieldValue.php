@@ -107,7 +107,7 @@ class CustomFieldValue extends BaseModel
         foreach ($customFields as $item) {
             $customField = null;
 
-            if ($item['id']) {
+            if (! empty($item['id'])) {
                 $customField = self::query()->findOrNew($item['id']);
                 $customField->fill($item);
             } else {

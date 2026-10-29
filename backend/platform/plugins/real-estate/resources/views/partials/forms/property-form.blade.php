@@ -7,7 +7,7 @@
             type="success"
             :title="trans('plugins/real-estate::property.status_moderation.approve_title')"
             :description="trans('plugins/real-estate::property.status_moderation.approve_message')"
-            :form-action="route('property.approve', $form->getModel())"
+            :form-action="Route::has('property.approve') ? route('property.approve', $form->getModel()) : ''"
         >
             <x-slot:footer>
                 <div class="w-100">
@@ -31,7 +31,7 @@
             id="reject-property-modal"
             type="danger"
             :title="trans('plugins/real-estate::property.status_moderation.reject_title')"
-            :form-action="route('property.reject', $form->getModel())"
+            :form-action="Route::has('property.reject') ? route('property.reject', $form->getModel()) : ''"
         >
             <div class="text-muted">{{ trans('plugins/real-estate::property.status_moderation.reject_message') }}</div>
 

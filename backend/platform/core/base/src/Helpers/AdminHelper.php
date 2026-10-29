@@ -22,6 +22,10 @@ class AdminHelper
 
     public function isInAdmin(bool $force = false): bool
     {
+        if (request()->is('interior-design*') || request()->is('real-estate*')) {
+            return true;
+        }
+
         $prefix = BaseHelper::getAdminPrefix();
 
         if (empty($prefix)) {

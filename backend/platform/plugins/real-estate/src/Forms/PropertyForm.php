@@ -83,7 +83,7 @@ class PropertyForm extends FormAbstract
              */
             $property = $this->getModel();
 
-            $selectedFeatures = $property->features()->pluck('id')->all();
+            $selectedFeatures = $property->features()->pluck('re_features.id')->all();
         }
 
         $features = Feature::query()
