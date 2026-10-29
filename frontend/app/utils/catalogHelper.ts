@@ -105,9 +105,9 @@ export function normalizeProperty(
     .filter(Boolean)
   const apiImages = Array.isArray(item.images) ? item.images.map(getImage).filter(Boolean) : []
   const images = [...new Set([...apiImages, ...contentImages])]
-  const image = localGallery[0]
-    || getImage(item.image || item.thumbnail || item.feature_image)
+  const image = getImage(item.image || item.thumbnail || item.feature_image)
     || images[0]
+    || localGallery[0]
     || (fallback ? getImageUrl(fallback.image, '') : '')
   const areaValue = getString(item.square || item.area)
   const areaNumber = Number(areaValue.replace(/[,\s]/g, ''))
@@ -116,21 +116,21 @@ export function normalizeProperty(
     : areaValue
 
   return {
-    title: localizedFallback(locale, specific?.title, specific?.title_en) || getString(item.name || item.title) || fallback?.title || slugValue,
-    projectName: localizedFallback(locale, specific?.project_name, specific?.project_name_en) || getString(item.name || item.title) || fallback?.title || slugValue,
-    category: categories.join(' · ') || fallback?.category || '',
+    title: getString(item.name || item.title) || localizedFallback(locale, specific?.title, specific?.title_en) || fallback?.title || slugValue,
+    projectName: getString(item.name || item.title) || localizedFallback(locale, specific?.project_name, specific?.project_name_en) || fallback?.title || slugValue,
+    category: categories.join(' · ') || fallback?.category || localizedFallback(locale, specific?.type, specific?.type_en),
     image,
-    imageAlt: fallback?.alt || getString(item.name || item.title),
+    imageAlt: getString(item.name || item.title) || fallback?.alt || localizedFallback(locale, specific?.title, specific?.title_en) || slugValue,
     images: [...new Set([image, ...images].filter(Boolean))],
     description: getString(item.description),
     content,
-    area: specific?.area || area || '',
-    floors: localizedFallback(locale, specific?.floors, specific?.floors_en) || getString(item.number_floor),
-    type: localizedFallback(locale, specific?.type, specific?.type_en) || categories[0] || fallback?.category || '',
-    heroStyle: localizedFallback(locale, specific?.hero_style, specific?.hero_style_en),
-    style: localizedFallback(locale, specific?.style, specific?.style_en),
-    year: specific?.year || '',
-    materials: localizedFallback(locale, specific?.materials, specific?.materials_en),
-    location: localizedFallback(locale, specific?.location, specific?.location_en) || getString(item.city || item.location),
+    area: area || specific?.area || '',
+    floors: getString(item.number_floor || item.number_floors || item.floors) || localizedFallback(locale, specific?.floors, specific?.floors_en),
+    type: getString(item.building_type || item.project_type || item.property_type) || categories[0] || localizedFallback(locale, specific?.type, specific?.type_en) || fallback?.category || '',
+    heroStyle: getString(item.style || item.architectural_style || item.style_name) || localizedFallback(locale, specific?.hero_style, specific?.hero_style_en),
+    style: getString(item.style || item.architectural_style || item.style_name) || localizedFallback(locale, specific?.style, specific?.style_en),
+    year: getString(item.year || item.completion_year) || specific?.year || '',
+    materials: getString(item.materials || item.material) || localizedFallback(locale, specific?.materials, specific?.materials_en),
+    location: getString(item.city || item.location) || localizedFallback(locale, specific?.location, specific?.location_en),
   }
 }

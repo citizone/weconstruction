@@ -4,7 +4,7 @@
       title-id="service-detail-title"
       compact
       :breadcrumb-home="t('nav.home')"
-      :breadcrumb-parent="{ label: t('services_page.banner_title'), to: props.parentTo || '/dich-vu' }"
+      :breadcrumb-parent="{ label: t('services_page.banner_title'), to: parentTo }"
       :breadcrumb-label="currentService.title"
       :eyebrow="t('services_page.hero_eyebrow')"
       :title="currentService.title"
@@ -13,68 +13,113 @@
       :image-mobile="heroImageMobile"
       :image-alt="currentService.alt || currentService.title"
       :cta-label="t('services_page.contact_service_cta')"
-      :cta-to="{ path: '/lien-he', hash: '#consultation-form', query: { service: currentService.title } }"
+      :cta-to="heroContactUrl"
       :caption="t('services_page.hero_caption')"
     />
 
-    <!-- Deep-dive overview & Core commitments -->
-    <section class="service-body" :aria-label="currentService.title">
-      <div class="service-body-container">
-        <!-- Left: narrative & commitments -->
-        <div class="service-overview-pane">
-          <div class="pane-header">
-            <span class="pane-kicker">{{ t('services_page.values_title') }}</span>
-            <h2 class="pane-title">{{ t('services_page.values_subtitle') }}</h2>
-            <p class="pane-lead">{{ currentService.description }}</p>
-          </div>
+    <HomeServiceCards
+      :eyebrow="t('home.services.eyebrow')"
+      :title="t('home.services.title')"
+      :explore-label="t('home.services.explore')"
+      :services="homeServices"
+      default-service-path="/dich-vu"
+    />
 
-          <div class="commitments-grid">
-            <div
-              v-for="val in companyValues"
-              :key="val.number"
-              class="commitment-card"
-            >
-              <span class="commitment-number">{{ val.number }}</span>
-              <h3 class="commitment-title">{{ val.title }}</h3>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right: Process timeline -->
-        <aside class="service-process-pane">
-          <div class="pane-header">
-            <span class="pane-kicker">{{ t('services_page.workflow_title') }}</span>
-            <h2 class="pane-title">{{ t('services_page.workflow_subtitle') }}</h2>
-          </div>
-          <ProcessTimeline :steps="processDetails" />
-        </aside>
+    <section class="service-section process-section">
+      <div class="section-shell process-layout">
+        <header class="section-copy">
+          <p class="section-kicker">TỪ Ý TƯỞNG ĐẾN HỒ SƠ</p>
+          <h2>Quy trình 6 bước<br>triển khai dịch vụ</h2>
+          <p class="section-lead">
+            Lộ trình rõ ràng giúp bạn chủ động theo dõi từng giai đoạn và thống nhất phương án trước khi triển khai.
+          </p>
+        </header>
+        <ProcessTimeline :steps="serviceSteps" />
       </div>
     </section>
 
-    <!-- Relevant Projects Slider -->
-    <FeaturedProjectsSlider
-      v-if="featuredProjects && featuredProjects.length > 0"
-      :projects="featuredProjects"
-    />
+    <section class="service-section gallery-section">
+      <div class="section-shell">
+        <header class="section-heading">
+          <div>
+            <p class="section-kicker">DẤU ẤN WECONS</p>
+            <h2>Hình ảnh dự án nổi bật của Wecons</h2>
+          </div>
+          <p class="section-lead">
+            Tham khảo những không gian được phát triển từ nhu cầu sống thực tế, chỉn chu trong từng chi tiết.
+          </p>
+        </header>
+        <div class="featured-gallery">
+          <NuxtLink class="gallery-featured" :to="projectLink(featuredProjects[0])">
+            <img :src="featuredProjects[0]?.image || '/images/pg.webp'" :alt="featuredProjects[0]?.alt || 'Dự án nổi bật của WECONS'" loading="lazy" width="1200" height="900" @error="onImageError">
+            <span class="gallery-overlay">
+              <span class="gallery-label">{{ featuredProjects[0]?.category || 'DỰ ÁN WECONS' }}</span>
+              <strong>{{ featuredProjects[0]?.title || 'Không gian sống WECONS' }}</strong>
+            </span>
+          </NuxtLink>
+          <div class="gallery-small-grid">
+            <NuxtLink v-for="project in featuredProjects.slice(1, 5)" :key="project.idProject || project.title" class="gallery-tile" :to="projectLink(project)">
+              <img :src="project.image" :alt="project.alt" loading="lazy" width="720" height="520" @error="onImageError">
+              <span>{{ project.title }}</span>
+            </NuxtLink>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <!-- Cost Estimator Calculator -->
-    <HomeEstimateCalculator />
+    <section class="service-section reasons-section">
+      <div class="section-shell">
+        <header class="center-heading">
+          <p class="section-kicker">GIÁ TRỊ WECONS</p>
+          <h2>Vì sao chọn WECONS</h2>
+        </header>
+        <div class="reasons-list">
+          <article v-for="(reason, index) in reasons" :key="reason.title" class="reason-card">
+            <span class="reason-icon" aria-hidden="true"><i :class="reason.icon"></i></span>
+            <div>
+              <span class="reason-number">{{ formatIndex(index) }}</span>
+              <h3>{{ reason.title }}</h3>
+              <p>{{ reason.description }}</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
 
-    <!-- Bottom Services Navigation CTA -->
-    <section class="services-subnav-section" :aria-label="t('services_page.all_services')">
-      <div class="subnav-container">
-        <h2 class="subnav-title">{{ t('services_page.section_title') }}</h2>
-        <div class="subnav-links">
-          <NuxtLink
-            v-for="s in otherServices"
-            :key="s.slug || s.title"
-            :to="`/dich-vu/${s.slug || slugify(s.title)}`"
-            class="subnav-pill"
-          >
-            <span>{{ s.title }}</span>
-            <span aria-hidden="true">→</span>
+    <HomeCompletedProjects :projects="featuredProjects" />
+
+    <section class="service-section knowledge-section">
+      <div class="section-shell">
+        <header class="section-heading">
+          <div>
+            <p class="section-kicker">GÓC CHIA SẺ WECONS</p>
+            <h2>Kiến thức &amp; Kinh nghiệm</h2>
+          </div>
+          <NuxtLink class="text-link" to="/tin-tuc">Xem tất cả <span aria-hidden="true">↗</span></NuxtLink>
+        </header>
+        <div class="articles-list">
+          <NuxtLink v-for="(post, index) in visiblePosts" :key="post.id" class="article-card" :to="`/tin-tuc/${post.slug || post.id}`">
+            <div class="article-image">
+              <img :src="post.image || fallbackArticleImages[index % fallbackArticleImages.length]" :alt="post.title" loading="lazy" width="720" height="500" @error="onImageError">
+              <span class="article-date">{{ formatPostDate(post.createdAt) }}</span>
+            </div>
+            <div class="article-copy">
+              <span>{{ post.category || 'KIẾN THỨC THIẾT KẾ' }}</span>
+              <h3>{{ post.title }}</h3>
+              <span class="article-more">Đọc thêm <span aria-hidden="true">→</span></span>
+            </div>
           </NuxtLink>
         </div>
+      </div>
+    </section>
+
+    <section class="estimator-section">
+      <div class="section-shell">
+        <header class="center-heading">
+          <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
+          <h2>Dự toán xây nhà</h2>
+        </header>
+        <HomeEstimateCalculator />
       </div>
     </section>
   </main>
@@ -83,32 +128,40 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
-import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
-import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
+import HomeCompletedProjects from '~/components/home/HomeCompletedProjects.vue'
+import HomeServiceCards from '~/components/home/HomeServiceCards.vue'
 import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
-import pageData from '~/data/pageContent.json'
+import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
 import homeData from '~/data/homeContent.json'
-import type { ServiceHighlight, CompanyValue, ProcessDetail, HomeImageItem } from '~/types/content'
-import { useNavigation } from '~/composables/useNavigation'
+import pageData from '~/data/pageContent.json'
+import type { HomeImageItem, ProcessDetail, ServiceHighlight } from '~/types/content'
+import { useBlog } from '~/composables/useBlog'
 import { useI18n } from '~/composables/useI18n'
+import { useNavigation } from '~/composables/useNavigation'
 import { useSiteSettings } from '~/composables/useSiteSettings'
-import { useRealEstate } from '~/composables/useRealEstate'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
-const props = withDefaults(
-  defineProps<{
-    slug: string
-    parentTo?: string
-  }>(),
-  {
-    parentTo: '/dich-vu',
-  },
-)
+interface ServiceArticle {
+  id: number | string
+  title: string
+  slug?: string
+  description?: string
+  image?: string
+  category?: string
+  createdAt?: string
+}
+
+const props = withDefaults(defineProps<{
+  slug: string
+  parentTo?: string
+}>(), {
+  parentTo: '/dich-vu',
+})
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
-const { getProjects } = useRealEstate()
+const { getPosts } = useBlog()
 const {
   serviceHighlights: siteServices,
   footerCompanyName,
@@ -119,28 +172,28 @@ const {
   servicesBanner,
   defaultPageBannerMobile,
 } = useSiteSettings()
+const fallbackProjects = homeData.projects as Array<HomeImageItem & { idProject: string }>
+const homeServices = homeData.services as HomeImageItem[]
 
 function slugify(text: string): string {
-  return (text || '')
-    .toString()
-    .toLowerCase()
+  return text.toLowerCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036F]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[đĐ]/g, 'd')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 }
 
-const allServices = computed<ServiceHighlight[]>(() => {
-  return (siteServices.value?.length ? siteServices.value : pageData.serviceHighlights) as ServiceHighlight[]
-})
+const allServices = computed<ServiceHighlight[]>(() =>
+  (siteServices.value?.length ? siteServices.value : pageData.serviceHighlights) as ServiceHighlight[],
+)
 
 const currentService = computed<ServiceHighlight>(() => {
-  const match = allServices.value.find(s => s.slug === props.slug || slugify(s.title) === props.slug)
-  if (match) return match
+  const service = allServices.value.find(item => item.slug === props.slug || slugify(item.title) === props.slug)
+  if (service) return service
 
   return {
-    title: props.slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+    title: props.slug.replace(/-/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
     description: t('services_page.hero_desc'),
     image: '/images/pg.webp',
     alt: props.slug,
@@ -149,57 +202,103 @@ const currentService = computed<ServiceHighlight>(() => {
   }
 })
 
-const otherServices = computed(() => {
-  return allServices.value.filter(s => (s.slug || slugify(s.title)) !== props.slug)
-})
+const heroImage = computed(() => normalizeImageUrl(currentService.value.image) || servicesBanner.value || '/images/pg.webp')
+const heroImageMobile = computed(() => defaultPageBannerMobile.value || '/images/pg-mobile.webp')
+const heroContactUrl = computed(() => `/lien-he?service=${encodeURIComponent(currentService.value.title)}#consultation-form`)
 
-const companyValues = pageData.companyValues as CompanyValue[]
-const processDetails = pageData.processDetails as ProcessDetail[]
+const serviceSteps: ProcessDetail[] = [
+  { title: 'Tiếp nhận nhu cầu và tư vấn', description: 'Lắng nghe mong muốn, thói quen sinh hoạt, phong cách yêu thích và ngân sách dự kiến để xác định định hướng phù hợp cho công trình.' },
+  { title: 'Báo giá và ký hợp đồng thiết kế', description: 'Thống nhất phạm vi công việc, sản phẩm bàn giao, tiến độ thực hiện và chi phí trước khi bắt đầu.' },
+  { title: 'Khảo sát hiện trạng', description: 'Đo đạc, ghi nhận đặc điểm khu đất hoặc công trình và các yếu tố kỹ thuật cần lưu ý trong quá trình thiết kế.' },
+  { title: 'Mặt bằng bố trí và concept', description: 'Đề xuất phương án bố trí công năng, giao thông và ngôn ngữ thiết kế để khách hàng duyệt trước khi phát triển chi tiết.' },
+  { title: 'Phối cảnh 3D và hồ sơ kỹ thuật', description: 'Hoàn thiện phối cảnh trực quan cùng hồ sơ kỹ thuật, vật liệu và các thông số phục vụ triển khai.' },
+  { title: 'Hoàn tất hồ sơ và báo giá thi công', description: 'Bàn giao bộ hồ sơ thống nhất, tư vấn các bước tiếp theo và lập dự toán thi công theo nhu cầu.' },
+]
 
-// SSR Async Data for related projects
-const { data: fetchedProjects } = await useAsyncData(
-  `service-projects-${props.slug}`,
+const reasons = [
+  { icon: 'fa-solid fa-award', title: 'Kinh nghiệm và chất lượng', description: 'Đội ngũ giàu kinh nghiệm, chú trọng tiêu chuẩn kỹ thuật và độ hoàn thiện trong từng hạng mục.' },
+  { icon: 'fa-solid fa-comments', title: 'Tư vấn đúng nhu cầu', description: 'Giải pháp được phát triển theo hiện trạng, mong muốn và mức đầu tư của từng khách hàng.' },
+  { icon: 'fa-solid fa-people-arrows-left-right', title: 'Giao tiếp minh bạch', description: 'Thông tin, phương án và thay đổi được trao đổi rõ ràng trong suốt quá trình triển khai.' },
+  { icon: 'fa-solid fa-handshake-angle', title: 'Đồng hành và bảo hành', description: 'Hỗ trợ khách hàng trong quá trình thi công, nghiệm thu và chăm sóc sau bàn giao.' },
+  { icon: 'fa-solid fa-coins', title: 'Tối ưu chi phí', description: 'Cân đối vật liệu, công năng và phạm vi để đầu tư hiệu quả, hạn chế các khoản phát sinh không cần thiết.' },
+  { icon: 'fa-solid fa-pen-ruler', title: 'Phong cách riêng', description: 'Mỗi phương án tôn trọng gu thẩm mỹ và nhịp sống riêng, không áp đặt một công thức thiết kế.' },
+]
+
+const featuredProjects = computed(() => fallbackProjects.slice(0, 8))
+
+function projectLink(project: HomeImageItem | undefined): string {
+  return project?.slug ? `/du-an/${project.slug}` : '/du-an'
+}
+
+const fallbackArticleImages = ['/images/image-4.webp', '/images/image-5.webp', '/images/image-6.webp', '/images/image-7.webp']
+const fallbackArticles: ServiceArticle[] = [
+  { id: 'interior-planning', title: 'Cách bố trí công năng để không gian sống luôn tiện nghi', image: '/images/image-4.webp', category: 'TƯ VẤN THIẾT KẾ' },
+  { id: 'material-guide', title: 'Lựa chọn vật liệu hoàn thiện phù hợp với ngân sách', image: '/images/image-5.webp', category: 'KINH NGHIỆM' },
+  { id: 'lighting-design', title: 'Ánh sáng tự nhiên trong thiết kế nhà ở hiện đại', image: '/images/image-6.webp', category: 'KIẾN THỨC' },
+  { id: 'design-process', title: 'Những điều cần chuẩn bị trước khi thiết kế nội thất', image: '/images/image-7.webp', category: 'CẨM NANG' },
+]
+
+const { data: articleData } = await useAsyncData<ServiceArticle[]>(
+  `service-articles-${props.slug}`,
   async () => {
     try {
-      const res = await getProjects({ service: props.slug, per_page: 6 })
-      if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
-        return res.data
+      const response = await getPosts({ per_page: 4 })
+      if (response.success && Array.isArray(response.data) && response.data.length) {
+        return response.data.map(post => {
+          const rawImage = typeof post.image === 'string'
+            ? post.image
+            : post.image?.url || post.image?.thumb || ''
+          const rawDate = post.published_at || post.created_at
+          return {
+            id: post.id,
+            title: post.name || post.title || '',
+            slug: post.slug || post.slugable?.key,
+            description: post.description || post.excerpt || '',
+            image: normalizeImageUrl(rawImage) || undefined,
+            category: post.categories?.[0]?.name || 'KIẾN THỨC THIẾT KẾ',
+            createdAt: rawDate || undefined,
+          }
+        })
       }
-    } catch {
-      // fallback to local data
+      return fallbackArticles
+    } catch (error) {
+      console.error('[Service detail] Could not load latest articles.', error)
+      return fallbackArticles
     }
-    return homeData.projects as HomeImageItem[]
   },
-  {
-    default: () => homeData.projects as HomeImageItem[],
-  },
+  { default: () => fallbackArticles },
 )
 
-const featuredProjects = computed(() => {
-  return (fetchedProjects.value && fetchedProjects.value.length > 0)
-    ? (fetchedProjects.value as HomeImageItem[])
-    : (homeData.projects as HomeImageItem[])
-})
+const visiblePosts = computed(() => articleData.value?.length ? articleData.value : fallbackArticles)
 
-const heroImage = computed(() => {
-  return normalizeImageUrl(currentService.value.image) || servicesBanner.value || '/images/pg.webp'
-})
+function formatIndex(index: number): string {
+  return String(index + 1).padStart(2, '0')
+}
 
-const heroImageMobile = computed(() => {
-  return defaultPageBannerMobile.value || '/images/pg-mobile.webp'
-})
+function formatPostDate(value?: string): string {
+  if (!value) return 'WECONS'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return 'WECONS'
+  return new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
+}
 
-// SEO & Canonical
-const canonicalUrl = `${siteUrl.replace(/\/$/, '')}${props.parentTo === '/danh-muc-dich-vu' ? '/danh-muc-dich-vu' : '/dich-vu'}/${props.slug}`
-const metaTitle = computed(() => `${currentService.value.title} | WE Construction`)
-const metaDescription = computed(() => currentService.value.description || t('services_page.meta_desc'))
+function onImageError(event: Event): void {
+  const image = event.target as HTMLImageElement
+  if (image.dataset.fallbackApplied) return
+  image.dataset.fallbackApplied = 'true'
+  image.src = '/images/pg.webp'
+}
+
+const canonicalUrl = `${siteUrl.replace(/\/$/, '')}${props.parentTo}/${props.slug}`
+const pageTitle = computed(() => `${currentService.value.title} | WECONS`)
+const pageDescription = computed(() => currentService.value.description || t('services_page.meta_desc'))
 
 useHead({
-  title: metaTitle,
+  title: pageTitle,
   meta: [
-    { name: 'description', content: metaDescription },
-    { property: 'og:title', content: metaTitle },
-    { property: 'og:description', content: metaDescription },
+    { name: 'description', content: pageDescription },
+    { property: 'og:title', content: pageTitle },
+    { property: 'og:description', content: pageDescription },
     { property: 'og:image', content: heroImage },
     { property: 'og:type', content: 'article' },
   ],
@@ -236,166 +335,477 @@ useHead({
   ],
 })
 
-await useCmsPageMeta(`service_${props.slug}`, {
-  title: metaTitle,
-  description: metaDescription,
+await useCmsPageMeta('serviceDetail', {
+  title: pageTitle,
+  description: pageDescription,
 })
 </script>
 
 <style scoped>
 .service-detail-page {
-  --page-gutter: clamp(20px, 5vw, 76px);
+  --page-gutter: clamp(22px, 5.4vw, 78px);
+  --home-gutter: var(--page-gutter);
   overflow: clip;
   background: var(--color-bg);
   color: var(--color-text);
 }
 
-.service-body {
-  width: min(1320px, calc(100% - var(--page-gutter) * 2));
+.service-detail-page :deep(.completed-project-section) {
+  padding: 38px var(--home-gutter) 34px;
+}
+
+.service-section {
+  padding: clamp(58px, 7vw, 96px) 0;
+}
+
+.section-shell {
+  width: min(1515px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
-  padding: clamp(60px, 8vw, 110px) 0 40px;
 }
 
-.service-body-container {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: clamp(40px, 6vw, 90px);
-  align-items: start;
-}
-
-.pane-header {
-  margin-bottom: clamp(24px, 3.5vw, 36px);
-}
-
-.pane-kicker {
-  display: inline-block;
+.section-kicker {
+  margin: 0 0 14px;
   color: var(--color-gold);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  margin-bottom: 8px;
+  letter-spacing: 1.8px;
 }
 
-.pane-title {
+.service-section h2,
+.estimator-section h2 {
+  margin: 0;
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: clamp(24px, 3.2vw, 36px);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.5px;
-  margin: 0 0 14px;
+  font-size: clamp(30px, 3.8vw, 48px);
+  font-weight: 400;
+  line-height: 1.18;
 }
 
-.pane-lead {
+.section-lead {
+  max-width: 650px;
+  margin: 16px 0 0;
   color: var(--color-muted);
   font-size: 14px;
   line-height: 1.8;
-  max-width: 600px;
+}
+
+.process-section {
+  background: #111;
+}
+
+.process-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(44px, 8vw, 130px);
+}
+
+.section-copy {
+  width: 34%;
+  flex: 0 0 34%;
+}
+
+.process-layout :deep(.process-timeline) {
+  min-width: 0;
+  flex: 1;
+  border-top: 0;
+}
+
+.process-layout :deep(.process-timeline li) {
+  padding: 18px 0;
+  border-bottom-color: rgba(245, 242, 235, .12);
+}
+
+.process-layout :deep(.process-timeline h3) {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.process-layout :deep(.process-timeline p) {
+  max-width: 700px;
+  font-size: 13px;
+}
+
+.gallery-section {
+  background: #292929;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.section-heading .section-lead {
+  max-width: 430px;
   margin: 0;
 }
 
-.commitments-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px;
+.featured-gallery {
+  display: flex;
+  gap: 8px;
+  min-height: 400px;
 }
 
-.commitment-card {
-  padding: 22px 20px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
+.gallery-featured,
+.gallery-tile {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+}
+
+.gallery-featured {
+  flex: 1 1 50%;
+}
+
+.gallery-featured img,
+.gallery-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+
+.gallery-featured:hover img,
+.gallery-tile:hover img {
+  transform: scale(1.04);
+}
+
+.gallery-overlay {
+  position: absolute;
+  inset: auto 0 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  gap: 8px;
+  padding: 48px 24px 24px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .8));
 }
 
-.commitment-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--color-gold);
-}
-
-.commitment-number {
+.gallery-label,
+.player-caption > div > span {
   color: var(--color-gold);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.gallery-overlay strong {
   font-family: var(--font-serif);
   font-size: 24px;
-  font-style: italic;
-  line-height: 1;
+  font-weight: 400;
 }
 
-.commitment-title {
-  color: var(--color-text);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.6;
-  margin: 0;
-}
-
-.service-process-pane {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  padding: clamp(24px, 3.5vw, 40px);
-}
-
-.services-subnav-section {
-  width: min(1320px, calc(100% - var(--page-gutter) * 2));
-  margin: 0 auto;
-  padding: 40px 0 clamp(60px, 8vw, 100px);
-  border-top: 1px solid var(--color-border);
-}
-
-.subnav-container {
+.gallery-small-grid {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
+  flex: 1 1 50%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gallery-tile {
+  flex: 1 1 calc(50% - 8px);
+  height: calc(50% - 4px);
+}
+
+.gallery-tile > span {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  text-shadow: 0 1px 5px #000;
+}
+
+.reasons-section {
+  background: #111;
+}
+
+.center-heading {
+  margin: 0 auto 34px;
   text-align: center;
 }
 
-.subnav-title {
+.center-heading .section-kicker {
+  margin-bottom: 10px;
+}
+
+.reasons-list {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(197, 160, 89, .32);
+  border-left: 1px solid rgba(197, 160, 89, .32);
+}
+
+.reason-card {
+  display: flex;
+  min-height: 170px;
+  flex: 1 1 33.333%;
+  gap: 16px;
+  padding: 24px;
+  border-right: 1px solid rgba(197, 160, 89, .32);
+  border-bottom: 1px solid rgba(197, 160, 89, .32);
+  background: #151515;
+}
+
+.reason-icon {
+  display: flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(197, 160, 89, .55);
+  border-radius: 50%;
+  color: var(--color-gold);
+  font-size: 16px;
+}
+
+.reason-number {
+  color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: clamp(20px, 2.6vw, 28px);
-  font-weight: 500;
+  font-size: 12px;
+}
+
+.reason-card h3 {
+  margin: 7px 0;
   color: var(--color-text);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.reason-card p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.knowledge-section {
+  background: #111;
+}
+
+.articles-list {
+  display: flex;
+  gap: 16px;
+}
+
+.article-card {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 25%;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.article-image {
+  position: relative;
+  aspect-ratio: 1.38;
+  overflow: hidden;
+  background: #222;
+}
+
+.article-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s ease;
+}
+
+.article-card:hover .article-image img {
+  transform: scale(1.04);
+}
+
+.article-date {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 6px 9px;
+  background: rgba(12, 12, 12, .78);
+  color: var(--color-gold);
+  font-size: 10px;
+}
+
+.article-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 0;
+}
+
+.article-copy > span:first-child {
+  color: var(--color-gold);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.article-copy h3 {
+  margin: 9px 0 18px;
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.article-copy .article-more {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: auto;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.estimator-section {
+  padding: 40px 0 80px;
+  border-bottom: 1px solid rgba(197, 160, 89, .4);
+  background: #292929;
+}
+
+.estimator-section :deep(.home-estimate-section) {
+  width: 100%;
+  padding: 0;
+}
+
+.estimator-section :deep(.home-estimate-section > .section-heading) {
+  display: none;
+}
+
+.estimator-section :deep(.home-estimate-panel) {
   margin: 0;
 }
 
-.subnav-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-}
-
-.subnav-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  color: var(--color-text);
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: all 0.25s ease;
-}
-
-.subnav-pill:hover {
-  background: var(--color-gold);
-  color: #111;
-  border-color: var(--color-gold);
-  transform: translateY(-1px);
-}
-
 @media (max-width: 900px) {
-  .service-body-container {
+  .process-layout {
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .section-copy {
+    width: auto;
+    flex-basis: auto;
+  }
+
+  .featured-gallery {
+    min-height: 340px;
+  }
+
+  .reason-card {
+    flex-basis: 50%;
+  }
+
+  .articles-list {
+    flex-wrap: wrap;
+  }
+
+  .article-card {
+    flex-basis: calc(50% - 8px);
+  }
+}
+
+@media (max-width: 600px) {
+  .section-shell {
+    width: calc(100% - 40px);
+  }
+
+  .service-section {
+    padding: 50px 0;
+  }
+
+  .service-section h2,
+  .estimator-section h2 {
+    font-size: 32px;
+  }
+
+  .process-layout :deep(.process-timeline li) {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .process-layout :deep(.process-timeline h3) {
+    font-size: 17px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .section-heading .section-lead {
+    font-size: 13px;
+  }
+
+  .featured-gallery {
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .gallery-featured {
+    min-height: 260px;
+  }
+
+  .gallery-small-grid {
+    min-height: 300px;
+    flex-basis: auto;
+  }
+
+  .gallery-tile {
+    height: calc(50% - 4px);
+  }
+
+  .gallery-overlay strong {
+    font-size: 20px;
+  }
+
+  .center-heading {
+    margin-bottom: 24px;
+  }
+
+  .reason-card {
+    min-height: 155px;
+    flex-basis: 100%;
+    padding: 18px;
+  }
+
+  .articles-list {
+    gap: 18px 12px;
+  }
+
+  .article-card {
+    flex-basis: calc(50% - 6px);
+  }
+
+  .article-copy h3 {
+    font-size: 15px;
+  }
+
+  .estimator-section {
+    padding: 42px 0 58px;
+  }
+
+  .estimator-section :deep(.home-estimate-panel) {
+    padding: 20px 14px;
+  }
+
+  .estimator-section :deep(.home-estimate-controls) {
     grid-template-columns: 1fr;
-    gap: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-featured img,
+  .gallery-tile img,
+  .article-image img {
+    transition: none;
   }
 }
 </style>

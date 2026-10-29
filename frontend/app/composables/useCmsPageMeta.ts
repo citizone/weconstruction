@@ -96,7 +96,7 @@ export function useCmsPageMeta(
       if (error.value) {
         console.error(`[CMS page metadata] Failed to load "${pageKey}" (ID ${pageId.value}):`, error.value)
       } else if (data.value?.error || !data.value?.data) {
-        console.error(`[CMS page metadata] No page returned for "${pageKey}" (ID ${pageId.value}):`, data.value?.message)
+        console.log(`[CMS page metadata] No page returned for "${pageKey}" (ID ${pageId.value}):`, pageResponse.value)
       }
     }
 

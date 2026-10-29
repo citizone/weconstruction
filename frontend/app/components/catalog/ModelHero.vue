@@ -1,9 +1,9 @@
 <template>
   <section class="product-hero">
     <div class="content-shell">
-      <AppBreadcrumb :items="breadcrumbItems" />
       <div class="hero-grid">
         <div class="hero-copy">
+          <AppBreadcrumb :items="breadcrumbItems" />
           <h1>{{ model.title }}</h1>
           <div v-if="heroFacts.length" class="hero-facts">
             <div v-for="fact in heroFacts" :key="fact.label" class="hero-fact">
@@ -54,7 +54,7 @@ function onImageError(event: Event): void {
 
 <style scoped>
 .product-hero {
-  padding: 22px 0 clamp(56px, 7vw, 92px);
+  padding: clamp(112px, 8vw, 140px) 0 clamp(56px, 7vw, 92px);
 }
 
 .content-shell {
@@ -63,7 +63,7 @@ function onImageError(event: Event): void {
 }
 
 .product-hero :deep(.app-breadcrumb) {
-  margin-bottom: clamp(28px, 4vw, 54px);
+  margin-bottom: clamp(20px, 3vw, 36px);
 }
 
 .product-hero :deep(.app-breadcrumb .breadcrumb-list) {

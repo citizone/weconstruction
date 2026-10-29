@@ -12,14 +12,22 @@ const allowedQueryParams = [
   'is_featured'
 ]
 
+function normalizeApiBase(base: string): string {
+  const normalizedBase = base.replace(/\/+$/, '')
+  if (/\/api(?:\/v1)*$/i.test(normalizedBase)) {
+    return `${normalizedBase.replace(/(?:\/v1)+$/i, '')}/v1`
+  }
+  return `${normalizedBase}/api/v1`
+}
+
 function getCandidateUrls(config: any, pathSuffix: string): string[] {
   const urls: string[] = []
   const internalBase = process.env.BACKEND_API_INTERNAL_URL
   if (internalBase) {
-    urls.push(`${internalBase.replace(/\/$/, '')}/v1/posts${pathSuffix}`)
+    urls.push(`${normalizeApiBase(internalBase)}/posts${pathSuffix}`)
   }
-  const adminUrl = (config?.public?.adminUrl || process.env.NUXT_PUBLIC_ADMIN_URL || 'https://admin.wecons.vn').replace(/\/$/, '')
-  urls.push(`${adminUrl}/api/v1/posts${pathSuffix}`)
+  const adminUrl = config?.public?.adminUrl || process.env.NUXT_PUBLIC_ADMIN_URL || 'https://admin.wecons.vn'
+  urls.push(`${normalizeApiBase(adminUrl)}/posts${pathSuffix}`)
   return urls
 }
 

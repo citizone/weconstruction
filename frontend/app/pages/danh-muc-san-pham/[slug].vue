@@ -32,7 +32,7 @@
       />
 
       <ModelGallery
-        :images="galleryImages"
+        :images="galleryImages.slice(0, 5)"
         :fallback-image="model.image"
       />
 
@@ -41,7 +41,7 @@
       />
 
       <ModelDescription
-        :detail-fallback="detailFallback"
+        :detail-fallback="descriptionDetailFallback"
         :image-alt="model.imageAlt"
         :description-paragraphs="descriptionParagraphs"
         :description-blocks="descriptionBlocks"
@@ -99,15 +99,14 @@ const { siteUrl } = useNavigation()
 const { getProperty } = useRealEstate()
 const slug = computed(() => String(route.params.slug || ''))
 
-const localDetailGallery = computed(() => slug.value === 'biet-thu-tan-co-dien-thanh-lich'
-  ? Array.from({ length: 8 }, (_, index) => `/images/mau-nha-detail/${index + 1}.png`)
-  : [])
-
 const designs = homeData.designs as Array<HomeImageItem & { slug?: string; categorySlug: string }>
 const fallbackDesign = computed(() => designs.find(item => item.slug === slug.value) || null)
 const fallbackContent = defaultSettings.product_detail_fallback
 const productDetailFallbacks = defaultSettings.product_detail_by_slug as Record<string, ProductDetailFallback>
-const detailFallback = computed(() => productDetailFallbacks[slug.value] || null)
+const defaultDetailFallback = productDetailFallbacks['biet-thu-tan-co-dien-thanh-lich'] || null
+const specificDetailFallback = computed(() => productDetailFallbacks[slug.value] || null)
+const detailFallback = computed(() => specificDetailFallback.value || defaultDetailFallback)
+const localDetailGallery = Array.from({ length: 8 }, (_, index) => `/images/mau-nha-detail/${index + 1}.png`)
 
 const { data: response, pending, error, refresh } = await useAsyncData<PropertyResponse | null>(
   () => `catalog-product-${slug.value}`,
@@ -121,38 +120,69 @@ const apiProperty = computed<ApiProperty | null>(() => {
   return result.data.data || result.data
 })
 
-const model = computed<DetailModel | null>(() => {
-  if (apiProperty.value) {
-    return normalizeProperty(
-      apiProperty.value,
-      fallbackDesign.value,
-      detailFallback.value,
-      locale.value,
-      localDetailGallery.value,
-      slug.value,
-    )
-  }
+const mockModel = computed<DetailModel | null>(() => {
   const item = fallbackDesign.value
-  if (!item) return null
+  const specific = specificDetailFallback.value
+  const defaults = detailFallback.value
+  if (!item && !defaults) return null
 
-  const specific = detailFallback.value
+  const title = localized(specific?.title, specific?.title_en) || item?.title || localized(defaults?.title, defaults?.title_en) || slug.value
+  const fallbackImage = item?.image || '/images/pg.webp'
+  const images = localDetailGallery
+
   return {
-    title: localized(specific?.title, specific?.title_en) || item.title,
-    projectName: localized(specific?.project_name, specific?.project_name_en) || item.title,
-    category: item.category,
-    image: localDetailGallery.value[0] || item.image || '/images/pg.webp',
-    imageAlt: item.alt,
-    images: localDetailGallery.value.length ? localDetailGallery.value : [item.image || '/images/pg.webp'],
+    title,
+    projectName: localized(specific?.project_name, specific?.project_name_en) || item?.title || localized(defaults?.project_name, defaults?.project_name_en) || title,
+    category: item?.category || localized(specific?.type, specific?.type_en) || localized(defaults?.type, defaults?.type_en),
+    image: localDetailGallery[0] || fallbackImage,
+    imageAlt: item?.alt || title,
+    images,
     description: '',
     content: '',
-    area: specific?.area || '',
-    floors: localized(specific?.floors, specific?.floors_en),
-    type: localized(specific?.type, specific?.type_en) || item.category,
-    heroStyle: localized(specific?.hero_style, specific?.hero_style_en),
-    style: localized(specific?.style, specific?.style_en),
-    year: specific?.year || '',
-    materials: localized(specific?.materials, specific?.materials_en),
-    location: localized(specific?.location, specific?.location_en),
+    area: specific?.area || defaults?.area || '',
+    floors: localized(specific?.floors, specific?.floors_en) || localized(defaults?.floors, defaults?.floors_en),
+    type: localized(specific?.type, specific?.type_en) || item?.category || localized(defaults?.type, defaults?.type_en),
+    heroStyle: localized(specific?.hero_style, specific?.hero_style_en) || localized(defaults?.hero_style, defaults?.hero_style_en),
+    style: localized(specific?.style, specific?.style_en) || localized(defaults?.style, defaults?.style_en),
+    year: specific?.year || defaults?.year || '',
+    materials: localized(specific?.materials, specific?.materials_en) || localized(defaults?.materials, defaults?.materials_en),
+    location: localized(specific?.location, specific?.location_en) || localized(defaults?.location, defaults?.location_en),
+  }
+})
+
+const model = computed<DetailModel | null>(() => {
+  const mock = mockModel.value
+  const property = apiProperty.value
+  if (!property) return mock
+
+  const normalized = normalizeProperty(
+    property,
+    fallbackDesign.value,
+    detailFallback.value,
+    locale.value,
+    localDetailGallery,
+    slug.value,
+  )
+
+  if (!mock) return normalized
+
+  return {
+    title: normalized.title || mock.title,
+    projectName: normalized.projectName || mock.projectName,
+    category: normalized.category || mock.category,
+    image: normalized.image || mock.image,
+    imageAlt: normalized.imageAlt || mock.imageAlt,
+    images: normalized.images.length ? normalized.images : mock.images,
+    description: normalized.description || mock.description,
+    content: normalized.content || mock.content,
+    area: normalized.area || mock.area,
+    floors: normalized.floors || mock.floors,
+    type: normalized.type || mock.type,
+    heroStyle: normalized.heroStyle || mock.heroStyle,
+    style: normalized.style || mock.style,
+    year: normalized.year || mock.year,
+    materials: normalized.materials || mock.materials,
+    location: normalized.location || mock.location,
   }
 })
 
@@ -167,14 +197,14 @@ function localizedList(vietnamese?: string[], english?: string[]): string[] {
 }
 
 const storyParagraphs = computed(() => {
-  const specificParagraphs = locale.value === 'en'
-    ? detailFallback.value?.story_en
-    : detailFallback.value?.story
-  if (specificParagraphs?.length) return specificParagraphs
   const apiParagraphs = articleContentToBlocks(model.value?.description)
     .map(block => block.text)
     .filter(Boolean)
   if (apiParagraphs.length) return apiParagraphs
+  const specificParagraphs = locale.value === 'en'
+    ? detailFallback.value?.story_en
+    : detailFallback.value?.story
+  if (specificParagraphs?.length) return specificParagraphs
   return [locale.value === 'vi' ? fallbackContent.story : t('product_detail.fallback_story')]
 })
 
@@ -214,24 +244,28 @@ const contentImages = computed(() => articleContentToBlocks(model.value?.content
   .map(block => getImage(block.text))
   .filter(Boolean))
 
-const galleryImages = computed(() => localDetailGallery.value.length
-  ? localDetailGallery.value
-  : [...new Set([
-      ...(model.value?.images || []),
-      ...contentImages.value,
-    ].filter(Boolean))])
+const galleryImages = computed(() => [...new Set([
+  ...(model.value?.images || []),
+  ...contentImages.value,
+].filter(Boolean))])
 
 const storyImage = computed(() => galleryImages.value[1] || galleryImages.value[0] || model.value?.image || '')
 
 const descriptionParagraphs = computed(() => {
-  const specificParagraphs = localizedList(detailFallback.value?.description, detailFallback.value?.description_en)
-  if (specificParagraphs.length) return specificParagraphs
   const apiParagraphs = articleContentToBlocks(model.value?.content)
     .filter(block => block.kind === 'paragraph' || block.kind === 'list-item')
     .map(block => block.text)
     .filter(Boolean)
   if (apiParagraphs.length) return apiParagraphs
-  return []
+  return localizedList(detailFallback.value?.description, detailFallback.value?.description_en)
+})
+
+const descriptionDetailFallback = computed(() => {
+  if (!detailFallback.value) return null
+  if (apiProperty.value && (model.value?.content || model.value?.description)) {
+    return { ...detailFallback.value, feature_images: undefined }
+  }
+  return detailFallback.value
 })
 
 const closingParagraphs = computed(() => localizedList(

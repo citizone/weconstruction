@@ -94,7 +94,7 @@ useHead({
   ],
 })
 
-await useCmsPageMeta('home', {
+const cmsPage = await useCmsPageMeta('home', {
   title: computed(() => t('home.meta_title')),
   description: computed(() => t('home.meta_desc')),
 })

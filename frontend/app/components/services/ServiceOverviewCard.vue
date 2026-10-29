@@ -18,7 +18,7 @@
       <p>{{ service.description }}</p>
       <NuxtLink
         class="text-link"
-        :to="service.slug ? `/dich-vu/${service.slug}` : { path: '/lien-he', hash: '#consultation-form', query: { service: service.title } }"
+        :to="`/dich-vu/${service.slug || slugify(service.title)}`"
       >
         {{ t('services_page.view_details') }} <span aria-hidden="true">↗</span>
       </NuxtLink>
@@ -34,6 +34,15 @@ import type { ServiceHighlight } from '~/types/content'
 defineProps<{ service: ServiceHighlight }>()
 
 const { t } = useI18n()
+
+function slugify(text: string): string {
+  return text.toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
 
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
