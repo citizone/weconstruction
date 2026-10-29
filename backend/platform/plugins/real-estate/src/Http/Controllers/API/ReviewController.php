@@ -38,15 +38,16 @@ class ReviewController extends BaseController
      * @queryParam order                Order sort attribute ascending or descending. Default: desc. One of: asc, desc
      * @queryParam order_by             Sort collection by object attribute. Default: created_at. One of: created_at, updated_at, star
      */
-    public function index(int $property_id, Request $request)
+    public function index(int|string $property_id, Request $request)
     {
-        if (! $this->findVisibleProperty($property_id)) {
+        $property = $this->findVisibleProperty($property_id);
+        if (! $property) {
             return $this->propertyNotFound();
         }
 
         $data = $this->reviewRepository->advancedGet([
             'condition' => [
-                'reviewable_id' => $property_id,
+                'reviewable_id' => $property->id,
                 'reviewable_type' => Property::class,
                 'status' => ReviewStatusEnum::APPROVED,
             ],
@@ -71,13 +72,14 @@ class ReviewController extends BaseController
      *
      * @group Real Estate
      * @authenticated
-     * @urlParam property_id integer required The ID of the property.
+     * @urlParam property_id integer optional The ID of the property.
      * @bodyParam star integer required The rating (1-5). Example: 5
      * @bodyParam content string required The review content. Example: Great property!
      */
-    public function store(int $property_id, ReviewRequest $request)
+    public function store(ReviewRequest $request, int|string|null $property_id = null)
     {
-        $property = $this->findVisibleProperty($property_id);
+        $propertyId = $property_id ?: $request->input('property_id');
+        $property = $this->findVisibleProperty($propertyId);
 
         if (! $property) {
             return $this->propertyNotFound();
@@ -192,10 +194,26 @@ class ReviewController extends BaseController
             ->toApiResponse();
     }
 
-    protected function findVisibleProperty(int $propertyId): ?Property
+    protected function findVisibleProperty(int|string|null $propertyId): ?Property
     {
+        if (! $propertyId) {
+            return null;
+        }
+
+        if (is_numeric($propertyId)) {
+            return Property::query()
+                ->where('id', (int) $propertyId)
+                ->where(RealEstateHelper::getPropertyDisplayQueryConditions())
+                ->first();
+        }
+
+        $slug = \Botble\Slug\Facades\SlugHelper::getSlug($propertyId, \Botble\Slug\Facades\SlugHelper::getPrefix(Property::class));
+        if (! $slug) {
+            return null;
+        }
+
         return Property::query()
-            ->where('id', $propertyId)
+            ->where('id', $slug->reference_id)
             ->where(RealEstateHelper::getPropertyDisplayQueryConditions())
             ->first();
     }

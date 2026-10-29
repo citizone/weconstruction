@@ -527,6 +527,47 @@
       "get": {
         "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
         "summary": "Danh sách các chủ đầu tư / đối tác phát triển",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/investors/{id}": {
+      "get": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "summary": "Chi tiết chủ đầu tư theo ID",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" },
+          "404": { "description": "Không tìm thấy" }
+        }
+      }
+    },
+    "/investors/{id}/projects": {
+      "get": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "summary": "Danh sách các dự án của chủ đầu tư",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" },
+          "404": { "description": "Không tìm thấy" }
+        }
+      }
+    },
+    "/packages": {
+      "get": {
+        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "summary": "Danh sách các gói dịch vụ niêm yết (Pricing Packages)",
         "responses": {
           "200": { "description": "Thành công" }
         }

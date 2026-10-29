@@ -22,6 +22,7 @@ Route::group([
     Route::get('projects', 'ProjectController@index');
     Route::get('projects/search', 'ProjectController@getSearch');
     Route::get('projects/filters', 'ProjectController@getFilters');
+    Route::get('projects/{slug}/properties', 'ProjectController@getProperties');
     Route::get('projects/{slug}', 'ProjectController@findBySlug');
     Route::get('projects/id/{id}', 'ProjectController@show')->where('id', '[0-9]+');
     Route::get('projects/id/{id}/properties', 'ProjectController@getProperties')->where('id', '[0-9]+');
@@ -29,6 +30,7 @@ Route::group([
     // Categories
     Route::get('categories', 'CategoryController@index');
     Route::get('categories/filters', 'CategoryController@getFilters');
+    Route::get('categories/{slug}/properties', 'CategoryController@getProperties');
     Route::get('categories/{slug}', 'CategoryController@findBySlug');
     Route::get('categories/id/{id}', 'CategoryController@show')->where('id', '[0-9]+');
     Route::get('categories/id/{id}/properties', 'CategoryController@getProperties')->where('id', '[0-9]+');
@@ -42,6 +44,14 @@ Route::group([
     Route::get('facilities', 'FacilityController@index');
     Route::get('facilities/all', 'FacilityController@all');
     Route::get('facilities/{id}', 'FacilityController@show')->where('id', '[0-9]+');
+
+    // Investors
+    Route::get('investors', 'InvestorController@index');
+    Route::get('investors/{id}', 'InvestorController@show');
+    Route::get('investors/{id}/projects', 'InvestorController@getProjects');
+
+    // Packages (public catalogue)
+    Route::get('packages', 'Account\PackageController@index');
     
     // Agents/Accounts
     Route::get('agents', 'AccountController@index');
@@ -49,9 +59,10 @@ Route::group([
     Route::get('agents/{id}/properties', 'AccountController@getProperties')->where('id', '[0-9]+');
     Route::get('agents/{id}/projects', 'AccountController@getProjects')->where('id', '[0-9]+');
     
-    // Reviews (public read)
-    Route::get('properties/{property_id}/reviews', 'ReviewController@index')->where('property_id', '[0-9]+');
+    // Reviews (public read & global write)
+    Route::get('properties/{property_id}/reviews', 'ReviewController@index');
     Route::get('reviews/{id}', 'ReviewController@show')->where('id', '[0-9]+');
+    Route::post('reviews', 'ReviewController@store');
     
     // Consultation
     Route::post('consults', 'ConsultController@store');
