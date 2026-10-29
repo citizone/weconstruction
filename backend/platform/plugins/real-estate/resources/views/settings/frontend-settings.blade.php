@@ -40,15 +40,28 @@
             ];
         }
 
-        $rawHomeValues = setting('weconstruction_home_values_json');
-        $homeValues = is_string($rawHomeValues) ? json_decode($rawHomeValues, true) : $rawHomeValues;
-        if (!is_array($homeValues) || empty($homeValues)) {
-            $homeValues = [
+        $defaultHomeValues = [
                 ['title' => 'Tư Vấn Tận Tâm', 'subtitle' => 'Lắng Nghe Mọi Mong Muốn', 'description' => 'Chúng tôi dành thời gian thấu hiểu phong cách sống và nhu cầu thực tế của từng gia chủ.'],
                 ['title' => 'Thiết Kế Đột Phá', 'subtitle' => 'Tối Ưu Hóa Không Gian', 'description' => 'Mỗi bản vẽ là sự kết hợp hài hòa giữa thẩm mỹ tinh tế và công năng sử dụng.'],
                 ['title' => 'Thi Công Chuẩn Mực', 'subtitle' => 'Cam Kết Tiến Độ & Chất Lượng', 'description' => 'Quy trình kiểm soát chất lượng nghiêm ngặt, sử dụng vật liệu chính hãng.'],
+        ];
+        $rawHomeValues = setting('weconstruction_home_values_json');
+        $storedHomeValues = is_string($rawHomeValues) ? json_decode($rawHomeValues, true) : $rawHomeValues;
+
+        if (is_array($storedHomeValues) && (array_key_exists('default', $storedHomeValues) || array_key_exists('pages', $storedHomeValues))) {
+            $homeValuesConfig = [
+                'default' => is_array($storedHomeValues['default'] ?? null) ? $storedHomeValues['default'] : $defaultHomeValues,
+                'pages' => is_array($storedHomeValues['pages'] ?? null) ? $storedHomeValues['pages'] : [],
+            ];
+        } else {
+            $homeValuesConfig = [
+                'default' => is_array($storedHomeValues) && array_is_list($storedHomeValues) && !empty($storedHomeValues)
+                    ? $storedHomeValues
+                    : $defaultHomeValues,
+                'pages' => [],
             ];
         }
+        $homeValues = $homeValuesConfig['default'];
     @endphp
 
     <x-core-setting::section
@@ -91,7 +104,7 @@
         <input type="hidden" name="weconstruction_metrics_json" id="weconstruction_metrics_json" value="{{ json_encode($metrics, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
         <input type="hidden" name="weconstruction_service_highlights_json" id="weconstruction_service_highlights_json" value="{{ json_encode($services, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
         <input type="hidden" name="weconstruction_process_steps_json" id="weconstruction_process_steps_json" value="{{ json_encode($processSteps, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
-        <input type="hidden" name="weconstruction_home_values_json" id="weconstruction_home_values_json" value="{{ json_encode($homeValues, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
+        <input type="hidden" name="weconstruction_home_values_json" id="weconstruction_home_values_json" value="{{ json_encode($homeValuesConfig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
 
         <x-core::tab.content>
             {{-- TAB 1: Thông tin liên hệ --}}
@@ -307,6 +320,13 @@
                     <p class="text-muted small">{{ trans('plugins/real-estate::real-estate.home_values.description') }}</p>
 
                     <div class="border rounded p-3 mb-2 bg-body-tertiary">
+                        <div class="mb-3">
+                            <label for="home-values-page-select" class="form-label">Trang áp dụng</label>
+                            <select id="home-values-page-select" class="form-select" data-pages-url="{{ route('real-estate.settings.frontend.pages') }}">
+                                <option value="default">Mặc định / Trang chủ</option>
+                            </select>
+                            <div id="home-values-pages-status" class="form-text" role="status">Đang tải danh sách trang...</div>
+                        </div>
                         <div id="home-values-rows">
                             @foreach ($homeValues as $index => $item)
                                 <div class="home-value-row border rounded p-3 mb-3 bg-white" data-index="{{ $index }}">
@@ -700,6 +720,75 @@
             const valuesContainer = document.getElementById('home-values-rows');
             const valuesInput = document.getElementById('weconstruction_home_values_json');
             const addValueBtn = document.getElementById('add-home-value-btn');
+            const pageSelect = document.getElementById('home-values-page-select');
+            const pagesStatus = document.getElementById('home-values-pages-status');
+            let homeValuesConfig = { default: [], pages: {} };
+
+            try {
+                const parsedHomeValues = JSON.parse(valuesInput?.value || '{}');
+                if (Array.isArray(parsedHomeValues)) {
+                    homeValuesConfig.default = parsedHomeValues;
+                } else if (parsedHomeValues && typeof parsedHomeValues === 'object') {
+                    homeValuesConfig.default = Array.isArray(parsedHomeValues.default) ? parsedHomeValues.default : [];
+                    homeValuesConfig.pages = parsedHomeValues.pages && typeof parsedHomeValues.pages === 'object'
+                        ? parsedHomeValues.pages
+                        : {};
+                }
+            } catch (error) {
+                console.error('Unable to parse saved home values configuration.', error);
+            }
+            let activeHomeValuesKey = 'default';
+
+            function renderHomeValues(items) {
+                if (!valuesContainer) return;
+                valuesContainer.replaceChildren();
+
+                items.forEach((item, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'home-value-row border rounded p-3 mb-3 bg-white';
+
+                    const header = document.createElement('div');
+                    header.className = 'd-flex justify-content-between align-items-center mb-2';
+                    const heading = document.createElement('h6');
+                    heading.className = 'mb-0 text-primary';
+                    heading.textContent = `Giá trị ${index + 1}`;
+                    const removeButton = document.createElement('button');
+                    removeButton.type = 'button';
+                    removeButton.className = 'btn btn-outline-danger btn-sm remove-home-value-btn';
+                    removeButton.textContent = 'Xóa mục';
+                    header.append(heading, removeButton);
+
+                    const fields = document.createElement('div');
+                    fields.className = 'row g-2 mb-2';
+                    const titleColumn = document.createElement('div');
+                    titleColumn.className = 'col-md-6';
+                    const titleInput = document.createElement('input');
+                    titleInput.type = 'text';
+                    titleInput.className = 'form-control home-val-title';
+                    titleInput.value = item.title || '';
+                    titleInput.placeholder = 'Tiêu đề';
+                    titleColumn.append(titleInput);
+
+                    const subtitleColumn = document.createElement('div');
+                    subtitleColumn.className = 'col-md-6';
+                    const subtitleInput = document.createElement('input');
+                    subtitleInput.type = 'text';
+                    subtitleInput.className = 'form-control home-val-subtitle';
+                    subtitleInput.value = item.subtitle || '';
+                    subtitleInput.placeholder = 'Tiêu đề phụ';
+                    subtitleColumn.append(subtitleInput);
+                    fields.append(titleColumn, subtitleColumn);
+
+                    const description = document.createElement('textarea');
+                    description.className = 'form-control home-val-desc';
+                    description.rows = 2;
+                    description.value = item.description || '';
+                    description.placeholder = 'Mô tả';
+
+                    row.append(header, fields, description);
+                    valuesContainer.append(row);
+                });
+            }
 
             function syncHomeValues() {
                 if (!valuesContainer || !valuesInput) return;
@@ -713,7 +802,12 @@
                         data.push({ title, subtitle, description: desc });
                     }
                 });
-                valuesInput.value = JSON.stringify(data);
+                if (activeHomeValuesKey === 'default') {
+                    homeValuesConfig.default = data;
+                } else {
+                    homeValuesConfig.pages[activeHomeValuesKey] = data;
+                }
+                valuesInput.value = JSON.stringify(homeValuesConfig);
             }
 
             if (valuesContainer) {
@@ -753,6 +847,50 @@
                     newRow.querySelector('.home-val-title')?.focus();
                     syncHomeValues();
                 });
+            }
+
+            if (pageSelect && valuesContainer) {
+                pageSelect.addEventListener('change', function () {
+                    syncHomeValues();
+                    activeHomeValuesKey = pageSelect.value;
+                    const activeItems = activeHomeValuesKey === 'default'
+                        ? homeValuesConfig.default
+                        : (homeValuesConfig.pages[activeHomeValuesKey] || []);
+                    renderHomeValues(activeItems);
+                });
+
+                const pagesUrl = pageSelect.dataset.pagesUrl;
+                if (pagesUrl) {
+                    fetch(pagesUrl, { headers: { Accept: 'application/json' } })
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error(`Danh sách trang trả về HTTP ${response.status}`);
+                            }
+                            return response.json();
+                        })
+                        .then(response => {
+                            if (!response.success || !Array.isArray(response.data)) {
+                                throw new Error(response.message || 'Dữ liệu danh sách trang không hợp lệ.');
+                            }
+
+                            response.data.forEach(page => {
+                                const option = document.createElement('option');
+                                option.value = String(page.id);
+                                option.textContent = page.name || `Trang #${page.id}`;
+                                pageSelect.append(option);
+                            });
+
+                            if (pagesStatus) {
+                                pagesStatus.textContent = `${response.data.length} trang đã tải. Chọn trang để chỉnh sửa value riêng.`;
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Unable to load CMS pages for home values.', error);
+                            if (pagesStatus) {
+                                pagesStatus.textContent = `Không tải được danh sách trang: ${error.message}`;
+                            }
+                        });
+                }
             }
 
             // Sync on Form Submit

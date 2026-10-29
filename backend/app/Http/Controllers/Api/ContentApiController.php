@@ -97,8 +97,27 @@ class ContentApiController extends BaseApiController
     /**
      * Get site settings & public contact info for Frontend
      */
-    public function getSettings(): JsonResponse
+    public function getSettings(Request $request): JsonResponse
     {
+        $pageId = $request->query('page_id');
+
+        if ($pageId !== null && (! is_scalar($pageId) || ! ctype_digit((string) $pageId) || (int) $pageId < 1)) {
+            return $this->respondError('The page_id must be a positive integer.', null, 422);
+        }
+
+        if ($pageId !== null) {
+            $pageId = (string) (int) $pageId;
+        }
+
+        $page = null;
+        if ($pageId !== null) {
+            $page = Page::where('status', 'published')->find((int) $pageId);
+
+            if (! $page) {
+                return $this->respondNotFound('Page not found');
+            }
+        }
+
         $frontendLogo = setting('frontend_logo');
         $frontendLogoDark = setting('frontend_logo_dark');
         $frontendFavicon = setting('frontend_favicon');
@@ -139,6 +158,28 @@ class ContentApiController extends BaseApiController
         $exploreLinks = json_decode((string) setting('footer_explore_json'), true);
         $servicesLinks = json_decode((string) setting('footer_services_json'), true);
         $metrics = json_decode((string) setting('metrics_json'), true);
+
+        $defaultHomeValues = [
+            ['title' => 'Tư Vấn Tận Tâm', 'subtitle' => 'Lắng Nghe Mọi Mong Muốn', 'description' => 'Chúng tôi dành thời gian thấu hiểu phong cách sống và nhu cầu thực tế của từng gia chủ.'],
+            ['title' => 'Thiết Kế Đột Phá', 'subtitle' => 'Tối Ưu Hóa Không Gian', 'description' => 'Mỗi bản vẽ là sự kết hợp hài hòa giữa thẩm mỹ tinh tế và công năng sử dụng.'],
+            ['title' => 'Thi Công Chuẩn Mực', 'subtitle' => 'Cam Kết Tiến Độ & Chất Lượng', 'description' => 'Quy trình kiểm soát chất lượng nghiêm ngặt, sử dụng vật liệu chính hãng.'],
+        ];
+        $storedHomeValues = json_decode((string) setting('weconstruction_home_values_json'), true);
+
+        if (is_array($storedHomeValues) && (array_key_exists('default', $storedHomeValues) || array_key_exists('pages', $storedHomeValues))) {
+            $defaultHomeValues = is_array($storedHomeValues['default'] ?? null)
+                ? $storedHomeValues['default']
+                : $defaultHomeValues;
+            $pageHomeValues = is_array($storedHomeValues['pages'] ?? null)
+                ? $storedHomeValues['pages']
+                : [];
+        } else {
+            // Existing installations store the original shared list as a top-level array.
+            $defaultHomeValues = is_array($storedHomeValues) && array_is_list($storedHomeValues)
+                ? $storedHomeValues
+                : $defaultHomeValues;
+            $pageHomeValues = [];
+        }
 
         $settings = [
             // Contact & Social info
@@ -181,7 +222,14 @@ class ContentApiController extends BaseApiController
             'metrics'                  => is_array($metrics) && ! empty($metrics) ? $metrics : $defaultMetrics,
             'featured_project_slugs'   => array_filter(array_map('trim', explode(',', (string) setting('featured_project_slugs', 'modern-villa,contemporary-townhouse,resort-villa')))),
             'featured_post_slugs'      => array_filter(array_map('trim', explode(',', (string) setting('featured_post_slugs', '')))),
+            'home_values'              => $pageId === null
+                ? $defaultHomeValues
+                : (is_array($pageHomeValues[(string) $pageId] ?? null) ? $pageHomeValues[(string) $pageId] : []),
         ];
+
+        if ($pageId !== null) {
+            $settings['page_id'] = (int) $pageId;
+        }
 
         return $this->respondSuccess($settings, 'Settings retrieved successfully');
     }

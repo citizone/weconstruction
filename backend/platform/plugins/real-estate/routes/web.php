@@ -116,6 +116,12 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 'permission' => 'real-estate.settings',
             ]);
 
+            Route::get('frontend/pages', [
+                'as' => 'frontend.pages',
+                'uses' => 'Settings\FrontendSettingController@pages',
+                'permission' => 'real-estate.settings',
+            ]);
+
             Route::put('frontend', [
                 'as' => 'frontend.update',
                 'uses' => 'Settings\FrontendSettingController@update',

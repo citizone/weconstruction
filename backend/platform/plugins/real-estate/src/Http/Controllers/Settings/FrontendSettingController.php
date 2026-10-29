@@ -4,8 +4,10 @@ namespace Botble\RealEstate\Http\Controllers\Settings;
 
 use Botble\Base\Http\Responses\BaseHttpResponse;
 use Botble\Base\Supports\Breadcrumb;
+use Botble\Page\Models\Page;
 use Botble\RealEstate\Forms\Settings\FrontendSettingForm;
 use Botble\RealEstate\Http\Requests\Settings\FrontendSettingRequest;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
@@ -23,6 +25,18 @@ class FrontendSettingController extends BaseSettingController
         $this->pageTitle(trans('plugins/real-estate::real-estate.frontend_settings'));
 
         return FrontendSettingForm::create()->renderForm();
+    }
+
+    public function pages(): JsonResponse
+    {
+        $pages = Page::where('status', 'published')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $pages,
+        ]);
     }
 
     public function update(FrontendSettingRequest $request)

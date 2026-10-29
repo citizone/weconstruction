@@ -39,7 +39,7 @@ class FrontendSettingRequest extends Request
             'weconstruction_about_mission_image' => ['nullable', 'string', 'max:500'],
             'weconstruction_about_portfolio_image' => ['nullable', 'string', 'max:500'],
             'weconstruction_metrics_json' => ['nullable', 'string'],
-            'weconstruction_home_values_json' => ['nullable', 'string'],
+            'weconstruction_home_values_json' => ['nullable', 'string', 'json'],
             'weconstruction_about_overview_json' => ['nullable', 'string'],
             'weconstruction_about_story_json' => ['nullable', 'string'],
             'weconstruction_company_values_json' => ['nullable', 'string'],
