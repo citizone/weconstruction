@@ -182,8 +182,12 @@ class AccountController extends BaseController
             ->withUpdatedSuccessMessage();
     }
 
-    public function show(Account $account)
+    public function show(int|string|Account $account)
     {
+        if (! $account instanceof Account) {
+            $account = Account::query()->findOrFail($account);
+        }
+
         $this->pageTitle(trans('plugins/real-estate::account.view', ['name' => $account->name]));
 
         return view('plugins/real-estate::accounts.view', compact('account'));
