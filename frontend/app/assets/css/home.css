@@ -1950,10 +1950,11 @@
   border-bottom: 0;
 }
 .benefit-icon {
-  color: #f5f2eb;
-  font-family: var(--font-serif);
-  font-size: 80px;
-  line-height: 1;
+  display: block;
+  width: 80px;
+  height: 80px;
+  flex: 0 0 80px;
+  color: var(--color-champagne);
 }
 .benefit-item h3 {
   margin-top: 23px;
@@ -2437,7 +2438,7 @@
     font-size: clamp(24px, 6.5vw, 28px);
   }
   .project-slider-track {
-    gap: 22px;
+    gap: 30px;
   }
   .project-slider-button {
     width: 28px;
@@ -2587,6 +2588,22 @@
   color: #eaeaea;
   font: inherit;
   font-size: 14px;
+}
+.home-estimate-input-wrap {
+  position: relative;
+  min-width: 0;
+}
+.home-estimate-input-wrap input {
+  padding-right: 48px;
+}
+.home-estimate-input-wrap > span {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  color: rgba(245, 242, 235, 0.62);
+  font-size: 14px;
+  pointer-events: none;
+  transform: translateY(-50%);
 }
 .home-estimate-field select {
   appearance: none;
@@ -2799,6 +2816,7 @@
   .benefits-section {
     padding: 65px 22px;
   }
+
   .benefit-grid {
     grid-template-columns: 1fr;
   }
@@ -2943,5 +2961,408 @@
     min-height: 56px;
     padding: 0 18px;
     font-size: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-estimate-section {
+    padding: 38px 16px 54px;
+  }
+
+  .home-estimate-section > .section-heading {
+    justify-content: flex-start;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+
+  .home-estimate-section > .section-heading h2 {
+    font-size: clamp(32px, 8.5vw, 38px);
+    letter-spacing: -1px;
+  }
+
+  .home-estimate-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 20px;
+  }
+
+  .home-estimate-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+  }
+
+  .home-estimate-field {
+    gap: 7px;
+  }
+
+  .home-estimate-field label,
+  .home-estimate-controls .calculator-fieldset legend {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .home-estimate-field input,
+  .home-estimate-field select {
+    min-height: 42px;
+    padding-left: 14px;
+    border-color: #555b64;
+    font-size: 14px;
+  }
+
+  .home-estimate-field select {
+    padding-right: 36px;
+  }
+
+  .home-estimate-input-wrap > span {
+    right: 14px;
+  }
+
+  .home-estimate-controls .calculator-fieldset legend {
+    margin-bottom: 8px;
+  }
+
+  .home-package-options {
+    gap: 10px;
+  }
+
+  .home-package-option {
+    min-height: 42px;
+    padding: 7px 5px;
+    border-color: #555b64;
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .home-package-option.is-selected {
+    border-width: 1px;
+    border-color: var(--color-gold);
+    background: transparent;
+    color: var(--color-gold);
+  }
+
+  .home-estimate-summary {
+    padding: 20px 16px;
+  }
+
+  .home-estimate-disclaimer {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+}
+
+@media (max-width: 600px) {
+  .completed-project-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 48px 18px 38px;
+  }
+
+  .completed-project-list {
+    display: contents;
+  }
+
+  .completed-project-list h2 {
+    order: 1;
+    margin: 0 0 22px;
+    font-size: clamp(30px, 8.5vw, 36px);
+    text-align: left;
+  }
+
+  .completed-project-preview {
+    order: 2;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .completed-project-play {
+    width: 52px;
+    height: 52px;
+    border: 1px solid rgba(245, 242, 235, 0.9);
+    background: rgba(9, 9, 9, 0.28);
+  }
+
+  .completed-project-play svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .completed-project-selected-title {
+    order: 3;
+    margin: 20px 10px 22px;
+    color: #f5f2eb;
+    font-size: 19px;
+    font-weight: 650;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  .completed-project-items {
+    order: 4;
+    display: flex;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 0 8px;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .completed-project-items::-webkit-scrollbar {
+    display: none;
+  }
+
+  .completed-project-item {
+    position: relative;
+    width: calc((100% - 20px) / 3);
+    min-width: calc((100% - 20px) / 3);
+    height: auto;
+    flex: 0 0 calc((100% - 20px) / 3);
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    scroll-snap-align: start;
+  }
+
+  .completed-project-item.is-active {
+    border-color: var(--color-gold);
+  }
+
+  .completed-project-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    flex: none;
+    object-fit: cover;
+  }
+
+  .completed-project-item-copy {
+    display: none;
+  }
+
+  .completed-project-item:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .completed-project-all-link,
+  .completed-project-note {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .services-section .service-card .service-copy {
+    transform: translateY(0);
+  }
+
+  .services-section .service-card .service-detail,
+  .services-section .service-card .service-copy .text-link {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .journal-section {
+    padding: 48px 20px 58px;
+    margin: 0;
+    width: fit-content;
+  }
+
+  .journal-section .section-heading.section-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .journal-section .section-heading > div:first-child {
+    min-width: 0;
+  }
+
+  .journal-section .section-heading .eyebrow {
+    display: none;
+  }
+
+  .journal-section .section-heading h2 {
+    max-width: 215px;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(29px, 8vw, 35px);
+    font-weight: 400;
+    letter-spacing: -0.8px;
+    line-height: 1.08;
+  }
+
+  .journal-section .section-heading-side {
+    flex: 0 0 auto;
+    align-items: flex-end;
+    gap: 0;
+    max-width: none;
+    text-align: right;
+  }
+
+  .journal-section .section-heading .text-link {
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid rgba(214, 179, 106, 0.72);
+    color: var(--color-champagne) !important;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .journal-section .section-heading .section-heading-link-desktop {
+    display: none;
+  }
+
+  .journal-section .section-heading .section-heading-link-mobile {
+    display: inline;
+  }
+
+  .journal-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .journal-card {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 13px;
+    row-gap: 5px;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(245, 242, 235, 0.14);
+  }
+
+  .journal-image {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 96px;
+    aspect-ratio: 1.25;
+    border-radius: 0;
+  }
+
+  .journal-image > span {
+    display: none;
+  }
+
+  .journal-meta {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-start;
+    gap: 0;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .journal-date {
+    gap: 5px;
+    color: rgba(245, 242, 235, 0.58);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .journal-date-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .journal-category,
+  .journal-card > p,
+  .journal-card .read-link {
+    display: none;
+  }
+
+  .journal-card h3 {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .journal-card h3 a {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: #f3f3f3;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 600px) {
+  .benefits-section {
+    padding: 58px 20px 64px;
+    background: #292929;
+  }
+
+  .benefits-heading {
+    margin-bottom: 26px;
+    text-align: center;
+  }
+
+  .benefits-heading h2 {
+    margin-top: 12px;
+    color: #f5f2eb;
+    font-family: var(--font-serif);
+    font-size: clamp(34px, 9vw, 42px);
+    font-weight: 400;
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  .benefit-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    border: 0;
+    background: transparent;
+  }
+
+  .benefit-item,
+  .benefit-item:nth-child(3n + 1),
+  .benefit-item:nth-child(odd),
+  .benefit-item:nth-child(even),
+  .benefit-item:nth-child(n + 4),
+  .benefit-item:nth-child(n + 5) {
+    display: flex;
+    min-height: 92px;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 16px;
+    border: 1px solid rgba(214, 179, 106, 0.35);
+    background: #1b1b1b;
+  }
+
+  .benefit-icon {
+    display: block;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    color: var(--color-champagne);
+  }
+
+  .benefit-item p {
+    max-width: none;
+    color: rgba(245, 242, 235, 0.86);
+    font-size: 13px;
+    line-height: 1.55;
   }
 }

@@ -11,7 +11,9 @@
     <div v-if="intro || linkHref" class="section-heading-side">
       <p v-if="intro" class="section-intro">{{ intro }}</p>
       <NuxtLink v-if="linkHref && linkText" class="text-link" :to="linkHref">
-        {{ linkText }} <span aria-hidden="true">↗</span>
+        <span class="section-heading-link-desktop">{{ linkText }}</span>
+        <span v-if="linkTextMobile" class="section-heading-link-mobile">{{ linkTextMobile }}</span>
+        <span aria-hidden="true">↗</span>
       </NuxtLink>
     </div>
   </div>
@@ -27,11 +29,16 @@ defineProps<{
   intro?: string
   linkHref?: string
   linkText?: string
+  linkTextMobile?: string
   customClass?: string
 }>()
 </script>
 
 <style scoped>
+.section-heading-link-mobile {
+  display: none;
+}
+
 .section-heading {
   display: flex;
   justify-content: space-evenly;
@@ -59,6 +66,10 @@ defineProps<{
   .section-heading-side {
     align-items: flex-start;
     text-align: left;
+  }
+
+  .section-heading-link-mobile {
+    display: none;
   }
 }
 </style>

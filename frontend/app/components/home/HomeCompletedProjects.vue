@@ -12,6 +12,7 @@
           :class="{ 'is-active': isActive(project.idProject) }"
           type="button"
           :aria-pressed="isActive(project.idProject)"
+          :aria-label="project.title"
           @click="selectProject(project.idProject)"
         >
           <img
@@ -74,6 +75,9 @@
         </svg>
       </button>
     </div>
+    <h3 class="completed-project-selected-title" aria-live="polite">
+      {{ selectedProject.title }}
+    </h3>
     <p class="completed-project-note">{{ t('home.projects.completed_note') }}</p>
   </section>
 </template>
@@ -107,6 +111,7 @@ const initialProject: HomeCompletedProject = props.projects[0] || {
 const selectedProject = ref<HomeCompletedProject>(initialProject)
 const videoIsPlaying = ref(false)
 const showProjectImage = ref(false)
+const isMobileLayout = ref(false)
 const isActive = computed(() => (idProject: string) => selectedProject.value.idProject === idProject)
 
 watch(() => props.projects, (projects) => {
@@ -123,7 +128,9 @@ async function selectProject(idProject: string): Promise<void> {
   }
 
   selectedProject.value = project
-  showProjectImage.value = false
+  showProjectImage.value = isMobileLayout.value
+  if (isMobileLayout.value) return
+
   await nextTick()
 
   const video = projectVideo.value
@@ -153,15 +160,33 @@ function toggleVideoPlayback(): void {
 }
 
 let videoObserver: IntersectionObserver | null = null
+let updateMobileLayout: (() => void) | undefined
 
 onMounted(async () => {
+  updateMobileLayout = () => {
+    const isMobile = window.matchMedia('(max-width: 600px)').matches
+    if (isMobile === isMobileLayout.value) return
+
+    isMobileLayout.value = isMobile
+    const video = projectVideo.value
+    if (isMobile) {
+      video?.pause()
+      showProjectImage.value = true
+    } else {
+      showProjectImage.value = false
+    }
+  }
+
+  updateMobileLayout()
+  window.addEventListener('resize', updateMobileLayout, { passive: true })
   await nextTick()
-  if (typeof window === 'undefined' || !('IntersectionObserver' in window) || !projectVideo.value) return
+  if (!('IntersectionObserver' in window) || !projectVideo.value) return
 
   videoObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       const video = projectVideo.value
       if (entry.isIntersecting && video) {
+        if (isMobileLayout.value) return
         video.play().catch(() => {})
       } else if (video && !video.paused) {
         video.pause()
@@ -173,6 +198,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  if (updateMobileLayout) window.removeEventListener('resize', updateMobileLayout)
   videoObserver?.disconnect()
 })
 </script>

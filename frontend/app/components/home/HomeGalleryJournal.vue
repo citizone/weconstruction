@@ -6,6 +6,7 @@
       heading-id="journal-title"
       link-href="/tin-tuc"
       :link-text="t('home.journal.view_all')"
+      :link-text-mobile="t('common.view_all')"
     />
     <div class="journal-grid">
       <article v-for="article in articles" :key="article.slug || article.title" class="journal-card">
