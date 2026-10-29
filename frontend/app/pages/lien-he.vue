@@ -144,4 +144,155 @@ const cmsPage = await useCmsPageMeta('consultation', {
     padding: 22px 18px;
   }
 }
+
+@media (max-width: 767px) {
+  .consultation-form-section {
+    padding: 14px 0 24px;
+  }
+
+  .consultation-form-layout {
+    width: calc(100% - 24px);
+    gap: 18px;
+    padding: 16px 14px;
+    border: 1px solid rgba(214, 179, 106, 0.45);
+    background: #141414;
+  }
+
+  .contact-form-heading {
+    margin-bottom: 14px;
+  }
+
+  .contact-form-heading h2 {
+    font-size: clamp(21px, 6vw, 26px);
+    line-height: 1.25;
+  }
+
+  .contact-form-heading p {
+    margin-top: 7px;
+    font-size: 11px;
+    line-height: 1.65;
+    text-align: left;
+  }
+
+  :deep(.editorial-hero--compact) {
+    min-height: clamp(350px, 56svh, 440px);
+  }
+
+  :deep(.editorial-hero--compact .editorial-hero-copy) {
+    padding: 105px 22px 34px;
+  }
+
+  :deep(.editorial-hero--compact h1) {
+    color: #fff;
+    font-size: clamp(36px, 9vw, 46px);
+    letter-spacing: -1.2px;
+    text-align: left;
+  }
+
+  :deep(.editorial-breadcrumb) {
+    gap: 7px;
+    margin-bottom: 9px;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  :deep(.editorial-breadcrumb a .fa-house) {
+    display: none;
+  }
+
+  :deep(.editorial-breadcrumb > span[aria-hidden="true"]) {
+    font-size: 0;
+  }
+
+  :deep(.editorial-breadcrumb > span[aria-hidden="true"]::after) {
+    color: rgba(255, 255, 255, 0.72);
+    content: "•";
+    font-size: 10px;
+  }
+
+  :deep(.editorial-breadcrumb [aria-current="page"]) {
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  :deep(.consultation-lead-form) {
+    gap: 9px;
+  }
+
+  :deep(.consultation-field label) {
+    margin-bottom: 3px;
+    font-size: 10px;
+  }
+
+  :deep(.consultation-field-grid) {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  :deep(.consultation-field input),
+  :deep(.consultation-field textarea) {
+    min-height: 38px;
+    padding: 7px 0;
+    font-size: 11px;
+  }
+
+  :deep(.consultation-field textarea) {
+    min-height: 58px;
+  }
+
+  :deep(.consultation-submit) {
+    min-height: 46px;
+    margin-top: 2px;
+    padding: 0 14px;
+    border-radius: 2px;
+    font-size: 10px;
+  }
+
+  :deep(.contact-details) {
+    gap: 16px;
+  }
+
+  :deep(.contact-details-list) {
+    gap: 11px;
+  }
+
+  :deep(.contact-details-list li) {
+    align-items: center;
+    gap: 10px;
+  }
+
+  :deep(.contact-detail-icon) {
+    width: 31px;
+    height: 31px;
+    border: 1px solid rgba(245, 242, 235, 0.38);
+    background: transparent;
+  }
+
+  :deep(.contact-detail-icon svg) {
+    width: 15px;
+    height: 15px;
+  }
+
+  :deep(.contact-details-list p) {
+    gap: 2px;
+    min-width: 0;
+    font-size: 11px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  :deep(.contact-details-list strong) {
+    font-size: 10px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  :deep(.contact-interior-image) {
+    aspect-ratio: 1.18;
+    border: 1px solid rgba(245, 242, 235, 0.22);
+    border-radius: 2px;
+    object-fit: cover;
+  }
+}
 </style>
