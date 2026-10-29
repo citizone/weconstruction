@@ -184,13 +184,17 @@ class PropertyController extends BaseController
         $property->moderation_status = ModerationStatusEnum::APPROVED;
         $property->save();
 
-        EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
-            ->setVariableValues([
-                'author_name' => $property->author->name,
-                'property_name' => $property->name,
-                'property_link' => route('public.account.properties.edit', $property->getKey()),
-            ])
-            ->sendUsingTemplate('property-approved', $property->author->email);
+        if ($property->author && $property->author->email) {
+            EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
+                ->setVariableValues([
+                    'author_name' => $property->author->name ?? '',
+                    'property_name' => $property->name,
+                    'property_link' => Route::has('public.account.properties.edit')
+                        ? route('public.account.properties.edit', $property->getKey())
+                        : route('property.edit', $property->getKey()),
+                ])
+                ->sendUsingTemplate('property-approved', $property->author->email);
+        }
 
         return $this
             ->httpResponse()
@@ -210,14 +214,18 @@ class PropertyController extends BaseController
         $property->reject_reason = $request->input('reason');
         $property->save();
 
-        EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
-            ->setVariableValues([
-                'author_name' => $property->author->name,
-                'property_name' => $property->name,
-                'property_link' => route('public.account.properties.edit', $property->getKey()),
-                'reason' => $request->input('reason'),
-            ])
-            ->sendUsingTemplate('property-rejected', $property->author->email);
+        if ($property->author && $property->author->email) {
+            EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
+                ->setVariableValues([
+                    'author_name' => $property->author->name ?? '',
+                    'property_name' => $property->name,
+                    'property_link' => Route::has('public.account.properties.edit')
+                        ? route('public.account.properties.edit', $property->getKey())
+                        : route('property.edit', $property->getKey()),
+                    'reason' => $request->input('reason'),
+                ])
+                ->sendUsingTemplate('property-rejected', $property->author->email);
+        }
 
         return $this
             ->httpResponse()

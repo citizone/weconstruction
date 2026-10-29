@@ -139,9 +139,9 @@ class FrontendSettingController extends BaseSettingController
             } catch (\Throwable) {
             }
 
-            $msg = 'Đã quét tối ưu WebP, đồng bộ vào Media Gallery và chuẩn hóa cấu hình Frontend sang WebP thành công!';
+            $msg = trans('plugins/real-estate::real-estate.sync_media.success');
             if ($gitPushed) {
-                $msg .= ' (Đã tự động commit & push lên Git nhánh develop)';
+                $msg .= trans('plugins/real-estate::real-estate.sync_media.git_pushed');
             }
 
             return $this
@@ -151,7 +151,7 @@ class FrontendSettingController extends BaseSettingController
             return $this
                 ->httpResponse()
                 ->setError()
-                ->setMessage('Có lỗi khi đồng bộ: ' . $e->getMessage());
+                ->setMessage(trans('plugins/real-estate::real-estate.sync_media.error_prefix') . $e->getMessage());
         }
     }
 

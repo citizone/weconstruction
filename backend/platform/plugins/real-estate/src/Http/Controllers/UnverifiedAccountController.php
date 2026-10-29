@@ -34,7 +34,7 @@ class UnverifiedAccountController extends BaseController
         return $dataTable->renderTable();
     }
 
-    public function show(string $id)
+    public function show(int|string $id)
     {
         $account = Account::query()
             ->whereNull('approved_at')

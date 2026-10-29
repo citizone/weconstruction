@@ -13,7 +13,7 @@ class SavePropertyCustomFieldService
 
         $property
             ->customFields()
-            ->whereNotIn('id', collect($customFields)->pluck('id')->all())
+            ->whereNotIn('id', collect($customFields)->pluck('id')->filter()->all())
             ->delete();
 
         $property->customFields()->saveMany($customFields);

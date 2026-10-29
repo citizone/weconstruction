@@ -122,28 +122,48 @@ class ProjectController extends BaseController
     }
 
     /**
-     * Get project by slug
+     * Get project by slug or ID
      *
      * @group Real Estate
-     * @urlParam slug string required The slug of the project.
+     * @urlParam slug string required The slug or ID of the project.
      */
     public function findBySlug(string $slug)
     {
-        $slug = SlugHelper::getSlug($slug, SlugHelper::getPrefix(Project::class));
+        $project = null;
 
-        if (! $slug) {
-            return $this
-                ->httpResponse()
-                ->setError()
-                ->setCode(404)
-                ->setMessage(trans('plugins/real-estate::project.not_found') ?: 'Project not found');
+        if (is_numeric($slug)) {
+            $project = Project::query()
+                ->where('id', (int) $slug)
+                ->where(RealEstateHelper::getProjectDisplayQueryConditions())
+                ->with(RealEstateHelper::getProjectApiDetailRelations())
+                ->first();
         }
 
-        $project = Project::query()
-            ->where('id', $slug->reference_id)
-            ->where(RealEstateHelper::getProjectDisplayQueryConditions())
-            ->with(RealEstateHelper::getProjectApiDetailRelations())
-            ->first();
+        if (! $project) {
+            $slugModel = SlugHelper::getSlug($slug, SlugHelper::getPrefix(Project::class));
+            if (! $slugModel) {
+                $slugModel = \Botble\Slug\Models\Slug::query()
+                    ->where('key', $slug)
+                    ->where('reference_type', Project::class)
+                    ->first();
+            }
+
+            if ($slugModel) {
+                $project = Project::query()
+                    ->where('id', $slugModel->reference_id)
+                    ->where(RealEstateHelper::getProjectDisplayQueryConditions())
+                    ->with(RealEstateHelper::getProjectApiDetailRelations())
+                    ->first();
+            }
+        }
+
+        if (! $project) {
+            $project = Project::query()
+                ->where('name', 'LIKE', str_replace('-', ' ', $slug))
+                ->where(RealEstateHelper::getProjectDisplayQueryConditions())
+                ->with(RealEstateHelper::getProjectApiDetailRelations())
+                ->first();
+        }
 
         if (! $project) {
             return $this
@@ -191,19 +211,34 @@ class ProjectController extends BaseController
      * Get properties of a project
      *
      * @group Real Estate
-     * @urlParam id integer required The ID of the project.
+     * @urlParam id integer|string required The ID or slug of the project.
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
      */
-    public function getProperties(int $id, Request $request)
+    public function getProperties(int|string $id, Request $request)
     {
-        /**
-         * @var Project $project
-         */
-        $project = Project::query()
-            ->where('id', $id)
-            ->where(RealEstateHelper::getProjectDisplayQueryConditions())
-            ->first();
+        $project = null;
+        if (is_numeric($id)) {
+            $project = Project::query()
+                ->where('id', (int) $id)
+                ->where(RealEstateHelper::getProjectDisplayQueryConditions())
+                ->first();
+        } else {
+            $slugModel = SlugHelper::getSlug($id, SlugHelper::getPrefix(Project::class));
+            if (! $slugModel) {
+                $slugModel = \Botble\Slug\Models\Slug::query()
+                    ->where('key', $id)
+                    ->where('reference_type', Project::class)
+                    ->first();
+            }
+
+            if ($slugModel) {
+                $project = Project::query()
+                    ->where('id', $slugModel->reference_id)
+                    ->where(RealEstateHelper::getProjectDisplayQueryConditions())
+                    ->first();
+            }
+        }
 
         if (! $project) {
             return $this

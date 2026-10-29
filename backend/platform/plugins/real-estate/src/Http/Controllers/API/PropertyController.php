@@ -118,28 +118,48 @@ class PropertyController extends BaseController
     }
 
     /**
-     * Get property by slug
+     * Get property by slug or ID
      *
      * @group Real Estate
-     * @urlParam slug string required The slug of the property.
+     * @urlParam slug string required The slug or ID of the property.
      */
     public function findBySlug(string $slug)
     {
-        $slug = SlugHelper::getSlug($slug, SlugHelper::getPrefix(Property::class));
+        $property = null;
 
-        if (! $slug) {
-            return $this
-                ->httpResponse()
-                ->setError()
-                ->setCode(404)
-                ->setMessage(trans('plugins/real-estate::property.not_found') ?: 'Property not found');
+        if (is_numeric($slug)) {
+            $property = Property::query()
+                ->where('id', (int) $slug)
+                ->where(RealEstateHelper::getPropertyDisplayQueryConditions())
+                ->with(RealEstateHelper::getPropertyApiDetailRelations())
+                ->first();
         }
 
-        $property = Property::query()
-            ->where('id', $slug->reference_id)
-            ->where(RealEstateHelper::getPropertyDisplayQueryConditions())
-            ->with(RealEstateHelper::getPropertyApiDetailRelations())
-            ->first();
+        if (! $property) {
+            $slugModel = SlugHelper::getSlug($slug, SlugHelper::getPrefix(Property::class));
+            if (! $slugModel) {
+                $slugModel = \Botble\Slug\Models\Slug::query()
+                    ->where('key', $slug)
+                    ->where('reference_type', Property::class)
+                    ->first();
+            }
+
+            if ($slugModel) {
+                $property = Property::query()
+                    ->where('id', $slugModel->reference_id)
+                    ->where(RealEstateHelper::getPropertyDisplayQueryConditions())
+                    ->with(RealEstateHelper::getPropertyApiDetailRelations())
+                    ->first();
+            }
+        }
+
+        if (! $property) {
+            $property = Property::query()
+                ->where('name', 'LIKE', str_replace('-', ' ', $slug))
+                ->where(RealEstateHelper::getPropertyDisplayQueryConditions())
+                ->with(RealEstateHelper::getPropertyApiDetailRelations())
+                ->first();
+        }
 
         if (! $property) {
             return $this

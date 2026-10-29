@@ -32,13 +32,13 @@ class PackageController extends BaseController
     {
         abort_unless(RealEstateHelper::isEnabledCreditsSystem(), 404);
 
-        /** @var Account $account */
-        $account = $request->user()->loadMissing('packages');
+        /** @var Account|null $account */
+        $account = $request->user()?->loadMissing('packages');
 
         $packages = Package::query()
             ->wherePublished()
             ->get()
-            ->filter(fn (Package $package) => empty($package->account_limit)
+            ->filter(fn (Package $package) => ! $account || empty($package->account_limit)
                 || $account->packages->where('id', $package->id)->count() < $package->account_limit)
             ->values();
 

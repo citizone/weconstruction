@@ -94,23 +94,45 @@ class CategoryController extends BaseController
      */
     public function findBySlug(string $slug)
     {
-        $slug = SlugHelper::getSlug($slug, SlugHelper::getPrefix(Category::class));
+        $category = null;
 
-        if (! $slug) {
-            return $this
-                ->httpResponse()
-                ->setError()
-                ->setCode(404)
-                ->setMessage('Category not found');
+        if (is_numeric($slug)) {
+            $category = Category::query()
+                ->where([
+                    'id' => (int) $slug,
+                    'status' => BaseStatusEnum::PUBLISHED,
+                ])
+                ->with(['slugable', 'children'])
+                ->first();
         }
 
-        $category = Category::query()
-            ->where([
-                'id' => $slug->reference_id,
-                'status' => BaseStatusEnum::PUBLISHED,
-            ])
-            ->with(['slugable', 'children'])
-            ->first();
+        if (! $category) {
+            $slugModel = SlugHelper::getSlug($slug, SlugHelper::getPrefix(Category::class));
+            if (! $slugModel) {
+                $slugModel = \Botble\Slug\Models\Slug::query()
+                    ->where('key', $slug)
+                    ->where('reference_type', Category::class)
+                    ->first();
+            }
+
+            if ($slugModel) {
+                $category = Category::query()
+                    ->where([
+                        'id' => $slugModel->reference_id,
+                        'status' => BaseStatusEnum::PUBLISHED,
+                    ])
+                    ->with(['slugable', 'children'])
+                    ->first();
+            }
+        }
+
+        if (! $category) {
+            $category = Category::query()
+                ->where('name', 'LIKE', str_replace('-', ' ', $slug))
+                ->where('status', BaseStatusEnum::PUBLISHED)
+                ->with(['slugable', 'children'])
+                ->first();
+        }
 
         if (! $category) {
             return $this
@@ -160,18 +182,39 @@ class CategoryController extends BaseController
      * Get properties of a category
      *
      * @group Real Estate
-     * @urlParam id integer required The ID of the category.
+     * @urlParam id integer|string required The ID or slug of the category.
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
      */
-    public function getProperties(int $id, Request $request)
+    public function getProperties(int|string $id, Request $request)
     {
-        $category = Category::query()
-            ->where([
-                'id' => $id,
-                'status' => BaseStatusEnum::PUBLISHED,
-            ])
-            ->first();
+        $category = null;
+
+        if (is_numeric($id)) {
+            $category = Category::query()
+                ->where([
+                    'id' => (int) $id,
+                    'status' => BaseStatusEnum::PUBLISHED,
+                ])
+                ->first();
+        } else {
+            $slugModel = SlugHelper::getSlug($id, SlugHelper::getPrefix(Category::class));
+            if (! $slugModel) {
+                $slugModel = \Botble\Slug\Models\Slug::query()
+                    ->where('key', $id)
+                    ->where('reference_type', Category::class)
+                    ->first();
+            }
+
+            if ($slugModel) {
+                $category = Category::query()
+                    ->where([
+                        'id' => $slugModel->reference_id,
+                        'status' => BaseStatusEnum::PUBLISHED,
+                    ])
+                    ->first();
+            }
+        }
 
         if (! $category) {
             return $this

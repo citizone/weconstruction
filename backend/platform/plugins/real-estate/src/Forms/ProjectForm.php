@@ -34,6 +34,7 @@ use Botble\RealEstate\Models\Facility;
 use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Models\Investor;
 use Botble\RealEstate\Models\Project;
+use Illuminate\Support\Facades\Route;
 use stdClass;
 
 class ProjectForm extends FormAbstract
@@ -61,7 +62,7 @@ class ProjectForm extends FormAbstract
              */
             $project = $this->getModel();
 
-            $selectedFeatures = $project->features()->pluck('id')->all();
+            $selectedFeatures = $project->features()->pluck('re_features.id')->all();
         }
 
         $features = Feature::query()->select(['id', 'name'])->get();
@@ -429,7 +430,9 @@ class ProjectForm extends FormAbstract
                         'options' => CustomFieldEnum::labels(),
                         'customFields' => $customFields,
                         'model' => $this->getModel(),
-                        'ajax' => is_in_admin(true) ? route('real-estate.custom-fields.get-info') : route('public.account.custom-fields.get-info'),
+                        'ajax' => Route::has('real-estate.custom-fields.get-info')
+                            ? route('real-estate.custom-fields.get-info')
+                            : (Route::has('public.account.custom-fields.get-info') ? route('public.account.custom-fields.get-info') : ''),
                     ]),
                     'priority' => 0,
                 ],

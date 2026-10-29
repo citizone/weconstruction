@@ -46,7 +46,7 @@
                             @foreach ($config['foundations'] ?? [] as $idx => $item)
                                 <tr class="item-row" data-type="foundations">
                                     <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="VD: Móng băng" required>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.foundation_name') }}" required>
                                     </td>
                                     <td>
                                         <div class="input-group">
@@ -55,7 +55,7 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="50% diện tích sàn trệt">
+                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.foundation_desc') }}">
                                     </td>
                                     <td class="text-center">
                                         <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
@@ -94,7 +94,7 @@
                             @foreach ($config['floors'] ?? [] as $idx => $item)
                                 <tr class="item-row" data-type="floors">
                                     <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="VD: 3 tầng" required>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.floor_name') }}" required>
                                     </td>
                                     <td>
                                         <input type="number" step="1" min="1" class="form-control item-value" value="{{ $item['value'] ?? 1 }}" placeholder="3" required>
@@ -137,7 +137,7 @@
                             @foreach ($config['roofs'] ?? [] as $idx => $item)
                                 <tr class="item-row" data-type="roofs">
                                     <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="VD: Mái bê tông cốt thép" required>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.roof_name') }}" required>
                                     </td>
                                     <td>
                                         <div class="input-group">
@@ -146,7 +146,7 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="50% diện tích">
+                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.roof_desc') }}">
                                     </td>
                                     <td class="text-center">
                                         <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
@@ -185,7 +185,7 @@
                             @foreach ($config['yards'] ?? [] as $idx => $item)
                                 <tr class="item-row" data-type="yards">
                                     <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="VD: Không có sân" required>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.yard_name') }}" required>
                                     </td>
                                     <td>
                                         <div class="input-group">
@@ -231,16 +231,16 @@
                             @foreach ($config['packages'] ?? [] as $idx => $item)
                                 <tr class="item-row" data-type="packages">
                                     <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="VD: Xây nhà trọn gói - tiêu chuẩn" required>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.package_name') }}" required>
                                     </td>
                                     <td>
                                         <div class="input-group">
                                             <input type="number" step="10000" class="form-control item-price" value="{{ $item['price'] ?? 0 }}" placeholder="7500000" required>
-                                            <span class="input-group-text">đ/m²</span>
+                                            <span class="input-group-text">{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.unit_currency_m2') }}</span>
                                         </div>
                                     </td>
                                     <td>
-                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Vật tư khá, hoàn thiện tốt">
+                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.package_desc') }}">
                                     </td>
                                     <td class="text-center">
                                         <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
@@ -460,9 +460,9 @@
                 const tr = document.createElement('tr');
                 tr.className = 'item-row';
                 tr.innerHTML = `
-                    <td><input type="text" class="form-control item-name" placeholder="VD: Móng bè" required></td>
+                    <td><input type="text" class="form-control item-name" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.custom_foundation_name') }}" required></td>
                     <td><div class="input-group"><input type="number" step="0.1" class="form-control item-percent" value="50" required><span class="input-group-text">%</span></div></td>
-                    <td><input type="text" class="form-control item-desc" placeholder="Mô tả"></td>
+                    <td><input type="text" class="form-control item-desc" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.description') }}"></td>
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
                 `;
                 tbody.appendChild(tr);
@@ -477,7 +477,7 @@
                 const tr = document.createElement('tr');
                 tr.className = 'item-row';
                 tr.innerHTML = `
-                    <td><input type="text" class="form-control item-name" value="${nextVal} tầng" required></td>
+                    <td><input type="text" class="form-control item-name" value="${nextVal} {{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.description') !== 'Description' ? 'tầng' : 'floors' }}" required></td>
                     <td><input type="number" step="1" min="1" class="form-control item-value" value="${nextVal}" required></td>
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
                 `;
@@ -491,9 +491,9 @@
                 const tr = document.createElement('tr');
                 tr.className = 'item-row';
                 tr.innerHTML = `
-                    <td><input type="text" class="form-control item-name" placeholder="VD: Mái ngói" required></td>
+                    <td><input type="text" class="form-control item-name" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.custom_roof_name') }}" required></td>
                     <td><div class="input-group"><input type="number" step="0.1" class="form-control item-percent" value="50" required><span class="input-group-text">%</span></div></td>
-                    <td><input type="text" class="form-control item-desc" placeholder="Mô tả"></td>
+                    <td><input type="text" class="form-control item-desc" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.description') }}"></td>
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
                 `;
                 tbody.appendChild(tr);
@@ -506,7 +506,7 @@
                 const tr = document.createElement('tr');
                 tr.className = 'item-row';
                 tr.innerHTML = `
-                    <td><input type="text" class="form-control item-name" placeholder="VD: Sân có móng" required></td>
+                    <td><input type="text" class="form-control item-name" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.custom_yard_name') }}" required></td>
                     <td><div class="input-group"><input type="number" step="0.1" class="form-control item-percent" value="50" required><span class="input-group-text">%</span></div></td>
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
                 `;
@@ -521,7 +521,7 @@
                 tr.className = 'item-row';
                 tr.innerHTML = `
                     <td><input type="text" class="form-control item-name" placeholder="Tên gói vật tư" required></td>
-                    <td><div class="input-group"><input type="number" step="10000" class="form-control item-price" value="7000000" required><span class="input-group-text">đ/m²</span></div></td>
+                    <td><div class="input-group"><input type="number" step="10000" class="form-control item-price" value="7000000" required><span class="input-group-text">{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.unit_currency_m2') }}</span></div></td>
                     <td><input type="text" class="form-control item-desc" placeholder="Mô tả gói"></td>
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
                 `;

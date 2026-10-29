@@ -88,8 +88,10 @@ class RealEstateApiController extends BaseApiController
             ->when(is_numeric($idOrSlug), function ($q) use ($idOrSlug) {
                 $q->where('id', $idOrSlug);
             }, function ($q) use ($idOrSlug) {
-                $q->whereHas('slugable', function ($sub) use ($idOrSlug) {
-                    $sub->where('key', $idOrSlug);
+                $q->where(function ($subQ) use ($idOrSlug) {
+                    $subQ->whereHas('slugable', function ($sub) use ($idOrSlug) {
+                        $sub->where('key', $idOrSlug);
+                    })->orWhere('name', 'LIKE', str_replace('-', ' ', $idOrSlug));
                 });
             })
             ->first();
@@ -151,8 +153,10 @@ class RealEstateApiController extends BaseApiController
             ->when(is_numeric($idOrSlug), function ($q) use ($idOrSlug) {
                 $q->where('id', $idOrSlug);
             }, function ($q) use ($idOrSlug) {
-                $q->whereHas('slugable', function ($sub) use ($idOrSlug) {
-                    $sub->where('key', $idOrSlug);
+                $q->where(function ($subQ) use ($idOrSlug) {
+                    $subQ->whereHas('slugable', function ($sub) use ($idOrSlug) {
+                        $sub->where('key', $idOrSlug);
+                    })->orWhere('name', 'LIKE', str_replace('-', ' ', $idOrSlug));
                 });
             })
             ->first();
@@ -259,8 +263,10 @@ class RealEstateApiController extends BaseApiController
             ->when(is_numeric($idOrSlug), function ($q) use ($idOrSlug) {
                 $q->where('id', $idOrSlug);
             }, function ($q) use ($idOrSlug) {
-                $q->whereHas('slugable', function ($sub) use ($idOrSlug) {
-                    $sub->where('key', $idOrSlug);
+                $q->where(function ($subQ) use ($idOrSlug) {
+                    $subQ->whereHas('slugable', function ($sub) use ($idOrSlug) {
+                        $sub->where('key', $idOrSlug);
+                    })->orWhere('name', 'LIKE', str_replace('-', ' ', $idOrSlug));
                 });
             })
             ->first();
@@ -292,8 +298,10 @@ class RealEstateApiController extends BaseApiController
             ->when(is_numeric($idOrSlug), function ($q) use ($idOrSlug) {
                 $q->where('id', $idOrSlug);
             }, function ($q) use ($idOrSlug) {
-                $q->whereHas('slugable', function ($sub) use ($idOrSlug) {
-                    $sub->where('key', $idOrSlug);
+                $q->where(function ($subQ) use ($idOrSlug) {
+                    $subQ->whereHas('slugable', function ($sub) use ($idOrSlug) {
+                        $sub->where('key', $idOrSlug);
+                    })->orWhere('name', 'LIKE', str_replace('-', ' ', $idOrSlug));
                 });
             })
             ->first();
@@ -352,8 +360,10 @@ class RealEstateApiController extends BaseApiController
             ->when(is_numeric($idOrSlug), function ($q) use ($idOrSlug) {
                 $q->where('id', $idOrSlug);
             }, function ($q) use ($idOrSlug) {
-                $q->whereHas('slugable', function ($sub) use ($idOrSlug) {
-                    $sub->where('key', $idOrSlug);
+                $q->where(function ($subQ) use ($idOrSlug) {
+                    $subQ->whereHas('slugable', function ($sub) use ($idOrSlug) {
+                        $sub->where('key', $idOrSlug);
+                    })->orWhere('name', 'LIKE', str_replace('-', ' ', $idOrSlug));
                 });
             })
             ->first();

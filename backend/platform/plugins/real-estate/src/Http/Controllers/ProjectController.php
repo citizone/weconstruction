@@ -144,7 +144,7 @@ class ProjectController extends BaseController
         $customFields = CustomFieldValue::formatCustomFields($customFields);
 
         $project->customFields()
-            ->whereNotIn('id', collect($customFields)->pluck('id')->all())
+            ->whereNotIn('id', collect($customFields)->pluck('id')->filter()->all())
             ->delete();
 
         $project->customFields()->saveMany($customFields);

@@ -29,7 +29,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.hotline'))
-                    ->placeholder('+84 353 34 93 92')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.hotline'))
                     ->value(setting('weconstruction_hotline', '+84 353 34 93 92'))
             )
             ->add(
@@ -37,7 +37,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.phone_secondary'))
-                    ->placeholder('0903006985')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.phone_secondary'))
                     ->value(setting('weconstruction_phone_secondary', '0903006985'))
             )
             ->add(
@@ -45,7 +45,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.contact_email'))
-                    ->placeholder('chanh.pth76@gmail.com')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.contact_email'))
                     ->value(setting('weconstruction_contact_email', 'chanh.pth76@gmail.com'))
             )
             ->add(
@@ -53,7 +53,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.email_support'))
-                    ->placeholder('chanh.pth76@gmail.com')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.email_support'))
                     ->value(setting('weconstruction_email_support', 'chanh.pth76@gmail.com'))
             )
             ->add(
@@ -61,7 +61,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.address'))
-                    ->placeholder('148-B Cống Quỳnh, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.address'))
                     ->value(setting('weconstruction_address', '148-B Cống Quỳnh, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh'))
             )
             ->add(
@@ -69,7 +69,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.working_hours'))
-                    ->placeholder('Thứ 2 - Thứ 7: 8:00 - 17:30')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.working_hours'))
                     ->value(setting('weconstruction_working_hours', 'Thứ 2 - Thứ 7: 8:00 - 17:30'))
             )
             ->add(
@@ -78,7 +78,7 @@ class FrontendSettingForm extends SettingForm
                 TextareaFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.map_iframe'))
                     ->rows(2)
-                    ->placeholder('https://maps.google.com/maps?...')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.map_iframe'))
                     ->value(setting('weconstruction_map_iframe', 'https://maps.google.com/maps?q=148-B%20Cong%20Quynh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed'))
             )
             ->add(
@@ -86,7 +86,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.social_zalo'))
-                    ->placeholder('https://zalo.me/0903006985')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.social_zalo'))
                     ->value(setting('weconstruction_social_zalo', 'https://zalo.me/0903006985'))
             )
             ->add(
@@ -94,7 +94,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.social_facebook'))
-                    ->placeholder('https://www.facebook.com/')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.social_facebook'))
                     ->value(setting('weconstruction_social_facebook', 'https://www.facebook.com/'))
             )
             ->add(
@@ -102,7 +102,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.social_tiktok'))
-                    ->placeholder('https://www.tiktok.com/')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.social_tiktok'))
                     ->value(setting('weconstruction_social_tiktok', 'https://www.tiktok.com/'))
             )
             ->add(
@@ -110,7 +110,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.social_youtube'))
-                    ->placeholder('https://www.youtube.com/')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.social_youtube'))
                     ->value(setting('weconstruction_social_youtube', ''))
             )
             ->add(
@@ -139,7 +139,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.header_cta_text'))
-                    ->placeholder('Nhận tư vấn')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.header_cta_text'))
                     ->value(setting('weconstruction_header_cta_text', 'Nhận tư vấn'))
             )
             ->add(
@@ -147,7 +147,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.header_cta_link'))
-                    ->placeholder('/lien-he#consultation-form')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.header_cta_link'))
                     ->value(setting('weconstruction_header_cta_link', '/lien-he#consultation-form'))
             )
             ->add(
@@ -155,7 +155,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.footer_company_name'))
-                    ->placeholder('CÔNG TY CỔ PHẦN XÂY DỰNG WECONS')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.footer_company_name'))
                     ->value(setting('weconstruction_footer_company_name', 'CÔNG TY CỔ PHẦN XÂY DỰNG WECONS'))
             )
             ->add(
@@ -163,7 +163,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.footer_tax_id'))
-                    ->placeholder('0305361561')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.footer_tax_id'))
                     ->value(setting('weconstruction_footer_tax_id', '0305361561'))
             )
             ->add(
@@ -172,7 +172,7 @@ class FrontendSettingForm extends SettingForm
                 TextareaFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.footer_about_text'))
                     ->rows(3)
-                    ->placeholder('WECONS - Đơn vị thiết kế & thi công xây dựng chuyên nghiệp. Minh bạch pháp lý, chất lượng bền vững.')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.footer_about_text'))
                     ->value(setting('weconstruction_footer_about_text', 'WECONS - Đơn vị thiết kế & thi công xây dựng chuyên nghiệp. Minh bạch pháp lý, chất lượng bền vững.'))
             )
             ->add(
@@ -180,7 +180,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.footer_copyright'))
-                    ->placeholder('© 2026 WECONS JSC. Tất cả quyền được bảo lưu.')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.footer_copyright'))
                     ->value(setting('weconstruction_footer_copyright', '© 2026 WECONS JSC. Tất cả quyền được bảo lưu.'))
             )
             ->add(
@@ -188,7 +188,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.hero_title'))
-                    ->placeholder('Kiến tạo không gian sống - Vững bền cùng thời gian')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.hero_title'))
                     ->value(setting('weconstruction_hero_title', 'Kiến tạo không gian sống - Vững bền cùng thời gian'))
             )
             ->add(
@@ -197,7 +197,7 @@ class FrontendSettingForm extends SettingForm
                 TextareaFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.hero_subtitle'))
                     ->rows(2)
-                    ->placeholder('Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.')
+                    ->placeholder(trans('plugins/real-estate::real-estate.placeholders.hero_subtitle'))
                     ->value(setting('weconstruction_hero_subtitle', 'Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.'))
             )
             ->add(
