@@ -29,7 +29,13 @@
         <span aria-current="page">{{ breadcrumbLabel }}</span>
       </nav>
       <p v-if="!compact" class="editorial-eyebrow"><span></span>{{ eyebrow }}</p>
-      <h1 :id="titleId">{{ title }}<em v-if="titleAccent">{{ titleAccent }}</em></h1>
+      <h1 :id="titleId">
+        <template v-if="mobileTitle">
+          <span class="editorial-hero-title-desktop">{{ title }}<em v-if="titleAccent">{{ titleAccent }}</em></span>
+          <span class="editorial-hero-title-mobile">{{ mobileTitle }}</span>
+        </template>
+        <template v-else>{{ title }}<em v-if="titleAccent">{{ titleAccent }}</em></template>
+      </h1>
       <p v-if="!compact" class="editorial-hero-description">{{ description }}</p>
       <NuxtLink v-if="ctaLabel && !compact" class="editorial-hero-cta" :to="ctaTo">
         {{ ctaLabel }} <span aria-hidden="true">↗</span>
@@ -49,6 +55,7 @@ const { t } = useI18n()
 const props = withDefaults(defineProps<{
   eyebrow: string
   title: string
+  mobileTitle?: string
   titleAccent?: string
   description: string
   image: string
@@ -142,6 +149,9 @@ function onImgError(e: Event) {
   line-height: 1.07;
   text-wrap: balance;
 }
+
+.editorial-hero-title-desktop { display: contents; }
+.editorial-hero-title-mobile { display: none; }
 
 .editorial-hero h1 em {
   display: block;
@@ -238,6 +248,8 @@ function onImgError(e: Event) {
   .editorial-hero-copy { padding-bottom: 70px; }
   .editorial-hero h1 { font-size: clamp(40px, 10vw, 58px); letter-spacing: -1.8px; }
   .editorial-hero-description { font-size: 12px; }
+  .editorial-hero-title-desktop { display: none; }
+  .editorial-hero-title-mobile { display: block; }
 
   .editorial-hero--compact {
     min-height: clamp(380px, 62svh, 520px);

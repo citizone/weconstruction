@@ -2,7 +2,7 @@
   <article class="article-card">
     <NuxtLink
       class="article-image"
-      :to="`/tin-tuc/${post.slug}`"
+      :to="postHref"
       :aria-label="t('blog_page.read_article_aria', { title: post.title })"
     >
       <img
@@ -24,9 +24,9 @@
         <time :datetime="post.date">{{ formatDate(post.date) }}</time>
       </p>
       <h3>
-        <NuxtLink :to="`/tin-tuc/${post.slug}`">{{ post.title }}</NuxtLink>
+        <NuxtLink :to="postHref">{{ post.title }}</NuxtLink>
       </h3>
-      <NuxtLink class="text-link" :to="`/tin-tuc/${post.slug}`">
+      <NuxtLink class="text-link" :to="postHref">
         {{ t('blog_page.read_link') }} <span aria-hidden="true">›</span>
       </NuxtLink>
     </div>
@@ -38,12 +38,14 @@ import { useI18n } from '~/composables/useI18n'
 import { formatDate } from '~/utils/formatters'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import type { ArticleSummary } from './BlogFeaturedCard.vue'
+import { computed } from 'vue'
 
-defineProps<{
+const props = defineProps<{
   post: ArticleSummary
 }>()
 
 const { t } = useI18n()
+const postHref = computed(() => props.post.slug ? `/tin-tuc/${props.post.slug}` : '/tin-tuc')
 
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
