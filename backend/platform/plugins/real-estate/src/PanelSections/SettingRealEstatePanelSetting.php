@@ -50,6 +50,12 @@ class SettingRealEstatePanelSetting extends PanelSection
                     ->withDescription(trans('plugins/real-estate::settings.webhook.description'))
                     ->withPriority(60)
                     ->withRoute('real-estate.settings.webhook'),
+                PanelSectionItem::make('settings.real-estate.pages_settings')
+                    ->setTitle(trans('plugins/real-estate::real-estate.menu.pages_settings'))
+                    ->withIcon('ti ti-layout-grid')
+                    ->withPriority(68)
+                    ->withDescription(trans('plugins/real-estate::real-estate.pages.home_description'))
+                    ->withRoute('real-estate.settings.pages'),
                 PanelSectionItem::make('settings.real-estate.frontend_settings')
                     ->setTitle(trans('plugins/real-estate::real-estate.frontend_settings'))
                     ->withIcon('ti ti-layout-dashboard')

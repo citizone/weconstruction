@@ -58,19 +58,16 @@ class FrontendSettingController extends BaseSettingController
             $frontendImgDir = base_path('../frontend/public/images');
             $storagePath = storage_path('app/public');
 
-            // 1. Quét và chuyển đổi các hình ảnh PNG/JPG mới sang WebP
+            // 1. Quét đệ quy và chuyển đổi tất cả hình ảnh PNG/JPG mới sang WebP
             if (File::isDirectory($frontendImgDir)) {
-                $files = File::files($frontendImgDir);
-                foreach ($files as $file) {
+                $allFiles = File::allFiles($frontendImgDir);
+                foreach ($allFiles as $file) {
                     $fn = $file->getFilename();
                     if (preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)/i', $fn)) {
                         continue;
                     }
                     $ext = strtolower($file->getExtension());
                     if (! in_array($ext, ['png', 'jpg', 'jpeg'])) {
-                        continue;
-                    }
-                    if ($fn === 'logo.png') {
                         continue;
                     }
                     $webpPath = $file->getPath() . '/' . pathinfo($fn, PATHINFO_FILENAME) . '.webp';
@@ -84,26 +81,42 @@ class FrontendSettingController extends BaseSettingController
                 File::ensureDirectoryExists($storagePath . '/banners');
                 File::ensureDirectoryExists($storagePath . '/about');
                 File::ensureDirectoryExists($storagePath . '/services');
+                File::ensureDirectoryExists($storagePath . '/mau-nha');
+                File::ensureDirectoryExists($storagePath . '/icons');
+                File::ensureDirectoryExists($storagePath . '/qr-zl');
 
-                foreach (File::files($frontendImgDir) as $file) {
+                foreach ($allFiles as $file) {
                     $fn = $file->getFilename();
                     if (preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)/i', $fn)) {
                         continue;
                     }
 
-                    @copy($file->getRealPath(), $storagePath . '/' . $fn);
+                    $realPath = $file->getRealPath();
+                    $relPath = str_replace('\\', '/', substr($realPath, strlen(realpath($frontendImgDir)) + 1));
+
+                    // Lưu vào storage root
+                    @copy($realPath, $storagePath . '/' . $fn);
+
+                    // Phân loại vào subfolder tương ứng
+                    if (str_starts_with($relPath, 'mau-nha-detail/')) {
+                        @copy($realPath, $storagePath . '/mau-nha/' . $fn);
+                    } elseif (str_starts_with($relPath, 'icons/')) {
+                        @copy($realPath, $storagePath . '/icons/' . $fn);
+                    } elseif (str_starts_with($relPath, 'qr-zl/')) {
+                        @copy($realPath, $storagePath . '/qr-zl/' . $fn);
+                    }
 
                     if (str_starts_with($fn, 'logo.') || str_starts_with($fn, 'favicon.')) {
-                        @copy($file->getRealPath(), $storagePath . '/logo/' . $fn);
+                        @copy($realPath, $storagePath . '/logo/' . $fn);
                     }
                     if (str_starts_with($fn, 'bg-3.') || str_starts_with($fn, 'pg') || str_starts_with($fn, 'image-slider-1.')) {
-                        @copy($file->getRealPath(), $storagePath . '/banners/' . $fn);
+                        @copy($realPath, $storagePath . '/banners/' . $fn);
                     }
                     if (str_starts_with($fn, 'imae-home-1.') || str_starts_with($fn, 'image-1.') || str_starts_with($fn, 'image-2.')) {
-                        @copy($file->getRealPath(), $storagePath . '/about/' . $fn);
+                        @copy($realPath, $storagePath . '/about/' . $fn);
                     }
                     if (preg_match('/^image-[3-7]\./', $fn)) {
-                        @copy($file->getRealPath(), $storagePath . '/services/' . $fn);
+                        @copy($realPath, $storagePath . '/services/' . $fn);
                     }
                 }
             }

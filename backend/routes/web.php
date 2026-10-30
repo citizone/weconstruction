@@ -10,6 +10,17 @@ if (! empty(BaseHelper::getAdminPrefix())) {
     });
 }
 
+// Swagger / OpenAPI documentation routes
+Route::get('api/documentation', function () {
+    return file_get_contents(public_path('api-docs/index.html'));
+});
+Route::get('api-docs', function () {
+    return file_get_contents(public_path('api-docs/index.html'));
+});
+Route::get('swagger', function () {
+    return file_get_contents(public_path('api-docs/index.html'));
+});
+
 if (is_plugin_active('location')) {
     Route::middleware(['web', 'core'])->group(function (): void {
         Route::get('ajax/states-by-country', [\Botble\Location\Http\Controllers\StateController::class, 'ajaxGetStates'])

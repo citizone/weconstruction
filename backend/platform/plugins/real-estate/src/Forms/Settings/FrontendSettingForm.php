@@ -279,6 +279,13 @@ class FrontendSettingForm extends SettingForm
                     ->value($this->cleanMediaSetting('weconstruction_projects_banner', 'banners/pg.webp'))
             )
             ->add(
+                'weconstruction_models_banner',
+                MediaImageField::class,
+                MediaImageFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.models_banner'))
+                    ->value($this->cleanMediaSetting('weconstruction_models_banner', 'banners/pg.webp'))
+            )
+            ->add(
                 'weconstruction_services_banner',
                 MediaImageField::class,
                 MediaImageFieldOption::make()

@@ -63,6 +63,22 @@ Route::get('consults/custom-fields', 'ConsultController@getCustomFields');
 // Home feed
 Route::get('home', 'HomeController@index');
 
+// Dedicated RESTful APIs for Frontend Pages
+Route::prefix('pages')->group(function (): void {
+    Route::get('home', 'PageApiController@home');
+    Route::get('about', 'PageApiController@about');
+    Route::get('services', 'PageApiController@services');
+    Route::get('services/{slug}', 'PageApiController@serviceDetail');
+    Route::get('models', 'PageApiController@models');
+    Route::get('models/{slugOrId}', 'PageApiController@modelDetail');
+    Route::get('pricing', 'PageApiController@pricing');
+    Route::post('pricing/calculate', 'SettingController@calculateCostEstimation');
+    Route::get('blogs', 'PageApiController@blogs');
+    Route::get('blogs/{slugOrId}', 'PageApiController@blogDetail');
+    Route::get('contact', 'PageApiController@contact');
+    Route::get('general', 'PageApiController@general');
+});
+
 // App boot config & Settings
 Route::get('settings', 'SettingController@index');
 Route::get('settings/ui', 'SettingController@ui');

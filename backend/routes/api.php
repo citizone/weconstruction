@@ -70,6 +70,21 @@ Route::prefix('v1')->group(function () {
     Route::get('tags', [BlogApiController::class, 'getTags'])->name('api.tags.index');
 
     // 3. NỘI DUNG, TRANG & GIAO DIỆN (Content & System Info)
+    Route::prefix('pages')->group(function () {
+        Route::get('home', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'home'])->name('api.pages.home');
+        Route::get('about', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'about'])->name('api.pages.about');
+        Route::get('services', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'services'])->name('api.pages.services');
+        Route::get('services/{slug}', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'serviceDetail'])->name('api.pages.services.show');
+        Route::get('models', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'models'])->name('api.pages.models');
+        Route::get('models/{slugOrId}', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'modelDetail'])->name('api.pages.models.show');
+        Route::get('pricing', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'pricing'])->name('api.pages.pricing');
+        Route::post('pricing/calculate', [\Botble\RealEstate\Http\Controllers\API\SettingController::class, 'calculateCostEstimation'])->name('api.pages.pricing.calculate');
+        Route::get('blogs', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'blogs'])->name('api.pages.blogs');
+        Route::get('blogs/{slugOrId}', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'blogDetail'])->name('api.pages.blogs.show');
+        Route::get('contact', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'contact'])->name('api.pages.contact');
+        Route::get('general', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'general'])->name('api.pages.general');
+    });
+
     Route::get('pages', [ContentApiController::class, 'getPages'])->name('api.pages.index');
     Route::get('pages/{slug}', [ContentApiController::class, 'getPage'])->name('api.pages.show');
     Route::get('menus', [ContentApiController::class, 'getMenus'])->name('api.menus.index');

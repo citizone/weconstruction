@@ -1,0 +1,368 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "WE Construction Headless RESTful API",
+    "description": "Tài liệu Swagger RESTful API chính thức của hệ thống WE Construction (wecons.vn) phục vụ kết nối Frontend Nuxt 3 và Ứng dụng Di động. Bao gồm đầy đủ các trang: Trang chủ (Home), Về chúng tôi (About), Dịch vụ (Services), Mẫu nhà đẹp (Models), Báo giá & Khái toán (Pricing), Tin tức & Blog (Blogs), Liên hệ (Contact), Cấu hình toàn trang (Settings), và Đăng ký tư vấn (Consult).",
+    "version": "1.0.0",
+    "contact": {
+      "name": "WE Construction Tech Team",
+      "email": "chanh.pth76@gmail.com",
+      "url": "https://wecons.vn"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.wecons.vn/api/v1",
+      "description": "Production Server"
+    },
+    {
+      "url": "http://localhost:8000/api/v1",
+      "description": "Local Development (Artisan)"
+    },
+    {
+      "url": "http://localhost:8080/api/v1",
+      "description": "Docker Nginx Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-KEY",
+        "description": "Khóa API bảo mật (Mặc định: NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7)"
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/pages/home": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.1 API Dữ liệu Trang Chủ (Home Page)",
+        "description": "Trả về dữ liệu toàn diện cho trang chủ: Hero Banner, video intro, thông số nổi bật (metrics), 3 giá trị cốt lõi, danh sách dịch vụ nổi bật, mẫu nhà đẹp tiêu biểu, dự án hoàn thành, bài viết mới nhất và công cụ dự toán nhanh.",
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "hero": {
+                      "title": "Kiến tạo không gian sống - Vững bền cùng thời gian",
+                      "subtitle": "Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.",
+                      "banner_image": "https://api.wecons.vn/storage/banners/bg-3.webp",
+                      "video_url": "https://admin.wecons.vn/storage/introwecons.mp4",
+                      "cta_text": "Nhận tư vấn",
+                      "cta_link": "/lien-he#consultation-form"
+                    },
+                    "metrics": [
+                      { "value": "17+", "label": "NĂM KINH NGHIỆM (TỪ 2007)" },
+                      { "value": "99 TỶ", "label": "VỐN ĐIỀU LỆ" },
+                      { "value": "0305361561", "label": "MST / GPKD TP.HCM" },
+                      { "value": "100%", "label": "MINH BẠCH PHÁP LÝ" }
+                    ],
+                    "trust_intro": {
+                      "image": "https://api.wecons.vn/storage/banners/bg-3.webp",
+                      "values": [
+                        { "title": "Tư Vấn Tận Tâm", "subtitle": "Lắng Nghe Mọi Mong Muốn", "description": "Chúng tôi dành thời gian thấu hiểu phong cách sống..." }
+                      ]
+                    },
+                    "services": [
+                      { "title": "Thiết Kế Nội Thất Đẳng Cấp", "slug": "thiet-ke-noi-that", "icon": "fa-solid fa-compass-drafting" }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pages/about": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.2 API Dữ liệu Trang Về Chúng Tôi (About Us Page)",
+        "description": "Trả về thông tin tổng quan, lịch sử hình thành, các mốc thời gian (milestones), tầm nhìn & sứ mệnh, 6 giá trị cốt lõi và hình ảnh hồ sơ năng lực.",
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "banner": "https://api.wecons.vn/storage/banners/bg-3.webp",
+                    "overview": {
+                      "title": "17+ Năm Kinh Nghiệm Kiến Tạo Công Trình Đẳng Cấp",
+                      "image": "https://api.wecons.vn/storage/banners/bg-3.webp"
+                    },
+                    "company_values": [
+                      { "title": "Chất Lượng Vượt Trội", "icon": "fa-solid fa-award", "description": "Tiêu chuẩn kỹ thuật cao..." }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pages/services": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.3 API Dữ liệu Trang Dịch Vụ & Quy Trình (Services Page)",
+        "description": "Trả về danh sách 4 nhóm dịch vụ chính (Thiết kế nội thất, Thiết kế kiến trúc, Thi công trọn gói, Cải tạo nhà) và 5 bước quy trình làm việc chuẩn mực.",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/pages/services/{slug}": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.4 API Chi Tiết Dịch Vụ (Service Details)",
+        "description": "Lấy chi tiết dịch vụ theo đường dẫn slug (VD: thiet-ke-noi-that, thi-cong-xay-dung).",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Slug của dịch vụ (thiet-ke-noi-that)"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" },
+          "404": { "description": "Không tìm thấy dịch vụ" }
+        }
+      }
+    },
+    "/pages/models": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.5 API Dữ liệu Trang Mẫu Nhà Đẹp (House Models Page)",
+        "description": "Lấy danh sách các mẫu nhà đẹp, biệt thự, nhà phố hiện đại có hỗ trợ bộ lọc và phân trang.",
+        "parameters": [
+          { "name": "category_id", "in": "query", "schema": { "type": "integer" }, "description": "Lọc theo danh mục" },
+          { "name": "bedroom", "in": "query", "schema": { "type": "integer" }, "description": "Số phòng ngủ tối thiểu" },
+          { "name": "floor", "in": "query", "schema": { "type": "integer" }, "description": "Số tầng" },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 }, "description": "Trang hiện tại" },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 9 }, "description": "Số lượng mỗi trang" }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/pages/models/{slugOrId}": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.6 API Chi Tiết Mẫu Nhà (House Model Details)",
+        "description": "Lấy thông số chi tiết một mẫu nhà bao gồm diện tích, số tầng, phòng ngủ, phòng tắm, phối cảnh 3D và các mẫu tương tự.",
+        "parameters": [
+          { "name": "slugOrId", "in": "path", "required": true, "schema": { "type": "string" }, "description": "ID hoặc Slug của mẫu nhà" }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" },
+          "404": { "description": "Mẫu nhà không tồn tại" }
+        }
+      }
+    },
+    "/pages/pricing": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.7 API Dữ liệu Trang Báo Giá (Pricing Page)",
+        "description": "Lấy thông tin bảng báo giá xây dựng, đơn giá các gói thi công (Phần thô, Tiêu chuẩn, Cao cấp) và cấu hình công cụ tính khái toán.",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/pages/pricing/calculate": {
+      "post": {
+        "tags": ["1. Frontend Pages API", "3. Cost Estimation"],
+        "summary": "1.8 API Tính Toán Khái Toán Dự Toán Xây Dựng",
+        "description": "Tính toán chi phí xây nhà chính xác dựa trên kích thước đất, số tầng, loại móng, loại mái, sân và đơn giá gói vật tư.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["width", "length", "package_price"],
+                "properties": {
+                  "width": { "type": "number", "example": 5.0, "description": "Chiều rộng đất (m)" },
+                  "length": { "type": "number", "example": 20.0, "description": "Chiều dài đất (m)" },
+                  "floors": { "type": "integer", "example": 3, "description": "Số tầng" },
+                  "foundation_percent": { "type": "number", "example": 50, "description": "% móng (VD: Móng băng 50%)" },
+                  "roof_percent": { "type": "number", "example": 50, "description": "% mái (VD: Mái BTCT 50%)" },
+                  "yard_percent": { "type": "number", "example": 30, "description": "% sân" },
+                  "package_price": { "type": "number", "example": 6800000, "description": "Đơn giá gói thi công (VNĐ/m²)" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kết quả tính toán",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "data": {
+                    "land_area": 100,
+                    "floors": 3,
+                    "building_area": 300,
+                    "foundation_area": 50,
+                    "roof_area": 50,
+                    "yard_area": 30,
+                    "total_converted_area": 430,
+                    "package_price": 6800000,
+                    "total_price": 2924000000,
+                    "formatted_total_price": "2.924.000.000 đồng"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pages/blogs": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.9 API Dữ liệu Trang Tin Tức (Blogs Page)",
+        "description": "Lấy danh sách tin tức, bài viết nổi bật, danh mục cẩm nang xây dựng.",
+        "parameters": [
+          { "name": "category_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 9 } }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/pages/blogs/{slugOrId}": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.10 API Chi Tiết Bài Viết (Blog Details)",
+        "description": "Lấy nội dung chi tiết bài viết, tác giả, ngày đăng, thẻ tags và bài viết liên quan.",
+        "parameters": [
+          { "name": "slugOrId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Thành công" },
+          "404": { "description": "Bài viết không tồn tại" }
+        }
+      }
+    },
+    "/pages/contact": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.11 API Dữ liệu Trang Liên Hệ (Contact Page)",
+        "description": "Lấy thông tin hotline, địa chỉ văn phòng, giờ làm việc, bản đồ Google Maps và liên kết mạng xã hội (Zalo QR, Facebook, TikTok).",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/pages/general": {
+      "get": {
+        "tags": ["1. Frontend Pages API"],
+        "summary": "1.12 API Cấu hình Layout Chung (Brand, Header, Footer)",
+        "description": "Lấy logo, favicon, nút nhận tư vấn, danh sách menu header và các cột liên kết footer.",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/consult": {
+      "post": {
+        "tags": ["5. Consultation & Leads"],
+        "summary": "5.1 Gửi Yêu Cầu Tư Vấn (Consult Form)",
+        "description": "Khách hàng gửi thông tin tư vấn công trình hoặc mẫu nhà trực tiếp từ Frontend.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "phone"],
+                "properties": {
+                  "name": { "type": "string", "example": "Nguyễn Văn A" },
+                  "phone": { "type": "string", "example": "0903006985" },
+                  "email": { "type": "string", "example": "khachhang@gmail.com" },
+                  "content": { "type": "string", "example": "Tôi cần tư vấn xây nhà 3 tầng trọn gói tại TP.HCM" },
+                  "property_id": { "type": "integer", "nullable": true },
+                  "project_id": { "type": "integer", "nullable": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Đã tiếp nhận yêu cầu tư vấn" }
+        }
+      }
+    },
+    "/contacts": {
+      "post": {
+        "tags": ["5. Consultation & Leads"],
+        "summary": "5.2 Gửi Tin Nhắn Liên Hệ Tổng Quát",
+        "description": "Tiếp nhận thư liên hệ từ trang Liên hệ.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "content"],
+                "properties": {
+                  "name": { "type": "string", "example": "Trần Thị B" },
+                  "email": { "type": "string", "example": "tranthib@gmail.com" },
+                  "phone": { "type": "string", "example": "0987654321" },
+                  "subject": { "type": "string", "example": "Liên hệ hợp tác tư vấn thiết kế" },
+                  "content": { "type": "string", "example": "Nội dung liên hệ..." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Gửi liên hệ thành công" }
+        }
+      }
+    },
+    "/settings": {
+      "get": {
+        "tags": ["6. Settings & UI"],
+        "summary": "6.1 Toàn Bộ Cấu Hình Hệ Thống (Boot-time Settings)",
+        "description": "Trả về toàn bộ cấu hình hệ thống: SEO, Brand, Menu, Thông tin liên hệ, Banners, Giá trị thương hiệu phục vụ khởi động ứng dụng Frontend.",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    },
+    "/settings/ui": {
+      "get": {
+        "tags": ["6. Settings & UI"],
+        "summary": "6.2 Cấu Hình Riêng Biệt Cho Giao Diện Frontend",
+        "description": "Lấy các thông số giao diện chuyên biệt cho NuxtJS.",
+        "responses": {
+          "200": { "description": "Thành công" }
+        }
+      }
+    }
+  }
+}

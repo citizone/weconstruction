@@ -101,6 +101,18 @@ Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function
         'permission' => 'real-estate.settings',
     ]);
 
+    Route::get('pages/{page?}', [
+        'as' => 'pages',
+        'uses' => 'Settings\PageSettingController@edit',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::put('pages/{page}', [
+        'as' => 'pages.update',
+        'uses' => 'Settings\PageSettingController@update',
+        'permission' => 'real-estate.settings',
+    ]);
+
     Route::post('frontend/sync-media', [
         'as' => 'frontend.sync-media',
         'uses' => 'Settings\FrontendSettingController@syncMedia',

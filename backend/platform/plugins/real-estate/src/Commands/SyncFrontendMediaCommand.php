@@ -38,6 +38,7 @@ class SyncFrontendMediaCommand extends Command
             'services' => 'Dịch vụ (Services)',
             'mau-nha' => 'Mẫu nhà (House Models)',
             'icons' => 'Icons & Đồ họa',
+            'qr-zl' => 'QR Zalo & Chứng nhận',
             'general' => 'Chung (General)',
         ];
 
@@ -147,6 +148,7 @@ class SyncFrontendMediaCommand extends Command
             'weconstruction_contact_banner' => 'banners/pg.webp',
             'weconstruction_contact_sidebar_image' => 'services/image-3.webp',
             'weconstruction_hero_banner_image' => 'banners/bg-3.webp',
+            'weconstruction_models_banner' => 'banners/pg.webp',
         ];
 
         foreach ($settingsToNormalize as $key => $default) {
@@ -168,18 +170,18 @@ class SyncFrontendMediaCommand extends Command
         }
         setting()->save();
 
-        // Normalize all blog post images to valid real media assets
+        // Normalize all blog post images to valid real media assets (.webp preferred)
         if (class_exists(\Botble\Blog\Models\Post::class)) {
             try {
                 $realImages = [
-                    'imae-home-1.png',
-                    'image-1.png',
-                    'image-2.png',
-                    'image-3.png',
-                    'image-4.png',
-                    'image-5.png',
-                    'image-6.png',
-                    'image-7.png',
+                    'about/imae-home-1.webp',
+                    'about/image-1.webp',
+                    'about/image-2.webp',
+                    'services/image-3.webp',
+                    'services/image-4.webp',
+                    'services/image-5.webp',
+                    'services/image-6.webp',
+                    'services/image-7.webp',
                 ];
                 $posts = \Botble\Blog\Models\Post::query()->get();
                 foreach ($posts as $idx => $post) {
@@ -187,6 +189,47 @@ class SyncFrontendMediaCommand extends Command
                     if (empty($img) || str_contains($img, 'news/1.jpg') || str_contains($img, '600x600')) {
                         $assigned = $realImages[$idx % count($realImages)];
                         $post->update(['image' => $assigned]);
+                    }
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        // Normalize Property and Project images to avoid 600x600 placeholders
+        if (class_exists(\Botble\RealEstate\Models\Property::class)) {
+            try {
+                $modelImages = [
+                    'mau-nha/1.webp',
+                    'mau-nha/2.webp',
+                    'mau-nha/3.webp',
+                    'mau-nha/4.webp',
+                    'mau-nha/5.webp',
+                    'mau-nha/6.webp',
+                    'mau-nha/7.webp',
+                    'mau-nha/8.webp',
+                ];
+                $properties = \Botble\RealEstate\Models\Property::query()->get();
+                foreach ($properties as $idx => $property) {
+                    $images = $property->images;
+                    if (empty($images) || ! is_array($images) || count($images) === 0 || str_contains(json_encode($images), '600x600')) {
+                        $assigned = [
+                            $modelImages[$idx % count($modelImages)],
+                            $modelImages[($idx + 1) % count($modelImages)],
+                            $modelImages[($idx + 2) % count($modelImages)],
+                        ];
+                        $property->update(['images' => $assigned]);
+                    }
+                }
+
+                $projects = \Botble\RealEstate\Models\Project::query()->get();
+                foreach ($projects as $idx => $project) {
+                    $images = $project->images;
+                    if (empty($images) || ! is_array($images) || count($images) === 0 || str_contains(json_encode($images), '600x600')) {
+                        $assigned = [
+                            $modelImages[($idx + 3) % count($modelImages)],
+                            $modelImages[($idx + 4) % count($modelImages)],
+                        ];
+                        $project->update(['images' => $assigned]);
                     }
                 }
             } catch (\Throwable) {

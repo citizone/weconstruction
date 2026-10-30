@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>WE Construction - Swagger RESTful API Docs</title>
+  <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <style>
+    html {
+      box-sizing: border-box;
+      overflow: -moz-scrollbars-vertical;
+      overflow-y: scroll;
+    }
+    *, *:before, *:after {
+      box-sizing: inherit;
+    }
+    body {
+      margin: 0;
+      background: #fafafa;
+      font-family: sans-serif;
+    }
+    .topbar {
+      display: none;
+    }
+    .custom-header {
+      background: #111827;
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #eab308;
+    }
+    .custom-header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #facc15;
+    }
+    .custom-header p {
+      margin: 0.25rem 0 0;
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+    .custom-header a {
+      color: #fff;
+      background: #2563eb;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="custom-header">
+    <div>
+      <h1>WE CONSTRUCTION - RESTful API Documentation</h1>
+      <p>Tài liệu đặc tả API chuẩn OpenAPI 3.0 / Swagger cho từng trang Frontend và hệ thống Backend</p>
+    </div>
+    <div>
+      <a href="/swagger.json" target="_blank">Tải OpenAPI Spec (JSON)</a>
+    </div>
+  </div>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js" charset="UTF-8"></script>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js" charset="UTF-8"></script>
+  <script>
+    window.onload = function() {
+      const ui = SwaggerUIBundle({
+        url: "/swagger.json",
+        dom_id: '#swagger-ui',
+        deepLinking: true,
+        presets: [
+          SwaggerUIBundle.presets.apis,
+          SwaggerUIStandalonePreset
+        ],
+        plugins: [
+          SwaggerUIBundle.plugins.DownloadUrl
+        ],
+        layout: "StandaloneLayout"
+      });
+      window.ui = ui;
+    };
+  </script>
+</body>
+</html>

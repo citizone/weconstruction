@@ -462,6 +462,13 @@
                             {!! $form->getField('weconstruction_projects_banner')->render() !!}
                         </div>
                     </div>
+                    @if ($form->has('weconstruction_models_banner'))
+                    <div class="col">
+                        <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
+                            {!! $form->getField('weconstruction_models_banner')->render() !!}
+                        </div>
+                    </div>
+                    @endif
                     <div class="col">
                         <div class="card h-100 p-3 shadow-none border bg-body-tertiary">
                             {!! $form->getField('weconstruction_services_banner')->render() !!}

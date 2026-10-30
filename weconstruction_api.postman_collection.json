@@ -45,6 +45,117 @@
   },
   "item": [
     {
+      "name": "0. RESTful API Từng Trang Frontend (Figma Design)",
+      "item": [
+        {
+          "name": "0.1 Dữ liệu Trang Chủ (Home Page)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/home", "host": ["{{baseUrl}}"], "path": ["pages", "home"] },
+            "description": "Lấy đầy đủ Hero banner, video intro, metrics, 3 giá trị cốt lõi, dịch vụ nổi bật, mẫu nhà và dự án hoàn thành"
+          }
+        },
+        {
+          "name": "0.2 Dữ liệu Trang Về Chúng Tôi (About Page)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/about", "host": ["{{baseUrl}}"], "path": ["pages", "about"] },
+            "description": "Lấy tổng quan, tầm nhìn, sứ mệnh, 6 giá trị cốt lõi và câu chuyện thương hiệu"
+          }
+        },
+        {
+          "name": "0.3 Dữ liệu Trang Dịch Vụ & Quy Trình (Services Page)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/services", "host": ["{{baseUrl}}"], "path": ["pages", "services"] },
+            "description": "Lấy danh sách các dịch vụ và 5 bước quy trình làm việc"
+          }
+        },
+        {
+          "name": "0.4 Dữ liệu Chi Tiết Dịch Vụ (Service Details)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/services/thiet-ke-noi-that", "host": ["{{baseUrl}}"], "path": ["pages", "services", "thiet-ke-noi-that"] }
+          }
+        },
+        {
+          "name": "0.5 Dữ liệu Trang Mẫu Nhà Đẹp (House Models Page)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/models?per_page=9", "host": ["{{baseUrl}}"], "path": ["pages", "models"], "query": [{ "key": "per_page", "value": "9" }] }
+          }
+        },
+        {
+          "name": "0.6 Dữ liệu Chi Tiết Mẫu Nhà (House Model Details)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/models/1", "host": ["{{baseUrl}}"], "path": ["pages", "models", "1"] }
+          }
+        },
+        {
+          "name": "0.7 Dữ liệu Trang Báo Giá (Pricing Page)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/pricing", "host": ["{{baseUrl}}"], "path": ["pages", "pricing"] }
+          }
+        },
+        {
+          "name": "0.8 Tính Toán Dự Toán Chi Phí Xây Nhà (Cost Estimation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"width\": 5,\n  \"length\": 20,\n  \"floors\": 3,\n  \"foundation_percent\": 50,\n  \"roof_percent\": 50,\n  \"yard_percent\": 30,\n  \"package_price\": 6800000\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pages/pricing/calculate", "host": ["{{baseUrl}}"], "path": ["pages", "pricing", "calculate"] }
+          }
+        },
+        {
+          "name": "0.9 Dữ liệu Trang Tin Tức (Blogs Page)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/blogs?per_page=9", "host": ["{{baseUrl}}"], "path": ["pages", "blogs"], "query": [{ "key": "per_page", "value": "9" }] }
+          }
+        },
+        {
+          "name": "0.10 Dữ liệu Chi Tiết Bài Viết (Blog Details)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/blogs/1", "host": ["{{baseUrl}}"], "path": ["pages", "blogs", "1"] }
+          }
+        },
+        {
+          "name": "0.11 Dữ liệu Trang Liên Hệ (Contact Page)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/contact", "host": ["{{baseUrl}}"], "path": ["pages", "contact"] }
+          }
+        },
+        {
+          "name": "0.12 Cấu Hình Layout Chung (Brand, Header & Footer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/pages/general", "host": ["{{baseUrl}}"], "path": ["pages", "general"] }
+          }
+        }
+      ]
+    },
+    {
       "name": "1. Cấu hình Frontend & Hệ Thống",
       "item": [
         {
