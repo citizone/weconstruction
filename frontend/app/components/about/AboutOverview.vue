@@ -10,9 +10,9 @@
         :src="overview?.image || '/images/bg-3.webp'"
         :alt="t('about_page.overview_image_alt')"
         loading="lazy"
-        width="1600"
-        height="900"
-      >
+        >
+        <!-- width="1600"
+        height="900" -->
     </div>
     <dl class="about-overview-stats">
       <div v-for="metric in metrics" :key="metric.label">
@@ -51,6 +51,10 @@ const { t } = useI18n()
   gap: 65px;
   padding: clamp(42px, 6vw, 78px) 0 0;
   background: #292929;
+}
+
+.about-overview .about-overview-image {
+  width: 100vw;
 }
 
 .about-overview-content {
@@ -148,6 +152,16 @@ const { t } = useI18n()
 
   .about-overview-stats > div:nth-child(3) {
     border-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .about-overview-content {
+    gap: 18px;
+  }
+
+  .about-overview-image {
+    aspect-ratio: 1.8;
   }
 }
 </style>

@@ -13,16 +13,23 @@
         class="about-service-card"
         to="/danh-muc-dich-vu"
       >
-        <img
-          :src="normalizeImageUrl(service.image)"
-          :alt="service.alt"
-          loading="lazy"
-          width="1100"
-          height="740"
-          @error="onImgError"
-        >
+        <picture>
+          <source
+            media="(max-width: 600px)"
+            :srcset="normalizeImageUrl(service.mobileImage)"
+          >
+          <img
+            :src="normalizeImageUrl(service.image)"
+            :alt="service.alt"
+            loading="lazy"
+            width="1100"
+            height="740"
+            @error="onImgError"
+          >
+        </picture>
         <span class="about-service-number">0{{ index + 1 }}</span>
         <h3>{{ service.title }}</h3>
+        <p>{{ service.description }}</p>
       </NuxtLink>
     </div>
   </section>
@@ -30,6 +37,7 @@
 
 <script setup lang="ts">
 import homeData from '~/data/homeContent.json'
+import pageData from '~/data/pageContent.json'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import type { HomeImageItem } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
@@ -50,9 +58,24 @@ const serviceTitleKeys = [
   'about_page.service_turnkey_construction',
   'about_page.service_project_management',
 ] as const
-const services = (homeData.services as HomeImageItem[]).map((service, index) => ({
+const serviceDescriptionKeys = [
+  'about_page.service_interior_design_description',
+  'about_page.service_interior_construction_description',
+  'about_page.service_turnkey_construction_description',
+  'about_page.service_project_management_description',
+] as const
+const homeServices = homeData.services as HomeImageItem[]
+const mobileServiceImages = [
+  pageData.serviceHighlights[0].image,
+  pageData.serviceHighlights[1].image,
+  homeServices[0].image,
+  homeServices[3].image,
+]
+const services = homeServices.map((service, index) => ({
   ...service,
+  mobileImage: mobileServiceImages[index] || service.image,
   title: t(serviceTitleKeys[index]),
+  description: t(serviceDescriptionKeys[index]),
 }))
 </script>
 
@@ -112,6 +135,17 @@ const services = (homeData.services as HomeImageItem[]).map((service, index) => 
   transition: transform .5s ease;
 }
 
+.about-service-card picture {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+}
+
+.about-service-card p {
+  display: none;
+}
+
 .about-service-card:hover img,
 .about-service-card:focus-visible img {
   transform: scale(1.04);
@@ -166,6 +200,68 @@ const services = (homeData.services as HomeImageItem[]).map((service, index) => 
     right: 12px;
     left: 13px;
     font-size: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .about-services {
+    padding: 28px 0 42px;
+  }
+
+  .about-services :deep(.about-services-heading) {
+    margin-bottom: 16px;
+    padding: 0 16px;
+  }
+
+  .about-services :deep(.about-services-heading h2) {
+    font-size: clamp(26px, 7.5vw, 32px);
+  }
+
+  .about-service-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .about-service-card {
+    aspect-ratio: .78;
+    border-bottom: 1px solid rgba(245, 242, 235, .15);
+  }
+
+  .about-service-card::after {
+    background: linear-gradient(180deg, rgba(8, 8, 8, .08) 18%, rgba(8, 8, 8, .22) 46%, rgba(8, 8, 8, .78) 100%);
+  }
+
+  .about-service-number {
+    top: auto;
+    right: 16px;
+    bottom: 116px;
+    left: 16px;
+    font-size: 44px;
+  }
+
+  .about-service-card h3 {
+    top: auto;
+    right: 16px;
+    bottom: 76px;
+    left: 16px;
+    font-size: clamp(21px, 6vw, 25px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .about-service-card p {
+    position: absolute;
+    z-index: 2;
+    right: 16px;
+    bottom: 18px;
+    left: 16px;
+    display: -webkit-box;
+    overflow: hidden;
+    color: rgba(255, 255, 255, .9);
+    font-size: 12px;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
   }
 }
 </style>
