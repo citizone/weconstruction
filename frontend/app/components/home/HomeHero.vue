@@ -31,7 +31,7 @@
               id="hero-title"
               :aria-label="`${t('home.hero.title_1')} ${t('home.hero.title_2')}`"
             >
-              <span aria-hidden="true">
+              <span class="hero-heading-desktop" aria-hidden="true">
                 <span
                   v-for="(word, wordIndex) in headingFirstLine"
                   :key="`first-${wordIndex}`"
@@ -43,22 +43,40 @@
                     class="hero-character"
                   >{{ character.value }}</span>
                 </span>
-              </span>
-              <br />
-              <em aria-hidden="true">
-                <span
-                  v-for="(word, wordIndex) in headingSecondLine"
-                  :key="`second-${wordIndex}`"
-                  class="hero-heading-word"
-                >
+                <br>
+                <em aria-hidden="true">
                   <span
-                    v-for="character in word.characters"
-                    :key="character.index"
-                    class="hero-character"
-                  >{{ character.value }}</span>
-                </span>
-              </em>
+                    v-for="(word, wordIndex) in headingSecondLine"
+                    :key="`second-${wordIndex}`"
+                    class="hero-heading-word"
+                  >
+                    <span
+                      v-for="character in word.characters"
+                      :key="character.index"
+                      class="hero-character"
+                    >{{ character.value }}</span>
+                  </span>
+                </em>
+              </span>
+              <span class="hero-heading-mobile" aria-hidden="true">{{ headingMobile }}</span>
             </h1>
+          </div>
+          <div class="hero-content-bottom" :inert="!detailVisible">
+            <p class="hero-description">
+              <span
+                v-for="(word, wordIndex) in descriptionWords"
+                :key="`description-${wordIndex}`"
+                class="hero-description-word"
+              ><span
+                  v-for="character in word.characters"
+                  :key="character.index"
+                  class="hero-description-char"
+                  :style="getDescriptionCharStyle(character.index)"
+                >{{ character.value }}</span></span>
+            </p>
+            <NuxtLink class="button-line hero-intro-button" to="/gioi-thieu" :inert="!buttonVisible">
+              {{ t('home.hero.btn_intro') }} <span aria-hidden="true">↗</span>
+            </NuxtLink>
           </div>
           <div class="hero-content-bottom" :inert="!detailVisible">
             <p class="hero-description">
@@ -126,6 +144,7 @@ const headingSecondLine = computed(() =>
     Array.from(t('home.hero.title_1') + ' ').length,
   ),
 )
+const headingMobile = computed(() => `${t('home.hero.title_1')} ${t('home.hero.title_2')}`)
 const descriptionText = computed(() => t('home.hero.desc'))
 const descriptionWords = computed(() => createHeadingWords(descriptionText.value))
 const descriptionCharacters = computed(() => Array.from(descriptionText.value))
@@ -156,8 +175,11 @@ const updateScrollProgress = () => {
     ? 0
     : clampProgress(-track.getBoundingClientRect().top / scrollDistance)
   scrollProgress.value = progress
-  const detailProgress = clampProgress(progress / 0.3)
-  const buttonProgress = clampProgress((progress - 0.18) / 0.3)
+  const isMobile = window.innerWidth <= 600
+  const detailProgress = clampProgress(progress / (isMobile ? 0.12 : 0.3))
+  const buttonStart = isMobile ? 0.04 : 0.18
+  const buttonDuration = isMobile ? 0.12 : 0.3
+  const buttonProgress = clampProgress((progress - buttonStart) / buttonDuration)
 
   detailVisible.value = prefersReducedMotion || progress > 0.01
   buttonVisible.value = prefersReducedMotion || buttonProgress >= 0.95
