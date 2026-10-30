@@ -372,16 +372,16 @@ function localizeOptions<T extends { value: string; labelKey: string }>(options:
   }))
 }
 
-const localizedOptions = {
-  buildingTypes: computed(() => localizeOptions(projectOptions.buildingTypes)),
-  designStyles: computed(() => localizeOptions(projectOptions.designStyles)),
-  landLocations: computed(() => localizeOptions(projectOptions.landLocations)),
-  siteAccess: computed(() => localizeOptions(projectOptions.siteAccess)),
-  materialPackages: computed(() => localizeOptions(projectOptions.materialPackages)),
-  foundations: computed(() => localizeOptions(projectOptions.foundations)),
-  groundFloorStructures: computed(() => localizeOptions(projectOptions.groundFloorStructures)),
-  roofs: computed(() => localizeOptions(projectOptions.roofs))
-}
+const localizedOptions = computed(() => ({
+  buildingTypes: localizeOptions(projectOptions.buildingTypes),
+  designStyles: localizeOptions(projectOptions.designStyles),
+  landLocations: localizeOptions(projectOptions.landLocations),
+  siteAccess: localizeOptions(projectOptions.siteAccess),
+  materialPackages: localizeOptions(projectOptions.materialPackages),
+  foundations: localizeOptions(projectOptions.foundations),
+  groundFloorStructures: localizeOptions(projectOptions.groundFloorStructures),
+  roofs: localizeOptions(projectOptions.roofs)
+}))
 
 const validLandArea = computed(() => validPositiveArea(project.value.landArea))
 const validConstructionArea = computed(() => validPositiveArea(project.value.constructionArea))

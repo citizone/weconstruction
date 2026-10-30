@@ -227,7 +227,7 @@ function changePage(page: number): void {
 
 .models-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -262,13 +262,13 @@ function changePage(page: number): void {
 .page-total { color: var(--color-muted); font-size: 11px; }
 
 @media (max-width: 900px) {
-  .models-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .category-tabs { justify-content: flex-start; }
+  .category-tabs { justify-content: flex-start; scrollbar-width: none; }
+  
 }
 
 @media (max-width: 600px) {
   .collection-section { padding-top: 52px; }
-  .models-grid { grid-template-columns: 1fr; gap: 22px; }
+  .models-grid { gap: 22px; }
   .category-tabs { margin-right: calc(var(--page-gutter) * -1); margin-left: calc(var(--page-gutter) * -1); padding: 0 var(--page-gutter); }
   .category-tab { padding-right: 9px; padding-left: 9px; }
   .category-tab + .category-tab::before { margin-right: 9px; }

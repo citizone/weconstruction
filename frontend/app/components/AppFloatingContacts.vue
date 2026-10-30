@@ -16,9 +16,9 @@
       target="_blank"
       rel="noopener noreferrer"
       :aria-label="t('common.zalo_contact', { name: brandName })"
-      title="Zalo"
+      :title="t('common.zalo_name')"
     >
-      <span class="zalo-text">Zalo</span>
+      <span class="zalo-text">{{ t('common.zalo_name') }}</span>
     </a>
     <a
       v-if="socialFacebook"
@@ -27,7 +27,7 @@
       target="_blank"
       rel="noopener noreferrer"
       :aria-label="t('common.facebook_contact', { name: brandName })"
-      title="Facebook"
+      :title="t('common.facebook_name')"
     >
       <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
     </a>
@@ -37,7 +37,7 @@
       target="_blank"
       rel="noopener noreferrer"
       :aria-label="t('common.messenger_contact', { name: brandName })"
-      title="Messenger"
+      :title="t('common.messenger_name')"
     >
       <i class="fa-brands fa-facebook-messenger" aria-hidden="true"></i>
     </a>
@@ -51,7 +51,7 @@ import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
 const { hotline, socialZalo, socialFacebook, settings } = useSiteSettings()
-const brandName = computed(() => settings.value?.site_title || 'WECONS')
+const brandName = computed(() => settings.value?.site_title || t('footer.brand_name'))
 
 const messengerUrl = computed(() => {
   const fb = socialFacebook.value || ''
@@ -131,24 +131,24 @@ const messengerUrl = computed(() => {
   font-size: 20px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .floating-contacts {
-    right: 14px;
-    bottom: 20px;
-    gap: 10px;
+    right: 9px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 7px;
   }
 
   .floating-contact {
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
   }
 
   .floating-contact i {
-    font-size: 17px;
+    font-size: 15px;
   }
 
   .zalo-text {
-    font-size: 11px;
+    font-size: 9px;
   }
 }
 
