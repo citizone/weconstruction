@@ -146,3 +146,4 @@ class PageSettingController extends BaseSettingController
         return $this->performUpdate($data);
     }
 }
+
