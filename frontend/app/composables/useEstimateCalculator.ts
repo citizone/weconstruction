@@ -12,11 +12,12 @@ export const useEstimateCalculator = () => {
   const landArea = ref(200)
   const floorCount = ref(3)
   const basementCount = ref(0)
+  const basementArea = ref(20)
   const groundFloorHeight = ref(3.6)
   const foundation = ref('tape')
   const roof = ref('reinforced')
   const yard = ref('none')
-  const packageType = ref<ConstructionPackage>('standard')
+  const packageType = ref<ConstructionPackage>('premium')
 
   const packages = pricingData.constructionPackages as ConstructionPackageOption[]
   const materialPackages = packages.filter(option => option.value !== 'structural')
@@ -58,7 +59,7 @@ export const useEstimateCalculator = () => {
 
     const foundationSqm = base * fRatio
     const floorsSqm = base * floors
-    const basementSqm = base * (Number(basementCount.value) || 0) * 1.5
+    const basementSqm = Math.max(0, Number(basementArea.value) || 0) * (Number(basementCount.value) || 0)
     const roofSqm = base * rRatio
     const yardSqm = base * yRatio
     const heightAdjustmentSqm = base * Math.max(0, Number(groundFloorHeight.value) - 3.3) * 0.05
@@ -83,6 +84,7 @@ export const useEstimateCalculator = () => {
     landArea,
     floorCount,
     basementCount,
+    basementArea,
     groundFloorHeight,
     foundation,
     roof,
