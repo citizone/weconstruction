@@ -4,6 +4,8 @@
       :eyebrow="eyebrow"
       :title="title"
     />
+    <h2 v-if="mobileTitle" class="services-mobile-title">{{ mobileTitle }}</h2>
+    <p v-if="description" class="services-section-intro">{{ description }}</p>
 
     <div class="service-grid">
       <article
@@ -48,6 +50,8 @@ import { getImageSrcset, getOptimizedImageUrl } from '~/utils/imageHelper'
 withDefaults(defineProps<{
   eyebrow: string
   title: string
+  mobileTitle?: string
+  description?: string
   exploreLabel: string
   services: HomeImageItem[]
   defaultServicePath?: string

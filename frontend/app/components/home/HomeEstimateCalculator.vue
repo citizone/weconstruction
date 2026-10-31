@@ -39,7 +39,7 @@
           </select>
         </div>
 
-        <div class="home-estimate-field">
+        <div class="home-estimate-field home-estimate-field--basement-area">
           <label for="home-basement-area">{{ t('home.estimate.basement_area') }}</label>
           <div class="home-estimate-input-wrap">
             <input id="home-basement-area" v-model.number="basementArea" type="number" min="0" max="2000" step="1" inputmode="numeric">
@@ -81,6 +81,10 @@
             </label>
           </div>
         </fieldset>
+
+        <p v-if="showMobileDisclaimer" class="home-estimate-disclaimer services-estimate-disclaimer">
+          {{ t('home.estimate.disclaimer') }}
+        </p>
       </div>
 
       <aside class="home-estimate-summary" aria-live="polite">
@@ -93,7 +97,7 @@
           <!-- <div><dt>{{ t('home.estimate.basement_area') }}</dt><dd>{{ formatArea(basementArea) }}</dd></div> -->
           <!-- <div><dt>{{ t('home.estimate.ground_floor_height') }}</dt><dd>{{ groundFloorHeight }} m</dd></div> -->
           <div><dt>{{ t('home.estimate.equivalent_area') }}</dt><dd>{{ formatArea(equivalentArea) }}</dd></div>
-          <div><dt>{{ t('home.estimate.applied_rate') }}</dt><dd>{{ formatNumber(selectedPackage.ratePerSqm) }} {{ t('common.unit_rate') }}</dd></div>
+          <div><dt>{{ t('home.estimate.applied_rate') }}</dt><dd>{{ formatNumber(selectedPackage?.ratePerSqm ?? 6800000) }} {{ t('common.unit_rate') }}</dd></div>
         </dl>
         <!-- <p class="home-estimate-disclaimer">{{ t('home.estimate.disclaimer') }}</p> -->
         <NuxtLink class="home-estimate-cta" to="/lien-he#consultation-form">{{ t('home.estimate.cta') }} <span aria-hidden="true">↗</span></NuxtLink>
@@ -106,6 +110,12 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 import { useEstimateCalculator } from '~/composables/useEstimateCalculator'
+
+withDefaults(defineProps<{
+  showMobileDisclaimer?: boolean
+}>(), {
+  showMobileDisclaimer: false,
+})
 
 const { t } = useI18n()
 const {

@@ -1,6 +1,7 @@
 <template>
   <main class="editorial-page">
     <EditorialPageHero
+      class="about-hero"
       title-id="about-title"
       compact
       :breadcrumb-home="t('nav.home')"
@@ -188,6 +189,150 @@ const cmsPage = await useCmsPageMeta('about', {
 @media (max-width: 420px) {
   .about-event-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .editorial-page {
+    --page-gutter: 16px;
+  }
+
+  :deep(.about-hero.editorial-hero--compact) {
+    min-height: clamp(380px, 52svh, 470px);
+  }
+
+  :deep(.about-hero.editorial-hero--compact .editorial-hero-copy) {
+    padding: 100px 16px 38px;
+  }
+
+  :deep(.about-hero.editorial-hero--compact h1) {
+    font-size: clamp(42px, 11vw, 56px);
+    letter-spacing: -1.5px;
+    text-align: left;
+  }
+
+  :deep(.about-hero .editorial-breadcrumb) {
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  :deep(.about-overview) {
+    gap: 20px;
+    padding-top: 30px;
+  }
+
+  :deep(.about-overview-copy) {
+    padding: 0 16px;
+  }
+
+  :deep(.about-overview-copy h2) {
+    font-size: clamp(25px, 7vw, 31px);
+    letter-spacing: -.5px;
+    line-height: 1.2;
+  }
+
+  :deep(.about-overview-copy p) {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  :deep(.about-overview-stats) {
+    display: none;
+  }
+
+  .about-events {
+    padding: 30px 16px 42px;
+  }
+
+  .about-events :deep(.section-heading) {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .about-events :deep(.section-heading > div:first-child) {
+    min-width: 0;
+  }
+
+  .about-events :deep(.section-heading h2) {
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 7vw, 30px);
+    font-weight: 400;
+    letter-spacing: -.5px;
+    line-height: 1.2;
+  }
+
+  .about-events :deep(.section-heading-side) {
+    flex: 0 0 auto;
+    align-items: flex-end;
+  }
+
+  .about-events :deep(.section-heading .text-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 9px;
+    border: 1px solid var(--color-gold);
+    color: var(--color-gold);
+    font-size: 9px;
+    letter-spacing: .04em;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .about-event-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .about-event-grid :deep(.article-card) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(245, 242, 235, .16);
+  }
+
+  .about-event-grid :deep(.article-image) {
+    width: 72px;
+    flex: 0 0 72px;
+    aspect-ratio: 1;
+  }
+
+  .about-event-grid :deep(.article-card-copy) {
+    min-width: 0;
+    padding-top: 0;
+  }
+
+  .about-event-grid :deep(.article-meta) {
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .about-event-grid :deep(.article-meta svg) {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+    color: var(--color-gold);
+  }
+
+  .about-event-grid :deep(.article-card h3) {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 5px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .about-event-grid :deep(.article-card .text-link) {
+    display: none;
   }
 }
 </style>

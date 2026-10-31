@@ -1838,6 +1838,9 @@
   display: inline-block;
   white-space: pre;
 }
+.hero-heading-mobile {
+  display: none;
+}
 .hero-content-top h1 .hero-heading-word {
   display: inline-block;
   white-space: nowrap;
@@ -1889,6 +1892,54 @@
   display: inline-block;
   margin-right: 0.28em;
   white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .hero-heading-desktop {
+    display: none;
+  }
+
+  .hero-heading-mobile {
+    display: block;
+  }
+
+  .hero-content-group {
+    width: auto;
+    max-width: 100%;
+    right: 22px;
+    bottom: clamp(175px, 25vh, 220px);
+    left: 22px;
+  }
+
+  .hero-content-top,
+  .hero-content-top h1 {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .hero-content-top h1 {
+    font-size: clamp(36px, 9vw, 52px);
+    letter-spacing: -1.8px;
+    line-height: 1.04;
+  }
+
+  .hero-content-bottom {
+    top: calc(100% + 28px);
+    right: 0;
+    width: 100%;
+  }
+
+  .hero-description {
+    max-width: 410px;
+    font-size: 12px;
+  }
+
+  .hero-intro-button {
+    min-height: 45px;
+    gap: 13px;
+    padding: 0 14px;
+    font-size: 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

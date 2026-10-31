@@ -19,7 +19,7 @@
     </section>
     <article v-else-if="post" class="article-content">
       <div class="article-layout">
-        <aside class="article-toc" :aria-label="t('article_detail.toc_title')">
+        <aside class="article-toc article-toc-desktop" :aria-label="t('article_detail.toc_title')">
           <p class="sidebar-heading">{{ t('article_detail.toc_title') }}</p>
           <nav v-if="tableOfContents.length" :aria-label="t('article_detail.toc_title')">
             <a
@@ -44,6 +44,33 @@
               <span v-if="post.author">{{ t('article_detail.author_label') }} {{ post.author }}</span>
             </div>
           </header>
+
+          <aside class="article-toc article-toc-mobile" :aria-label="t('article_detail.toc_title')">
+            <button
+              class="article-toc-toggle"
+              type="button"
+              aria-controls="article-toc-list"
+              :aria-expanded="!isTocCollapsed"
+              @click="isTocCollapsed = !isTocCollapsed"
+            >
+              <span>{{ t('article_detail.toc_title') }}</span>
+              <i class="article-toc-chevron fa-solid fa-chevron-down" :class="{ 'is-collapsed': isTocCollapsed }" aria-hidden="true"></i>
+            </button>
+            <div id="article-toc-list" v-show="!isTocCollapsed" class="article-toc-content">
+              <nav v-if="tableOfContents.length" :aria-label="t('article_detail.toc_title')">
+              <a
+                v-for="item in tableOfContents"
+                :key="item.id"
+                :href="`#${item.id}`"
+                :class="{ 'is-active': activeTocId === item.id, 'is-nested': item.level > 2 }"
+                @click.prevent="scrollToHeading(item.id)"
+              >
+                {{ item.title }}
+              </a>
+              </nav>
+              <p v-else class="sidebar-empty">{{ t('article_detail.toc_empty') }}</p>
+            </div>
+          </aside>
 
           <figure v-if="post.image" class="article-cover">
             <img :src="post.image" :alt="post.title" fetchpriority="high" width="1440" height="900">
@@ -108,6 +135,7 @@ const { siteUrl } = useNavigation()
 
 const slug = computed(() => String(route.params.slug || ''))
 const activeTocId = ref('')
+const isTocCollapsed = ref(false)
 let tocObserver: IntersectionObserver | undefined
 const errorMessage = ref('')
 
@@ -411,6 +439,10 @@ await useCmsPageMeta('articleDetail', {
   min-width: 0;
 }
 
+.article-toc-mobile {
+  display: none;
+}
+
 .article-cover {
   margin: 28px 0 32px;
   background: var(--color-surface);
@@ -560,9 +592,77 @@ await useCmsPageMeta('articleDetail', {
   }
 
   .article-toc {
+    width: 100%;
+  }
+
+  .article-toc-desktop {
+    display: none;
+  }
+
+  .article-toc-mobile {
+    display: block;
     position: static;
     order: 1;
     width: 100%;
+    margin: 22px 0 0;
+    padding: 0;
+    border: 1px solid rgba(245, 242, 235, .16);
+    background: #1b1b1b;
+  }
+
+  .article-toc-toggle {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px;
+    border: 0;
+    background: transparent;
+    color: var(--color-gold);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .article-toc-toggle:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: -3px;
+  }
+
+  .article-toc-chevron {
+    font-size: 12px;
+    line-height: 1;
+    transition: transform .2s ease;
+  }
+
+  .article-toc-chevron.is-collapsed {
+    transform: rotate(-90deg);
+  }
+
+  .article-toc-content {
+    padding: 0 14px 12px;
+  }
+
+  .article-toc-mobile nav {
+    gap: 0;
+  }
+
+  .article-toc-mobile nav a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    border-top: 1px solid rgba(245, 242, 235, .1);
+  }
+
+  .article-toc-mobile nav a::before {
+    left: -14px;
   }
 
   .article-sidebar {

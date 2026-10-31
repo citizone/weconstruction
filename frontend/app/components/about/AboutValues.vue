@@ -9,6 +9,7 @@
       <li v-for="(value, index) in values" :key="value.number">
         <span class="about-value-icon" aria-hidden="true">
           <i :class="valueIcons[index]" aria-hidden="true"></i>
+          <i :class="valueOutlineIcons[index]" class="about-value-icon-mobile" aria-hidden="true"></i>
         </span>
         <h3>{{ value.title }}</h3>
         <p v-if="value.description">{{ value.description }}</p>
@@ -33,6 +34,14 @@ const valueIcons = [
   'fa-solid fa-screwdriver-wrench',
   'fa-solid fa-piggy-bank',
   'fa-solid fa-house-circle-check',
+]
+const valueOutlineIcons = [
+  'fa-regular fa-compass',
+  'fa-regular fa-pen-to-square',
+  'fa-regular fa-comments',
+  'fa-regular fa-clock',
+  'fa-regular fa-credit-card',
+  'fa-regular fa-building',
 ]
 </script>
 
@@ -102,6 +111,10 @@ const valueIcons = [
   font-size: 32px;
 }
 
+.about-value-icon-mobile {
+  display: none;
+}
+
 .about-value-list h3 {
   max-width: 340px;
   margin-top: 12px;
@@ -147,22 +160,52 @@ const valueIcons = [
 }
 
 @media (max-width: 600px) {
+  .about-values {
+    padding: 28px 16px 34px;
+  }
+
+  .section-heading {
+    margin-bottom: 12px;
+  }
+
+  .section-heading h2 {
+    padding: 0;
+    font-size: clamp(26px, 7.5vw, 32px);
+    letter-spacing: -.5px;
+  }
+
   .about-value-list {
     grid-template-columns: 1fr;
   }
 
   .about-value-list li,
   .about-value-list li + li {
+    display: flex;
     min-height: 0;
-    padding: 18px;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 12px;
     border-left: 0;
     border-right: 0 !important;
   }
 
   .about-value-icon {
-    width: 38px;
-    height: 38px;
-    font-size: 28px;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 24px;
+    align-items: center;
+    font-size: 19px;
+    min-width: 50px;
+    max-width: 30%;
+  }
+
+  .about-value-icon > i:not(.about-value-icon-mobile) {
+    display: none;
+  }
+
+  .about-value-icon-mobile {
+    display: inline-flex;
+    font-size: 38px;
   }
 
   .about-value-list li:nth-last-child(-n + 2) {
@@ -173,6 +216,19 @@ const valueIcons = [
     border-bottom: 0;
   }
 
-  .about-value-list h3 { margin-top: 10px; }
+  .about-value-list h3 {
+    display: -webkit-box;
+    overflow: hidden;
+    max-width: none;
+    margin-top: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .about-value-list p {
+    display: none;
+  }
 }
 </style>

@@ -65,7 +65,7 @@ export interface SiteSettings {
     mission_image: string
   }>
   company_values?: Array<{ title: string; description: string; icon: string }>
-  service_highlights?: Array<{ title: string; description: string; image: string; alt: string; category: string }>
+  service_highlights?: Array<{ slug?: string; title: string; description: string; image: string; alt: string; category: string }>
   process_steps?: Array<{ title: string; description: string }>
   metrics?: Array<{ value: string; label: string }>
   featured_project_slugs?: string[]

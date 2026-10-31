@@ -61,6 +61,7 @@ defineProps<{
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
+    align-items: center;
   }
 
   .section-heading-side {

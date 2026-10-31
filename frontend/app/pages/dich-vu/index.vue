@@ -1,12 +1,14 @@
 <template>
   <main class="services-page">
     <EditorialPageHero
+      class="services-hero"
       title-id="services-title"
       compact
       :breadcrumb-home="t('nav.home')"
       :breadcrumb-label="t('services_page.banner_title')"
       :eyebrow="t('services_page.hero_eyebrow')"
       :title="t('services_page.banner_title')"
+      :mobile-title="t('services_page.section_title')"
       :description="t('services_page.hero_desc')"
       :image="heroImage"
       :image-mobile="heroImageMobile"
@@ -24,25 +26,98 @@
           :service="service"
         />
       </div>
+
+      <div class="mobile-service-explorer">
+        <ol class="service-accordion">
+          <li
+            v-for="(service, index) in serviceHighlights"
+            :key="service.slug || service.title"
+            class="service-accordion-item"
+            :class="{ 'is-open': openServiceIndex === index }"
+          >
+            <button
+              class="service-accordion-trigger"
+              type="button"
+              :aria-expanded="openServiceIndex === index"
+              :aria-controls="`service-description-${index}`"
+              @click="toggleService(index)"
+            >
+              <span class="service-accordion-number">{{ service.category }}</span>
+              <span class="service-accordion-title">{{ service.title }}</span>
+              <svg class="service-accordion-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m5 7.5 5 5 5-5" />
+              </svg>
+            </button>
+            <div
+              :id="`service-description-${index}`"
+              class="service-accordion-panel"
+              :aria-hidden="openServiceIndex !== index"
+              :inert="openServiceIndex !== index"
+            >
+              <div class="service-accordion-panel-inner">
+                <p>{{ service.description }}</p>
+                <NuxtLink
+                  class="service-accordion-link"
+                  :to="`/dich-vu/${service.slug}`"
+                >
+                  {{ t('services_page.view_details') }} <span aria-hidden="true">›</span>
+                </NuxtLink>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <div v-if="activeService" class="mobile-service-feature-image">
+          <Transition name="service-image-fade" mode="out-in">
+            <img
+              :key="activeService?.image || defaultServiceImage"
+              :src="normalizeImageUrl(activeService?.image) || defaultServiceImage"
+              :alt="activeService?.alt || defaultServiceAlt"
+              loading="lazy"
+              width="1100"
+              height="740"
+              @error="onServiceImageError"
+            >
+          </Transition>
+        </div>
+      </div>
     </section>
 
     <FeaturedProjectsSlider :projects="featuredProjects" />
 
-    <HomeEstimateCalculator />
+    <section class="services-articles-mobile" aria-labelledby="services-articles-title">
+      <SectionHeading
+        :title="t('home.journal.title')"
+        heading-id="services-articles-title"
+        link-href="/tin-tuc"
+        :link-text="t('common.view_all')"
+      />
+      <div v-if="serviceArticles.length" class="services-article-list">
+        <BlogCard v-for="article in serviceArticles" :key="article.id" :post="article" />
+      </div>
+      <p v-else class="services-articles-empty">{{ t('blog_page.empty_desc') }}</p>
+    </section>
+
+    <HomeEstimateCalculator class="services-estimate" :show-mobile-disclaimer="true" />
 
     <!-- <ServicesNoteCta /> -->
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceOverviewCard from '~/components/services/ServiceOverviewCard.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
+import SectionHeading from '~/components/common/SectionHeading.vue'
+import BlogCard from '~/components/blog/BlogCard.vue'
+import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
+import type { BlogPost } from '~/composables/useBlog'
 import homeData from '~/data/homeContent.json'
 import pageData from '~/data/pageContent.json'
 import type { HomeImageItem, ServiceHighlight } from '~/types/content'
+import { useBlog } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
@@ -54,9 +129,129 @@ definePageMeta({ alias: ['/services'] })
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 
+const fallbackServiceHighlights = Array.isArray(pageData.serviceHighlights)
+  ? (pageData.serviceHighlights as ServiceHighlight[])
+  : []
+const fallbackFeaturedProjects = Array.isArray(homeData.projects)
+  ? (homeData.projects as HomeImageItem[])
+  : []
+const fallbackArticles = Array.isArray(homeData.articles)
+  ? homeData.articles as Array<{ id: string; slug: string; title: string; category: string; image: string; alt: string; detail: string; date: string }>
+  : []
+
+const defaultServiceData = fallbackServiceHighlights[0]
+const defaultServiceImage = normalizeImageUrl(defaultServiceData?.image)
+const defaultServiceAlt = defaultServiceData?.alt
+
+const toSafeText = (value: unknown, fallback = ''): string => {
+  const text = typeof value === 'string' ? value.trim() : ''
+  return text || fallback
+}
+
+const getServiceFallback = (index: number): ServiceHighlight | undefined => {
+  return fallbackServiceHighlights[index] ?? fallbackServiceHighlights[0]
+}
+
+const getArticleFallback = (index: number): typeof fallbackArticles[number] | undefined => {
+  return fallbackArticles[index] ?? fallbackArticles[0]
+}
+
+const normalizeServiceHighlight = (item: Partial<ServiceHighlight> | null | undefined, index = 0): ServiceHighlight => {
+  const sample = getServiceFallback(index)
+  return {
+    title: toSafeText(item?.title, sample?.title ?? ''),
+    description: toSafeText(item?.description, sample?.description ?? ''),
+    image: normalizeImageUrl(item?.image) || normalizeImageUrl(sample?.image),
+    alt: toSafeText(item?.alt, sample?.alt ?? ''),
+    category: toSafeText(item?.category, sample?.category ?? ''),
+    slug: item?.slug || sample?.slug,
+  }
+}
+
 const { serviceHighlights: siteServices, footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
-const serviceHighlights = computed(() => (siteServices.value?.length ? siteServices.value : pageData.serviceHighlights as ServiceHighlight[]))
-const featuredProjects = homeData.projects as HomeImageItem[]
+const serviceHighlights = computed<ServiceHighlight[]>(() => {
+  const source = Array.isArray(siteServices.value) ? siteServices.value : []
+  const list = source.length ? source : fallbackServiceHighlights
+  return list.map((item, index) => normalizeServiceHighlight(item, index))
+})
+const openServiceIndex = ref<number | null>(0)
+const activeService = computed(() => serviceHighlights.value[openServiceIndex.value ?? 0] || serviceHighlights.value[0])
+const featuredProjects = computed<HomeImageItem[]>(() => fallbackFeaturedProjects)
+
+function toggleService(index: number): void {
+  openServiceIndex.value = openServiceIndex.value === index ? null : index
+}
+
+function onServiceImageError(event: Event): void {
+  const image = event.target as HTMLImageElement
+  if (!image.dataset.fallbackApplied) {
+    image.dataset.fallbackApplied = 'true'
+    image.src = defaultServiceImage
+  }
+}
+
+const { getPosts } = useBlog()
+const { data: featuredArticles } = await useAsyncData<ArticleSummary[]>(
+  'services-featured-articles',
+  async () => {
+    try {
+      const response = await getPosts({ per_page: 4 })
+      if (!response.success || !Array.isArray(response.data)) {
+        console.error('[Services page] Featured articles API returned an invalid response.')
+        return []
+      }
+
+      return response.data.slice(0, 4).map((post: BlogPost) => ({
+        id: post.id,
+        slug: post.slug || post.slugable?.key || '',
+        title: post.name || post.title || '',
+        excerpt: post.description || post.excerpt || '',
+        image: typeof post.image === 'string'
+          ? post.image
+          : post.image?.url || post.image?.thumb || '',
+        category: post.categories?.[0]?.name || '',
+        date: post.published_at || post.created_at || '',
+      }))
+    } catch (error) {
+      console.error('[Services page] Failed to load featured articles during SSR:', error)
+      return []
+    }
+  },
+)
+const serviceArticles = computed<ArticleSummary[]>(() => {
+  const fallbackArticlesList: ArticleSummary[] = fallbackArticles.map(article => ({
+    id: article.id,
+    slug: article.slug,
+    title: toSafeText(article?.title, ''),
+    excerpt: toSafeText(article?.detail, ''),
+    image: normalizeImageUrl(article?.image),
+    category: toSafeText(article?.category, ''),
+    date: article.date,
+  }))
+  const apiArticles = Array.isArray(featuredArticles.value) ? featuredArticles.value : []
+
+  if (!apiArticles.length) return fallbackArticlesList.slice(0, 4)
+
+  const articles = apiArticles.slice(0, 4).map((article, index) => {
+    const sample = getArticleFallback(index)
+    return {
+      ...article,
+      slug: toSafeText(article?.slug, sample?.slug ?? ''),
+      title: toSafeText(article?.title, sample?.title ?? ''),
+      excerpt: toSafeText(article?.excerpt, sample?.detail ?? ''),
+      image: normalizeImageUrl(article?.image) || normalizeImageUrl(sample?.image),
+      category: toSafeText(article?.category, sample?.category ?? ''),
+    }
+  })
+  for (const article of fallbackArticlesList) {
+    if (articles.length >= 4) break
+    if (!articles.some(existing => existing.title === article.title)) {
+      articles.push(article)
+    }
+  }
+
+  return articles
+})
 
 const pageTitle = computed(() => t('services_page.meta_title'))
 const pageDescription = computed(() => t('services_page.meta_desc'))
@@ -110,9 +305,479 @@ const heroImageMobile = computed(() => {
   padding: clamp(80px, 9vw, 130px) 0 40px;
 }
 
+@media (min-width: 601px) {
+  .mobile-service-explorer,
+  .services-articles-mobile {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
   .services-overview {
     padding-top: 42px;
+  }
+}
+
+@media (max-width: 600px) {
+  .services-page {
+    --page-gutter: 16px;
+    background: #292929;
+  }
+
+  :deep(.services-hero.editorial-hero--compact) {
+    min-height: clamp(390px, 55svh, 470px);
+  }
+
+  :deep(.services-hero.editorial-hero--compact .editorial-hero-copy) {
+    padding: 100px 16px 38px;
+  }
+
+  :deep(.services-hero.editorial-hero--compact h1) {
+    max-width: 360px;
+    font-size: clamp(38px, 10.5vw, 52px);
+    letter-spacing: -1.3px;
+    line-height: 1.12;
+    text-align: left;
+  }
+
+  :deep(.services-hero .editorial-breadcrumb) {
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .services-overview {
+    width: 100%;
+    margin: 0;
+    padding: 22px 0 0;
+  }
+
+  .service-list {
+    display: none;
+  }
+
+  .mobile-service-explorer {
+    display: block;
+  }
+
+  .service-accordion {
+    margin: 0;
+    padding: 0 16px;
+    border-top: 1px solid var(--color-border);
+    list-style: none;
+  }
+
+  .service-accordion-item {
+    border-bottom: 1px solid rgba(245, 242, 235, .2);
+  }
+
+  .service-accordion-trigger {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 24px;
+    min-height: 66px;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .service-accordion-trigger:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: -2px;
+  }
+
+  .service-accordion-number {
+    color: var(--color-gold);
+    font-family: var(--font-serif);
+    font-size: 23px;
+    font-style: italic;
+    line-height: 1;
+    transition: color .25s ease;
+  }
+
+  .service-accordion-title {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    transition: color .25s ease;
+  }
+
+  .service-accordion-chevron {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--color-text);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.4;
+    transition: transform .25s ease, stroke .25s ease;
+  }
+
+  .service-accordion-item.is-open .service-accordion-number,
+  .service-accordion-item.is-open .service-accordion-title {
+    color: var(--color-gold);
+  }
+
+  .service-accordion-item.is-open .service-accordion-chevron {
+    transform: rotate(180deg);
+    stroke: var(--color-gold);
+  }
+
+  .service-accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows .35s ease, opacity .25s ease;
+  }
+
+  .service-accordion-item.is-open .service-accordion-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .service-accordion-panel-inner {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 0 0 52px;
+  }
+
+  .service-accordion-item.is-open .service-accordion-panel-inner {
+    padding-bottom: 17px;
+  }
+
+  .service-accordion-panel p {
+    display: -webkit-box;
+    max-height: 120px;
+    overflow: hidden;
+    color: rgba(245, 242, 235, .8);
+    font-size: 13px;
+    line-height: 1.7;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+  }
+
+  .service-accordion-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 7px;
+    margin-top: 6px;
+    color: var(--color-gold);
+    font-family: var(--font-serif);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .mobile-service-feature-image {
+    position: relative;
+    width: 100%;
+    margin-top: 16px;
+    overflow: hidden;
+    aspect-ratio: 1.45;
+    background: var(--color-surface);
+  }
+
+  .mobile-service-feature-image img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .service-image-fade-enter-active,
+  .service-image-fade-leave-active {
+    transition: opacity .2s ease;
+  }
+
+  .service-image-fade-enter-from,
+  .service-image-fade-leave-to {
+    opacity: 0;
+  }
+
+  :deep(.projects-section) {
+    padding: 36px 0 30px;
+  }
+
+  :deep(.projects-section > h2) {
+    margin: 0 16px 16px;
+    font-size: clamp(25px, 7vw, 31px);
+    letter-spacing: -.5px;
+  }
+
+  :deep(.projects-section .project-slider-track) {
+    --featured-card-size: 100vw;
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  :deep(.projects-section .project-card) {
+    flex-basis: 100vw;
+  }
+
+  :deep(.projects-section .project-image) {
+    aspect-ratio: 1.15;
+  }
+
+  :deep(.projects-section .project-copy) {
+    right: 48px;
+    bottom: 18px;
+    left: 48px;
+  }
+
+  :deep(.projects-section .project-copy .card-kicker) {
+    color: var(--color-gold);
+    font-size: 14px;
+  }
+
+  :deep(.projects-section .project-copy h3) {
+    font-size: clamp(19px, 5.5vw, 23px);
+    line-height: 1.25;
+  }
+
+  :deep(.projects-section .project-slider-button) {
+    width: 44px;
+    height: 44px;
+    border-color: var(--color-gold);
+    background: rgba(20, 20, 20, .8);
+    color: var(--color-gold);
+  }
+
+  :deep(.projects-section .project-slider-button span),
+  :deep(.projects-section .project-slider-button i) {
+    font-size: 15px;
+  }
+
+  :deep(.projects-section .project-slider-button-prev) {
+    left: 10px;
+  }
+
+  :deep(.projects-section .project-slider-button-next) {
+    right: 10px;
+  }
+
+  :deep(.projects-section .projects-cta) {
+    min-height: 44px;
+    margin-top: 14px;
+    padding: 9px 16px;
+    border-color: var(--color-gold);
+    color: var(--color-gold) !important;
+    font-size: 14px;
+  }
+
+  .services-articles-mobile {
+    display: block;
+    padding: 32px 16px 36px;
+    background: #292929;
+  }
+
+  .services-articles-mobile :deep(.section-heading) {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .services-articles-mobile :deep(.section-heading > div:first-child) {
+    min-width: 0;
+  }
+
+  .services-articles-mobile :deep(.section-heading h2) {
+    font-family: var(--font-serif);
+    font-size: clamp(23px, 6.7vw, 29px);
+    font-weight: 400;
+    letter-spacing: -.5px;
+    line-height: 1.2;
+  }
+
+  .services-articles-mobile :deep(.section-heading-side) {
+    flex: 0 0 auto;
+    align-items: flex-end;
+  }
+
+  .services-articles-mobile :deep(.section-heading .text-link) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    border: 1px solid var(--color-gold);
+    color: var(--color-gold);
+    font-size: 9px;
+    letter-spacing: .03em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .services-article-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .services-article-list :deep(.article-card) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(245, 242, 235, .16);
+  }
+
+  .services-article-list :deep(.article-image) {
+    width: 72px;
+    flex: 0 0 72px;
+    aspect-ratio: 1;
+  }
+
+  .services-article-list :deep(.article-card-copy) {
+    min-width: 0;
+    padding-top: 0;
+  }
+
+  .services-article-list :deep(.article-meta) {
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .services-article-list :deep(.article-meta svg) {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+    color: var(--color-gold);
+  }
+
+  .services-article-list :deep(.article-card h3) {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 5px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .services-article-list :deep(.article-card .text-link) {
+    display: none;
+  }
+
+  .services-articles-empty {
+    padding: 14px 0;
+    border-top: 1px solid rgba(245, 242, 235, .16);
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+
+  :deep(.services-estimate.home-estimate-section) {
+    padding: 36px 16px 48px;
+  }
+
+  :deep(.services-estimate > .section-heading) {
+    justify-content: center;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  :deep(.services-estimate > .section-heading h2) {
+    font-size: clamp(27px, 7.5vw, 34px);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  :deep(.services-estimate .home-estimate-panel) {
+    gap: 20px;
+    padding: 18px 14px;
+    border-color: rgba(214, 179, 106, .28);
+    background-color: var(--color-bg-soft);
+  }
+
+  :deep(.services-estimate .home-estimate-controls) {
+    gap: 14px;
+  }
+
+  :deep(.services-estimate .home-estimate-field--basement-area) {
+    display: none;
+  }
+
+  :deep(.services-estimate .home-estimate-field label),
+  :deep(.services-estimate .home-estimate-controls .calculator-fieldset legend) {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  :deep(.services-estimate .home-estimate-field input),
+  :deep(.services-estimate .home-estimate-field select) {
+    min-height: 48px;
+    border-color: rgba(245, 242, 235, .24);
+    background-color: #161616;
+    font-size: 14px;
+  }
+
+  :deep(.services-estimate .home-package-option) {
+    min-height: 48px;
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+
+  :deep(.services-estimate .home-estimate-summary) {
+    padding: 18px 14px;
+    border-color: rgba(245, 242, 235, .18);
+    background: #202020;
+  }
+
+  :deep(.services-estimate .home-estimate-summary h3) {
+    font-size: 17px;
+  }
+
+  :deep(.services-estimate .home-estimate-total) {
+    gap: 5px;
+    margin-top: 14px;
+  }
+
+  :deep(.services-estimate .home-estimate-total strong) {
+    color: var(--color-gold);
+    font-size: clamp(28px, 8vw, 38px);
+  }
+
+  :deep(.services-estimate .home-estimate-total span) {
+    color: var(--color-gold);
+  }
+
+  :deep(.services-estimate .home-estimate-summary dl) {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  :deep(.services-estimate .home-estimate-summary dl > div) {
+    align-items: flex-start;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  :deep(.services-estimate .home-estimate-summary dd) {
+    max-width: 55%;
+  }
+
+  :deep(.services-estimate .home-estimate-cta) {
+    min-height: 48px;
+    margin-top: 14px;
+    padding: 8px 12px;
+    background: var(--color-gold);
+    color: #100f0d !important;
+    font-size: 13px;
+  }
+
+  :deep(.services-estimate .services-estimate-disclaimer) {
+    display: block;
+    margin-top: 1px;
+    color: var(--color-muted);
+    font-size: 11px;
+    line-height: 1.6;
   }
 }
 </style>

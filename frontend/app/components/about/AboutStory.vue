@@ -127,4 +127,41 @@ const { aboutStory } = useSiteSettings()
     margin-top: 12px;
   }
 }
+
+@media (max-width: 600px) {
+  .about-story {
+    gap: 30px;
+    padding: 26px 16px 30px;
+  }
+
+  .about-story-kicker {
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+
+  .about-story-copy h2 {
+    font-size: clamp(24px, 7vw, 29px);
+    letter-spacing: -.4px;
+    line-height: 1.22;
+  }
+
+  .about-story-copy > p:last-child {
+    margin-top: 9px;
+    font-size: 13px;
+    line-height: 1.72;
+  }
+
+  .about-story-column > img,
+  .about-mission > img {
+    order: 1;
+    margin-top: 10px;
+    width: auto;
+    height: fit-content;
+  }
+
+  .about-mission .about-story-copy {
+    order: 0;
+  }
+}
 </style>
