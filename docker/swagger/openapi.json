@@ -3,11 +3,11 @@
   "info": {
     "title": "WE Construction RESTful API",
     "version": "1.0.0",
-    "description": "Tài liệu API chính thức phục vụ Frontend Nuxt 3 & các ứng dụng tích hợp cho WE Construction (wecons.vn / admin.wecons.vn / docs.wecons.vn). Cung cấp toàn bộ các chức năng Bất Động Sản, Thiết Kế & Thi Công Nội Thất, Tin Tức, Trang Tĩnh và Nhận Tư Vấn.",
+    "description": "Tài liệu API chính thức phục vụ Frontend Nuxt 3 & các ứng dụng tích hợp cho WE Construction (wecons.vn / admin.wecons.vn / docs.wecons.vn). Cung cấp toàn bộ các chức năng Thiết Kế & Thi Công Nội Thất, Dự Án Kiến Trúc, Mẫu Nhà Đẹp, Dự Toán Xây Dựng, Tin Tức, Trang Tĩnh và Tiếp Nhận Tư Vấn.",
     "contact": {
       "name": "WE Construction Tech Team",
-      "email": "chanh.pth76@gmail.com",
-      "url": "https://wecons.vn"
+      "url": "https://wecons.vn",
+      "email": "info@wecons.vn"
     }
   },
   "servers": [
@@ -16,12 +16,16 @@
       "description": "Máy chủ Swagger hiện tại (Same-Origin - Triệt tiêu 100% lỗi CORS)"
     },
     {
-      "url": "https://docs.webcons.vn/api/v1",
-      "description": "Docs Portal API Gateway (https://docs.webcons.vn/api/v1)"
+      "url": "https://docs.wecons.vn/api/v1",
+      "description": "Docs Portal API Gateway (https://docs.wecons.vn/api/v1)"
+    },
+    {
+      "url": "https://admin.wecons.vn/api/v1",
+      "description": "Admin Backend API Gateway (https://admin.wecons.vn/api/v1)"
     },
     {
       "url": "https://api.wecons.vn/api/v1",
-      "description": "Production API Server (https://api.wecons.vn/api/v1)"
+      "description": "Production Direct API (https://api.wecons.vn/api/v1)"
     },
     {
       "url": "http://localhost:8080/api/v1",
@@ -39,29 +43,39 @@
   "tags": [
     {
       "name": "Cấu hình Frontend & Hệ Thống",
-      "description": "APIs cung cấp cấu hình giao diện, logo, hotline, social, menu, footer cho Nuxt 3"
+      "description": "API cấu hình hệ thống, UI blocks, chân trang, mạng xã hội, dự toán chi phí xây dựng"
     },
     {
-      "name": "Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)",
-      "description": "Quản lý mẫu thiết kế, dự án, tiện ích, vị trí, lọc nâng cao, đánh giá và chuyên viên tư vấn"
+      "name": "Thiết Kế Nội Thất & Công Trình (Interior Design)",
+      "description": "Quản lý danh sách sản phẩm thiết kế, công trình mẫu nhà đẹp, dự án, tiện ích, đối tác và nhà đầu tư"
+    },
+    {
+      "name": "Trang Chuyên Biệt Frontend (Dedicated Page APIs)",
+      "description": "Các API chuyên biệt tối ưu hiệu năng SSR cho từng trang Nuxt: Trang chủ, Giới thiệu, Dịch vụ, Mẫu nhà, Báo giá, Liên hệ"
     },
     {
       "name": "Tin Tức & Bài Viết (Blog)",
-      "description": "Quản lý bài viết, chuyên mục, bài viết nổi bật, thẻ tags"
+      "description": "API bài viết, danh mục tin tức kiến trúc, cẩm nang xây dựng và tags"
     },
     {
       "name": "Trang Tĩnh & Giao Diện (Pages & Menus)",
-      "description": "Nội dung trang giới thiệu, slider banner, feedback"
+      "description": "API quản lý các trang nội dung tĩnh, menus điều hướng đa cấp và sliders banner"
     },
     {
       "name": "Tư Vấn & Khách Hàng (Inquiry & Contact)",
-      "description": "Tiếp nhận thông tin liên hệ và yêu cầu báo giá từ người dùng"
+      "description": "Tiếp nhận thông tin khách hàng liên hệ và đăng ký tư vấn thiết kế thi công"
+    },
+    {
+      "name": "Xác Thực & Tài Khoản (Authentication & Account Portal)",
+      "description": "Xác thực Sanctum, quản lý hồ sơ thành viên, đổi mật khẩu và quản lý danh sách yêu thích"
     }
   ],
   "paths": {
     "/settings": {
       "get": {
-        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "tags": [
+          "Cấu hình Frontend & Hệ Thống"
+        ],
         "summary": "Lấy toàn bộ cấu hình hiển thị Frontend",
         "description": "Trả về số điện thoại, Zalo, Facebook, TikTok, Header, Footer, Logo, SEO, Metrics và link quản trị",
         "responses": {
@@ -90,30 +104,78 @@
                     "header_cta_text": "Nhận tư vấn",
                     "header_cta_link": "/lien-he#consultation-form",
                     "header_nav": [
-                      { "label": "Giới thiệu", "pageHref": "/gioi-thieu" },
-                      { "label": "Dịch vụ", "pageHref": "/dich-vu" },
-                      { "label": "Dự án", "pageHref": "/du-an" },
-                      { "label": "Sản phẩm", "pageHref": "/danh-muc-san-pham" },
-                      { "label": "Báo giá", "pageHref": "/bao-gia" },
-                      { "label": "Bài viết", "pageHref": "/tin-tuc" },
-                      { "label": "Liên hệ", "pageHref": "/lien-he" }
+                      {
+                        "label": "Giới thiệu",
+                        "pageHref": "/gioi-thieu"
+                      },
+                      {
+                        "label": "Dịch vụ",
+                        "pageHref": "/dich-vu"
+                      },
+                      {
+                        "label": "Dự án",
+                        "pageHref": "/du-an"
+                      },
+                      {
+                        "label": "Sản phẩm",
+                        "pageHref": "/danh-muc-san-pham"
+                      },
+                      {
+                        "label": "Báo giá",
+                        "pageHref": "/bao-gia"
+                      },
+                      {
+                        "label": "Bài viết",
+                        "pageHref": "/tin-tuc"
+                      },
+                      {
+                        "label": "Liên hệ",
+                        "pageHref": "/lien-he"
+                      }
                     ],
                     "footer_company_name": "CÔNG TY CỔ PHẦN XÂY DỰNG WECONS",
                     "footer_tax_id": "0305361561",
                     "footer_about_text": "WECONS - Đơn vị thiết kế & thi công xây dựng chuyên nghiệp. Minh bạch pháp lý, chất lượng bền vững.",
                     "footer_copyright": "© 2026 WECONS JSC. Tất cả quyền được bảo lưu.",
                     "footer_explore_links": [
-                      { "label": "Giới thiệu", "url": "/gioi-thieu" },
-                      { "label": "Dịch vụ", "url": "/dich-vu" },
-                      { "label": "Dự án", "url": "/du-an" },
-                      { "label": "Sản phẩm", "url": "/danh-muc-san-pham" },
-                      { "label": "Bài viết", "url": "/tin-tuc" },
-                      { "label": "Liên hệ", "url": "/lien-he" }
+                      {
+                        "label": "Giới thiệu",
+                        "url": "/gioi-thieu"
+                      },
+                      {
+                        "label": "Dịch vụ",
+                        "url": "/dich-vu"
+                      },
+                      {
+                        "label": "Dự án",
+                        "url": "/du-an"
+                      },
+                      {
+                        "label": "Sản phẩm",
+                        "url": "/danh-muc-san-pham"
+                      },
+                      {
+                        "label": "Bài viết",
+                        "url": "/tin-tuc"
+                      },
+                      {
+                        "label": "Liên hệ",
+                        "url": "/lien-he"
+                      }
                     ],
                     "footer_services_links": [
-                      { "label": "Báo giá", "url": "/bao-gia" },
-                      { "label": "Quy trình", "url": "/process" },
-                      { "label": "Nhận tư vấn", "url": "/lien-he#consultation-form" }
+                      {
+                        "label": "Báo giá",
+                        "url": "/bao-gia"
+                      },
+                      {
+                        "label": "Quy trình",
+                        "url": "/process"
+                      },
+                      {
+                        "label": "Nhận tư vấn",
+                        "url": "/lien-he#consultation-form"
+                      }
                     ],
                     "site_title": "WECONS - Thiết kế & Thi công xây dựng uy tín",
                     "site_description": "Chuyên gia thiết kế kiến trúc, nội thất & thi công xây dựng trọn gói",
@@ -125,7 +187,11 @@
                     "hero_video_url": "https://admin.wecons.vn/storage/introwecons.mp4",
                     "trust_intro_image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
                     "home_values": [
-                      { "title": "Tư Vấn Tận Tâm", "subtitle": "Lắng Nghe Mọi Mong Muốn", "description": "Chúng tôi dành thời gian thấu hiểu phong cách sống..." }
+                      {
+                        "title": "Tư Vấn Tận Tâm",
+                        "subtitle": "Lắng Nghe Mọi Mong Muốn",
+                        "description": "Chúng tôi dành thời gian thấu hiểu phong cách sống..."
+                      }
                     ],
                     "about_overview": {
                       "title": "17+ Năm Kinh Nghiệm Kiến Tạo Công Trình Đẳng Cấp",
@@ -145,10 +211,22 @@
                       "mission_title": "Hiện Thực Hóa Không Gian Ước Mơ"
                     },
                     "metrics": [
-                      { "value": "17+", "label": "NĂM KINH NGHIỆM (TỪ 2007)" },
-                      { "value": "99 TỶ", "label": "VỐN ĐIỀU LỆ" },
-                      { "value": "0305361561", "label": "MST / GPKD TP.HCM" },
-                      { "value": "100%", "label": "MINH BẠCH PHÁP LÝ" }
+                      {
+                        "value": "17+",
+                        "label": "NĂM KINH NGHIỆM (TỪ 2007)"
+                      },
+                      {
+                        "value": "99 TỶ",
+                        "label": "VỐN ĐIỀU LỆ"
+                      },
+                      {
+                        "value": "0305361561",
+                        "label": "MST / GPKD TP.HCM"
+                      },
+                      {
+                        "value": "100%",
+                        "label": "MINH BẠCH PHÁP LÝ"
+                      }
                     ],
                     "service_highlights": [
                       {
@@ -174,11 +252,15 @@
         }
       },
       "put": {
-        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "tags": [
+          "Cấu hình Frontend & Hệ Thống"
+        ],
         "summary": "Cập nhật cấu hình Frontend (Yêu cầu API Key)",
         "description": "Cập nhật các trường cấu hình hệ thống hoặc UI texts/banners. Header xác thực `X-API-KEY: NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7`.",
         "security": [
-          { "ApiKeyAuth": [] }
+          {
+            "ApiKeyAuth": []
+          }
         ],
         "requestBody": {
           "required": true,
@@ -194,10 +276,20 @@
                   "hero_video_url": "https://admin.wecons.vn/storage/introwecons.mp4",
                   "trust_intro_image": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
                   "service_highlights": [
-                    { "title": "Thiết Kế Nội Thất", "description": "Mô tả dịch vụ", "icon": "fa-solid fa-compass-drafting", "slug": "thiet-ke-noi-that" }
+                    {
+                      "title": "Thiết Kế Nội Thất",
+                      "description": "Mô tả dịch vụ",
+                      "icon": "fa-solid fa-compass-drafting",
+                      "slug": "thiet-ke-noi-that"
+                    }
                   ],
                   "process_steps": [
-                    { "step": "01", "title": "Tiếp Nhận Khảo Sát", "description": "Mô tả bước 1", "icon": "fa-solid fa-comments" }
+                    {
+                      "step": "01",
+                      "title": "Tiếp Nhận Khảo Sát",
+                      "description": "Mô tả bước 1",
+                      "icon": "fa-solid fa-comments"
+                    }
                   ]
                 }
               }
@@ -205,25 +297,37 @@
           }
         },
         "responses": {
-          "200": { "description": "Cập nhật thành công" },
-          "401": { "description": "Unauthorized - Sai hoặc thiếu X-API-KEY" }
+          "200": {
+            "description": "Cập nhật thành công"
+          },
+          "401": {
+            "description": "Unauthorized - Sai hoặc thiếu X-API-KEY"
+          }
         }
       }
     },
     "/settings/ui": {
       "get": {
-        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "tags": [
+          "Cấu hình Frontend & Hệ Thống"
+        ],
         "summary": "Lấy riêng bộ thông số cấu hình giao diện UI (Frontend Only)",
         "description": "Trả về gọn gàng các trường UI text, banner, logo, video và các khối nội dung giới thiệu.",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       },
       "put": {
-        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "tags": [
+          "Cấu hình Frontend & Hệ Thống"
+        ],
         "summary": "Cập nhật giao diện UI qua API Key",
         "security": [
-          { "ApiKeyAuth": [] }
+          {
+            "ApiKeyAuth": []
+          }
         ],
         "requestBody": {
           "required": true,
@@ -240,33 +344,47 @@
           }
         },
         "responses": {
-          "200": { "description": "Cập nhật thành công" },
-          "401": { "description": "Unauthorized - Sai hoặc thiếu X-API-KEY" }
+          "200": {
+            "description": "Cập nhật thành công"
+          },
+          "401": {
+            "description": "Unauthorized - Sai hoặc thiếu X-API-KEY"
+          }
         }
       }
     },
     "/frontend-config": {
       "get": {
-        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "tags": [
+          "Cấu hình Frontend & Hệ Thống"
+        ],
         "summary": "Alias API lấy cấu hình Frontend",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/settings/cost-estimation": {
       "get": {
-        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "tags": [
+          "Cấu hình Frontend & Hệ Thống"
+        ],
         "summary": "Lấy cấu hình dự toán xây dựng (đơn giá, hệ số móng, mái, hầm)",
         "description": "Trả về công thức tính, hệ số diện tích và đơn giá các gói thi công (phần thô, tiêu chuẩn, cao cấp).",
         "responses": {
-          "200": { "description": "Lấy cấu hình thành công" }
+          "200": {
+            "description": "Lấy cấu hình thành công"
+          }
         }
       }
     },
     "/settings/cost-estimation/calculate": {
       "post": {
-        "tags": ["Cấu hình Frontend & Hệ Thống"],
+        "tags": [
+          "Cấu hình Frontend & Hệ Thống"
+        ],
         "summary": "Tính toán chi phí dự toán xây nhà theo diện tích và gói",
         "description": "Gửi thông số chiều dài, chiều rộng, số tầng, hệ số móng/mái/sân và đơn giá gói để nhận kết quả tổng diện tích quy đổi và tổng chi phí.",
         "requestBody": {
@@ -275,88 +393,251 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["width", "length", "package_price"],
+                "required": [
+                  "width",
+                  "length",
+                  "package_price"
+                ],
                 "properties": {
-                  "width": { "type": "number", "example": 5.0, "description": "Chiều rộng đất (m)" },
-                  "length": { "type": "number", "example": 20.0, "description": "Chiều dài đất (m)" },
-                  "floors": { "type": "integer", "example": 3, "description": "Số tầng lầu" },
-                  "foundation_percent": { "type": "number", "example": 30, "description": "Hệ số móng (%)" },
-                  "roof_percent": { "type": "number", "example": 50, "description": "Hệ số mái (%)" },
-                  "yard_percent": { "type": "number", "example": 20, "description": "Hệ số sân (%)" },
-                  "package_price": { "type": "number", "example": 6800000, "description": "Đơn giá theo m2 (VNĐ)" }
+                  "width": {
+                    "type": "number",
+                    "example": 5,
+                    "description": "Chiều rộng đất (m)"
+                  },
+                  "length": {
+                    "type": "number",
+                    "example": 20,
+                    "description": "Chiều dài đất (m)"
+                  },
+                  "floors": {
+                    "type": "integer",
+                    "example": 3,
+                    "description": "Số tầng lầu"
+                  },
+                  "foundation_percent": {
+                    "type": "number",
+                    "example": 30,
+                    "description": "Hệ số móng (%)"
+                  },
+                  "roof_percent": {
+                    "type": "number",
+                    "example": 50,
+                    "description": "Hệ số mái (%)"
+                  },
+                  "yard_percent": {
+                    "type": "number",
+                    "example": 20,
+                    "description": "Hệ số sân (%)"
+                  },
+                  "package_price": {
+                    "type": "number",
+                    "example": 6800000,
+                    "description": "Đơn giá theo m2 (VNĐ)"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Tính toán dự toán thành công" },
-          "422": { "description": "Dữ liệu đầu vào không hợp lệ" }
+          "200": {
+            "description": "Tính toán dự toán thành công"
+          },
+          "422": {
+            "description": "Dữ liệu đầu vào không hợp lệ"
+          }
         }
       }
     },
     "/properties": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách mẫu thiết kế nội thất & công trình",
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 12 } },
-          { "name": "category_id", "in": "query", "schema": { "type": "integer" } },
-          { "name": "city_id", "in": "query", "schema": { "type": "integer" } },
-          { "name": "type", "in": "query", "schema": { "type": "string", "enum": ["sale", "rent"] } },
-          { "name": "featured", "in": "query", "schema": { "type": "boolean" } },
-          { "name": "min_price", "in": "query", "schema": { "type": "number" } },
-          { "name": "max_price", "in": "query", "schema": { "type": "number" } },
-          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["latest", "oldest", "price_asc", "price_desc"] } },
-          { "name": "keyword", "in": "query", "schema": { "type": "string" } }
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 12
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "city_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sale",
+                "rent"
+              ]
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "min_price",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "latest",
+                "oldest",
+                "price_asc",
+                "price_desc"
+              ]
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Danh sách mẫu thiết kế thành công" }
+          "200": {
+            "description": "Danh sách mẫu thiết kế thành công"
+          }
         }
       }
     },
     "/properties/filters": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Lấy danh sách các bộ lọc tìm kiếm cho công trình / bất động sản",
         "description": "Trả về danh mục, loại hình (bán/thuê), khoảng giá, số phòng ngủ, phòng tắm, tỉnh thành và tiện ích",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/properties/{idOrSlug}": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Chi tiết mẫu thiết kế / công trình theo ID hoặc Slug",
         "parameters": [
-          { "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "idOrSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Chi tiết công trình thành công" },
-          "404": { "description": "Không tìm thấy" }
+          "200": {
+            "description": "Chi tiết công trình thành công"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          }
         }
       }
     },
     "/properties/{idOrSlug}/reviews": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Lấy danh sách đánh giá của công trình",
         "parameters": [
-          { "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } },
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "idOrSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       },
       "post": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Gửi đánh giá cho công trình",
         "parameters": [
-          { "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "idOrSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -364,41 +645,82 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["property_id", "star", "content"],
+                "required": [
+                  "property_id",
+                  "star",
+                  "content"
+                ],
                 "properties": {
-                  "property_id": { "type": "integer", "example": 1 },
-                  "star": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 },
-                  "content": { "type": "string", "example": "Mẫu thiết kế rất hiện đại và tinh tế!" }
+                  "property_id": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "star": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "example": 5
+                  },
+                  "content": {
+                    "type": "string",
+                    "example": "Mẫu thiết kế rất hiện đại và tinh tế!"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Gửi đánh giá thành công" }
+          "200": {
+            "description": "Gửi đánh giá thành công"
+          }
         }
       }
     },
     "/reviews/{id}": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Chi tiết một đánh giá theo ID",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Lấy chi tiết đánh giá thành công" },
-          "404": { "description": "Không tìm thấy đánh giá" }
+          "200": {
+            "description": "Lấy chi tiết đánh giá thành công"
+          },
+          "404": {
+            "description": "Không tìm thấy đánh giá"
+          }
         }
       },
       "put": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Cập nhật đánh giá (Yêu cầu tài khoản sở hữu)",
         "security": [
-          { "BearerAuth": [] }
+          {
+            "BearerAuth": []
+          }
         ],
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -406,212 +728,474 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["star", "content"],
+                "required": [
+                  "star",
+                  "content"
+                ],
                 "properties": {
-                  "star": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 },
-                  "content": { "type": "string", "example": "Nội dung đánh giá đã cập nhật" }
+                  "star": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "example": 5
+                  },
+                  "content": {
+                    "type": "string",
+                    "example": "Nội dung đánh giá đã cập nhật"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Cập nhật thành công" },
-          "401": { "description": "Chưa đăng nhập" },
-          "404": { "description": "Không tìm thấy hoặc không có quyền" }
+          "200": {
+            "description": "Cập nhật thành công"
+          },
+          "401": {
+            "description": "Chưa đăng nhập"
+          },
+          "404": {
+            "description": "Không tìm thấy hoặc không có quyền"
+          }
         }
       },
       "delete": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Xóa đánh giá (Yêu cầu tài khoản sở hữu)",
         "security": [
-          { "BearerAuth": [] }
+          {
+            "BearerAuth": []
+          }
         ],
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Xóa đánh giá thành công" },
-          "401": { "description": "Chưa đăng nhập" },
-          "404": { "description": "Không tìm thấy hoặc không có quyền" }
+          "200": {
+            "description": "Xóa đánh giá thành công"
+          },
+          "401": {
+            "description": "Chưa đăng nhập"
+          },
+          "404": {
+            "description": "Không tìm thấy hoặc không có quyền"
+          }
         }
       }
     },
     "/projects": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách các dự án thi công",
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 12 } },
-          { "name": "category_id", "in": "query", "schema": { "type": "integer" } },
-          { "name": "city_id", "in": "query", "schema": { "type": "integer" } },
-          { "name": "investor_id", "in": "query", "schema": { "type": "integer" } },
-          { "name": "featured", "in": "query", "schema": { "type": "boolean" } },
-          { "name": "keyword", "in": "query", "schema": { "type": "string" } }
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 12
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "city_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "investor_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Danh sách dự án thành công" }
+          "200": {
+            "description": "Danh sách dự án thành công"
+          }
         }
       }
     },
     "/projects/{idOrSlug}": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Chi tiết dự án theo ID hoặc Slug",
         "parameters": [
-          { "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "idOrSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Chi tiết dự án thành công" },
-          "404": { "description": "Không tìm thấy" }
+          "200": {
+            "description": "Chi tiết dự án thành công"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          }
         }
       }
     },
     "/projects/{idOrSlug}/properties": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách các công trình / căn thuộc dự án",
         "parameters": [
-          { "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } },
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 12 } }
+          {
+            "name": "idOrSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 12
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/categories": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh mục phong cách thiết kế & công trình",
         "responses": {
-          "200": { "description": "Danh sách danh mục thành công" }
+          "200": {
+            "description": "Danh sách danh mục thành công"
+          }
         }
       }
     },
     "/categories/{idOrSlug}/properties": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách công trình thuộc danh mục",
         "parameters": [
-          { "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } },
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 12 } }
+          {
+            "name": "idOrSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 12
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/features": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách các đặc điểm công trình (sân vườn, hồ bơi, thang máy...)",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/facilities": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách tiện ích lân cận (trường học, siêu thị, bệnh viện...)",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/investors": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách các chủ đầu tư / đối tác phát triển",
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/investors/{id}": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Chi tiết chủ đầu tư theo ID",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Thành công" },
-          "404": { "description": "Không tìm thấy" }
+          "200": {
+            "description": "Thành công"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          }
         }
       }
     },
     "/investors/{id}/projects": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách các dự án của chủ đầu tư",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } },
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 10 } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Thành công" },
-          "404": { "description": "Không tìm thấy" }
+          "200": {
+            "description": "Thành công"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          }
         }
       }
     },
     "/packages": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách các gói dịch vụ niêm yết (Pricing Packages)",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/locations": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách tỉnh thành và khu vực",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/agents": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Danh sách kiến trúc sư / chuyên viên tư vấn",
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 12 } },
-          { "name": "featured", "in": "query", "schema": { "type": "boolean" } }
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 12
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/agents/{id}": {
       "get": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Chi tiết chuyên viên tư vấn và các công trình phụ trách",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Thành công" },
-          "404": { "description": "Không tìm thấy" }
+          "200": {
+            "description": "Thành công"
+          },
+          "404": {
+            "description": "Không tìm thấy"
+          }
         }
       }
     },
     "/reviews": {
       "post": {
-        "tags": ["Thiết Kế Nội Thất & Công Trình (Interior Design & Real Estate)"],
+        "tags": [
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
         "summary": "Gửi đánh giá chung",
         "requestBody": {
           "required": true,
@@ -619,113 +1203,219 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["property_id", "star", "content"],
+                "required": [
+                  "property_id",
+                  "star",
+                  "content"
+                ],
                 "properties": {
-                  "property_id": { "type": "integer", "example": 1 },
-                  "star": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 },
-                  "content": { "type": "string", "example": "Dịch vụ thi công rất uy tín và đúng tiến độ." }
+                  "property_id": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "star": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "example": 5
+                  },
+                  "content": {
+                    "type": "string",
+                    "example": "Dịch vụ thi công rất uy tín và đúng tiến độ."
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/posts": {
       "get": {
-        "tags": ["Tin Tức & Bài Viết (Blog)"],
+        "tags": [
+          "Tin Tức & Bài Viết (Blog)"
+        ],
         "summary": "Danh sách bài viết tin tức & xu hướng",
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
-          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 10 } },
-          { "name": "category_id", "in": "query", "schema": { "type": "integer" } },
-          { "name": "tag_id", "in": "query", "schema": { "type": "integer" } },
-          { "name": "featured", "in": "query", "schema": { "type": "boolean" } }
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "tag_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Danh sách bài viết thành công" }
+          "200": {
+            "description": "Danh sách bài viết thành công"
+          }
         }
       }
     },
     "/posts/{idOrSlug}": {
       "get": {
-        "tags": ["Tin Tức & Bài Viết (Blog)"],
+        "tags": [
+          "Tin Tức & Bài Viết (Blog)"
+        ],
         "summary": "Chi tiết bài viết theo ID hoặc Slug",
         "parameters": [
-          { "name": "idOrSlug", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "idOrSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Chi tiết bài viết thành công" },
-          "404": { "description": "Không tìm thấy bài viết" }
+          "200": {
+            "description": "Chi tiết bài viết thành công"
+          },
+          "404": {
+            "description": "Không tìm thấy bài viết"
+          }
         }
       }
     },
     "/post-categories": {
       "get": {
-        "tags": ["Tin Tức & Bài Viết (Blog)"],
+        "tags": [
+          "Tin Tức & Bài Viết (Blog)"
+        ],
         "summary": "Danh mục bài viết",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/tags": {
       "get": {
-        "tags": ["Tin Tức & Bài Viết (Blog)"],
+        "tags": [
+          "Tin Tức & Bài Viết (Blog)"
+        ],
         "summary": "Danh sách thẻ bài viết",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/pages": {
       "get": {
-        "tags": ["Trang Tĩnh & Giao Diện (Pages & Menus)"],
+        "tags": [
+          "Trang Tĩnh & Giao Diện (Pages & Menus)"
+        ],
         "summary": "Danh sách các trang tĩnh",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/pages/{slug}": {
       "get": {
-        "tags": ["Trang Tĩnh & Giao Diện (Pages & Menus)"],
+        "tags": [
+          "Trang Tĩnh & Giao Diện (Pages & Menus)"
+        ],
         "summary": "Nội dung trang tĩnh theo slug (gioi-thieu, bang-gia...)",
         "parameters": [
-          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Nội dung trang thành công" }
+          "200": {
+            "description": "Nội dung trang thành công"
+          }
         }
       }
     },
     "/menus": {
       "get": {
-        "tags": ["Trang Tĩnh & Giao Diện (Pages & Menus)"],
+        "tags": [
+          "Trang Tĩnh & Giao Diện (Pages & Menus)"
+        ],
         "summary": "Lấy cấu hình menu điều hướng",
         "parameters": [
-          { "name": "slug", "in": "query", "schema": { "type": "string", "default": "main-menu" } }
+          {
+            "name": "slug",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "main-menu"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/sliders": {
       "get": {
-        "tags": ["Trang Tĩnh & Giao Diện (Pages & Menus)"],
+        "tags": [
+          "Trang Tĩnh & Giao Diện (Pages & Menus)"
+        ],
         "summary": "Lấy danh sách slider banner trang chủ",
         "responses": {
-          "200": { "description": "Thành công" }
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     },
     "/contacts": {
       "post": {
-        "tags": ["Tư Vấn & Khách Hàng (Inquiry & Contact)"],
+        "tags": [
+          "Tư Vấn & Khách Hàng (Inquiry & Contact)"
+        ],
         "summary": "Gửi yêu cầu liên hệ",
         "requestBody": {
           "required": true,
@@ -733,26 +1423,49 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name", "email", "content"],
+                "required": [
+                  "name",
+                  "email",
+                  "content"
+                ],
                 "properties": {
-                  "name": { "type": "string", "example": "Nguyễn Văn A" },
-                  "email": { "type": "string", "example": "nguyenvana@gmail.com" },
-                  "phone": { "type": "string", "example": "0901234567" },
-                  "subject": { "type": "string", "example": "Yêu cầu tư vấn thiết kế biệt thự" },
-                  "content": { "type": "string", "example": "Tôi cần tư vấn thiết kế và thi công nhà phố 3 tầng tại TP.HCM." }
+                  "name": {
+                    "type": "string",
+                    "example": "Nguyễn Văn A"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "nguyenvana@gmail.com"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "0901234567"
+                  },
+                  "subject": {
+                    "type": "string",
+                    "example": "Yêu cầu tư vấn thiết kế biệt thự"
+                  },
+                  "content": {
+                    "type": "string",
+                    "example": "Tôi cần tư vấn thiết kế và thi công nhà phố 3 tầng tại TP.HCM."
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Gửi yêu cầu liên hệ thành công" }
+          "200": {
+            "description": "Gửi yêu cầu liên hệ thành công"
+          }
         }
       }
     },
     "/consult": {
       "post": {
-        "tags": ["Tư Vấn & Khách Hàng (Inquiry & Contact)"],
+        "tags": [
+          "Tư Vấn & Khách Hàng (Inquiry & Contact)"
+        ],
         "summary": "Gửi yêu cầu tư vấn dự án / báo giá công trình",
         "requestBody": {
           "required": true,
@@ -760,19 +1473,793 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name", "phone"],
+                "required": [
+                  "name",
+                  "phone"
+                ],
                 "properties": {
-                  "name": { "type": "string", "example": "Trần Thị B" },
-                  "phone": { "type": "string", "example": "0987654321" },
-                  "email": { "type": "string", "example": "tranthib@gmail.com" },
-                  "content": { "type": "string", "example": "Cần báo giá trọn gói thi công phần thô." }
+                  "name": {
+                    "type": "string",
+                    "example": "Trần Thị B"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "0987654321"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "tranthib@gmail.com"
+                  },
+                  "content": {
+                    "type": "string",
+                    "example": "Cần báo giá trọn gói thi công phần thô."
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "Gửi yêu cầu tư vấn thành công" }
+          "200": {
+            "description": "Gửi yêu cầu tư vấn thành công"
+          }
+        }
+      }
+    },
+    "/pages/home": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Dữ liệu tối ưu cho Trang Chủ",
+        "description": "Tổng hợp toàn bộ nội dung hiển thị trên trang chủ: hero banner, giới thiệu nhanh, dịch vụ chính, mẫu nhà tiêu biểu, dự án và bài viết mới nhất.",
+        "responses": {
+          "200": {
+            "description": "Dữ liệu trang chủ thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "hero": {
+                          "type": "object"
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "featured_properties": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "featured_projects": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "latest_posts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pages/about": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Dữ liệu trang Giới Thiệu (About)",
+        "description": "Trả về thông tin chi tiết về WE Construction: lịch sử phát triển, sứ mệnh, giá trị cốt lõi, đội ngũ nhân sự và chứng nhận năng lực.",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/pages/services": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Dữ liệu trang Dịch Vụ (Services)",
+        "description": "Danh sách tất cả dịch vụ thiết kế và thi công xây dựng trọn gói do WE Construction cung cấp.",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/pages/services/{slug}": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Chi tiết dịch vụ theo Slug",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Slug định danh dịch vụ"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          },
+          "404": {
+            "description": "Không tìm thấy dịch vụ"
+          }
+        }
+      }
+    },
+    "/pages/models": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Dữ liệu trang Mẫu Nhà Đẹp (House Models)",
+        "description": "Danh mục bộ sưu tập các mẫu nhà phố, biệt thự, căn hộ và công trình tiêu biểu đã triển khai.",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lọc theo danh mục slug"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/pages/models/{slugOrId}": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Chi tiết mẫu nhà đẹp theo Slug hoặc ID",
+        "parameters": [
+          {
+            "name": "slugOrId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Slug hoặc ID của mẫu nhà"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/pages/pricing": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Dữ liệu trang Báo Giá Dự Toán",
+        "description": "Cung cấp bảng giá tiêu chuẩn, quy trình tính chi phí xây dựng phần thô và hoàn thiện trọn gói.",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/pages/pricing/calculate": {
+      "post": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)",
+          "Cấu hình Frontend & Hệ Thống"
+        ],
+        "summary": "Tính toán ước tính chi phí xây dựng theo công năng",
+        "description": "Nhận tham số diện tích, số tầng, loại móng, mái, gói vật tư và trả về bảng bóc tách chi phí ước tính tức thì.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "area",
+                  "floors"
+                ],
+                "properties": {
+                  "area": {
+                    "type": "number",
+                    "description": "Diện tích đất/sàn (m2)",
+                    "example": 100
+                  },
+                  "floors": {
+                    "type": "integer",
+                    "description": "Số tầng xây dựng",
+                    "example": 3
+                  },
+                  "package_type": {
+                    "type": "string",
+                    "description": "Gói xây dựng (basic, standard, premium)",
+                    "example": "standard"
+                  },
+                  "foundation_type": {
+                    "type": "string",
+                    "description": "Loại móng (bang, dai, don)",
+                    "example": "bang"
+                  },
+                  "roof_type": {
+                    "type": "string",
+                    "description": "Loại mái (btct, ton, ngoi)",
+                    "example": "btct"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kết quả ước tính chi phí thành công"
+          }
+        }
+      }
+    },
+    "/pages/blogs": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)",
+          "Tin Tức & Bài Viết (Blog)"
+        ],
+        "summary": "Dữ liệu trang Tin Tức & Cẩm Nang Xây Dựng",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 9
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/pages/blogs/{slugOrId}": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)",
+          "Tin Tức & Bài Viết (Blog)"
+        ],
+        "summary": "Chi tiết bài viết qua Page API",
+        "parameters": [
+          {
+            "name": "slugOrId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/pages/contact": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Dữ liệu trang Liên Hệ",
+        "description": "Thông tin trụ sở chính, các chi nhánh, thông tin liên lạc và form liên hệ.",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/pages/general": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)",
+          "Cấu hình Frontend & Hệ Thống"
+        ],
+        "summary": "Cấu hình tổng quát chung cho Website",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Xác Thực & Tài Khoản (Authentication & Account Portal)"
+        ],
+        "summary": "Đăng ký tài khoản thành viên",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "first_name",
+                  "last_name",
+                  "email",
+                  "phone",
+                  "password",
+                  "password_confirmation"
+                ],
+                "properties": {
+                  "first_name": {
+                    "type": "string",
+                    "example": "Văn"
+                  },
+                  "last_name": {
+                    "type": "string",
+                    "example": "Nguyễn"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "user@example.com"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "0901234567"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "Secret@123"
+                  },
+                  "password_confirmation": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "Secret@123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đăng ký thành công"
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Xác Thực & Tài Khoản (Authentication & Account Portal)"
+        ],
+        "summary": "Đăng nhập và nhận Bearer Token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "admin@wecons.vn"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đăng nhập thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "example": "1|QWERTYUIOP..."
+                        },
+                        "user": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sai thông tin đăng nhập"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Xác Thực & Tài Khoản (Authentication & Account Portal)"
+        ],
+        "summary": "Đăng xuất tài khoản (Thu hồi Token)",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Đăng xuất thành công"
+          }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "Xác Thực & Tài Khoản (Authentication & Account Portal)"
+        ],
+        "summary": "Yêu cầu khôi phục mật khẩu qua Email",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email khôi phục đã được gửi"
+          }
+        }
+      }
+    },
+    "/account/profile": {
+      "get": {
+        "tags": [
+          "Xác Thực & Tài Khoản (Authentication & Account Portal)"
+        ],
+        "summary": "Xem thông tin hồ sơ cá nhân",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Xác Thực & Tài Khoản (Authentication & Account Portal)"
+        ],
+        "summary": "Cập nhật thông tin hồ sơ cá nhân",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "first_name": {
+                    "type": "string"
+                  },
+                  "last_name": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cập nhật thành công"
+          }
+        }
+      }
+    },
+    "/account/password": {
+      "put": {
+        "tags": [
+          "Xác Thực & Tài Khoản (Authentication & Account Portal)"
+        ],
+        "summary": "Đổi mật khẩu tài khoản",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "old_password",
+                  "password",
+                  "password_confirmation"
+                ],
+                "properties": {
+                  "old_password": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "password_confirmation": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đổi mật khẩu thành công"
+          }
+        }
+      }
+    },
+    "/account/saved-properties": {
+      "get": {
+        "tags": [
+          "Xác Thực & Tài Khoản (Authentication & Account Portal)",
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
+        "summary": "Danh sách công trình / mẫu thiết kế đã lưu",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/properties/{id}/save": {
+      "post": {
+        "tags": [
+          "Xác Thực & Tài Khoản (Authentication & Account Portal)",
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
+        "summary": "Lưu công trình vào danh sách yêu thích",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Đã lưu thành công"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Xác Thực & Tài Khoản (Authentication & Account Portal)",
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
+        "summary": "Bỏ lưu công trình khỏi danh sách yêu thích",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Đã bỏ lưu thành công"
+          }
+        }
+      }
+    },
+    "/consults/custom-fields": {
+      "get": {
+        "tags": [
+          "Tư Vấn & Khách Hàng (Inquiry & Contact)"
+        ],
+        "summary": "Lấy danh sách các trường tùy biến cho Form Tư Vấn",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/currencies": {
+      "get": {
+        "tags": [
+          "Cấu hình Frontend & Hệ Thống"
+        ],
+        "summary": "Danh sách đơn vị tiền tệ hệ thống",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/cities": {
+      "get": {
+        "tags": [
+          "Cấu hình Frontend & Hệ Thống",
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
+        "summary": "Danh sách Tỉnh / Thành phố",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
+        }
+      }
+    },
+    "/states": {
+      "get": {
+        "tags": [
+          "Cấu hình Frontend & Hệ Thống",
+          "Thiết Kế Nội Thất & Công Trình (Interior Design)"
+        ],
+        "summary": "Danh sách Quận / Huyện",
+        "responses": {
+          "200": {
+            "description": "Thành công"
+          }
         }
       }
     }

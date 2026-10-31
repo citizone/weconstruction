@@ -8,7 +8,7 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
     $interiorDesignPrefix = $adminPrefix ? $adminPrefix . '/interior-design' : 'interior-design';
     $realEstatePrefix = $adminPrefix ? $adminPrefix . '/real-estate' : 'real-estate';
 
-    // Interior Design & Real Estate Administration
+    // Interior Design Administration
     Route::group([
         'prefix' => $interiorDesignPrefix,
         'middleware' => 'auth',
