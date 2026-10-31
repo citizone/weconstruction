@@ -3,8 +3,8 @@
     "name": "Testimonial",
     "namespace": "Botble\\Testimonial\\",
     "provider": "Botble\\Testimonial\\Providers\\TestimonialServiceProvider",
-    "author": "Botble Technologies",
-    "url": "https://botble.com",
+    "author": "phuc.pham",
+    "url": "https://wecons.vn",
     "version": "2.1.9",
     "description": "Collect and showcase customer testimonials on your site.",
     "minimum_core_version": "7.4.0"

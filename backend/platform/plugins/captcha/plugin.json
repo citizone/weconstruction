@@ -3,8 +3,8 @@
     "name": "Captcha",
     "namespace": "Botble\\Captcha\\",
     "provider": "Botble\\Captcha\\Providers\\CaptchaServiceProvider",
-    "author": "Botble Technologies",
-    "url": "https://botble.com",
+    "author": "phuc.pham",
+    "url": "https://wecons.vn",
     "version": "2.1.9",
     "description": "Protect forms from spam and bots with Google reCAPTCHA.",
     "minimum_core_version": "7.4.0"

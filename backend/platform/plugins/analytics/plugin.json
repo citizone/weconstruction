@@ -3,8 +3,8 @@
     "name": "Analytics",
     "namespace": "Botble\\Analytics\\",
     "provider": "Botble\\Analytics\\Providers\\AnalyticsServiceProvider",
-    "author": "Botble Technologies",
-    "url": "https://botble.com",
+    "author": "phuc.pham",
+    "url": "https://wecons.vn",
     "version": "2.1.9",
     "description": "Track website traffic and visitor behavior via Google Analytics.",
     "minimum_core_version": "7.4.0"

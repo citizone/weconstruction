@@ -3,8 +3,8 @@
     "name": "Translation",
     "namespace": "Botble\\Translation\\",
     "provider": "Botble\\Translation\\Providers\\TranslationServiceProvider",
-    "author": "Botble Technologies",
-    "url": "https://botble.com",
+    "author": "phuc.pham",
+    "url": "https://wecons.vn",
     "version": "2.0.9",
     "description": "Manage UI translations for interface labels and messages.",
     "minimum_core_version": "7.4.0"
