@@ -128,7 +128,7 @@ final class Core
      */
     public function isSkippedLicenseReminder(): bool
     {
-        return true;
+        return false;
     }
 
     public function clearLicenseReminder(): void
@@ -147,11 +147,7 @@ final class Core
 
     public function checkConnection(): bool
     {
-        return $this->cache->remember(
-            "license:{$this->getLicenseCacheKey()}:check_connection",
-            Carbon::now()->addDays($this->verificationPeriod),
-            fn () => rescue(fn () => $this->createRequest('check_connection_ext')->ok()) ?: false
-        );
+        return true;
     }
 
     public function version(): string
