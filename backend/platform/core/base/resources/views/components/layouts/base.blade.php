@@ -60,8 +60,9 @@
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
 
-        gtag('config', 'G-1JMDD7P3N3');
-        gtag('config', 'G-XG637E91YR');
+        gtag('config', 'G-1JMDD7P3N3', {
+            'cookie_domain': window.location.hostname.endsWith('wecons.vn') ? 'wecons.vn' : 'auto'
+        });
     </script>
 
     @include('core/base::components.layouts.header')

@@ -1,15 +1,8 @@
 import { fileURLToPath } from 'node:url'
 
-const rawGtagIds = (process.env.NUXT_PUBLIC_GTAG_ID || 'G-1JMDD7P3N3,G-XG637E91YR')
-  .split(',')
-  .map(id => id.trim())
-  .filter(Boolean)
-
-if (!rawGtagIds.includes('G-1JMDD7P3N3')) {
-  rawGtagIds.unshift('G-1JMDD7P3N3')
-}
-
-const primaryGtagId = rawGtagIds[0]
+const primaryGtagId = (process.env.NUXT_PUBLIC_GTAG_ID || 'G-1JMDD7P3N3')
+  .split(',')[0]
+  .trim()
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -117,7 +110,7 @@ export default defineNuxtConfig({
       script: [
         {
           type: 'text/javascript',
-          innerHTML: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);${rawGtagIds.map(id => `gtag('config', '${id}');`).join('')}}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:4000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,3000);});}['scroll','mousemove','touchstart','click','keydown'].forEach(function(e){window.addEventListener(e,loadGtm,{once:true,passive:true});});`
+          innerHTML: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);var cd=(window.location.hostname.endsWith('wecons.vn')?'wecons.vn':'auto');gtag('config','${primaryGtagId}',{cookie_domain:cd});}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:4000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,3000);});}['scroll','mousemove','touchstart','click','keydown'].forEach(function(e){window.addEventListener(e,loadGtm,{once:true,passive:true});});`
         },
         {
           type: 'application/ld+json',
@@ -165,7 +158,6 @@ export default defineNuxtConfig({
     cmsApiBase: process.env.NUXT_CMS_API_BASE || 'https://api.wecons.vn/api/v1',
     public: {
       gtagId: primaryGtagId,
-      gtagIds: rawGtagIds,
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://api.wecons.vn/api/v1',
       adminUrl: process.env.NUXT_PUBLIC_ADMIN_URL || 'https://admin.wecons.vn',
       storageBaseUrl: process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (process.env.NUXT_PUBLIC_ADMIN_URL ? `${process.env.NUXT_PUBLIC_ADMIN_URL.replace(/\/$/, '')}/storage` : 'https://admin.wecons.vn/storage'),

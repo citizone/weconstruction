@@ -134,6 +134,18 @@ class ProductionDataSeeder extends BaseSeeder
             ]);
         }
 
+        // 5. Ensure Google Analytics GTAG ID is active
+        if (Schema::hasTable('settings')) {
+            DB::table('settings')->updateOrInsert(
+                ['key' => 'google_tag_manager_id'],
+                ['value' => 'G-1JMDD7P3N3']
+            );
+            DB::table('settings')->updateOrInsert(
+                ['key' => 'google_tag_manager_type'],
+                ['value' => 'id']
+            );
+        }
+
         $this->command?->info('Normalized real image paths (.webp / .jpg) in database and storage.');
     }
 }
