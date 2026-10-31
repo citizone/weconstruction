@@ -267,30 +267,30 @@
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="mb-0 text-success d-flex align-items-center gap-2">
                         <i class="ti ti-award"></i>
-                        <span>6 Giá Trị Cốt Lõi (Company Values)</span>
+                        <span>{{ trans('plugins/real-estate::real-estate.company_values.title') }}</span>
                     </h5>
                     <button type="button" class="btn btn-sm btn-outline-success" id="add-comp-val-btn">
-                        <i class="ti ti-plus"></i> Thêm giá trị
+                        <i class="ti ti-plus"></i> {{ trans('plugins/real-estate::real-estate.company_values.add_item') }}
                     </button>
                 </div>
                 <div id="comp-val-rows">
                     @foreach ($companyValues as $idx => $cv)
                         <div class="comp-val-row bg-white p-3 border rounded mb-3" data-index="{{ $idx }}">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge bg-success">Giá trị #{{ $idx + 1 }}</span>
+                                <span class="badge bg-success">{{ trans('plugins/real-estate::real-estate.company_values.badge', ['number' => $idx + 1]) }}</span>
                                 <button type="button" class="btn btn-outline-danger btn-sm remove-comp-val-btn">
-                                    <i class="ti ti-trash"></i> Xóa
+                                    <i class="ti ti-trash"></i> {{ trans('plugins/real-estate::real-estate.company_values.delete_item') }}
                                 </button>
                             </div>
                             <div class="row g-2 mb-2">
                                 <div class="col-12 col-md-6">
-                                    <input type="text" class="form-control cv-title" value="{{ $cv['title'] ?? '' }}" placeholder="Tiêu đề (VD: Chất Lượng Vượt Trội)">
+                                    <input type="text" class="form-control cv-title" value="{{ $cv['title'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.company_values.placeholder_title') }}">
                                 </div>
                                 <div class="col-12 col-md-6">
-                                    <input type="text" class="form-control cv-icon" value="{{ $cv['icon'] ?? '' }}" placeholder="Icon FontAwesome (VD: fa-solid fa-award)">
+                                    <input type="text" class="form-control cv-icon" value="{{ $cv['icon'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.company_values.placeholder_icon') }}">
                                 </div>
                             </div>
-                            <textarea class="form-control cv-desc" rows="2" placeholder="Mô tả giá trị...">{{ $cv['description'] ?? '' }}</textarea>
+                            <textarea class="form-control cv-desc" rows="2" placeholder="{{ trans('plugins/real-estate::real-estate.company_values.placeholder_description') }}">{{ $cv['description'] ?? '' }}</textarea>
                         </div>
                     @endforeach
                 </div>
@@ -764,9 +764,9 @@
                     div.className = 'prc-row bg-white p-3 border rounded mb-3';
                     div.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge bg-info">Bước #${stepNum}</span>
+                            <span class="badge bg-info">{{ trans('plugins/real-estate::real-estate.process.badge', ['step' => '']) }}${stepNum}</span>
                             <button type="button" class="btn btn-outline-danger btn-sm remove-prc-btn">
-                                <i class="ti ti-trash"></i> Xóa
+                                <i class="ti ti-trash"></i> {{ trans('plugins/real-estate::real-estate.process.delete_item') }}
                             </button>
                         </div>
                         <div class="row g-2 mb-2">
@@ -824,20 +824,20 @@
                     div.className = 'comp-val-row bg-white p-3 border rounded mb-3';
                     div.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge bg-success">Giá trị #${count}</span>
+                            <span class="badge bg-success">{{ trans('plugins/real-estate::real-estate.company_values.badge', ['number' => '']) }}${count}</span>
                             <button type="button" class="btn btn-outline-danger btn-sm remove-comp-val-btn">
-                                <i class="ti ti-trash"></i> Xóa
+                                <i class="ti ti-trash"></i> {{ trans('plugins/real-estate::real-estate.company_values.delete_item') }}
                             </button>
                         </div>
                         <div class="row g-2 mb-2">
                             <div class="col-12 col-md-6">
-                                <input type="text" class="form-control cv-title" placeholder="Tiêu đề">
+                                <input type="text" class="form-control cv-title" placeholder="{{ trans('plugins/real-estate::real-estate.company_values.placeholder_title') }}">
                             </div>
                             <div class="col-12 col-md-6">
-                                <input type="text" class="form-control cv-icon" placeholder="fa-solid fa-award">
+                                <input type="text" class="form-control cv-icon" placeholder="{{ trans('plugins/real-estate::real-estate.company_values.placeholder_icon') }}">
                             </div>
                         </div>
-                        <textarea class="form-control cv-desc" rows="2" placeholder="Mô tả..."></textarea>
+                        <textarea class="form-control cv-desc" rows="2" placeholder="{{ trans('plugins/real-estate::real-estate.company_values.placeholder_description') }}"></textarea>
                     `;
                     cvBox.appendChild(div);
                     div.querySelector('.cv-title')?.focus();

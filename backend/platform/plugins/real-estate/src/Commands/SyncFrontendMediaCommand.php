@@ -131,8 +131,8 @@ class SyncFrontendMediaCommand extends Command
 
         // Normalize legacy image settings to use relative storage media paths (.webp preferred)
         $settingsToNormalize = [
-            'weconstruction_logo' => 'logo/logo.png',
-            'weconstruction_logo_dark' => 'logo/logo.png',
+            'weconstruction_logo' => 'logo/logo.webp',
+            'weconstruction_logo_dark' => 'logo/logo.webp',
             'weconstruction_favicon' => 'logo/favicon.ico',
             'weconstruction_default_page_banner' => 'banners/pg.webp',
             'weconstruction_default_page_banner_mobile' => 'banners/pg-mobile.webp',
@@ -141,13 +141,15 @@ class SyncFrontendMediaCommand extends Command
             'weconstruction_about_mission_image' => 'about/image-1.webp',
             'weconstruction_about_portfolio_image' => 'about/image-2.webp',
             'weconstruction_about_banner' => 'banners/bg-3.webp',
+            'weconstruction_about_history_image' => 'about/image-2.webp',
+            'weconstruction_trust_intro_image' => 'banners/bg-3.webp',
+            'weconstruction_hero_banner_image' => 'banners/bg-3.webp',
             'weconstruction_projects_banner' => 'banners/pg.webp',
             'weconstruction_services_banner' => 'banners/pg.webp',
             'weconstruction_pricing_banner' => 'banners/pg.webp',
             'weconstruction_news_banner' => 'banners/pg.webp',
             'weconstruction_contact_banner' => 'banners/pg.webp',
             'weconstruction_contact_sidebar_image' => 'services/image-3.webp',
-            'weconstruction_hero_banner_image' => 'banners/bg-3.webp',
             'weconstruction_models_banner' => 'banners/pg.webp',
         ];
 
@@ -170,24 +172,68 @@ class SyncFrontendMediaCommand extends Command
         }
         setting()->save();
 
+        // Real high-quality architectural images pool for projects and properties
+        $realImagesPool = [
+            'banners/pg.webp',
+            'about/image-1.webp',
+            'about/image-2.webp',
+            'services/image-3.webp',
+            'services/image-4.webp',
+            'services/image-5.webp',
+            'services/image-6.webp',
+            'services/image-7.webp',
+            'about/imae-home-1.webp',
+            'banners/bg-3.webp',
+            'banners/image-slider-1.webp',
+            'mau-nha/1.webp',
+            'mau-nha/2.webp',
+            'mau-nha/3.webp',
+            'mau-nha/4.webp',
+            'mau-nha/5.webp',
+            'mau-nha/6.webp',
+            'mau-nha/7.webp',
+            'mau-nha/8.webp',
+        ];
+
+        // Replace any 600x600 dummy placeholder files in projects & properties on disk
+        if (! $storageDisk->exists('projects')) {
+            $storageDisk->makeDirectory('projects');
+        }
+        if (! $storageDisk->exists('properties')) {
+            $storageDisk->makeDirectory('properties');
+        }
+
+        for ($i = 1; $i <= 20; $i++) {
+            $poolImg = $realImagesPool[($i - 1) % count($realImagesPool)];
+            if ($storageDisk->exists($poolImg)) {
+                $poolContent = $storageDisk->get($poolImg);
+                $storageDisk->put("projects/{$i}.webp", $poolContent);
+                // Also overwrite legacy .jpg so direct URLs or caches never serve 600x600 dummy
+                if ($storageDisk->exists("projects/{$i}.jpg") && $storageDisk->size("projects/{$i}.jpg") <= 7000) {
+                    $storageDisk->put("projects/{$i}.jpg", $poolContent);
+                }
+            }
+        }
+
+        for ($i = 1; $i <= 27; $i++) {
+            $poolImg = $realImagesPool[($i + 2) % count($realImagesPool)];
+            if ($storageDisk->exists($poolImg)) {
+                $poolContent = $storageDisk->get($poolImg);
+                $storageDisk->put("properties/p-{$i}.webp", $poolContent);
+                if ($storageDisk->exists("properties/p-{$i}.jpg") && $storageDisk->size("properties/p-{$i}.jpg") <= 7000) {
+                    $storageDisk->put("properties/p-{$i}.jpg", $poolContent);
+                }
+            }
+        }
+
         // Normalize all blog post images to valid real media assets (.webp preferred)
         if (class_exists(\Botble\Blog\Models\Post::class)) {
             try {
-                $realImages = [
-                    'about/imae-home-1.webp',
-                    'about/image-1.webp',
-                    'about/image-2.webp',
-                    'services/image-3.webp',
-                    'services/image-4.webp',
-                    'services/image-5.webp',
-                    'services/image-6.webp',
-                    'services/image-7.webp',
-                ];
                 $posts = \Botble\Blog\Models\Post::query()->get();
                 foreach ($posts as $idx => $post) {
                     $img = trim((string) $post->image);
                     if (empty($img) || str_contains($img, 'news/1.jpg') || str_contains($img, '600x600')) {
-                        $assigned = $realImages[$idx % count($realImages)];
+                        $assigned = $realImagesPool[$idx % count($realImagesPool)];
                         $post->update(['image' => $assigned]);
                     }
                 }
@@ -195,41 +241,55 @@ class SyncFrontendMediaCommand extends Command
             }
         }
 
-        // Normalize Property and Project images to avoid 600x600 placeholders
-        if (class_exists(\Botble\RealEstate\Models\Property::class)) {
+        // Normalize Property and Project images to real WebP images
+        if (class_exists(\Botble\RealEstate\Models\Project::class)) {
             try {
-                $modelImages = [
-                    'mau-nha/1.webp',
-                    'mau-nha/2.webp',
-                    'mau-nha/3.webp',
-                    'mau-nha/4.webp',
-                    'mau-nha/5.webp',
-                    'mau-nha/6.webp',
-                    'mau-nha/7.webp',
-                    'mau-nha/8.webp',
-                ];
-                $properties = \Botble\RealEstate\Models\Property::query()->get();
-                foreach ($properties as $idx => $property) {
-                    $images = $property->images;
-                    if (empty($images) || ! is_array($images) || count($images) === 0 || str_contains(json_encode($images), '600x600')) {
-                        $assigned = [
-                            $modelImages[$idx % count($modelImages)],
-                            $modelImages[($idx + 1) % count($modelImages)],
-                            $modelImages[($idx + 2) % count($modelImages)],
-                        ];
-                        $property->update(['images' => $assigned]);
-                    }
-                }
-
                 $projects = \Botble\RealEstate\Models\Project::query()->get();
                 foreach ($projects as $idx => $project) {
                     $images = $project->images;
-                    if (empty($images) || ! is_array($images) || count($images) === 0 || str_contains(json_encode($images), '600x600')) {
+                    $needUpdate = empty($images)
+                        || ! is_array($images)
+                        || count($images) === 0
+                        || str_contains(json_encode($images), '600x600')
+                        || preg_match('/projects\/\d+\.jpg/i', json_encode($images));
+
+                    if ($needUpdate) {
                         $assigned = [
-                            $modelImages[($idx + 3) % count($modelImages)],
-                            $modelImages[($idx + 4) % count($modelImages)],
+                            $realImagesPool[$idx % count($realImagesPool)],
+                            $realImagesPool[($idx + 1) % count($realImagesPool)],
+                            $realImagesPool[($idx + 2) % count($realImagesPool)],
                         ];
-                        $project->update(['images' => $assigned]);
+                        $project->update([
+                            'image' => $assigned[0],
+                            'images' => $assigned,
+                        ]);
+                    }
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        if (class_exists(\Botble\RealEstate\Models\Property::class)) {
+            try {
+                $properties = \Botble\RealEstate\Models\Property::query()->get();
+                foreach ($properties as $idx => $property) {
+                    $images = $property->images;
+                    $needUpdate = empty($images)
+                        || ! is_array($images)
+                        || count($images) === 0
+                        || str_contains(json_encode($images), '600x600')
+                        || preg_match('/properties\/p-\d+\.jpg/i', json_encode($images));
+
+                    if ($needUpdate) {
+                        $assigned = [
+                            $realImagesPool[($idx + 3) % count($realImagesPool)],
+                            $realImagesPool[($idx + 4) % count($realImagesPool)],
+                            $realImagesPool[($idx + 5) % count($realImagesPool)],
+                        ];
+                        $property->update([
+                            'image' => $assigned[0],
+                            'images' => $assigned,
+                        ]);
                     }
                 }
             } catch (\Throwable) {

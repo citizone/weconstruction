@@ -10,7 +10,7 @@
       <h1>{{ t('project_detail.not_found_title') }}</h1>
       <p>{{ t('project_detail.not_found_desc') }}</p>
       <NuxtLink class="text-link" to="/projects">
-        {{ t('project_detail.back_to_projects') }} <span aria-hidden="true">↗</span>
+        {{ t('project_detail.back_to_projects') }} <span aria-hidden="true">?</span>
       </NuxtLink>
     </section>
     <section v-else-if="errorMessage" class="project-state" role="alert">
@@ -51,7 +51,7 @@
           <em>{{ t('project_detail.cta_title_2') }}</em>
         </h2>
         <NuxtLink class="text-link" to="/lien-he#consultation-form">
-          {{ t('project_detail.cta_btn') }} <span aria-hidden="true">↗</span>
+          {{ t('project_detail.cta_btn') }} <span aria-hidden="true">?</span>
         </NuxtLink>
       </aside>
     </article>
@@ -86,7 +86,7 @@ const { data: response, pending: loading, error, refresh: loadProject } = await 
 )
 
 function normalizeProject(item: Record<string, any>): ProjectDetail {
-  const imageValue = item.image || item.thumbnail || item.feature_image
+  const imageValue = item.image || item.thumbnail || item.feature_image || item.images?.[0]
   const categories = Array.isArray(item.categories) ? item.categories : []
   return {
     id: item.id,
@@ -98,7 +98,7 @@ function normalizeProject(item: Record<string, any>): ProjectDetail {
     location: item.location || item.city?.name || '',
     area: String(item.area || item.square || ''),
     type: item.project_type || item.type || '',
-    category: categories.map((category: { name?: string }) => category.name).filter(Boolean).join(' · '),
+    category: categories.map((category: { name?: string }) => category.name).filter(Boolean).join(' � '),
     description: item.description || item.content || '',
   }
 }

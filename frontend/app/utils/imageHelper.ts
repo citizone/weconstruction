@@ -33,6 +33,9 @@ export function normalizeImageUrl(src?: string | null): string {
   if (!src) return ''
   const trimmed = String(src).trim()
   if (!trimmed) return ''
+  if (/600x600|resido\.local/i.test(trimmed)) {
+    return '/images/pg.webp'
+  }
 
   const storageBase = getStorageBase()
 
@@ -58,7 +61,7 @@ export function normalizeImageUrl(src?: string | null): string {
 
 export function getOptimizedImageUrl(src?: string, width = 800, quality = 80): string {
   const normalized = normalizeImageUrl(src)
-  if (!normalized) return '/images/pg.webp'
+  if (!normalized || /600x600|resido\.local/i.test(normalized)) return '/images/pg.webp'
 
   // If local pg.png, map to WebP version
   if (normalized.includes('/images/pg.png') || normalized.includes('images/pg.png')) {

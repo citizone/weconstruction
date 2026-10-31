@@ -15,6 +15,7 @@ import homeData from "~/data/homeContent.json";
 import type { HomeImageItem } from "~/types/content";
 import { useI18n } from "~/composables/useI18n";
 import { useRealEstate } from "~/composables/useRealEstate";
+import { normalizeImageUrl } from "~/utils/imageHelper";
 import HomeServiceCards from "~/components/home/HomeServiceCards.vue";
 import HomeCompletedProjects from "~/components/home/HomeCompletedProjects.vue";
 import FeaturedProjectsSlider from "~/components/project/FeaturedProjectsSlider.vue";
@@ -33,15 +34,22 @@ const { data: remoteProjects } = await useAsyncData<HomeProjectItem[] | null>('h
   try {
     const res = await getProjects({ per_page: 8, is_featured: 1 });
     if (res && res.data && Array.isArray(res.data) && res.data.length > 0) {
-      return res.data.map((item: any, idx: number) => ({
-        idProject: String(item.id || idx),
-        title: item.name || '',
-        category: item.category?.name || 'Biệt thự cao cấp',
-        image: item.image || item.images?.[0] || '/images/projects/project-1.webp',
-        alt: item.name || '',
-        detail: item.description || item.location || '',
-        slug: item.slug || '',
-      }));
+      return res.data.map((item: any, idx: number) => {
+        const fallback = defaultProjects[idx % defaultProjects.length] || { image: '/images/pg.webp' };
+        const rawImg = (typeof item.image === 'string' ? item.image : (item.image?.url || item.images?.[0] || '')).trim();
+        const isPlaceholder = !rawImg || /600x600|resido\.local/i.test(rawImg);
+        const finalImage = isPlaceholder ? fallback.image : normalizeImageUrl(rawImg);
+
+        return {
+          idProject: String(item.id || idx),
+          title: item.name || fallback.title || '',
+          category: item.category?.name || item.category || fallback.category || 'Bi?t th? cao c?p',
+          image: finalImage,
+          alt: item.name || fallback.title || '',
+          detail: item.description || item.location || fallback.detail || '',
+          slug: item.slug || fallback.idProject || '',
+        };
+      });
     }
   } catch (e) {
     // Graceful fallback to defaultProjects
@@ -55,5 +63,4 @@ const projects = computed<HomeProjectItem[]>(() => {
   }
   return defaultProjects;
 });
-
 </script>

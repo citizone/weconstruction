@@ -15,13 +15,7 @@
           :aria-label="project.title"
           @click="selectProject(project.idProject)"
         >
-          <img
-            :src="project.image"
-            :alt="project.alt"
-            loading="lazy"
-            width="64"
-            height="38"
-          >
+          <img :src="getOptimizedImageUrl(project.image, 120)" :alt="project.alt" loading="lazy" width="64" height="38" @error="onThumbnailError">
           <span class="completed-project-item-copy">
             <span class="completed-project-item-title">{{ project.title }}</span>
             <span class="completed-project-item-detail">{{ project.detail }}</span>
@@ -142,6 +136,8 @@ async function selectProject(idProject: string): Promise<void> {
     console.error('[HomeCompletedProjects] Unable to play project video:', error)
   })
 }
+
+function onThumbnailError(e: Event) { const target = e.target as HTMLImageElement; if (target && !target.dataset.fallbackApplied) { target.dataset.fallbackApplied = 'true'; target.src = '/images/pg.webp'; } }
 
 function toggleVideoPlayback(): void {
   const video = projectVideo.value

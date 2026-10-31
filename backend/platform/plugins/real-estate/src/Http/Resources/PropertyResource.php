@@ -19,6 +19,7 @@ class PropertyResource extends JsonResource
             'description' => $this->description,
             'content' => Shortcode::compile((string) $this->content, true)->toHtml(),
             'location' => $this->location,
+            'image' => RvMedia::getImageUrl(collect($this->images)->first()) ?: RvMedia::getDefaultImage(),
             'images' => collect($this->images)->map(function ($image) {
                 return RvMedia::getImageUrl($image);
             })->toArray(),

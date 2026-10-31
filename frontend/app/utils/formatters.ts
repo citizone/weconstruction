@@ -28,7 +28,7 @@ export const truncateText = (text?: string, maxLength = 120): string => {
 import { normalizeImageUrl } from './imageHelper'
 
 export const getImageUrl = (imagePath?: string, fallback = '/images/pg.webp'): string => {
-  if (!imagePath || !imagePath.trim()) return fallback
+  if (!imagePath || !imagePath.trim() || /600x600|resido\.local/i.test(imagePath)) return fallback
   const normalized = normalizeImageUrl(imagePath)
   return normalized || fallback
 }

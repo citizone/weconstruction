@@ -111,9 +111,7 @@ const projects = computed<PublishedProject[]>(() => {
         id: item.id,
         name: item.name || item.title || t('project_detail.breadcrumb_fallback'),
         slug: item.slug || item.slugable?.key,
-        image: typeof item.image === 'string'
-          ? item.image
-          : item.image?.url || item.image?.thumb || item.images?.[0] || '/images/pg.webp',
+        image: (() => { const raw = (typeof item.image === "string" ? item.image : (item.image?.url || item.image?.thumb || item.images?.[0] || "")).trim(); return (!raw || /600x600|resido\.local/i.test(raw)) ? "/images/pg.webp" : raw; })(),
         location: item.location || item.city?.name || '',
         area: item.area || item.square || '',
         type: item.project_type || item.type || '',
