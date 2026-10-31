@@ -133,7 +133,7 @@ const { t } = useI18n()
 .about-overview-stats dd i {
   color: var(--color-gold);
   font-size: 32px;
-  font-weight: 400;
+  /* font-weight: 400; */
 }
 
 .about-overview-stats dt {

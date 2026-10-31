@@ -79,6 +79,10 @@ export const useSiteSettings = () => {
   const settingsState = useState<SiteSettings>('site_settings', () => defaultSettings)
   const isLoaded = useState<boolean>('site_settings_loaded', () => false)
   const isFetching = useState<boolean>('site_settings_fetching', () => false)
+  const apiServiceHighlights = useState<SiteSettings['service_highlights'] | null>(
+    'site_service_highlights',
+    () => null,
+  )
 
   const fetchSettings = async () => {
     if (isLoaded.value || isFetching.value) return
@@ -88,6 +92,9 @@ export const useSiteSettings = () => {
       console.log('[useSiteSettings] Fetched settings:', res)
       if (res && res.success && res.data) {
         settingsState.value = { ...defaultSettings, ...res.data }
+        apiServiceHighlights.value = Array.isArray(res.data.service_highlights)
+          ? res.data.service_highlights
+          : null
         isLoaded.value = true
       }
     } catch (e) {
@@ -153,6 +160,7 @@ export const useSiteSettings = () => {
   return {
     settings: settingsState,
     isLoaded,
+    apiServiceHighlights,
     fetchSettings,
     hotline,
     phoneSecondary,

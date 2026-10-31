@@ -3,6 +3,8 @@
     :eyebrow="t('home.services.eyebrow')"
     :title="t('home.services.title')"
     :explore-label="t('home.services.explore')"
+    :link-to-category="true"
+    default-service-path="/danh-muc-san-pham"
     :services="services"
   />
   <HomeCompletedProjects :projects="projects" />
@@ -15,6 +17,7 @@ import homeData from "~/data/homeContent.json";
 import type { HomeImageItem } from "~/types/content";
 import { useI18n } from "~/composables/useI18n";
 import { useRealEstate } from "~/composables/useRealEstate";
+import { useServiceHighlights } from "~/composables/useServiceHighlights";
 import { normalizeImageUrl } from "~/utils/imageHelper";
 import HomeServiceCards from "~/components/home/HomeServiceCards.vue";
 import HomeCompletedProjects from "~/components/home/HomeCompletedProjects.vue";
@@ -22,13 +25,21 @@ import FeaturedProjectsSlider from "~/components/project/FeaturedProjectsSlider.
 
 const { t } = useI18n();
 const { getProjects } = useRealEstate();
+const sharedServices = useServiceHighlights();
 
 interface HomeProjectItem extends HomeImageItem {
   idProject: string;
 }
 
 const defaultProjects = homeData.projects as HomeProjectItem[];
-const services = homeData.services as HomeImageItem[];
+const services = computed<HomeImageItem[]>(() => sharedServices.value.slice(0, 4).map(service => ({
+  title: service.title,
+  category: service.category,
+  image: service.image,
+  alt: service.alt,
+  detail: service.description,
+  slug: service.slug,
+})));
 
 const { data: remoteProjects } = await useAsyncData<HomeProjectItem[] | null>('home-featured-projects', async () => {
   try {

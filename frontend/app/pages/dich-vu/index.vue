@@ -123,7 +123,7 @@
           <Transition name="service-image-fade" mode="out-in">
             <img
               :key="activeService?.image || defaultServiceImage"
-              :src="normalizeImageUrl(activeService?.image) || defaultServiceImage"
+              :src="getDesktopServiceImage(activeService?.image || '')"
               :alt="activeService?.alt || defaultServiceAlt"
               loading="lazy"
               width="1100"
@@ -167,13 +167,13 @@ import BlogCard from '~/components/blog/BlogCard.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import type { BlogPost } from '~/composables/useBlog'
 import homeData from '~/data/homeContent.json'
-import pageData from '~/data/pageContent.json'
 import defaultServiceOverview from '~/data/services-overview.default.json'
-import type { HomeImageItem, ServiceHighlight } from '~/types/content'
+import type { HomeImageItem } from '~/types/content'
 import { useBlog } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useServiceHighlights } from '~/composables/useServiceHighlights'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
@@ -182,39 +182,6 @@ definePageMeta({ alias: ['/services'] })
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 
-type ServiceOverviewItem = {
-  id: number
-  title: string
-  description: string
-  image: string
-  href: string
-}
-
-function normalizeServices(apiData: unknown, defaultItems: ServiceOverviewItem[]): ServiceOverviewItem[] {
-  if (!Array.isArray(apiData) || apiData.length === 0) return defaultItems
-
-  const firstDefault = defaultItems[0]
-  if (!firstDefault) return []
-
-  return apiData.map((value, index) => {
-    const item: Record<string, unknown> = value && typeof value === 'object'
-      ? value as Record<string, unknown>
-      : {}
-    const fallback = defaultItems[index] ?? firstDefault
-
-    return {
-      id: fallback.id,
-      title: toSafeText(item.title, fallback.title),
-      description: toSafeText(item.description, fallback.description),
-      image: toSafeText(item.image, fallback.image),
-      href: toSafeText(item.href, fallback.href),
-    }
-  })
-}
-
-const fallbackServiceHighlights = Array.isArray(pageData.serviceHighlights)
-  ? (pageData.serviceHighlights as ServiceHighlight[])
-  : []
 const fallbackFeaturedProjects = Array.isArray(homeData.projects)
   ? (homeData.projects as HomeImageItem[])
   : []
@@ -222,48 +189,22 @@ const fallbackArticles = Array.isArray(homeData.articles)
   ? homeData.articles as Array<{ id: string; slug: string; title: string; category: string; image: string; alt: string; detail: string; date: string }>
   : []
 
-const defaultServiceData = fallbackServiceHighlights[0]
-const defaultServiceImage = normalizeImageUrl(defaultServiceData?.image)
-const defaultServiceAlt = defaultServiceData?.alt
-
 const toSafeText = (value: unknown, fallback = ''): string => {
   const text = typeof value === 'string' ? value.trim() : ''
   return text || fallback
-}
-
-const getServiceFallback = (index: number): ServiceHighlight | undefined => {
-  return fallbackServiceHighlights[index] ?? fallbackServiceHighlights[0]
 }
 
 const getArticleFallback = (index: number): typeof fallbackArticles[number] | undefined => {
   return fallbackArticles[index] ?? fallbackArticles[0]
 }
 
-const normalizeServiceHighlight = (item: Partial<ServiceHighlight> | null | undefined, index = 0): ServiceHighlight => {
-  const sample = getServiceFallback(index)
-  return {
-    title: toSafeText(item?.title, sample?.title ?? ''),
-    description: toSafeText(item?.description, sample?.description ?? ''),
-    image: normalizeImageUrl(item?.image) || normalizeImageUrl(sample?.image),
-    alt: toSafeText(item?.alt, sample?.alt ?? ''),
-    category: toSafeText(item?.category, sample?.category ?? ''),
-    slug: item?.slug || sample?.slug,
-  }
-}
-
-const { serviceHighlights: siteServices, footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
-const siteSettingsLoaded = useState<boolean>('site_settings_loaded', () => false)
-const serviceHighlights = computed<ServiceHighlight[]>(() => {
-  const source = Array.isArray(siteServices.value) ? siteServices.value : []
-  const list = source.length ? source : fallbackServiceHighlights
-  return list.map((item, index) => normalizeServiceHighlight(item, index))
-})
-const defaultServiceOverviewItems = defaultServiceOverview.items as ServiceOverviewItem[]
-const defaultDesktopServiceImage = normalizeImageUrl(defaultServiceOverviewItems[0]?.image)
-const desktopServiceItems = computed(() => normalizeServices(
-  siteSettingsLoaded.value ? siteServices.value : null,
-  defaultServiceOverviewItems,
-))
+const { footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
+const serviceHighlights = useServiceHighlights()
+const defaultServiceOverviewItems = defaultServiceOverview.items
+const defaultServiceImage = normalizeImageUrl(defaultServiceOverviewItems[0]?.image)
+const defaultServiceAlt = defaultServiceOverviewItems[0]?.alt
+const defaultDesktopServiceImage = defaultServiceImage
+const desktopServiceItems = serviceHighlights
 const openDesktopServiceIndex = ref(0)
 const activeDesktopService = computed(
   () => desktopServiceItems.value[openDesktopServiceIndex.value] ?? desktopServiceItems.value[0],

@@ -1,5 +1,5 @@
 <template>
-  <main class="editorial-page">
+  <main ref="aboutPage" class="editorial-page" :class="{ 'motion-reveal-enabled': revealEnabled }">
     <EditorialPageHero
       class="about-hero"
       title-id="about-title"
@@ -45,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { BlogPost } from '~/composables/useBlog'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import AboutOverview from '~/components/about/AboutOverview.vue'
@@ -68,6 +68,58 @@ import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 definePageMeta({ alias: ['/about'] })
 
 const { t } = useI18n()
+const aboutPage = ref<HTMLElement | null>(null)
+const revealEnabled = ref(false)
+let revealObserver: IntersectionObserver | undefined
+let motionPreference: MediaQueryList | undefined
+
+function setupSectionReveal(): void {
+  const page = aboutPage.value
+  if (!page || !('IntersectionObserver' in window) || motionPreference?.matches) return
+
+  revealObserver?.disconnect()
+  const targets = page.querySelectorAll<HTMLElement>(
+    '.about-overview, .about-story, .about-services, .about-values, .about-portfolio, .about-events',
+  )
+
+  targets.forEach(target => target.classList.remove('is-revealed'))
+  revealEnabled.value = true
+
+  void nextTick(() => {
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed')
+          revealObserver?.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' })
+
+    targets.forEach(target => revealObserver?.observe(target))
+  })
+}
+
+function updateMotionPreference(event: MediaQueryListEvent): void {
+  if (event.matches) {
+    revealObserver?.disconnect()
+    revealEnabled.value = false
+    return
+  }
+
+  setupSectionReveal()
+}
+
+onMounted(() => {
+  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  motionPreference.addEventListener('change', updateMotionPreference)
+  setupSectionReveal()
+})
+
+onBeforeUnmount(() => {
+  revealObserver?.disconnect()
+  motionPreference?.removeEventListener('change', updateMotionPreference)
+})
+
 const { siteUrl } = useNavigation()
 const {
   settings,
@@ -154,6 +206,29 @@ const cmsPage = await useCmsPageMeta('about', {
   color: var(--color-text);
 }
 
+.editorial-page.motion-reveal-enabled :deep(.about-overview),
+.editorial-page.motion-reveal-enabled :deep(.about-story),
+.editorial-page.motion-reveal-enabled :deep(.about-services),
+.editorial-page.motion-reveal-enabled :deep(.about-values),
+.editorial-page.motion-reveal-enabled :deep(.about-portfolio),
+.editorial-page.motion-reveal-enabled :deep(.about-events) {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 700ms ease,
+    transform 700ms cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+
+.editorial-page.motion-reveal-enabled :deep(.about-overview.is-revealed),
+.editorial-page.motion-reveal-enabled :deep(.about-story.is-revealed),
+.editorial-page.motion-reveal-enabled :deep(.about-services.is-revealed),
+.editorial-page.motion-reveal-enabled :deep(.about-values.is-revealed),
+.editorial-page.motion-reveal-enabled :deep(.about-portfolio.is-revealed),
+.editorial-page.motion-reveal-enabled :deep(.about-events.is-revealed) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .about-events {
   width: 100%;
   margin: 0 auto;
@@ -183,6 +258,18 @@ const cmsPage = await useCmsPageMeta('about', {
   .about-event-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-page.motion-reveal-enabled :deep(.about-overview),
+  .editorial-page.motion-reveal-enabled :deep(.about-story),
+  .editorial-page.motion-reveal-enabled :deep(.about-services),
+  .editorial-page.motion-reveal-enabled :deep(.about-values),
+  .editorial-page.motion-reveal-enabled :deep(.about-portfolio),
+  .editorial-page.motion-reveal-enabled :deep(.about-events) {
+    transition: none;
+    transform: none;
   }
 }
 
