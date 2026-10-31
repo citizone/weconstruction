@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 
 const primaryGtagId = (process.env.NUXT_PUBLIC_GTAG_ID || 'G-1JMDD7P3N3')
   .split(',')[0]
-  .trim()
+  ?.trim() || 'G-1JMDD7P3N3'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
