@@ -27,6 +27,58 @@
         />
       </div>
 
+      <div class="desktop-service-explorer">
+        <ol class="desktop-service-accordion">
+          <li
+            v-for="(service, index) in desktopServiceItems"
+            :key="`${service.id}-${index}`"
+            class="desktop-service-accordion-item"
+            :class="{ 'is-open': openDesktopServiceIndex === index }"
+          >
+            <button
+              class="desktop-service-accordion-trigger"
+              type="button"
+              :aria-expanded="openDesktopServiceIndex === index"
+              :aria-controls="`desktop-service-description-${index}`"
+              @click="openDesktopService(index)"
+            >
+              <span class="desktop-service-accordion-number">{{ String(index + 1).padStart(2, '0') }}</span>
+              <span class="desktop-service-accordion-title">{{ service.title }}</span>
+              <svg class="desktop-service-accordion-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m5 7.5 5 5 5-5" />
+              </svg>
+            </button>
+            <div
+              :id="`desktop-service-description-${index}`"
+              class="desktop-service-accordion-panel"
+              :aria-hidden="openDesktopServiceIndex !== index"
+              :inert="openDesktopServiceIndex !== index"
+            >
+              <div class="desktop-service-accordion-panel-inner">
+                <p>{{ service.description }}</p>
+                <NuxtLink class="desktop-service-accordion-link" :to="service.href">
+                  Xem chi tiết <span aria-hidden="true">›</span>
+                </NuxtLink>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <div v-if="activeDesktopService" class="desktop-service-feature-image">
+          <Transition name="desktop-service-image-fade">
+            <img
+              :key="activeDesktopService.image"
+              :src="getDesktopServiceImage(activeDesktopService.image)"
+              :alt="activeDesktopService.title"
+              loading="lazy"
+              width="1100"
+              height="825"
+              @error="onDesktopServiceImageError"
+            >
+          </Transition>
+        </div>
+      </div>
+
       <div class="mobile-service-explorer">
         <ol class="service-accordion">
           <li
@@ -105,7 +157,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceOverviewCard from '~/components/services/ServiceOverviewCard.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
@@ -116,6 +168,7 @@ import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import type { BlogPost } from '~/composables/useBlog'
 import homeData from '~/data/homeContent.json'
 import pageData from '~/data/pageContent.json'
+import defaultServiceOverview from '~/data/services-overview.default.json'
 import type { HomeImageItem, ServiceHighlight } from '~/types/content'
 import { useBlog } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
@@ -128,6 +181,36 @@ definePageMeta({ alias: ['/services'] })
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
+
+type ServiceOverviewItem = {
+  id: number
+  title: string
+  description: string
+  image: string
+  href: string
+}
+
+function normalizeServices(apiData: unknown, defaultItems: ServiceOverviewItem[]): ServiceOverviewItem[] {
+  if (!Array.isArray(apiData) || apiData.length === 0) return defaultItems
+
+  const firstDefault = defaultItems[0]
+  if (!firstDefault) return []
+
+  return apiData.map((value, index) => {
+    const item: Record<string, unknown> = value && typeof value === 'object'
+      ? value as Record<string, unknown>
+      : {}
+    const fallback = defaultItems[index] ?? firstDefault
+
+    return {
+      id: fallback.id,
+      title: toSafeText(item.title, fallback.title),
+      description: toSafeText(item.description, fallback.description),
+      image: toSafeText(item.image, fallback.image),
+      href: toSafeText(item.href, fallback.href),
+    }
+  })
+}
 
 const fallbackServiceHighlights = Array.isArray(pageData.serviceHighlights)
   ? (pageData.serviceHighlights as ServiceHighlight[])
@@ -169,11 +252,42 @@ const normalizeServiceHighlight = (item: Partial<ServiceHighlight> | null | unde
 }
 
 const { serviceHighlights: siteServices, footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
+const siteSettingsLoaded = useState<boolean>('site_settings_loaded', () => false)
 const serviceHighlights = computed<ServiceHighlight[]>(() => {
   const source = Array.isArray(siteServices.value) ? siteServices.value : []
   const list = source.length ? source : fallbackServiceHighlights
   return list.map((item, index) => normalizeServiceHighlight(item, index))
 })
+const defaultServiceOverviewItems = defaultServiceOverview.items as ServiceOverviewItem[]
+const defaultDesktopServiceImage = normalizeImageUrl(defaultServiceOverviewItems[0]?.image)
+const desktopServiceItems = computed(() => normalizeServices(
+  siteSettingsLoaded.value ? siteServices.value : null,
+  defaultServiceOverviewItems,
+))
+const openDesktopServiceIndex = ref(0)
+const activeDesktopService = computed(
+  () => desktopServiceItems.value[openDesktopServiceIndex.value] ?? desktopServiceItems.value[0],
+)
+watch(desktopServiceItems, (items) => {
+  if (!items[openDesktopServiceIndex.value]) openDesktopServiceIndex.value = 0
+}, { immediate: true })
+
+function openDesktopService(index: number): void {
+  openDesktopServiceIndex.value = index
+}
+
+function getDesktopServiceImage(image: string): string {
+  return normalizeImageUrl(image) || defaultDesktopServiceImage
+}
+
+function onDesktopServiceImageError(event: Event): void {
+  const image = event.target as HTMLImageElement
+  if (!image.dataset.fallbackApplied) {
+    image.dataset.fallbackApplied = 'true'
+    image.src = defaultDesktopServiceImage
+  }
+}
+
 const openServiceIndex = ref<number | null>(0)
 const activeService = computed(() => serviceHighlights.value[openServiceIndex.value ?? 0] || serviceHighlights.value[0])
 const featuredProjects = computed<HomeImageItem[]>(() => fallbackFeaturedProjects)
@@ -303,6 +417,183 @@ const heroImageMobile = computed(() => {
   width: min(1515px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
   padding: clamp(80px, 9vw, 130px) 0 40px;
+}
+
+.desktop-service-explorer {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .services-overview {
+    width: 100%;
+    margin: 0;
+    padding: clamp(48px, 6vw, 88px) 0;
+    background: #2b2b2b;
+  }
+
+  .service-list {
+    display: none;
+  }
+
+  .desktop-service-explorer {
+    display: grid;
+    width: min(1515px, calc(100% - var(--page-gutter) * 2));
+    grid-template-columns: 45% 55%;
+    align-items: stretch;
+    margin: 0 auto;
+  }
+
+  .desktop-service-accordion {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+    padding: 0 clamp(28px, 3.2vw, 52px) 0 0;
+    list-style: none;
+  }
+
+  .desktop-service-accordion-item {
+    border-bottom: 1px solid rgba(255, 255, 255, .15);
+  }
+
+  .desktop-service-accordion-item:first-child {
+    border-top: 1px solid rgba(255, 255, 255, .15);
+  }
+
+  .desktop-service-accordion-trigger {
+    display: grid;
+    width: 100%;
+    min-height: clamp(76px, 7.6vw, 104px);
+    grid-template-columns: 38px minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .desktop-service-accordion-trigger:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: -2px;
+  }
+
+  .desktop-service-accordion-number {
+    color: #73777e;
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 2.2vw, 32px);
+    font-style: italic;
+    line-height: 1;
+    transition: color .3s ease;
+  }
+
+  .desktop-service-accordion-title {
+    color: #fff;
+    font-size: clamp(22px, 2.25vw, 34px);
+    font-weight: 700;
+    line-height: 1.2;
+    transition: color .3s ease;
+  }
+
+  .desktop-service-accordion-chevron {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+    transform: rotate(90deg);
+    transition: transform .3s ease;
+  }
+
+  .desktop-service-accordion-item.is-open .desktop-service-accordion-number,
+  .desktop-service-accordion-item.is-open .desktop-service-accordion-title {
+    color: var(--color-gold);
+  }
+
+  .desktop-service-accordion-item.is-open .desktop-service-accordion-chevron {
+    transform: rotate(0);
+  }
+
+  .desktop-service-accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows .3s ease, opacity .3s ease;
+  }
+
+  .desktop-service-accordion-item.is-open .desktop-service-accordion-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .desktop-service-accordion-panel-inner {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 0 0 50px;
+  }
+
+  .desktop-service-accordion-item.is-open .desktop-service-accordion-panel-inner {
+    padding-bottom: clamp(20px, 2vw, 30px);
+  }
+
+  .desktop-service-accordion-panel p {
+    margin: 0;
+    color: rgba(255, 255, 255, .82);
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: justify;
+  }
+
+  .desktop-service-accordion-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, .65);
+    color: #fff;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .desktop-service-accordion-link span {
+    font-family: sans-serif;
+    font-size: 20px;
+    line-height: .8;
+  }
+
+  .desktop-service-feature-image {
+    position: relative;
+    min-height: clamp(450px, 42vw, 680px);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--color-surface);
+  }
+
+  .desktop-service-feature-image img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .desktop-service-image-fade-enter-active,
+  .desktop-service-image-fade-leave-active {
+    transition: opacity .35s ease;
+  }
+
+  .desktop-service-image-fade-enter-from,
+  .desktop-service-image-fade-leave-to {
+    opacity: 0;
+  }
 }
 
 @media (min-width: 601px) {
