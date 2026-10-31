@@ -104,8 +104,8 @@ class ProductionDataSeeder extends BaseSeeder
                 $project->images = $newImages ?: ["projects/{$project->id}.webp", "projects/{$project->id}.jpg"];
                 if ($project->content) {
                     $project->content = str_replace(
-                        ['http://resido.local', '-400xauto.jpg', '600x600'],
-                        ['', '.webp', 'projects/1.webp'],
+                        ['-400xauto.jpg', '600x600'],
+                        ['.webp', 'projects/1.webp'],
                         $project->content
                     );
                 }
@@ -126,8 +126,8 @@ class ProductionDataSeeder extends BaseSeeder
                 $property->images = $newImages ?: ["properties/p-{$property->id}.webp", "properties/p-{$property->id}.jpg"];
                 if ($property->content) {
                     $property->content = str_replace(
-                        ['http://resido.local', '-400xauto.jpg', '600x600'],
-                        ['', '.webp', 'properties/p-1.webp'],
+                        ['-400xauto.jpg', '600x600'],
+                        ['.webp', 'properties/p-1.webp'],
                         $property->content
                     );
                 }
@@ -138,12 +138,12 @@ class ProductionDataSeeder extends BaseSeeder
         // 4. Update translations
         if (Schema::hasTable('re_projects_translations')) {
             DB::table('re_projects_translations')->update([
-                'content' => DB::raw("REPLACE(REPLACE(REPLACE(content, 'http://resido.local', ''), '-400xauto.jpg', '.webp'), '600x600', 'projects/1.webp')"),
+                'content' => DB::raw("REPLACE(REPLACE(content, '-400xauto.jpg', '.webp'), '600x600', 'projects/1.webp')"),
             ]);
         }
         if (Schema::hasTable('re_properties_translations')) {
             DB::table('re_properties_translations')->update([
-                'content' => DB::raw("REPLACE(REPLACE(REPLACE(content, 'http://resido.local', ''), '-400xauto.jpg', '.webp'), '600x600', 'properties/p-1.webp')"),
+                'content' => DB::raw("REPLACE(REPLACE(content, '-400xauto.jpg', '.webp'), '600x600', 'properties/p-1.webp')"),
             ]);
         }
 
@@ -176,14 +176,10 @@ class ProductionDataSeeder extends BaseSeeder
                 if ($content) {
                     $content = str_replace(
                         [
-                            'http://resido.local',
-                            'https://resido.local',
                             '600x600',
                             '/storage/gio-day-chu-xe-vinfast-co-the-bao-duong-sua-chua-xe-vao-bat-cu-ngay-nao-trong-tuan-2.jpg'
                         ],
                         [
-                            '',
-                            '',
                             'news/1.webp',
                             '/storage/news/14.webp'
                         ],
@@ -200,7 +196,7 @@ class ProductionDataSeeder extends BaseSeeder
 
         if (Schema::hasTable('posts_translations')) {
             DB::table('posts_translations')->update([
-                'content' => DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(content, 'http://resido.local', ''), 'https://resido.local', ''), '600x600', 'news/1.webp'), '/storage/gio-day-chu-xe-vinfast-co-the-bao-duong-sua-chua-xe-vao-bat-cu-ngay-nao-trong-tuan-2.jpg', '/storage/news/14.webp')"),
+                'content' => DB::raw("REPLACE(REPLACE(content, '600x600', 'news/1.webp'), '/storage/gio-day-chu-xe-vinfast-co-the-bao-duong-sua-chua-xe-vao-bat-cu-ngay-nao-trong-tuan-2.jpg', '/storage/news/14.webp')"),
             ]);
         }
 
