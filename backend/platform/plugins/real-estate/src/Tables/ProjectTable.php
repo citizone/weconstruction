@@ -7,6 +7,7 @@ use Botble\RealEstate\Enums\ProjectStatusEnum;
 use Botble\RealEstate\Models\Investor;
 use Botble\RealEstate\Models\Project;
 use Botble\Table\Abstracts\TableAbstract;
+use Illuminate\Support\Facades\Route;
 use Botble\Table\Actions\DeleteAction;
 use Botble\Table\Actions\EditAction;
 use Botble\Table\BulkActions\DeleteBulkAction;
@@ -32,7 +33,7 @@ class ProjectTable extends TableAbstract
         $this
             ->model(Project::class)
             ->addHeaderAction(CreateHeaderAction::make()->route('project.create'))
-            ->when($this->hasPermission('tools.data-synchronize.import.projects.index'), function ($table) {
+            ->when(Route::has('tools.data-synchronize.import.projects.index') && $this->hasPermission('tools.data-synchronize.import.projects.index'), function ($table) {
                 return $table->addHeaderAction(
                     HeaderAction::make('import')
                         ->route('tools.data-synchronize.import.projects.index')
@@ -41,7 +42,7 @@ class ProjectTable extends TableAbstract
                         ->color('btn-info')
                 );
             })
-            ->when($this->hasPermission('tools.data-synchronize.export.projects.index'), function ($table) {
+            ->when(Route::has('tools.data-synchronize.export.projects.index') && $this->hasPermission('tools.data-synchronize.export.projects.index'), function ($table) {
                 return $table->addHeaderAction(
                     HeaderAction::make('export')
                         ->route('tools.data-synchronize.export.projects.index')

@@ -8,6 +8,7 @@ use Botble\RealEstate\Enums\PropertyStatusEnum;
 use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\Property;
 use Botble\Table\Abstracts\TableAbstract;
+use Illuminate\Support\Facades\Route;
 use Botble\Table\Actions\DeleteAction;
 use Botble\Table\Actions\EditAction;
 use Botble\Table\BulkActions\DeleteBulkAction;
@@ -40,7 +41,7 @@ class PropertyTable extends TableAbstract
         $this
             ->model(Property::class)
             ->addHeaderAction(CreateHeaderAction::make()->route('property.create'))
-            ->when($this->hasPermission('tools.data-synchronize.import.properties.index'), function ($table) {
+            ->when(Route::has('tools.data-synchronize.import.properties.index') && $this->hasPermission('tools.data-synchronize.import.properties.index'), function ($table) {
                 return $table->addHeaderAction(
                     HeaderAction::make('import')
                         ->route('tools.data-synchronize.import.properties.index')
@@ -49,7 +50,7 @@ class PropertyTable extends TableAbstract
                         ->color('btn-info')
                 );
             })
-            ->when($this->hasPermission('tools.data-synchronize.export.properties.index'), function ($table) {
+            ->when(Route::has('tools.data-synchronize.export.properties.index') && $this->hasPermission('tools.data-synchronize.export.properties.index'), function ($table) {
                 return $table->addHeaderAction(
                     HeaderAction::make('export')
                         ->route('tools.data-synchronize.export.properties.index')

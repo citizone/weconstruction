@@ -510,9 +510,12 @@ class PropertyForm extends FormAbstract
                 AutocompleteField::class,
                 AutocompleteFieldOption::make()
                     ->label(trans('plugins/real-estate::property.account'))
-                    ->ajaxUrl(route('account.list'))
+                    ->ajaxUrl(Route::has('account.list') ? route('account.list') : '')
                     ->when($this->getModel()->author_id, function (AutocompleteFieldOption $option): void {
-                        $option->choices([$this->model->author->id => $this->model->author->name]);
+                        $author = $this->model->author;
+                        if ($author && $author->id) {
+                            $option->choices([$author->id => ($author->name ?: '#' . $author->id)]);
+                        }
                     })
                     ->emptyValue(trans('plugins/real-estate::property.select_account'))
                     ->allowClear()

@@ -1,7 +1,7 @@
 @php
     $isDefaultLanguage = ! defined('LANGUAGE_ADVANCED_MODULE_SCREEN_NAME')
     || ! request()->input('ref_lang')
-    || request()->input('ref_lang') == Language::getDefaultLocaleCode();
+    || (class_exists(\Botble\Language\Facades\Language::class) && request()->input('ref_lang') == \Botble\Language\Facades\Language::getDefaultLocaleCode());
 @endphp
 
 @push('header')

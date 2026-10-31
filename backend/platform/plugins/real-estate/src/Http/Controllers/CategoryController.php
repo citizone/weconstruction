@@ -217,7 +217,7 @@ class CategoryController extends BaseController
             $form->setUrl(route('property_category.create'));
         }
 
-        if (! Auth::user()->hasPermission('property_category.create') && ! $model) {
+        if ((! Auth::user() || ! Auth::user()->hasPermission('property_category.create')) && ! $model) {
             $class = $form->getFormOption('class');
             $form->setFormOption('class', $class . ' d-none');
         }
@@ -229,10 +229,12 @@ class CategoryController extends BaseController
 
     protected function getOptions(array $options = [])
     {
+        $user = Auth::user();
+
         return array_merge([
-            'canCreate' => Auth::user()->hasPermission('property_category.create'),
-            'canEdit' => Auth::user()->hasPermission('property_category.edit'),
-            'canDelete' => Auth::user()->hasPermission('property_category.destroy'),
+            'canCreate' => $user?->hasPermission('property_category.create') ?? false,
+            'canEdit' => $user?->hasPermission('property_category.edit') ?? false,
+            'canDelete' => $user?->hasPermission('property_category.destroy') ?? false,
             'createRoute' => 'property_category.create',
             'editRoute' => 'property_category.edit',
             'deleteRoute' => 'property_category.destroy',

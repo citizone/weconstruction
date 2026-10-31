@@ -297,6 +297,14 @@ onMounted(async () => {
   }
 })
 
+function onImageError(e: Event): void {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
+
 onBeforeUnmount(() => {
   projectSliderObserver?.disconnect()
   motionPreference?.removeEventListener('change', onMotionPreferenceChange)
