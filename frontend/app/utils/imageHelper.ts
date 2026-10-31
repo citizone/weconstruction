@@ -33,8 +33,8 @@ export function normalizeImageUrl(src?: string | null): string {
   if (!src) return ''
   const trimmed = String(src).trim()
   if (!trimmed) return ''
-  if (/600x600|resido\.local/i.test(trimmed)) {
-    return '/images/pg.webp'
+  if (/600x600|resido\.local|16905b33848b0b61228ec93d6c21619b024eea1f|^[a-f0-9]{32,40}\.(?:png|jpg|jpeg|webp)$/i.test(trimmed)) {
+    return ''
   }
 
   const storageBase = getStorageBase()

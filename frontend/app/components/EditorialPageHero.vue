@@ -81,16 +81,24 @@ const props = withDefaults(defineProps<{
 })
 
 const resolvedImage = computed(() => normalizeImageUrl(props.image) || '/images/pg.webp')
-const resolvedImageMobile = computed(() => props.imageMobile ? normalizeImageUrl(props.imageMobile) : undefined)
+const resolvedImageMobile = computed(() => {
+  const norm = props.imageMobile ? normalizeImageUrl(props.imageMobile) : ''
+  return norm || '/images/pg-mobile.webp'
+})
 const resolvedBreadcrumbHome = computed(() => props.breadcrumbHome || t('nav.home', 'Trang chủ'))
 
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
-  if (target && !target.dataset.fallbackApplied) {
-    target.dataset.fallbackApplied = 'true'
-    target.src = '/images/pg.webp'
-    target.srcset = '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
+  if (!target || target.dataset.fallbackApplied) return
+  target.dataset.fallbackApplied = 'true'
+  const picture = target.closest('picture')
+  if (picture) {
+    picture.querySelectorAll('source').forEach((source) => {
+      source.srcset = '/images/pg-mobile.webp'
+    })
   }
+  target.src = '/images/pg.webp'
+  target.srcset = '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
 }
 </script>
 
@@ -114,9 +122,9 @@ function onImgError(e: Event) {
   height: 100%;
 }
 
-.editorial-hero-picture { position: absolute; z-index: -1; inset: 0; display: block; }
+.editorial-hero-picture { position: absolute; z-index: -1; inset: 0; display: block; overflow: hidden; }
 .editorial-hero-picture .editorial-hero-image { position: absolute; }
-.editorial-hero-image { object-fit: cover; object-position: center 52%; }
+.editorial-hero-image { object-fit: cover; object-position: center 52%; overflow: hidden; color: transparent; font-size: 0; }
 .editorial-hero-shade {
   background: linear-gradient(90deg, rgba(7,7,7,.78), rgba(7,7,7,.24) 75%), linear-gradient(0deg, rgba(7,7,7,.88), transparent 78%);
 }

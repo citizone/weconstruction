@@ -134,7 +134,15 @@ class ProductionDataSeeder extends BaseSeeder
             ]);
         }
 
-        // 5. Ensure Google Analytics GTAG ID is active
+        // 5. Clean up invalid/missing image hashes in pages table
+        if (Schema::hasTable('pages')) {
+            DB::table('pages')
+                ->where('image', 'like', '%16905b33848b0b61228ec93d6c21619b024eea1f%')
+                ->orWhere('image', 'like', '%600x600%')
+                ->update(['image' => null]);
+        }
+
+        // 6. Ensure Google Analytics GTAG ID is active
         if (Schema::hasTable('settings')) {
             DB::table('settings')->updateOrInsert(
                 ['key' => 'google_tag_manager_id'],
