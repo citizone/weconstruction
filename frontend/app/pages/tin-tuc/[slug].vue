@@ -414,34 +414,35 @@ const breadcrumbSchema = computed(() => ({
   ],
 }))
 
-useHead(() => ({
-  title: pageTitle.value,
-  meta: [
-    { name: 'description', content: description.value },
-    ...(keywords.value ? [{ name: 'keywords', content: keywords.value }] : []),
-    { name: 'robots', content: robots.value },
-    { property: 'og:type', content: 'article' },
-    { property: 'og:title', content: pageTitle.value },
-    { property: 'og:description', content: description.value },
-    { property: 'og:url', content: canonicalUrl.value },
-    { property: 'og:image', content: seoImage.value },
-    { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:title', content: pageTitle.value },
-    { name: 'twitter:description', content: description.value },
-    { name: 'twitter:image', content: seoImage.value },
-  ],
-  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+useSeoMeta({
+  title: pageTitle,
+  description,
+  keywords,
+  robots,
+  ogType: 'article',
+  ogTitle: pageTitle,
+  ogDescription: description,
+  ogUrl: canonicalUrl,
+  ogImage: seoImage,
+  twitterCard: 'summary_large_image',
+  twitterTitle: pageTitle,
+  twitterDescription: description,
+  twitterImage: seoImage,
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
   script: [
     {
       type: 'application/ld+json',
-      children: JSON.stringify(articleSchema.value),
+      textContent: () => JSON.stringify(articleSchema.value),
     },
     {
       type: 'application/ld+json',
-      children: JSON.stringify(breadcrumbSchema.value),
+      textContent: () => JSON.stringify(breadcrumbSchema.value),
     },
   ],
-}))
+})
 
 watch(contentBlocks, () => {
   void nextTick(updateTocObserver)

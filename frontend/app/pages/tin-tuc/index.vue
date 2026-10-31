@@ -285,33 +285,34 @@ const breadcrumbSchema = computed(() => ({
   ],
 }))
 
-useHead(() => ({
-  title: pageTitle.value,
-  meta: [
-    { name: 'description', content: pageDescription.value },
-    { name: 'robots', content: 'index,follow' },
-    { property: 'og:type', content: 'website' },
-    { property: 'og:title', content: pageTitle.value },
-    { property: 'og:description', content: pageDescription.value },
-    { property: 'og:url', content: canonicalUrl.value },
-    { property: 'og:image', content: `${siteUrl.replace(/\/$/, '')}/images/logo.png` },
-    { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:title', content: pageTitle.value },
-    { name: 'twitter:description', content: pageDescription.value },
-    { name: 'twitter:image', content: `${siteUrl.replace(/\/$/, '')}/images/logo.png` },
-  ],
-  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+useSeoMeta({
+  title: pageTitle,
+  description: pageDescription,
+  robots: 'index,follow',
+  ogType: 'website',
+  ogTitle: pageTitle,
+  ogDescription: pageDescription,
+  ogUrl: canonicalUrl,
+  ogImage: `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
+  twitterCard: 'summary_large_image',
+  twitterTitle: pageTitle,
+  twitterDescription: pageDescription,
+  twitterImage: `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
   script: [
     {
       type: 'application/ld+json',
-      children: JSON.stringify(blogListSchema.value),
+      textContent: () => JSON.stringify(blogListSchema.value),
     },
     {
       type: 'application/ld+json',
-      children: JSON.stringify(breadcrumbSchema.value),
+      textContent: () => JSON.stringify(breadcrumbSchema.value),
     },
   ],
-}))
+})
 
 onMounted(() => {
   void loadPosts()
