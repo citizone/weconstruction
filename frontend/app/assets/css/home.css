@@ -2186,7 +2186,7 @@
 .completed-project-all-link {
   width: fit-content;
   display: inline-flex;
-  min-height: 28px;
+  min-height: 48px;
   align-items: center;
   gap: 8px;
   margin-top: 12px;
@@ -2460,7 +2460,7 @@
 }
 .projects-cta {
   display: inline-flex;
-  min-height: 29px;
+  min-height: 48px;
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -2514,8 +2514,8 @@
     gap: 30px;
   }
   .project-slider-button {
-    width: 28px;
-    height: 28px;
+    width: 48px;
+    height: 48px;
   }
   .project-slider-button span {
     font-size: 20px;
@@ -3281,7 +3281,7 @@
   }
 
   .journal-section .section-heading .text-link {
-    min-height: 36px;
+    min-height: 48px;
     align-items: center;
     justify-content: center;
     gap: 8px;

@@ -207,7 +207,7 @@ onMounted(() => {
   motionPreference.addEventListener('change', onMotionPreferenceChange)
   window.addEventListener('scroll', scheduleScrollUpdate, { passive: true })
   window.addEventListener('resize', scheduleScrollUpdate, { passive: true })
-  updateScrollProgress()
+  scheduleScrollUpdate()
 })
 
 onBeforeUnmount(() => {

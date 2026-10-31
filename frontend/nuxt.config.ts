@@ -18,6 +18,10 @@ export default defineNuxtConfig({
     compatibilityVersion: 4
   },
 
+  features: {
+    inlineStyles: true
+  },
+
   css: ['~/assets/css/home.css'],
 
   alias: {

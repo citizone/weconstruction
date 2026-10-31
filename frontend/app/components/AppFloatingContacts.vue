@@ -135,12 +135,12 @@ const messengerUrl = computed(() => {
   .floating-contacts {
     right: 9px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    gap: 7px;
+    gap: 10px;
   }
 
   .floating-contact {
-    width: 36px;
-    height: 36px;
+    width: 48px;
+    height: 48px;
   }
 
   .floating-contact i {

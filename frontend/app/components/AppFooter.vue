@@ -24,14 +24,14 @@
             <i class="fa-solid fa-phone contact-icon" aria-hidden="true"></i>
             <span>
               {{ t("footer.hotline_label") }}
-              <a :href="'tel:' + t('footer.phone_val').replace(/\s+/g, '')">{{ t("footer.phone_val") }}</a>
+              <a :href="'tel:' + t('footer.phone_val').replace(/\s+/g, '')" :aria-label="t('footer.phone_val')">{{ t("footer.phone_val") }}</a>
             </span>
           </li>
           <li>
             <i class="fa-solid fa-envelope contact-icon" aria-hidden="true"></i>
             <span>
               {{ t("footer.email_label") }}
-              <a :href="'mailto:' + t('footer.email_val')">{{ t("footer.email_val") }}</a>
+              <a :href="'mailto:' + t('footer.email_val')" :aria-label="t('footer.email_label')">{{ t("footer.email_val") }}</a>
             </span>
           </li>
           <li>
@@ -73,7 +73,7 @@
           :href="socialZalo"
           target="_blank"
           rel="noopener noreferrer"
-          :aria-label="t('footer.zalo_qr_label')"
+          :aria-label="t('footer.zalo_label')"
         >
           <span>{{ t("footer.zalo_qr_title") }}</span>
           <img src="/images/qr-zl/zalo-qr.png" :alt="t('footer.zalo_qr_alt')" width="88" height="88" loading="lazy">
