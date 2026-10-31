@@ -489,6 +489,8 @@
     "section_desc": "Discover the ideal service scopes for your project, intended use, and long-term investment horizon.",
     "cta_discuss": "DISCUSS THIS SERVICE",
     "view_details": "VIEW DETAILS",
+    "expand_description": "Expand service description",
+    "collapse_description": "Collapse service description",
     "note_text": "Work scope and handover documentation will be thoroughly evaluated and tailored to the unique parameters of your site.",
     "note_cta": "REQUEST CONSULTATION",
     "deliverable_arch_1": "Design concepts and stylistic direction",

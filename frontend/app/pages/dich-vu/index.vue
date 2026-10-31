@@ -35,19 +35,27 @@
             class="desktop-service-accordion-item"
             :class="{ 'is-open': openDesktopServiceIndex === index }"
           >
-            <button
-              class="desktop-service-accordion-trigger"
-              type="button"
-              :aria-expanded="openDesktopServiceIndex === index"
-              :aria-controls="`desktop-service-description-${index}`"
-              @click="openDesktopService(index)"
-            >
-              <span class="desktop-service-accordion-number">{{ String(index + 1).padStart(2, '0') }}</span>
-              <span class="desktop-service-accordion-title">{{ service.title }}</span>
-              <svg class="desktop-service-accordion-chevron" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="m5 7.5 5 5 5-5" />
-              </svg>
-            </button>
+            <div class="desktop-service-accordion-heading">
+              <NuxtLink
+                class="desktop-service-accordion-trigger"
+                :to="serviceDetailPath(service)"
+              >
+                <span class="desktop-service-accordion-number">{{ String(index + 1).padStart(2, '0') }}</span>
+                <span class="desktop-service-accordion-title">{{ service.title }}</span>
+              </NuxtLink>
+              <button
+                class="desktop-service-accordion-toggle"
+                type="button"
+                :aria-label="`${t(openDesktopServiceIndex === index ? 'services_page.collapse_description' : 'services_page.expand_description')}: ${service.title}`"
+                :aria-expanded="openDesktopServiceIndex === index"
+                :aria-controls="`desktop-service-description-${index}`"
+                @click="toggleDesktopService(index)"
+              >
+                <svg class="desktop-service-accordion-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m5 7.5 5 5 5-5" />
+                </svg>
+              </button>
+            </div>
             <div
               :id="`desktop-service-description-${index}`"
               class="desktop-service-accordion-panel"
@@ -56,7 +64,7 @@
             >
               <div class="desktop-service-accordion-panel-inner">
                 <p>{{ service.description }}</p>
-                <NuxtLink class="desktop-service-accordion-link" :to="service.href">
+                <NuxtLink class="desktop-service-accordion-link" :to="serviceDetailPath(service)">
                   Xem chi tiết <span aria-hidden="true">›</span>
                 </NuxtLink>
               </div>
@@ -253,8 +261,19 @@ watch(desktopServiceItems, (items) => {
   if (!items[openDesktopServiceIndex.value]) openDesktopServiceIndex.value = 0
 }, { immediate: true })
 
-function openDesktopService(index: number): void {
-  openDesktopServiceIndex.value = index
+function toggleDesktopService(index: number): void {
+  openDesktopServiceIndex.value = openDesktopServiceIndex.value === index ? -1 : index
+}
+
+function serviceDetailPath(service: { slug?: string; title: string }): string {
+  const slug = service.slug || service.title.toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+  return `/dich-vu/${encodeURIComponent(slug)}`
 }
 
 function getDesktopServiceImage(image: string): string {
@@ -472,24 +491,39 @@ const heroImageMobile = computed(() => {
     border-top: 1px solid rgba(255, 255, 255, .15);
   }
 
+  .desktop-service-accordion-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: stretch;
+  }
+
   .desktop-service-accordion-trigger {
     display: grid;
     width: 100%;
     min-height: clamp(76px, 7.6vw, 104px);
-    grid-template-columns: 38px minmax(0, 1fr) 24px;
+    grid-template-columns: 38px minmax(0, 1fr);
     align-items: center;
     gap: 12px;
     padding: 12px 0;
-    border: 0;
-    background: transparent;
     color: #fff;
     text-align: left;
-    cursor: pointer;
+    text-decoration: none;
   }
 
-  .desktop-service-accordion-trigger:focus-visible {
+  .desktop-service-accordion-trigger:focus-visible,
+  .desktop-service-accordion-toggle:focus-visible {
     outline: 2px solid var(--color-gold);
     outline-offset: -2px;
+  }
+
+  .desktop-service-accordion-toggle {
+    display: grid;
+    width: 44px;
+    min-height: clamp(76px, 7.6vw, 104px);
+    place-items: center;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
   }
 
   .desktop-service-accordion-number {
