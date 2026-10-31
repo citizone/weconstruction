@@ -166,7 +166,7 @@ function changePage(page: number): void {
 }
 
 .collection-section {
-  width: min(1280px, calc(100% - var(--page-gutter) * 2));
+  width: min(1515px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
   padding: clamp(58px, 7vw, 90px) 0 clamp(70px, 8vw, 100px);
 }
@@ -227,7 +227,7 @@ function changePage(page: number): void {
 
 .models-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -263,7 +263,7 @@ function changePage(page: number): void {
 
 @media (max-width: 900px) {
   .category-tabs { justify-content: flex-start; scrollbar-width: none; }
-  
+  .models-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 600px) {

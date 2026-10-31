@@ -570,9 +570,10 @@ const cmsPage = await useCmsPageMeta('pricing', {
 .quote-page {
   --page-gutter: clamp(22px, 5.4vw, 78px);
   overflow: clip;
-  background: var(--color-bg);
+  background: #2b2b2b;
   color: var(--color-text);
   font-size: 18px;
+
 }
 
 .quote-page :deep(.editorial-hero--compact) {

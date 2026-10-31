@@ -150,9 +150,20 @@
       <p v-else class="services-articles-empty">{{ t('blog_page.empty_desc') }}</p>
     </section>
 
-    <HomeEstimateCalculator class="services-estimate" :show-mobile-disclaimer="true" />
+    <section class="services-journal section" aria-labelledby="services-journal-title">
+      <SectionHeading
+        :title="t('home.journal.title')"
+        heading-id="services-journal-title"
+        link-href="/tin-tuc"
+        :link-text="t('about_page.events_view_all')"
+      />
+      <div v-if="featuredEvents.length" class="services-journal-grid">
+        <BlogCard v-for="event in featuredEvents" :key="event.id" :post="event" />
+      </div>
+      <p v-else class="services-journal-empty">{{ t('about_page.events_empty') }}</p>
+    </section>
 
-    <!-- <ServicesNoteCta /> -->
+    <HomeEstimateCalculator class="services-estimate" :show-mobile-disclaimer="true" />
   </main>
 </template>
 
@@ -197,6 +208,35 @@ const toSafeText = (value: unknown, fallback = ''): string => {
 const getArticleFallback = (index: number): typeof fallbackArticles[number] | undefined => {
   return fallbackArticles[index] ?? fallbackArticles[0]
 }
+
+const { getPosts } = useBlog()
+const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
+  'services-featured-journal-tag-75',
+  async () => {
+    try {
+      const response = await getPosts({ per_page: 4, tag_id: 75 })
+      if (!response.success || !Array.isArray(response.data)) {
+        console.error('[Services page] Featured journal API returned an invalid response.')
+        return []
+      }
+
+      return response.data.slice(0, 4).map((post: BlogPost) => ({
+        id: post.id,
+        slug: post.slug || post.slugable?.key || String(post.id),
+        title: post.name || post.title || '',
+        excerpt: post.description || post.excerpt || '',
+        image: typeof post.image === 'string'
+          ? post.image
+          : post.image?.url || post.image?.thumb || '',
+        category: post.categories?.[0]?.name || '',
+        date: post.published_at || post.created_at || '',
+      }))
+    } catch (error) {
+      console.error('[Services page] Failed to load featured journal during SSR:', error)
+      return []
+    }
+  },
+)
 
 const { footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
 const serviceHighlights = useServiceHighlights()
@@ -245,7 +285,6 @@ function onServiceImageError(event: Event): void {
   }
 }
 
-const { getPosts } = useBlog()
 const { data: featuredArticles } = await useAsyncData<ArticleSummary[]>(
   'services-featured-articles',
   async () => {
@@ -358,6 +397,38 @@ const heroImageMobile = computed(() => {
   width: min(1515px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
   padding: clamp(80px, 9vw, 130px) 0 40px;
+}
+
+.services-journal :deep(.section-heading) {
+  margin-bottom: 28px;
+  justify-content: space-between;
+}
+
+.services-journal.section {
+  width: 100%;
+  max-width: none;
+  padding: clamp(40px, 6vw, 80px) var(--page-gutter);
+  background: #292929;
+}
+
+.services-journal :deep(.section-heading) {
+  max-width: 1515px;
+  margin: 0 auto 28px;
+}
+
+.services-journal-grid {
+  display: grid;
+  max-width: 1515px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0 auto;
+}
+
+.services-journal-empty {
+  max-width: 1515px;
+  margin: 0 auto;
+  color: var(--color-muted);
+  font-size: 13px;
 }
 
 .desktop-service-explorer {
@@ -548,12 +619,21 @@ const heroImageMobile = computed(() => {
   .services-overview {
     padding-top: 42px;
   }
+
+  .services-journal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
 }
 
 @media (max-width: 600px) {
   .services-page {
     --page-gutter: 16px;
     background: #292929;
+  }
+
+  .services-journal {
+    display: none;
   }
 
   :deep(.services-hero.editorial-hero--compact) {
