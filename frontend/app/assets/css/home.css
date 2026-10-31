@@ -23,9 +23,31 @@
 .home-page {
   --home-width: 1515px;
   --home-gutter: clamp(22px, 5.4vw, 78px);
+  position: relative;
   overflow: clip;
+  isolation: isolate;
   background: var(--color-bg);
   color: var(--color-text);
+}
+
+.home-page::before {
+  position: absolute;
+  z-index: 1;
+  inset: 180svh 0 0;
+  background: #292929;
+  content: "";
+  pointer-events: none;
+}
+
+.home-page .section,
+.home-page .trust-strip,
+.home-page .work-motion,
+.home-page .consultation-section,
+.home-page .projects-section,
+.home-page .completed-project-section,
+.home-page .home-journal-estimate {
+  position: relative;
+  z-index: 1;
 }
 
 .home-page img {
