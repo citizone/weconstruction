@@ -137,7 +137,16 @@ async function selectProject(idProject: string): Promise<void> {
   })
 }
 
-function onThumbnailError(e: Event) { const target = e.target as HTMLImageElement; if (target && !target.dataset.fallbackApplied) { target.dataset.fallbackApplied = 'true'; target.src = '/images/pg.webp'; } }
+function onThumbnailError(e: Event) {
+  const target = e.target as HTMLImageElement;
+  if (!target) return;
+  if (target.src.includes('-150x150.webp')) {
+    target.src = target.src.replace('-150x150.webp', '.webp');
+  } else if (!target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true';
+    target.src = '/images/pg.webp';
+  }
+}
 
 function toggleVideoPlayback(): void {
   const video = projectVideo.value

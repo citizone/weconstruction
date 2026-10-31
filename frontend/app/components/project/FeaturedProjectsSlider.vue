@@ -97,7 +97,10 @@ const loopedProjects = computed(() => [...safeProjects.value, ...safeProjects.va
 
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
-  if (target && !target.dataset.fallbackApplied) {
+  if (!target) return
+  if (target.src.includes('-640xauto.webp')) {
+    target.src = target.src.replace('-640xauto.webp', '.webp')
+  } else if (!target.dataset.fallbackApplied) {
     target.dataset.fallbackApplied = 'true'
     target.src = '/images/pg.webp'
   }
