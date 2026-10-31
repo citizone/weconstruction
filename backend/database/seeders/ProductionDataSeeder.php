@@ -78,6 +78,19 @@ class ProductionDataSeeder extends BaseSeeder
             File::copyDirectory($seedersPropertyDir, $storagePropertyDir);
         }
 
+        $newsDirs = ['news', 'baiviet', 'investors'];
+        foreach ($newsDirs as $sub) {
+            $src = __DIR__ . '/files/' . $sub;
+            $dstApp = storage_path('app/public/' . $sub);
+            $dstPub = public_path('storage/' . $sub);
+            if (File::isDirectory($src)) {
+                File::ensureDirectoryExists($dstApp);
+                File::copyDirectory($src, $dstApp);
+                File::ensureDirectoryExists($dstPub);
+                File::copyDirectory($src, $dstPub);
+            }
+        }
+
         // 2. Normalize projects in database to use WebP and sanitize descriptions
         if (Schema::hasTable('re_projects')) {
             $projects = Project::query()->get();
@@ -134,7 +147,64 @@ class ProductionDataSeeder extends BaseSeeder
             ]);
         }
 
-        // 5. Clean up invalid/missing image hashes in pages table
+        // 5. Normalize blog posts & categories with real WebP images
+        if (Schema::hasTable('posts')) {
+            $posts = DB::table('posts')->get();
+            foreach ($posts as $post) {
+                $image = $post->image;
+                $newImage = $image;
+
+                if (empty($image) || str_contains($image, '600x600')) {
+                    $newImage = 'news/' . (($post->id % 25) + 1) . '.webp';
+                } elseif (str_starts_with($image, 'news/') && str_ends_with($image, '.jpg')) {
+                    $newImage = preg_replace('/\.jpg$/i', '.webp', $image);
+                } elseif ($image === 'image-2.png') {
+                    $newImage = 'news/2.webp';
+                } elseif ($image === 'image-3.png') {
+                    $newImage = 'news/7.webp';
+                } elseif ($image === 'image-4.png') {
+                    $newImage = 'news/3.webp';
+                } elseif ($image === 'img-6528.jpg') {
+                    $newImage = 'news/img-6528.webp';
+                } elseif (str_contains($image, 'investor-5')) {
+                    $newImage = 'investors/investor-5.webp';
+                } elseif (str_contains($image, '476313331-2154135671671979-2585084009610320091-n')) {
+                    $newImage = 'baiviet/476313331-2154135671671979-2585084009610320091-n.webp';
+                }
+
+                $content = $post->content;
+                if ($content) {
+                    $content = str_replace(
+                        [
+                            'http://resido.local',
+                            'https://resido.local',
+                            '600x600',
+                            '/storage/gio-day-chu-xe-vinfast-co-the-bao-duong-sua-chua-xe-vao-bat-cu-ngay-nao-trong-tuan-2.jpg'
+                        ],
+                        [
+                            '',
+                            '',
+                            'news/1.webp',
+                            '/storage/news/14.webp'
+                        ],
+                        $content
+                    );
+                }
+
+                DB::table('posts')->where('id', $post->id)->update([
+                    'image' => $newImage,
+                    'content' => $content,
+                ]);
+            }
+        }
+
+        if (Schema::hasTable('posts_translations')) {
+            DB::table('posts_translations')->update([
+                'content' => DB::raw("REPLACE(REPLACE(REPLACE(REPLACE(content, 'http://resido.local', ''), 'https://resido.local', ''), '600x600', 'news/1.webp'), '/storage/gio-day-chu-xe-vinfast-co-the-bao-duong-sua-chua-xe-vao-bat-cu-ngay-nao-trong-tuan-2.jpg', '/storage/news/14.webp')"),
+            ]);
+        }
+
+        // 6. Clean up invalid/missing image hashes in pages table
         if (Schema::hasTable('pages')) {
             DB::table('pages')
                 ->where('image', 'like', '%16905b33848b0b61228ec93d6c21619b024eea1f%')
@@ -142,7 +212,7 @@ class ProductionDataSeeder extends BaseSeeder
                 ->update(['image' => null]);
         }
 
-        // 6. Ensure Google Analytics GTAG ID is active
+        // 7. Ensure Google Analytics GTAG ID is active
         if (Schema::hasTable('settings')) {
             DB::table('settings')->updateOrInsert(
                 ['key' => 'google_tag_manager_id'],

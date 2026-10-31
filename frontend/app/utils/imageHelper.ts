@@ -88,9 +88,9 @@ export function getOptimizedImageUrl(src?: string, width = 800, quality = 80): s
     return normalized.replace(/\.(png|jpg|jpeg)$/i, '.webp')
   }
 
-  // Optimize storage project/property images based on requested width
-  if (/\/storage\/(projects|properties)\/(.+)\.(webp|jpg|jpeg|png)$/i.test(normalized)) {
-    const base = normalized.replace(/(-150x150|-640xauto)?\.(webp|jpg|jpeg|png)$/i, '')
+  // Optimize storage project/property/news/baiviet images based on requested width
+  if (/\/storage\/(projects|properties|news|baiviet)\/(.+)\.(webp|jpg|jpeg|png)$/i.test(normalized)) {
+    const base = normalized.replace(/(-150x150|-400xauto|-640xauto|-1024xauto)?\.(webp|jpg|jpeg|png)$/i, '')
     if (width <= 200) {
       return `${base}-150x150.webp`
     }
@@ -111,8 +111,8 @@ export function getImageSrcset(src?: string, widths = [480, 800, 1100], quality 
     return '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
   }
 
-  if (/\/storage\/(projects|properties)\/(.+)\.(webp|jpg|jpeg|png)$/i.test(normalized)) {
-    const base = normalized.replace(/(-150x150|-640xauto)?\.(webp|jpg|jpeg|png)$/i, '')
+  if (/\/storage\/(projects|properties|news|baiviet)\/(.+)\.(webp|jpg|jpeg|png)$/i.test(normalized)) {
+    const base = normalized.replace(/(-150x150|-400xauto|-640xauto|-1024xauto)?\.(webp|jpg|jpeg|png)$/i, '')
     return `${base}-640xauto.webp 640w, ${base}.webp 1280w`
   }
 
