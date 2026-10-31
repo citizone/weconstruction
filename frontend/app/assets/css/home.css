@@ -1488,6 +1488,10 @@
   .hero-eyebrow {
     font-size: 8px;
   }
+  #projects .projects-cta {
+    font-size: 13px;
+    min-height: 40px;
+  }
   .hero-content-top h1 {
     font-size: clamp(36px, 9vw, 52px);
     letter-spacing: -1.8px;
@@ -2080,7 +2084,7 @@
 .journal-section .section-heading h2,
 .home-estimate-section .section-heading h2 {
   font-family: var(--font-serif);
-  font-size: clamp(38px, 4.2vw, 58px);
+  font-size: clamp(24px, 4.2vw, 58px);
   font-weight: 400;
   letter-spacing: -1.5px;
 }
@@ -2475,10 +2479,10 @@
   outline-offset: 3px;
 }
 .project-slider-button-prev {
-  left: calc((100vw - var(--featured-card-size)) / 2 - 26px);
+  left: calc((60vw - var(--featured-card-size)) / 2 - 26px);
 }
 .project-slider-button-next {
-  right: calc((100vw - var(--featured-card-size)) / 2 - 26px);
+  right: calc((60vw - var(--featured-card-size)) / 2 - 26px);
 }
 .projects-cta {
   display: inline-flex;
@@ -3075,9 +3079,14 @@
     text-align: left;
   }
 
+  .home-estimate-section > .section-heading > div {
+    min-width: 100%;
+  }
+
   .home-estimate-section > .section-heading h2 {
     font-size: clamp(32px, 8.5vw, 38px);
     letter-spacing: -1px;
+    text-align: center;
   }
 
   .home-estimate-panel {

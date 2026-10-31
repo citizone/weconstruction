@@ -197,6 +197,7 @@ const valueOutlineIcons = [
     font-size: 19px;
     min-width: 50px;
     max-width: 30%;
+    margin-left: 15px;
   }
 
   .about-value-icon > i:not(.about-value-icon-mobile) {

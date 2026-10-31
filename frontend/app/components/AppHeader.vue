@@ -133,7 +133,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 @media (max-width: 992px) {
   .site-header-home .nav-container { min-height: 74px; }
-  .brand-logo { width: 138px; }
+  .brand-logo { width: 138px; height: auto; }
   .nav-container { grid-template-columns: minmax(0, 1fr) auto; min-height: 74px; }
   .mobile-toggle { z-index: 32; display: flex; width: 38px; height: 38px; flex-direction: column; justify-content: space-between; padding: 11px 9px; border: 1px solid rgba(245, 242, 235, 0.35); background: transparent; color: #f5f2eb; cursor: pointer; }
   .mobile-toggle .bar { width: 100%; height: 1px; background: currentColor; transition: transform 0.2s, opacity 0.2s; }

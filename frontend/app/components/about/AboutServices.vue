@@ -13,20 +13,14 @@
         class="about-service-card"
         to="/danh-muc-san-pham"
       >
-        <picture>
-          <source
-            media="(max-width: 600px)"
-            :srcset="normalizeImageUrl(service.mobileImage)"
-          >
-          <img
-            :src="normalizeImageUrl(service.image)"
-            :alt="service.alt"
-            loading="lazy"
-            width="1100"
-            height="740"
-            @error="onImgError"
-          >
-        </picture>
+        <img
+          :src="normalizeImageUrl(service.image)"
+          :alt="service.alt"
+          loading="lazy"
+          width="1100"
+          height="740"
+          @error="onImgError"
+        >
         <span class="about-service-number">0{{ index + 1 }}</span>
         <h3>{{ service.title }}</h3>
         <p>{{ service.description }}</p>
@@ -37,8 +31,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import homeData from '~/data/homeContent.json'
-import pageData from '~/data/pageContent.json'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 import { useServiceHighlights } from '~/composables/useServiceHighlights'
@@ -54,16 +46,7 @@ function onImgError(e: Event) {
     target.src = '/images/pg.webp'
   }
 }
-const mobileServiceImages = [
-  pageData.serviceHighlights[0].image,
-  pageData.serviceHighlights[1].image,
-  homeData.services[0].image,
-  homeData.services[3].image,
-]
-const services = computed(() => sharedServices.value.slice(0, 4).map((service, index) => ({
-  ...service,
-  mobileImage: mobileServiceImages[index] || service.image,
-})))
+const services = computed(() => sharedServices.value.slice(0, 4))
 </script>
 
 <style scoped>
@@ -120,13 +103,6 @@ const services = computed(() => sharedServices.value.slice(0, 4).map((service, i
   height: 100%;
   object-fit: cover;
   transition: transform .5s ease;
-}
-
-.about-service-card picture {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  display: block;
 }
 
 .about-service-card p {
