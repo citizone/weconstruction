@@ -37,6 +37,7 @@
 import { useI18n } from '~/composables/useI18n'
 import { formatDate } from '~/utils/formatters'
 import { normalizeImageUrl } from '~/utils/imageHelper'
+import { getDefaultPostImage } from '~/composables/useBlog'
 import type { ArticleSummary } from './BlogFeaturedCard.vue'
 import { computed } from 'vue'
 
@@ -51,7 +52,7 @@ function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
   if (target && !target.dataset.fallbackApplied) {
     target.dataset.fallbackApplied = 'true'
-    target.src = '/images/pg.webp'
+    target.src = getDefaultPostImage(props.post.id || props.post.slug)
   }
 }
 </script>

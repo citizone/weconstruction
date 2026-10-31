@@ -106,9 +106,76 @@ const formattedPosts = computed(() => posts.value.map(normalizePost))
 const metaTitle = computed(() => `${categoryTitle.value} | ${t('blog_page.meta_title')}`)
 const metaDesc = computed(() => `${t('blog_page.meta_desc')} - ${categoryTitle.value}`)
 
-useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/danh-muc-bai-viet/${encodeURIComponent(slug.value)}` }],
-})
+const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/danh-muc-bai-viet/${encodeURIComponent(slug.value)}`)
+
+const categorySchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: metaTitle.value,
+  description: metaDesc.value,
+  url: canonicalUrl.value,
+  publisher: {
+    '@type': 'Organization',
+    name: 'WE Construction',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
+    },
+  },
+}))
+
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t('article_detail.breadcrumb_home'),
+      item: siteUrl,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: t('article_detail.breadcrumb_blog'),
+      item: `${siteUrl.replace(/\/$/, '')}/tin-tuc`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: categoryTitle.value,
+      item: canonicalUrl.value,
+    },
+  ],
+}))
+
+useHead(() => ({
+  title: metaTitle.value,
+  meta: [
+    { name: 'description', content: metaDesc.value },
+    { name: 'robots', content: 'index,follow' },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:title', content: metaTitle.value },
+    { property: 'og:description', content: metaDesc.value },
+    { property: 'og:url', content: canonicalUrl.value },
+    { property: 'og:image', content: `${siteUrl.replace(/\/$/, '')}/images/logo.png` },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: metaTitle.value },
+    { name: 'twitter:description', content: metaDesc.value },
+    { name: 'twitter:image', content: `${siteUrl.replace(/\/$/, '')}/images/logo.png` },
+  ],
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  script: [
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify(categorySchema.value),
+    },
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify(breadcrumbSchema.value),
+    },
+  ],
+}))
 
 await useCmsPageMeta('articleCategory', {
   title: metaTitle,

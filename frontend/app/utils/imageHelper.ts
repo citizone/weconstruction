@@ -56,7 +56,18 @@ export function normalizeImageUrl(src?: string | null): string {
     return `${storageBase}/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//i, '')}`
   }
 
-  return trimmed
+  // Already absolute URL or inline data URI
+  if (/^(?:https?:)?\/\//i.test(trimmed) || trimmed.startsWith('data:')) {
+    return trimmed
+  }
+
+  // Local frontend static assets (starts with /images/ or /assets/)
+  if (trimmed.startsWith('/images/') || trimmed.startsWith('/assets/')) {
+    return trimmed
+  }
+
+  // Any relative path from CMS media (e.g. baiviet/..., news/..., projects/...)
+  return `${storageBase}/${trimmed.replace(/^\//, '')}`
 }
 
 export function getOptimizedImageUrl(src?: string, width = 800, quality = 80): string {

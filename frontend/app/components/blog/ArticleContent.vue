@@ -21,7 +21,7 @@
         />
       </div>
       <figure v-else-if="block.kind === 'image'" class="article-inline-image">
-        <img :src="block.text" :alt="block.alt || ''" loading="lazy">
+        <img :src="normalizeImageUrl(block.text)" :alt="block.alt || ''" loading="lazy" @error="onImgError">
       </figure>
       <ul v-else-if="block.kind === 'list-item'">
         <li><template v-for="(segment, segmentIndex) in block.segments || [{ text: block.text }]" :key="segmentIndex"><a v-if="segment.href" :href="segment.href">{{ segment.text }}</a><template v-else>{{ segment.text }}</template></template></li>
@@ -39,6 +39,7 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 import type { ArticleBlock } from '~/utils/articleContent'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 
 defineProps<{
   lead?: string
@@ -47,6 +48,14 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
+
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
 </script>
 
 <style scoped>

@@ -248,9 +248,70 @@ function selectCategory(category: string): void {
 const pageTitle = computed(() => t('blog_page.meta_title'))
 const pageDescription = computed(() => t('blog_page.meta_desc'))
 
-useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/tin-tuc` }],
-})
+const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/tin-tuc`)
+
+const blogListSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: pageTitle.value,
+  description: pageDescription.value,
+  url: canonicalUrl.value,
+  publisher: {
+    '@type': 'Organization',
+    name: 'WE Construction',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
+    },
+  },
+}))
+
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t('article_detail.breadcrumb_home'),
+      item: siteUrl,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: t('article_detail.breadcrumb_blog'),
+      item: canonicalUrl.value,
+    },
+  ],
+}))
+
+useHead(() => ({
+  title: pageTitle.value,
+  meta: [
+    { name: 'description', content: pageDescription.value },
+    { name: 'robots', content: 'index,follow' },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:title', content: pageTitle.value },
+    { property: 'og:description', content: pageDescription.value },
+    { property: 'og:url', content: canonicalUrl.value },
+    { property: 'og:image', content: `${siteUrl.replace(/\/$/, '')}/images/logo.png` },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: pageTitle.value },
+    { name: 'twitter:description', content: pageDescription.value },
+    { name: 'twitter:image', content: `${siteUrl.replace(/\/$/, '')}/images/logo.png` },
+  ],
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  script: [
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify(blogListSchema.value),
+    },
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify(breadcrumbSchema.value),
+    },
+  ],
+}))
 
 onMounted(() => {
   void loadPosts()

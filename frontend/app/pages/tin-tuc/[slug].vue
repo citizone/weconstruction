@@ -73,7 +73,14 @@
           </aside>
 
           <figure v-if="post.image" class="article-cover">
-            <img :src="post.image" :alt="post.title" fetchpriority="high" width="1440" height="900">
+            <img
+              :src="post.image"
+              :alt="post.title"
+              fetchpriority="high"
+              width="1440"
+              height="900"
+              @error="onCoverError"
+            >
           </figure>
 
           <ArticleContent
@@ -224,7 +231,7 @@ const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await u
         title: matched.meta_title.split('|')[0].trim(),
         excerpt: matched.meta_description,
         content: `<h2>${matched.focus_keyword}</h2><p>${matched.meta_description}</p>`,
-        image: '/images/pg.webp',
+        image: getDefaultPostImage(matched.source_code),
         category: matched.market || 'TP.HCM',
         categories: [{ name: matched.market || 'TP.HCM', slug: 'tin-tuc' }],
         date: '2026-03-01',
@@ -340,15 +347,101 @@ const postCategories = computed<Array<{ name: string; slug: string }>>(() => {
   return [...categoryMap.values()]
 })
 
-useHead({
-  meta: [
-    { name: 'keywords', content: keywords },
-    { name: 'robots', content: robots },
-    { property: 'og:type', content: 'article' },
-    { property: 'og:image', content: computed(() => post.value?.image || `${siteUrl}/images/logo.png`) },
-  ],
-  link: [{ rel: 'canonical', href: canonicalUrl }],
+function onCoverError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = getDefaultPostImage(post.value?.id || post.value?.slug || slug.value)
+  }
+}
+
+const seoImage = computed(() => {
+  const img = post.value?.image
+  if (!img) return `${siteUrl.replace(/\/$/, '')}/images/logo.png`
+  if (img.startsWith('http://') || img.startsWith('https://')) return img
+  return `${siteUrl.replace(/\/$/, '')}${img.startsWith('/') ? '' : '/'}${img}`
 })
+
+const articleSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.value?.title || pageTitle.value,
+  description: description.value,
+  image: [seoImage.value],
+  datePublished: post.value?.date || '2026-01-01',
+  dateModified: post.value?.date || '2026-01-01',
+  author: {
+    '@type': 'Organization',
+    name: post.value?.author || 'WE Construction',
+    url: siteUrl,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'WE Construction',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
+    },
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonicalUrl.value,
+  },
+}))
+
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t('article_detail.breadcrumb_home'),
+      item: siteUrl,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: t('article_detail.breadcrumb_blog'),
+      item: `${siteUrl.replace(/\/$/, '')}/tin-tuc`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: post.value?.title || pageTitle.value,
+      item: canonicalUrl.value,
+    },
+  ],
+}))
+
+useHead(() => ({
+  title: pageTitle.value,
+  meta: [
+    { name: 'description', content: description.value },
+    ...(keywords.value ? [{ name: 'keywords', content: keywords.value }] : []),
+    { name: 'robots', content: robots.value },
+    { property: 'og:type', content: 'article' },
+    { property: 'og:title', content: pageTitle.value },
+    { property: 'og:description', content: description.value },
+    { property: 'og:url', content: canonicalUrl.value },
+    { property: 'og:image', content: seoImage.value },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: pageTitle.value },
+    { name: 'twitter:description', content: description.value },
+    { name: 'twitter:image', content: seoImage.value },
+  ],
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  script: [
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify(articleSchema.value),
+    },
+    {
+      type: 'application/ld+json',
+      children: JSON.stringify(breadcrumbSchema.value),
+    },
+  ],
+}))
 
 watch(contentBlocks, () => {
   void nextTick(updateTocObserver)
