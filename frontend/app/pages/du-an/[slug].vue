@@ -33,7 +33,14 @@
       </header>
 
       <figure v-if="project.image" class="project-cover">
-        <img :src="project.image" :alt="project.name" fetchpriority="high" width="1600" height="1000">
+        <img
+          :src="project.image"
+          :alt="project.name"
+          fetchpriority="high"
+          width="1600"
+          height="1000"
+          @error="onImgError"
+        >
       </figure>
 
       <section v-if="contentBlocks.length" class="project-description" :aria-label="t('project_detail.info_label')">
@@ -153,19 +160,32 @@ const description = computed(() =>
 )
 const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/projects/${encodeURIComponent(slug.value)}`)
 
-useHead(() => ({
-  title: pageTitle.value,
-  meta: [
-    { name: 'description', content: description.value },
-    { property: 'og:type', content: 'article' },
-    { property: 'og:title', content: pageTitle.value },
-    { property: 'og:description', content: description.value },
-    { property: 'og:url', content: canonicalUrl.value },
-    { property: 'og:image', content: project.value?.image || '' },
-    { name: 'robots', content: notFound.value ? 'noindex, nofollow' : 'index, follow' },
-  ],
-  link: [{ rel: 'canonical', href: canonicalUrl.value }],
-}))
+function onImgError(e: Event) {
+  const target = e.target as HTMLImageElement
+  if (target && !target.dataset.fallbackApplied) {
+    target.dataset.fallbackApplied = 'true'
+    target.src = '/images/pg.webp'
+  }
+}
+
+useSeoMeta({
+  title: pageTitle,
+  description,
+  robots: () => notFound.value ? 'noindex, nofollow' : 'index, follow',
+  ogType: 'article',
+  ogTitle: pageTitle,
+  ogDescription: description,
+  ogUrl: canonicalUrl,
+  ogImage: () => project.value?.image || `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
+  twitterCard: 'summary_large_image',
+  twitterTitle: pageTitle,
+  twitterDescription: description,
+  twitterImage: () => project.value?.image || `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+})
 </script>
 
 <style scoped>

@@ -4,7 +4,6 @@
       title-id="cat-blog-title"
       :eyebrow="t('blog_page.section_eyebrow')"
       :title="categoryTitle"
-      :title-accent="t('blog_page.section_title_accent')"
       :description="t('blog_page.hero_desc')"
       image="/images/pg.webp"
       :image-alt="categoryTitle"
@@ -41,7 +40,7 @@ import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
-import { useBlog } from '~/composables/useBlog'
+import { useBlog, getDefaultPostImage } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { getImageUrl, truncateText } from '~/utils/formatters'
@@ -53,11 +52,15 @@ const { getPosts } = useBlog()
 const { siteUrl } = useNavigation()
 
 const slug = computed(() => String(route.params.slug || ''))
-const categoryTitle = computed(() => slug.value.replace(/-/g, ' ').toUpperCase())
+const categoryTitle = computed(() => {
+  const firstCat = rawPosts.value?.[0]?.categories?.[0]?.name
+  if (firstCat) return firstCat
+  return slug.value.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+})
 const breadcrumbItems = computed(() => [
   { label: t('article_detail.breadcrumb_home'), to: '/' },
   { label: t('article_detail.breadcrumb_blog'), to: '/tin-tuc' },
-  { label: slug.value },
+  { label: categoryTitle.value },
 ])
 
 const { data: rawPosts, pending: loading } = await useAsyncData(
@@ -78,8 +81,8 @@ const { data: rawPosts, pending: loading } = await useAsyncData(
       slug: item.clean_slug,
       name: item.meta_title.split('|')[0].trim(),
       description: item.meta_description,
-      image: '/images/pg.webp',
-      categories: [{ name: slug.value.replace(/-/g, ' ').toUpperCase() }],
+      image: getDefaultPostImage(item.source_code),
+      categories: [{ name: slug.value.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) }],
       created_at: '2026-03-01',
     }))
   },
@@ -90,13 +93,17 @@ const posts = computed(() => rawPosts.value || [])
 
 function normalizePost(item: any): ArticleSummary {
   const imageValue = item.image || item.thumbnail || item.feature_image
+  const imagePath = typeof imageValue === 'string'
+    ? imageValue
+    : imageValue?.url || imageValue?.thumb || ''
+  const seed = item.id || item.slugable?.key || item.slug || ''
   return {
     id: item.id,
     slug: item.slugable?.key || item.slug || String(item.id),
     title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
     excerpt: truncateText(item.description || item.excerpt || '', 180),
-    image: typeof imageValue === 'string' ? getImageUrl(imageValue, '') : getImageUrl(imageValue?.url || imageValue?.thumb, ''),
-    category: item.categories?.[0]?.name || slug.value,
+    image: getImageUrl(imagePath, '') || getDefaultPostImage(seed),
+    category: item.categories?.[0]?.name || categoryTitle.value,
     date: item.created_at || item.published_at || '',
   }
 }
