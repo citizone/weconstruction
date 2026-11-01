@@ -3,7 +3,7 @@
     "info": {
         "title": "WE Construction - Toàn Diện RESTful API Documentation",
         "version": "1.2.0",
-        "description": "Tài liệu đặc tả chuẩn OpenAPI 3.0 / RESTful API phục vụ đầy đủ 100% tất cả các trang Frontend Nuxt 3 (wecons.vn) và toàn bộ chức năng quản trị, danh mục, CRM, tài chính, báo cáo, đồng bộ dữ liệu và cấu hình hệ thống của plugin Real Estate / Interior Design.",
+        "description": "Tài liệu đặc tả chuẩn OpenAPI 3.0 / RESTful API phục vụ đầy đủ 100% tất cả các trang Frontend Nuxt 3 (wecons.vn) và toàn bộ chức năng quản trị, danh mục, CRM, tài chính, báo cáo, đồng bộ dữ liệu và cấu hình hệ thống của hệ thống WE Construction (Thiết Kế & Thi Công Nội Thất, Kiến Trúc Xây Dựng).",
         "contact": {
             "name": "WE Construction Technical Team",
             "url": "https://wecons.vn",

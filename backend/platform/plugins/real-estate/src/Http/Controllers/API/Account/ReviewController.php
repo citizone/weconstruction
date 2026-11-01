@@ -21,7 +21,7 @@ class ReviewController extends BaseController
     /**
      * List reviews received on the agent's listings
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function index(Request $request)

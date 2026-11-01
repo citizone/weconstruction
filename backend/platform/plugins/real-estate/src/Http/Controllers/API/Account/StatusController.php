@@ -18,7 +18,7 @@ class StatusController extends BaseController
     /**
      * Get account status
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function index(Request $request)

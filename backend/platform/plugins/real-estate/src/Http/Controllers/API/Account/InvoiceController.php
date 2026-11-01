@@ -18,7 +18,7 @@ class InvoiceController extends BaseController
     /**
      * List invoices
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function index(Request $request)
@@ -37,7 +37,7 @@ class InvoiceController extends BaseController
     /**
      * Get an invoice
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function show(int|string $id, Request $request)
@@ -55,7 +55,7 @@ class InvoiceController extends BaseController
     /**
      * Get a signed download URL for the invoice PDF
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function download(int|string $id, Request $request)
@@ -77,7 +77,7 @@ class InvoiceController extends BaseController
     /**
      * Stream the invoice PDF (signed, browser). Registered in the `web` group.
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      */
     public function stream(int|string $id, Request $request, InvoiceHelper $invoiceHelper)
     {

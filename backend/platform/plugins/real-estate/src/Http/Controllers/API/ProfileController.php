@@ -33,7 +33,7 @@ class ProfileController extends BaseController
      * are whitelisted — privilege columns (is_featured, is_verified, is_public_profile,
      * blocked_at, credits) are never accepted from input.
      *
-     * @group Real Estate - Profile
+     Profile
      * @authenticated
      */
     public function update(Request $request)
@@ -81,7 +81,7 @@ class ProfileController extends BaseController
      * manually with Hash::check. The new password is stored RAW — the Account `hashed` cast
      * hashes it on save; Hash::make would double-hash and lock the user out.
      *
-     * @group Real Estate - Profile
+     Profile
      * @authenticated
      */
     public function changePassword(Request $request)
@@ -113,7 +113,7 @@ class ProfileController extends BaseController
      * Mirrors PublicAccountController@postAvatar: upload into the account's own media folder,
      * drop the previous avatar file, point avatar_id at the new one.
      *
-     * @group Real Estate - Profile
+     Profile
      * @authenticated
      */
     public function updateAvatar(Request $request)
@@ -158,7 +158,7 @@ class ProfileController extends BaseController
      * delete (the model's deleting hook cleans up the media folder). All tokens are revoked
      * first so no session outlives the account.
      *
-     * @group Real Estate - Profile
+     Profile
      * @authenticated
      */
     public function destroy(Request $request)

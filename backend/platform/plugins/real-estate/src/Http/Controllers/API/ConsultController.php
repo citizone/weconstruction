@@ -23,7 +23,7 @@ class ConsultController extends BaseController
     /**
      * Send consultation request
      *
-     * @group Real Estate
+      Construction
      * @bodyParam name string required The name of the person. Example: John Doe
      * @bodyParam email string required The email address. Example: john@example.com
      * @bodyParam phone string The phone number. Example: +1234567890
@@ -153,7 +153,7 @@ class ConsultController extends BaseController
     /**
      * Get consultation custom fields
      *
-     * @group Real Estate
+      Construction
      */
     public function getCustomFields()
     {
@@ -180,7 +180,7 @@ class ConsultController extends BaseController
     /**
      * List all consultation leads (CRM Management)
      *
-     * @group Real Estate - CRM
+     CRM
      */
     public function index(Request $request)
     {
@@ -205,7 +205,7 @@ class ConsultController extends BaseController
     /**
      * Get single consultation lead
      *
-     * @group Real Estate - CRM
+     CRM
      */
     public function show(int|string $id)
     {
@@ -220,7 +220,7 @@ class ConsultController extends BaseController
     /**
      * Update consultation status / note
      *
-     * @group Real Estate - CRM
+     CRM
      */
     public function update(Request $request, int|string $id)
     {
@@ -242,7 +242,7 @@ class ConsultController extends BaseController
     /**
      * Delete consultation lead
      *
-     * @group Real Estate - CRM
+     CRM
      */
     public function destroy(int|string $id)
     {

@@ -22,7 +22,7 @@ class FavoriteController extends BaseController
     /**
      * List saved properties
      *
-     * @group Real Estate - Saved Properties
+     Saved Properties
      * @authenticated
      */
     public function index(Request $request)
@@ -46,7 +46,7 @@ class FavoriteController extends BaseController
     /**
      * Save a property
      *
-     * @group Real Estate - Saved Properties
+     Saved Properties
      * @authenticated
      */
     public function store(int|string $propertyId, Request $request)
@@ -92,7 +92,7 @@ class FavoriteController extends BaseController
     /**
      * Remove a saved property
      *
-     * @group Real Estate - Saved Properties
+     Saved Properties
      * @authenticated
      */
     public function destroy(int|string $propertyId, Request $request)

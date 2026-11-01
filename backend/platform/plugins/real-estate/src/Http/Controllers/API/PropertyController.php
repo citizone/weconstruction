@@ -17,7 +17,7 @@ class PropertyController extends BaseController
     /**
      * List properties
      *
-     * @group Real Estate
+      Construction
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
      * @queryParam search               Limit results to those matching a string.
@@ -71,7 +71,7 @@ class PropertyController extends BaseController
      *
      * @bodyParam q string required The search keyword.
      *
-     * @group Real Estate
+      Construction
      */
     public function getSearch(Request $request)
     {
@@ -107,7 +107,7 @@ class PropertyController extends BaseController
      * price/square ranges, and the distinct bedroom/bathroom values in the catalogue. Scoped to
      * publicly-visible properties. Replaces the previous behaviour (which just re-ran the list).
      *
-     * @group Real Estate
+      Construction
      */
     public function getFilters(Request $request)
     {
@@ -120,7 +120,7 @@ class PropertyController extends BaseController
     /**
      * Get property by slug or ID
      *
-     * @group Real Estate
+      Construction
      * @urlParam slug string required The slug or ID of the property.
      */
     public function findBySlug(string $slug)
@@ -178,7 +178,7 @@ class PropertyController extends BaseController
     /**
      * Get property by ID
      *
-     * @group Real Estate
+      Construction
      * @urlParam id integer required The ID of the property.
      */
     public function show(int $id)
@@ -206,7 +206,7 @@ class PropertyController extends BaseController
     /**
      * Create property (Management)
      *
-     * @group Real Estate - Properties
+     Properties
      */
     public function store(Request $request)
     {
@@ -242,7 +242,7 @@ class PropertyController extends BaseController
     /**
      * Update property (Management)
      *
-     * @group Real Estate - Properties
+     Properties
      */
     public function update(Request $request, int $id)
     {
@@ -274,7 +274,7 @@ class PropertyController extends BaseController
     /**
      * Delete property
      *
-     * @group Real Estate - Properties
+     Properties
      */
     public function destroy(int $id)
     {
@@ -289,7 +289,7 @@ class PropertyController extends BaseController
     /**
      * Approve property moderation status
      *
-     * @group Real Estate - Properties
+     Properties
      */
     public function approve(int $id)
     {
@@ -306,7 +306,7 @@ class PropertyController extends BaseController
     /**
      * Reject property moderation status
      *
-     * @group Real Estate - Properties
+     Properties
      */
     public function reject(Request $request, int $id)
     {
@@ -323,7 +323,7 @@ class PropertyController extends BaseController
     /**
      * Duplicate property
      *
-     * @group Real Estate - Properties
+     Properties
      */
     public function duplicate(int $id)
     {

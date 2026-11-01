@@ -25,7 +25,7 @@ class CheckoutController extends BaseController
     /**
      * Open hosted-gateway checkout for a package (WebView)
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      */
     public function process(int|string $id, Request $request)
     {

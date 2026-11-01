@@ -17,7 +17,7 @@ class TransactionController extends BaseController
     /**
      * List credit transactions
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function index(Request $request)

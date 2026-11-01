@@ -21,7 +21,7 @@ class ConsultController extends BaseController
     /**
      * List consults (?type=received|sent)
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function index(Request $request)
@@ -52,7 +52,7 @@ class ConsultController extends BaseController
     /**
      * Get a consult owned by the agent (on their listings)
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function show(int|string $id, Request $request)

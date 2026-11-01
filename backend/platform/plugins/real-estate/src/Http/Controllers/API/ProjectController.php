@@ -17,7 +17,7 @@ class ProjectController extends BaseController
     /**
      * List projects
      *
-     * @group Real Estate
+      Construction
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
      * @queryParam search               Limit results to those matching a string.
@@ -62,7 +62,7 @@ class ProjectController extends BaseController
      *
      * @bodyParam q string required The search keyword.
      *
-     * @group Real Estate
+      Construction
      */
     public function getSearch(Request $request)
     {
@@ -93,7 +93,7 @@ class ProjectController extends BaseController
     /**
      * Get project filters
      *
-     * @group Real Estate
+      Construction
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
      * @queryParam search               Limit results to those matching a string.
@@ -124,7 +124,7 @@ class ProjectController extends BaseController
     /**
      * Get project by slug or ID
      *
-     * @group Real Estate
+      Construction
      * @urlParam slug string required The slug or ID of the project.
      */
     public function findBySlug(string $slug)
@@ -182,7 +182,7 @@ class ProjectController extends BaseController
     /**
      * Get project by ID
      *
-     * @group Real Estate
+      Construction
      * @urlParam id integer required The ID of the project.
      */
     public function show(int $id)
@@ -210,7 +210,7 @@ class ProjectController extends BaseController
     /**
      * Get properties of a project
      *
-     * @group Real Estate
+      Construction
      * @urlParam id integer|string required The ID or slug of the project.
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
@@ -266,7 +266,7 @@ class ProjectController extends BaseController
     /**
      * Create project (Management)
      *
-     * @group Real Estate - Projects
+     Projects
      */
     public function store(Request $request)
     {
@@ -300,7 +300,7 @@ class ProjectController extends BaseController
     /**
      * Update project (Management)
      *
-     * @group Real Estate - Projects
+     Projects
      */
     public function update(Request $request, int $id)
     {
@@ -332,7 +332,7 @@ class ProjectController extends BaseController
     /**
      * Delete project
      *
-     * @group Real Estate - Projects
+     Projects
      */
     public function destroy(int $id)
     {

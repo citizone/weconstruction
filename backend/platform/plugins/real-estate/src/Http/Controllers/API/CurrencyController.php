@@ -14,7 +14,7 @@ class CurrencyController extends BaseController
     /**
      * List currencies
      *
-     * @group Real Estate
+      Construction
      */
     public function index()
     {

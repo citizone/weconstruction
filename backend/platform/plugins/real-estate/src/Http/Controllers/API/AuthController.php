@@ -25,7 +25,7 @@ class AuthController extends BaseController
      * starting a session. When email verification is enabled the account is created unconfirmed
      * and NO token is issued — the client must verify then log in, exactly like the web flow.
      *
-     * @group Real Estate - Authentication
+     Authentication
      */
     public function register(Request $request)
     {
@@ -105,7 +105,7 @@ class AuthController extends BaseController
     /**
      * Login
      *
-     * @group Real Estate - Authentication
+     Authentication
      */
     public function login(Request $request)
     {
@@ -164,7 +164,7 @@ class AuthController extends BaseController
     /**
      * Logout
      *
-     * @group Real Estate - Authentication
+     Authentication
      * @authenticated
      */
     public function logout(Request $request)
@@ -180,7 +180,7 @@ class AuthController extends BaseController
     /**
      * Send password reset link
      *
-     * @group Real Estate - Authentication
+     Authentication
      */
     public function forgotPassword(Request $request)
     {
@@ -207,7 +207,7 @@ class AuthController extends BaseController
     /**
      * Reset password
      *
-     * @group Real Estate - Authentication
+     Authentication
      */
     public function resetPassword(Request $request)
     {

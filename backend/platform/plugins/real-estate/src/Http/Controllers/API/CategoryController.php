@@ -22,7 +22,7 @@ class CategoryController extends BaseController
     /**
      * List categories
      *
-     * @group Real Estate
+      Construction
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
      * @queryParam search               Limit results to those matching a string.
@@ -59,7 +59,7 @@ class CategoryController extends BaseController
     /**
      * Get category filters
      *
-     * @group Real Estate
+      Construction
      * @queryParam parent_id            Filter by parent category ID.
      * @queryParam order                Order sort attribute ascending or descending. Default: asc. One of: asc, desc
      * @queryParam order_by             Sort collection by object attribute. Default: order. One of: created_at, updated_at, name, order
@@ -89,7 +89,7 @@ class CategoryController extends BaseController
     /**
      * Get category by slug
      *
-     * @group Real Estate
+      Construction
      * @urlParam slug string required The slug of the category.
      */
     public function findBySlug(string $slug)
@@ -151,7 +151,7 @@ class CategoryController extends BaseController
     /**
      * Get category by ID
      *
-     * @group Real Estate
+      Construction
      * @urlParam id integer required The ID of the category.
      */
     public function show(int $id)
@@ -181,7 +181,7 @@ class CategoryController extends BaseController
     /**
      * Get properties of a category
      *
-     * @group Real Estate
+      Construction
      * @urlParam id integer|string required The ID or slug of the category.
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
@@ -243,7 +243,7 @@ class CategoryController extends BaseController
     /**
      * Create category (Management)
      *
-     * @group Real Estate - Categories
+     Categories
      */
     public function store(Request $request)
     {
@@ -265,7 +265,7 @@ class CategoryController extends BaseController
     /**
      * Update category (Management)
      *
-     * @group Real Estate - Categories
+     Categories
      */
     public function update(Request $request, int $id)
     {
@@ -287,7 +287,7 @@ class CategoryController extends BaseController
     /**
      * Delete category
      *
-     * @group Real Estate - Categories
+     Categories
      */
     public function destroy(int $id)
     {
@@ -302,7 +302,7 @@ class CategoryController extends BaseController
     /**
      * Update category tree hierarchy
      *
-     * @group Real Estate - Categories
+     Categories
      */
     public function updateTree(Request $request)
     {

@@ -25,7 +25,7 @@ class PackageController extends BaseController
     /**
      * List available packages
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function index(Request $request)
@@ -51,7 +51,7 @@ class PackageController extends BaseController
     /**
      * Subscribe to a package
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function subscribe(int|string $id, Request $request)

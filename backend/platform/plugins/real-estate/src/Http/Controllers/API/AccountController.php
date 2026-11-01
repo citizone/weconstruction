@@ -22,7 +22,7 @@ class AccountController extends BaseController
     /**
      * List agents/accounts
      *
-     * @group Real Estate
+      Construction
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
      * @queryParam search               Limit results to those matching a string.
@@ -69,7 +69,7 @@ class AccountController extends BaseController
     /**
      * Get account profile
      *
-     * @group Real Estate
+      Construction
      * @authenticated
      */
     public function profile(Request $request)
@@ -93,7 +93,7 @@ class AccountController extends BaseController
     /**
      * Get account by ID
      *
-     * @group Real Estate
+      Construction
      * @urlParam id integer required The ID of the account.
      */
     public function show(int $id)
@@ -131,7 +131,7 @@ class AccountController extends BaseController
     /**
      * Get properties of an account
      *
-     * @group Real Estate
+      Construction
      * @urlParam id integer required The ID of the account.
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
@@ -173,7 +173,7 @@ class AccountController extends BaseController
     /**
      * Get projects of an account
      *
-     * @group Real Estate
+      Construction
      * @urlParam id integer required The ID of the account.
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10

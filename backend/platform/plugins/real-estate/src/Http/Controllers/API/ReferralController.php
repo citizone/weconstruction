@@ -24,7 +24,7 @@ class ReferralController extends BaseController
     /**
      * The signed-in account's referral code and progress
      *
-     * @group Real Estate - Referral
+     Referral
      * @authenticated
      */
     public function index(Request $request)
@@ -82,7 +82,7 @@ class ReferralController extends BaseController
     /**
      * The credit ledger behind the balance — every credit added or removed.
      *
-     * @group Real Estate - Referral
+     Referral
      * @authenticated
      */
     public function credits(Request $request)

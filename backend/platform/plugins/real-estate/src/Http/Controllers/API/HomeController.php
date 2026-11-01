@@ -28,7 +28,7 @@ class HomeController extends BaseController
     /**
      * Get home feed
      *
-     * @group Real Estate
+      Construction
      * @queryParam limit  Items per section (max 20). Default: 8
      */
     public function index()

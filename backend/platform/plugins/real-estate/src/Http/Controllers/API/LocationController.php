@@ -23,7 +23,7 @@ class LocationController extends BaseController
     /**
      * List cities
      *
-     * @group Real Estate
+      Construction
      * @queryParam state_id     Filter cities by state ID.
      * @queryParam country_id   Filter cities by country ID.
      * @queryParam with_counts  Append properties_count per city (1 or 0). Default: 0
@@ -54,7 +54,7 @@ class LocationController extends BaseController
     /**
      * List states
      *
-     * @group Real Estate
+      Construction
      * @queryParam country_id   Filter states by country ID.
      * @queryParam with_counts  Append properties_count per state (1 or 0). Default: 0
      */

@@ -16,7 +16,7 @@ class ActivityLogController extends BaseController
     /**
      * List activity logs
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function index(Request $request)

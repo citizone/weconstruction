@@ -28,7 +28,7 @@ class DashboardController extends BaseController
     /**
      * Get dashboard summary
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function index(Request $request)

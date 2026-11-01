@@ -15,7 +15,7 @@ class InvestorController extends BaseController
     /**
      * List all investors
      *
-     * @group Real Estate
+      Construction
      */
     public function index(Request $request)
     {
@@ -36,7 +36,7 @@ class InvestorController extends BaseController
     /**
      * Get investor detail by ID
      *
-     * @group Real Estate
+      Construction
      */
     public function show(int|string $id)
     {
@@ -54,7 +54,7 @@ class InvestorController extends BaseController
     /**
      * Get projects by investor
      *
-     * @group Real Estate
+      Construction
      */
     public function getProjects(int|string $id, Request $request)
     {

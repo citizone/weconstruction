@@ -31,7 +31,7 @@ class ReviewController extends BaseController
     /**
      * List reviews for a property
      *
-     * @group Real Estate
+      Construction
      * @urlParam property_id integer required The ID of the property.
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
@@ -70,7 +70,7 @@ class ReviewController extends BaseController
     /**
      * Create a review for a property
      *
-     * @group Real Estate
+      Construction
      * @authenticated
      * @urlParam property_id integer optional The ID of the property.
      * @bodyParam star integer required The rating (1-5). Example: 5
@@ -122,7 +122,7 @@ class ReviewController extends BaseController
     /**
      * Get review by ID
      *
-     * @group Real Estate
+      Construction
      * @urlParam id integer required The ID of the review.
      */
     public function show(int $id)
@@ -145,7 +145,7 @@ class ReviewController extends BaseController
     /**
      * Update a review
      *
-     * @group Real Estate
+      Construction
      * @authenticated
      * @urlParam id integer required The ID of the review.
      * @bodyParam star integer required The rating (1-5). Example: 5
@@ -174,7 +174,7 @@ class ReviewController extends BaseController
     /**
      * Delete a review
      *
-     * @group Real Estate
+      Construction
      * @authenticated
      * @urlParam id integer required The ID of the review.
      */
@@ -259,7 +259,7 @@ class ReviewController extends BaseController
     /**
      * List all reviews in system (Management)
      *
-     * @group Real Estate - Reviews
+     Reviews
      */
     public function all(Request $request)
     {

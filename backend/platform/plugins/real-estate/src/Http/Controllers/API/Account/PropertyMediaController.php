@@ -26,7 +26,7 @@ class PropertyMediaController extends BaseController
     /**
      * Upload images onto a property
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function uploadImages(int|string $id, Request $request)
@@ -63,7 +63,7 @@ class PropertyMediaController extends BaseController
     /**
      * Upload a single media file to the account folder (chunk-aware)
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function upload(Request $request)

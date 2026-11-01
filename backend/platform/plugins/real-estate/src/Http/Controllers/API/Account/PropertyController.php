@@ -39,7 +39,7 @@ class PropertyController extends BaseController
     /**
      * List the agent's properties
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function index(Request $request)
@@ -62,7 +62,7 @@ class PropertyController extends BaseController
     /**
      * Create a property
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function store(
@@ -137,7 +137,7 @@ class PropertyController extends BaseController
     /**
      * Get a property owned by the agent
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function show(int|string $id, Request $request)
@@ -153,7 +153,7 @@ class PropertyController extends BaseController
     /**
      * Update a property
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function update(
@@ -208,7 +208,7 @@ class PropertyController extends BaseController
     /**
      * Delete a property (soft delete)
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function destroy(int|string $id, Request $request)
@@ -241,7 +241,7 @@ class PropertyController extends BaseController
     /**
      * Renew a property (extend expiry, consume 1 credit)
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function renew(int|string $id, Request $request)

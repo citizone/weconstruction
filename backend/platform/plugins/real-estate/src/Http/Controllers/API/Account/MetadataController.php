@@ -26,7 +26,7 @@ class MetadataController extends BaseController
     /**
      * Get property form metadata
      *
-     * @group Real Estate - Agent Portal
+     Agent Portal
      * @authenticated
      */
     public function index(Request $request)

@@ -18,7 +18,7 @@ class FeatureController extends BaseController
     /**
      * List features
      *
-     * @group Real Estate
+      Construction
      * @queryParam page                 Current page of the collection. Default: 1
      * @queryParam per_page             Maximum number of items to be returned in result set. Default: 10
      * @queryParam search               Limit results to those matching a string.
@@ -49,7 +49,7 @@ class FeatureController extends BaseController
     /**
      * Get all features (without pagination)
      *
-     * @group Real Estate
+      Construction
      * @queryParam search               Limit results to those matching a string.
      * @queryParam order                Order sort attribute ascending or descending. Default: asc. One of: asc, desc
      * @queryParam order_by             Sort collection by object attribute. Default: name. One of: created_at, updated_at, name
@@ -74,7 +74,7 @@ class FeatureController extends BaseController
     /**
      * Get feature by ID
      *
-     * @group Real Estate
+      Construction
      * @urlParam id integer required The ID of the feature.
      */
     public function show(int $id)
