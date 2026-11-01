@@ -15,8 +15,8 @@
       >
         <NuxtLink
           class="service-image"
-          :to="service.slug ? `/dich-vu/${service.slug}` : defaultServicePath"
-          :aria-label="`${exploreLabel} - ${service.title}`"
+          :to="linkToCategory ? defaultServicePath : (service.slug ? `/dich-vu/${service.slug}` : defaultServicePath)"
+          :aria-label="linkToCategory ? service.title : `${exploreLabel} - ${service.title}`"
         >
           <img
             :src="getOptimizedImageUrl(service.image, 768)"
@@ -32,7 +32,7 @@
             <p class="card-kicker">{{ service.category }}</p>
             <h3>{{ service.title }}</h3>
             <p class="service-detail">{{ service.detail }}</p>
-            <span class="text-link">
+            <span v-if="showExploreAction" class="text-link">
               {{ exploreLabel }} <span aria-hidden="true">↗</span>
             </span>
           </div>
@@ -55,7 +55,11 @@ withDefaults(defineProps<{
   exploreLabel: string
   services: HomeImageItem[]
   defaultServicePath?: string
+  linkToCategory?: boolean
+  showExploreAction?: boolean
 }>(), {
   defaultServicePath: '/danh-muc-dich-vu',
+  linkToCategory: false,
+  showExploreAction: true,
 })
 </script>

@@ -166,7 +166,7 @@ async function handleSubmit(): Promise<void> {
   gap: 7px;
   margin-bottom: 7px;
   color: var(--color-text);
-  font-size: 11px;
+  font-size: 18px;
   font-weight: 600;
 }
 
@@ -193,7 +193,7 @@ async function handleSubmit(): Promise<void> {
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: 11px;
+  font-size: 18px;
   transition: border-color 180ms ease;
 }
 

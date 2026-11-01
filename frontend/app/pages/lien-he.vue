@@ -108,6 +108,11 @@ const cmsPage = await useCmsPageMeta('consultation', {
   min-width: 0;
 }
 
+.contact-details {
+  background: #2b2b2b;
+  padding: 40px;
+}
+
 .contact-form-heading {
   margin-bottom: 24px;
 }
@@ -115,7 +120,7 @@ const cmsPage = await useCmsPageMeta('consultation', {
 .contact-form-heading h2 {
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: clamp(26px, 3.1vw, 42px);
+  font-size: clamp(26px, 3.1vw, 60px);
   font-weight: 400;
   line-height: 1.2;
 }
@@ -124,7 +129,7 @@ const cmsPage = await useCmsPageMeta('consultation', {
   max-width: 620px;
   margin-top: 10px;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: 18px;
   line-height: 1.7;
 }
 

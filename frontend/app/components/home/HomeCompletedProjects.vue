@@ -72,7 +72,6 @@
     <h3 class="completed-project-selected-title" aria-live="polite">
       {{ selectedProject.title }}
     </h3>
-    <p class="completed-project-note">{{ t('home.projects.completed_note') }}</p>
   </section>
 </template>
 

@@ -11,22 +11,16 @@
         v-for="(service, index) in services"
         :key="service.title"
         class="about-service-card"
-        to="/danh-muc-dich-vu"
+        to="/danh-muc-san-pham"
       >
-        <picture>
-          <source
-            media="(max-width: 600px)"
-            :srcset="normalizeImageUrl(service.mobileImage)"
-          >
-          <img
-            :src="normalizeImageUrl(service.image)"
-            :alt="service.alt"
-            loading="lazy"
-            width="1100"
-            height="740"
-            @error="onImgError"
-          >
-        </picture>
+        <img
+          :src="normalizeImageUrl(service.image)"
+          :alt="service.alt"
+          loading="lazy"
+          width="1100"
+          height="740"
+          @error="onImgError"
+        >
         <span class="about-service-number">0{{ index + 1 }}</span>
         <h3>{{ service.title }}</h3>
         <p>{{ service.description }}</p>
@@ -36,14 +30,14 @@
 </template>
 
 <script setup lang="ts">
-import homeData from '~/data/homeContent.json'
-import pageData from '~/data/pageContent.json'
+import { computed } from 'vue'
 import { normalizeImageUrl } from '~/utils/imageHelper'
-import type { HomeImageItem } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
+import { useServiceHighlights } from '~/composables/useServiceHighlights'
 import SectionHeading from '~/components/common/SectionHeading.vue'
 
 const { t } = useI18n()
+const sharedServices = useServiceHighlights()
 
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
@@ -52,31 +46,7 @@ function onImgError(e: Event) {
     target.src = '/images/pg.webp'
   }
 }
-const serviceTitleKeys = [
-  'about_page.service_interior_design',
-  'about_page.service_interior_construction',
-  'about_page.service_turnkey_construction',
-  'about_page.service_project_management',
-] as const
-const serviceDescriptionKeys = [
-  'about_page.service_interior_design_description',
-  'about_page.service_interior_construction_description',
-  'about_page.service_turnkey_construction_description',
-  'about_page.service_project_management_description',
-] as const
-const homeServices = homeData.services as HomeImageItem[]
-const mobileServiceImages = [
-  pageData.serviceHighlights[0].image,
-  pageData.serviceHighlights[1].image,
-  homeServices[0].image,
-  homeServices[3].image,
-]
-const services = homeServices.map((service, index) => ({
-  ...service,
-  mobileImage: mobileServiceImages[index] || service.image,
-  title: t(serviceTitleKeys[index]),
-  description: t(serviceDescriptionKeys[index]),
-}))
+const services = computed(() => sharedServices.value.slice(0, 4))
 </script>
 
 <style scoped>
@@ -135,13 +105,6 @@ const services = homeServices.map((service, index) => ({
   transition: transform .5s ease;
 }
 
-.about-service-card picture {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  display: block;
-}
-
 .about-service-card p {
   display: none;
 }
@@ -177,6 +140,35 @@ const services = homeServices.map((service, index) => ({
 .about-service-card:focus-visible {
   outline: 2px solid var(--color-champagne);
   outline-offset: 3px;
+}
+
+@media (min-width: 601px) and (hover: hover) {
+  .about-service-card p {
+    position: absolute;
+    z-index: 2;
+    right: 20px;
+    bottom: 20px;
+    left: 20px;
+    display: block;
+    overflow: hidden;
+    color: rgba(255, 255, 255, .9);
+    font-size: clamp(12px, 1vw, 15px);
+    line-height: 1.55;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .3s ease, transform .3s ease;
+  }
+
+  .about-service-card:hover p,
+  .about-service-card:focus-visible p {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .about-service-card:hover::after,
+  .about-service-card:focus-visible::after {
+    background: linear-gradient(180deg, rgba(8, 8, 8, .2), rgba(8, 8, 8, .82));
+  }
 }
 
 @media (max-width: 760px) {

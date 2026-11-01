@@ -98,7 +98,7 @@
           <article v-for="(reason, index) in reasons" :key="reason.title" class="reason-card">
             <span class="reason-icon" aria-hidden="true"><i :class="reason.icon"></i></span>
             <div>
-              <span class="reason-number">{{ formatIndex(index) }}</span>
+              <!-- <span class="reason-number">{{ formatIndex(index) }}</span> -->
               <h3>{{ reason.title }}</h3>
               <p>{{ reason.description }}</p>
             </div>
@@ -391,6 +391,14 @@ await useCmsPageMeta('serviceDetail', {
   color: var(--color-text);
 }
 
+.service-detail-page :deep(.section-heading) {
+  justify-content: center;
+}
+
+.service-detail-page > .service-section >.section-shell>.section-heading {
+  justify-content: space-between;
+}
+
 .service-detail-page :deep(.completed-project-section) {
   padding: 38px var(--home-gutter) 34px;
 }
@@ -592,6 +600,7 @@ await useCmsPageMeta('serviceDetail', {
   border-right: 1px solid rgba(197, 160, 89, .32);
   border-bottom: 1px solid rgba(197, 160, 89, .32);
   background: #151515;
+  flex-direction: column;
 }
 
 .reason-icon {
@@ -692,7 +701,7 @@ await useCmsPageMeta('serviceDetail', {
   margin: 9px 0 18px;
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 400;
   line-height: 1.45;
 }
@@ -702,7 +711,7 @@ await useCmsPageMeta('serviceDetail', {
   gap: 8px;
   margin-top: auto;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .estimator-section {

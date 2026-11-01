@@ -27,6 +27,66 @@
         />
       </div>
 
+      <div class="desktop-service-explorer">
+        <ol class="desktop-service-accordion">
+          <li
+            v-for="(service, index) in desktopServiceItems"
+            :key="`${service.id}-${index}`"
+            class="desktop-service-accordion-item"
+            :class="{ 'is-open': openDesktopServiceIndex === index }"
+          >
+            <div class="desktop-service-accordion-heading">
+              <NuxtLink
+                class="desktop-service-accordion-trigger"
+                :to="serviceDetailPath(service)"
+              >
+                <span class="desktop-service-accordion-number">{{ String(index + 1).padStart(2, '0') }}</span>
+                <span class="desktop-service-accordion-title">{{ service.title }}</span>
+              </NuxtLink>
+              <button
+                class="desktop-service-accordion-toggle"
+                type="button"
+                :aria-label="`${t(openDesktopServiceIndex === index ? 'services_page.collapse_description' : 'services_page.expand_description')}: ${service.title}`"
+                :aria-expanded="openDesktopServiceIndex === index"
+                :aria-controls="`desktop-service-description-${index}`"
+                @click="toggleDesktopService(index)"
+              >
+                <svg class="desktop-service-accordion-chevron" viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="m5 7.5 5 5 5-5" />
+                </svg>
+              </button>
+            </div>
+            <div
+              :id="`desktop-service-description-${index}`"
+              class="desktop-service-accordion-panel"
+              :aria-hidden="openDesktopServiceIndex !== index"
+              :inert="openDesktopServiceIndex !== index"
+            >
+              <div class="desktop-service-accordion-panel-inner">
+                <p>{{ service.description }}</p>
+                <NuxtLink class="desktop-service-accordion-link" :to="serviceDetailPath(service)">
+                  Xem chi tiết <span aria-hidden="true">›</span>
+                </NuxtLink>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <div v-if="activeDesktopService" class="desktop-service-feature-image">
+          <Transition name="desktop-service-image-fade">
+            <img
+              :key="activeDesktopService.image"
+              :src="getDesktopServiceImage(activeDesktopService.image)"
+              :alt="activeDesktopService.title"
+              loading="lazy"
+              width="1100"
+              height="825"
+              @error="onDesktopServiceImageError"
+            >
+          </Transition>
+        </div>
+      </div>
+
       <div class="mobile-service-explorer">
         <ol class="service-accordion">
           <li
@@ -71,7 +131,7 @@
           <Transition name="service-image-fade" mode="out-in">
             <img
               :key="activeService?.image || defaultServiceImage"
-              :src="normalizeImageUrl(activeService?.image) || defaultServiceImage"
+              :src="getDesktopServiceImage(activeService?.image || '')"
               :alt="activeService?.alt || defaultServiceAlt"
               loading="lazy"
               width="1100"
@@ -98,14 +158,25 @@
       <p v-else class="services-articles-empty">{{ t('blog_page.empty_desc') }}</p>
     </section>
 
-    <HomeEstimateCalculator class="services-estimate" :show-mobile-disclaimer="true" />
+    <section class="services-journal section" aria-labelledby="services-journal-title">
+      <SectionHeading
+        :title="t('home.journal.title')"
+        heading-id="services-journal-title"
+        link-href="/tin-tuc"
+        :link-text="t('about_page.events_view_all')"
+      />
+      <div v-if="featuredEvents.length" class="services-journal-grid">
+        <BlogCard v-for="event in featuredEvents" :key="event.id" :post="event" />
+      </div>
+      <p v-else class="services-journal-empty">{{ t('about_page.events_empty') }}</p>
+    </section>
 
-    <!-- <ServicesNoteCta /> -->
+    <HomeEstimateCalculator class="services-estimate" :show-mobile-disclaimer="true" />
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceOverviewCard from '~/components/services/ServiceOverviewCard.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
@@ -115,12 +186,13 @@ import BlogCard from '~/components/blog/BlogCard.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import type { BlogPost } from '~/composables/useBlog'
 import homeData from '~/data/homeContent.json'
-import pageData from '~/data/pageContent.json'
-import type { HomeImageItem, ServiceHighlight } from '~/types/content'
+import defaultServiceOverview from '~/data/services-overview.default.json'
+import type { HomeImageItem } from '~/types/content'
 import { useBlog } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useServiceHighlights } from '~/composables/useServiceHighlights'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
@@ -129,9 +201,6 @@ definePageMeta({ alias: ['/services'] })
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 
-const fallbackServiceHighlights = Array.isArray(pageData.serviceHighlights)
-  ? (pageData.serviceHighlights as ServiceHighlight[])
-  : []
 const fallbackFeaturedProjects = Array.isArray(homeData.projects)
   ? (homeData.projects as HomeImageItem[])
   : []
@@ -139,41 +208,86 @@ const fallbackArticles = Array.isArray(homeData.articles)
   ? homeData.articles as Array<{ id: string; slug: string; title: string; category: string; image: string; alt: string; detail: string; date: string }>
   : []
 
-const defaultServiceData = fallbackServiceHighlights[0]
-const defaultServiceImage = normalizeImageUrl(defaultServiceData?.image)
-const defaultServiceAlt = defaultServiceData?.alt
-
 const toSafeText = (value: unknown, fallback = ''): string => {
   const text = typeof value === 'string' ? value.trim() : ''
   return text || fallback
-}
-
-const getServiceFallback = (index: number): ServiceHighlight | undefined => {
-  return fallbackServiceHighlights[index] ?? fallbackServiceHighlights[0]
 }
 
 const getArticleFallback = (index: number): typeof fallbackArticles[number] | undefined => {
   return fallbackArticles[index] ?? fallbackArticles[0]
 }
 
-const normalizeServiceHighlight = (item: Partial<ServiceHighlight> | null | undefined, index = 0): ServiceHighlight => {
-  const sample = getServiceFallback(index)
-  return {
-    title: toSafeText(item?.title, sample?.title ?? ''),
-    description: toSafeText(item?.description, sample?.description ?? ''),
-    image: normalizeImageUrl(item?.image) || normalizeImageUrl(sample?.image),
-    alt: toSafeText(item?.alt, sample?.alt ?? ''),
-    category: toSafeText(item?.category, sample?.category ?? ''),
-    slug: item?.slug || sample?.slug,
+const { getPosts } = useBlog()
+const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
+  'services-featured-journal-tag-75',
+  async () => {
+    try {
+      const response = await getPosts({ per_page: 4, tag_id: 75 })
+      if (!response.success || !Array.isArray(response.data)) {
+        console.error('[Services page] Featured journal API returned an invalid response.')
+        return []
+      }
+
+      return response.data.slice(0, 4).map((post: BlogPost) => ({
+        id: post.id,
+        slug: post.slug || post.slugable?.key || String(post.id),
+        title: post.name || post.title || '',
+        excerpt: post.description || post.excerpt || '',
+        image: typeof post.image === 'string'
+          ? post.image
+          : post.image?.url || post.image?.thumb || '',
+        category: post.categories?.[0]?.name || '',
+        date: post.published_at || post.created_at || '',
+      }))
+    } catch (error) {
+      console.error('[Services page] Failed to load featured journal during SSR:', error)
+      return []
+    }
+  },
+)
+
+const { footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
+const serviceHighlights = useServiceHighlights()
+const defaultServiceOverviewItems = defaultServiceOverview.items
+const defaultServiceImage = normalizeImageUrl(defaultServiceOverviewItems[0]?.image)
+const defaultServiceAlt = defaultServiceOverviewItems[0]?.alt
+const defaultDesktopServiceImage = defaultServiceImage
+const desktopServiceItems = serviceHighlights
+const openDesktopServiceIndex = ref(0)
+const activeDesktopService = computed(
+  () => desktopServiceItems.value[openDesktopServiceIndex.value] ?? desktopServiceItems.value[0],
+)
+watch(desktopServiceItems, (items) => {
+  if (!items[openDesktopServiceIndex.value]) openDesktopServiceIndex.value = 0
+}, { immediate: true })
+
+function toggleDesktopService(index: number): void {
+  openDesktopServiceIndex.value = openDesktopServiceIndex.value === index ? -1 : index
+}
+
+function serviceDetailPath(service: { slug?: string; title: string }): string {
+  const slug = service.slug || service.title.toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+  return `/dich-vu/${encodeURIComponent(slug)}`
+}
+
+function getDesktopServiceImage(image: string): string {
+  return normalizeImageUrl(image) || defaultDesktopServiceImage
+}
+
+function onDesktopServiceImageError(event: Event): void {
+  const image = event.target as HTMLImageElement
+  if (!image.dataset.fallbackApplied) {
+    image.dataset.fallbackApplied = 'true'
+    image.src = defaultDesktopServiceImage
   }
 }
 
-const { serviceHighlights: siteServices, footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
-const serviceHighlights = computed<ServiceHighlight[]>(() => {
-  const source = Array.isArray(siteServices.value) ? siteServices.value : []
-  const list = source.length ? source : fallbackServiceHighlights
-  return list.map((item, index) => normalizeServiceHighlight(item, index))
-})
 const openServiceIndex = ref<number | null>(0)
 const activeService = computed(() => serviceHighlights.value[openServiceIndex.value ?? 0] || serviceHighlights.value[0])
 const featuredProjects = computed<HomeImageItem[]>(() => fallbackFeaturedProjects)
@@ -190,7 +304,6 @@ function onServiceImageError(event: Event): void {
   }
 }
 
-const { getPosts } = useBlog()
 const { data: featuredArticles } = await useAsyncData<ArticleSummary[]>(
   'services-featured-articles',
   async () => {
@@ -305,6 +418,230 @@ const heroImageMobile = computed(() => {
   padding: clamp(80px, 9vw, 130px) 0 40px;
 }
 
+.services-journal :deep(.section-heading) {
+  margin-bottom: 28px;
+  justify-content: space-between;
+}
+
+.services-journal.section {
+  width: 100%;
+  max-width: none;
+  padding: clamp(40px, 6vw, 80px) var(--page-gutter);
+  background: #292929;
+}
+
+.services-journal :deep(.section-heading) {
+  max-width: 1515px;
+  margin: 0 auto 28px;
+}
+
+.services-journal-grid {
+  display: grid;
+  max-width: 1515px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0 auto;
+}
+
+.services-journal-empty {
+  max-width: 1515px;
+  margin: 0 auto;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.desktop-service-explorer {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .services-overview {
+    width: 100%;
+    margin: 0;
+    padding: clamp(48px, 6vw, 88px) 0;
+    background: #2b2b2b;
+  }
+
+  .service-list {
+    display: none;
+  }
+
+  .desktop-service-explorer {
+    display: grid;
+    width: min(1515px, calc(100% - var(--page-gutter) * 2));
+    grid-template-columns: 45% 55%;
+    align-items: stretch;
+    margin: 0 auto;
+  }
+
+  .desktop-service-accordion {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+    padding: 0 clamp(28px, 3.2vw, 52px) 0 0;
+    list-style: none;
+  }
+
+  .desktop-service-accordion-item {
+    border-bottom: 1px solid rgba(255, 255, 255, .15);
+  }
+
+  .desktop-service-accordion-item:first-child {
+    border-top: 1px solid rgba(255, 255, 255, .15);
+  }
+
+  .desktop-service-accordion-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: stretch;
+  }
+
+  .desktop-service-accordion-trigger {
+    display: grid;
+    width: 100%;
+    min-height: clamp(76px, 7.6vw, 104px);
+    grid-template-columns: 38px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    color: #fff;
+    text-align: left;
+    text-decoration: none;
+  }
+
+  .desktop-service-accordion-trigger:focus-visible,
+  .desktop-service-accordion-toggle:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: -2px;
+  }
+
+  .desktop-service-accordion-toggle {
+    display: grid;
+    width: 44px;
+    min-height: clamp(76px, 7.6vw, 104px);
+    place-items: center;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .desktop-service-accordion-number {
+    color: #73777e;
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 2.2vw, 32px);
+    font-style: italic;
+    line-height: 1;
+    transition: color .3s ease;
+  }
+
+  .desktop-service-accordion-title {
+    color: #fff;
+    font-size: clamp(22px, 2.25vw, 34px);
+    font-weight: 700;
+    line-height: 1.2;
+    transition: color .3s ease;
+  }
+
+  .desktop-service-accordion-chevron {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+    transform: rotate(90deg);
+    transition: transform .3s ease;
+  }
+
+  .desktop-service-accordion-item.is-open .desktop-service-accordion-number,
+  .desktop-service-accordion-item.is-open .desktop-service-accordion-title {
+    color: var(--color-gold);
+  }
+
+  .desktop-service-accordion-item.is-open .desktop-service-accordion-chevron {
+    transform: rotate(0);
+  }
+
+  .desktop-service-accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows .3s ease, opacity .3s ease;
+  }
+
+  .desktop-service-accordion-item.is-open .desktop-service-accordion-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .desktop-service-accordion-panel-inner {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 0 0 50px;
+  }
+
+  .desktop-service-accordion-item.is-open .desktop-service-accordion-panel-inner {
+    padding-bottom: clamp(20px, 2vw, 30px);
+  }
+
+  .desktop-service-accordion-panel p {
+    margin: 0;
+    color: rgba(255, 255, 255, .82);
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: justify;
+  }
+
+  .desktop-service-accordion-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, .65);
+    color: #fff;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .desktop-service-accordion-link span {
+    font-family: sans-serif;
+    font-size: 20px;
+    line-height: .8;
+  }
+
+  .desktop-service-feature-image {
+    position: relative;
+    min-height: clamp(450px, 42vw, 680px);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: var(--color-surface);
+  }
+
+  .desktop-service-feature-image img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .desktop-service-image-fade-enter-active,
+  .desktop-service-image-fade-leave-active {
+    transition: opacity .35s ease;
+  }
+
+  .desktop-service-image-fade-enter-from,
+  .desktop-service-image-fade-leave-to {
+    opacity: 0;
+  }
+}
+
 @media (min-width: 601px) {
   .mobile-service-explorer,
   .services-articles-mobile {
@@ -316,12 +653,21 @@ const heroImageMobile = computed(() => {
   .services-overview {
     padding-top: 42px;
   }
+
+  .services-journal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
 }
 
 @media (max-width: 600px) {
   .services-page {
     --page-gutter: 16px;
     background: #292929;
+  }
+
+  .services-journal {
+    display: none;
   }
 
   :deep(.services-hero.editorial-hero--compact) {

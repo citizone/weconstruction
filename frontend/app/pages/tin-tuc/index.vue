@@ -406,7 +406,7 @@ const cmsPage = await useCmsPageMeta('articles', {
   border: 0;
   background: transparent;
   color: rgba(245, 242, 235, .65);
-  font-size: 9px;
+  font-size: 16px;
   line-height: 1.4;
   cursor: pointer;
   transition: color .2s ease;
@@ -444,12 +444,12 @@ const cmsPage = await useCmsPageMeta('articles', {
 .article-search input {
   width: 100%;
   min-width: 0;
-  padding: 5px 0 8px;
+  padding: 5px 0 8px 10px;
   border: 0;
   outline: 0;
   background: transparent;
   color: #f5f2eb;
-  font-size: 9px;
+  font-size: 18px;
 }
 
 .article-search input::placeholder {

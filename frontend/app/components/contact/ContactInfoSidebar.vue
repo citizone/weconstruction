@@ -67,7 +67,7 @@ const { hotline, contactEmail, address, workingHours } = useSiteSettings()
 
 .contact-details-list li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
 }
 
@@ -96,7 +96,7 @@ const { hotline, contactEmail, address, workingHours } = useSiteSettings()
   flex-direction: column;
   gap: 4px;
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.5;
 }
 

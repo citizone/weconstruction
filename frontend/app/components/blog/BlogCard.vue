@@ -151,8 +151,35 @@ function onImgError(e: Event) {
 }
 
 @media (max-width: 600px) {
+  .article-card {
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+  }
   .article-image {
     aspect-ratio: 1.5;
+    flex: 12;
+    height: fit-content;
+  }
+  .article-image > img {
+    width: 120px;
+    height: 60px;
+  }
+  .article-card .article-card-copy {
+    padding-left: 12px;
+    padding-top: 0;
+    flex-grow: 1;
+    width: 70%;
+  }
+  .article-card .article-card-copy h3 a {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 15px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .article-card .text-link {
+    display: none;
   }
 }
 
