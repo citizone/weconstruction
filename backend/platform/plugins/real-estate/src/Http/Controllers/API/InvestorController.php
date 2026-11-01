@@ -76,5 +76,58 @@ class InvestorController extends BaseController
             ->setData(ListProjectResource::collection($projects))
             ->toApiResponse();
     }
+
+    /**
+     * Create investor (Management)
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $investor = new Investor();
+        $investor->fill($request->all());
+        $investor->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new InvestorResource($investor))
+            ->setMessage('Tạo chủ đầu tư thành công!')
+            ->setCode(201);
+    }
+
+    /**
+     * Update investor (Management)
+     */
+    public function update(Request $request, int|string $id)
+    {
+        $investor = Investor::query()->findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $investor->fill($request->all());
+        $investor->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new InvestorResource($investor))
+            ->setMessage('Cập nhật chủ đầu tư thành công!');
+    }
+
+    /**
+     * Delete investor
+     */
+    public function destroy(int|string $id)
+    {
+        $investor = Investor::query()->findOrFail($id);
+        $investor->delete();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xóa chủ đầu tư thành công!');
+    }
 }
 

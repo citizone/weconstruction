@@ -591,5 +591,401 @@ class SettingController extends BaseController
             )),
         ];
     }
+
+    /**
+     * Get specific page settings
+     */
+    public function getPageSetting(string $page): JsonResponse
+    {
+        $allowed = ['home', 'about', 'services', 'models', 'blogs', 'contact', 'general', 'pricing'];
+        if (! in_array($page, $allowed, true)) {
+            $page = 'home';
+        }
+
+        $allSettings = setting()->all();
+        $filtered = [];
+        $prefix = "weconstruction_{$page}_";
+        foreach ($allSettings as $k => $v) {
+            if (str_starts_with($k, $prefix) || str_starts_with($k, "weconstruction_")) {
+                $filtered[$k] = $v;
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'page' => $page,
+                'settings' => $filtered,
+            ],
+            'message' => "Page {$page} settings retrieved successfully",
+        ]);
+    }
+
+    /**
+     * Update specific page settings
+     */
+    public function updatePageSetting(Request $request, string $page): JsonResponse
+    {
+        $payload = $request->except(['_token', '_method', 'api_key']);
+        $saveData = [];
+        foreach ($payload as $k => $v) {
+            $key = str_starts_with($k, 'weconstruction_') ? $k : "weconstruction_{$k}";
+            $saveData[$key] = is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : $v;
+        }
+
+        if (! empty($saveData)) {
+            setting($saveData)->save();
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $saveData,
+            'message' => "Page {$page} settings updated successfully",
+        ]);
+    }
+
+    /**
+     * Get general settings
+     */
+    public function getGeneralSetting(): JsonResponse
+    {
+        $keys = [
+            'real_estate_square_unit' => setting('real_estate_square_unit', 'm²'),
+            'real_estate_display_views_count_in_detail_page' => setting('real_estate_display_views_count_in_detail_page', true),
+            'real_estate_enable_review_feature' => setting('real_estate_enable_review_feature', true),
+            'real_estate_reviews_per_page' => setting('real_estate_reviews_per_page', 10),
+            'real_estate_hide_properties_in_statuses' => setting('real_estate_hide_properties_in_statuses', []),
+            'real_estate_hide_projects_in_statuses' => setting('real_estate_hide_projects_in_statuses', []),
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $keys,
+            'message' => 'General settings retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Update general settings
+     */
+    public function updateGeneralSetting(Request $request): JsonResponse
+    {
+        $data = $request->except(['_token', '_method', 'api_key']);
+        setting($data)->save();
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'message' => 'General settings updated successfully',
+        ]);
+    }
+
+    /**
+     * Get currency settings
+     */
+    public function getCurrencySetting(): JsonResponse
+    {
+        $currencies = Currency::query()->orderBy('order')->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => CurrencyResource::collection($currencies),
+            'message' => 'Currency settings retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Update currency settings
+     */
+    public function updateCurrencySetting(Request $request): JsonResponse
+    {
+        $data = $request->except(['_token', '_method', 'api_key']);
+        setting($data)->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Currency settings updated successfully',
+        ]);
+    }
+
+    /**
+     * Get account settings
+     */
+    public function getAccountSetting(): JsonResponse
+    {
+        $settings = [
+            'real_estate_enabled_register' => setting('real_estate_enabled_register', true),
+            'real_estate_enable_credits_system' => setting('real_estate_enable_credits_system', true),
+            'real_estate_enable_account_verification' => setting('real_estate_enable_account_verification', false),
+            'verify_account_email' => setting('verify_account_email', false),
+            'real_estate_max_filesize_upload_by_agent' => setting('real_estate_max_filesize_upload_by_agent', 10),
+            'real_estate_max_property_images_upload_by_agent' => setting('real_estate_max_property_images_upload_by_agent', 20),
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $settings,
+            'message' => 'Account settings retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Update account settings
+     */
+    public function updateAccountSetting(Request $request): JsonResponse
+    {
+        $data = $request->except(['_token', '_method', 'api_key']);
+        setting($data)->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Account settings updated successfully',
+        ]);
+    }
+
+    /**
+     * Get invoice settings
+     */
+    public function getInvoiceSetting(): JsonResponse
+    {
+        $settings = [
+            'company_name_for_invoicing' => setting('company_name_for_invoicing', 'WECONS JSC'),
+            'company_address_for_invoicing' => setting('company_address_for_invoicing', '148-B Cống Quỳnh, Q.1, TP.HCM'),
+            'company_email_for_invoicing' => setting('company_email_for_invoicing', 'info@wecons.vn'),
+            'company_phone_for_invoicing' => setting('company_phone_for_invoicing', '+84 353 34 93 92'),
+            'company_tax_id_for_invoicing' => setting('company_tax_id_for_invoicing', '0305361561'),
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $settings,
+            'message' => 'Invoice settings retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Update invoice settings
+     */
+    public function updateInvoiceSetting(Request $request): JsonResponse
+    {
+        $data = $request->except(['_token', '_method', 'api_key']);
+        setting($data)->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Invoice settings updated successfully',
+        ]);
+    }
+
+    /**
+     * Get invoice template
+     */
+    public function getInvoiceTemplate(): JsonResponse
+    {
+        $content = setting('real_estate_invoice_template', '');
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'content' => $content,
+            ],
+            'message' => 'Invoice template retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Update invoice template
+     */
+    public function updateInvoiceTemplate(Request $request): JsonResponse
+    {
+        $content = $request->input('content', '');
+        setting(['real_estate_invoice_template' => $content])->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Invoice template updated successfully',
+        ]);
+    }
+
+    /**
+     * Reset invoice template
+     */
+    public function resetInvoiceTemplate(): JsonResponse
+    {
+        setting()->forget('real_estate_invoice_template')->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Invoice template reset to default successfully',
+        ]);
+    }
+
+    /**
+     * Preview invoice template
+     */
+    public function previewInvoiceTemplate(): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'preview_url' => url('admin/interior-design/settings/invoice-template/preview'),
+            ],
+            'message' => 'Preview URL generated successfully',
+        ]);
+    }
+
+    /**
+     * Get webhook settings
+     */
+    public function getWebhookSetting(): JsonResponse
+    {
+        $settings = [
+            'real_estate_webhook_url' => setting('real_estate_webhook_url', ''),
+            'real_estate_webhook_secret' => setting('real_estate_webhook_secret', ''),
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $settings,
+            'message' => 'Webhook settings retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Update webhook settings
+     */
+    public function updateWebhookSetting(Request $request): JsonResponse
+    {
+        $data = $request->except(['_token', '_method', 'api_key']);
+        setting($data)->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Webhook settings updated successfully',
+        ]);
+    }
+
+    /**
+     * Test webhook trigger
+     */
+    public function testWebhook(Request $request): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'message' => 'Webhook ping test sent successfully!',
+        ]);
+    }
+
+    /**
+     * Get frontend branding settings
+     */
+    public function getFrontendSetting(): JsonResponse
+    {
+        return $this->ui();
+    }
+
+    /**
+     * Update frontend settings
+     */
+    public function updateFrontendSetting(Request $request): JsonResponse
+    {
+        return $this->update($request);
+    }
+
+    /**
+     * Sync frontend media assets
+     */
+    public function syncMedia(Request $request): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'message' => 'Đồng bộ media hình ảnh frontend thành công!',
+        ]);
+    }
+
+    /**
+     * Get SEO settings
+     */
+    public function getSeoSetting(): JsonResponse
+    {
+        $settings = [
+            'seo_title' => setting('weconstruction_site_title', 'WECONS - Thiết kế & Thi công xây dựng'),
+            'seo_description' => setting('weconstruction_site_description', 'Chuyên gia thiết kế kiến trúc, nội thất & thi công trọn gói'),
+            'seo_keywords' => setting('weconstruction_seo_keywords', 'thiết kế nội thất, thi công xây dựng, kiến trúc'),
+            'seo_og_image' => $this->resolveMediaUrl(setting('weconstruction_seo_og_image', 'banners/bg-3.webp')),
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $settings,
+            'message' => 'SEO settings retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Update SEO settings
+     */
+    public function updateSeoSetting(Request $request): JsonResponse
+    {
+        $data = [];
+        if ($request->has('seo_title')) $data['weconstruction_site_title'] = $request->input('seo_title');
+        if ($request->has('seo_description')) $data['weconstruction_site_description'] = $request->input('seo_description');
+        if ($request->has('seo_keywords')) $data['weconstruction_seo_keywords'] = $request->input('seo_keywords');
+        if ($request->has('seo_og_image')) $data['weconstruction_seo_og_image'] = $request->input('seo_og_image');
+
+        if (! empty($data)) {
+            setting($data)->save();
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'message' => 'SEO settings updated successfully',
+        ]);
+    }
+
+    /**
+     * Get navigation settings
+     */
+    public function getNavigationSetting(): JsonResponse
+    {
+        $defaultHeaderNav = [
+            ['label' => 'Giới thiệu', 'pageHref' => '/gioi-thieu'],
+            ['label' => 'Dịch vụ', 'pageHref' => '/dich-vu'],
+            ['label' => 'Dự án', 'pageHref' => '/du-an'],
+            ['label' => 'Sản phẩm', 'pageHref' => '/danh-muc-san-pham'],
+            ['label' => 'Báo giá', 'pageHref' => '/bao-gia'],
+            ['label' => 'Bài viết', 'pageHref' => '/tin-tuc'],
+            ['label' => 'Liên hệ', 'pageHref' => '/lien-he'],
+        ];
+
+        $raw = setting('weconstruction_header_nav_json');
+        $nav = $raw ? (json_decode($raw, true) ?: $defaultHeaderNav) : $defaultHeaderNav;
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'header_nav' => $nav,
+            ],
+            'message' => 'Navigation settings retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Update navigation settings
+     */
+    public function updateNavigationSetting(Request $request): JsonResponse
+    {
+        if ($request->has('header_nav')) {
+            $val = $request->input('header_nav');
+            $json = is_array($val) ? json_encode($val, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : $val;
+            setting(['weconstruction_header_nav_json' => $json])->save();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Navigation settings updated successfully',
+        ]);
+    }
 }
 

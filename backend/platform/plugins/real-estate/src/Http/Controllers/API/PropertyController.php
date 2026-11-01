@@ -202,4 +202,134 @@ class PropertyController extends BaseController
             ->setData(new PropertyResource($property))
             ->toApiResponse();
     }
+
+    /**
+     * Create property (Management)
+     *
+     * @group Real Estate - Properties
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'string'],
+            'price' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $property = new Property();
+        $property->fill($request->all());
+        $property->author_type = 'Botble\\RealEstate\\Models\\Account';
+        $property->author_id = auth()->id() ?: 1;
+        $property->save();
+
+        if ($request->has('categories')) {
+            $property->categories()->sync($request->input('categories'));
+        }
+        if ($request->has('features')) {
+            $property->features()->sync($request->input('features'));
+        }
+        if ($request->has('facilities')) {
+            $property->facilities()->sync($request->input('facilities'));
+        }
+
+        return $this
+            ->httpResponse()
+            ->setData(new PropertyResource($property->load(RealEstateHelper::getPropertyApiDetailRelations())))
+            ->setMessage('Tạo công trình / bất động sản thành công!')
+            ->setCode(201);
+    }
+
+    /**
+     * Update property (Management)
+     *
+     * @group Real Estate - Properties
+     */
+    public function update(Request $request, int $id)
+    {
+        $property = Property::query()->findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $property->fill($request->all());
+        $property->save();
+
+        if ($request->has('categories')) {
+            $property->categories()->sync($request->input('categories'));
+        }
+        if ($request->has('features')) {
+            $property->features()->sync($request->input('features'));
+        }
+        if ($request->has('facilities')) {
+            $property->facilities()->sync($request->input('facilities'));
+        }
+
+        return $this
+            ->httpResponse()
+            ->setData(new PropertyResource($property->load(RealEstateHelper::getPropertyApiDetailRelations())))
+            ->setMessage('Cập nhật công trình thành công!');
+    }
+
+    /**
+     * Delete property
+     *
+     * @group Real Estate - Properties
+     */
+    public function destroy(int $id)
+    {
+        $property = Property::query()->findOrFail($id);
+        $property->delete();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xóa công trình thành công!');
+    }
+
+    /**
+     * Approve property moderation status
+     *
+     * @group Real Estate - Properties
+     */
+    public function approve(int $id)
+    {
+        $property = Property::query()->findOrFail($id);
+        $property->moderation_status = \Botble\RealEstate\Enums\ModerationStatusEnum::APPROVED;
+        $property->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new PropertyResource($property))
+            ->setMessage('Duyệt công trình thành công!');
+    }
+
+    /**
+     * Reject property moderation status
+     *
+     * @group Real Estate - Properties
+     */
+    public function reject(Request $request, int $id)
+    {
+        $property = Property::query()->findOrFail($id);
+        $property->moderation_status = \Botble\RealEstate\Enums\ModerationStatusEnum::REJECTED;
+        $property->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new PropertyResource($property))
+            ->setMessage('Từ chối công trình thành công!');
+    }
+
+    /**
+     * Duplicate property
+     *
+     * @group Real Estate - Properties
+     */
+    public function duplicate(int $id)
+    {
+        $property = Property::query()->findOrFail($id);
+        $duplicator = new \Botble\RealEstate\Http\Controllers\DuplicatePropertyController();
+
+        return $duplicator($property);
+    }
 }

@@ -99,4 +99,57 @@ class FacilityController extends BaseController
             ->setData(new FacilityResource($facility))
             ->toApiResponse();
     }
+
+    /**
+     * Create facility (Management)
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $facility = new Facility();
+        $facility->fill($request->all());
+        $facility->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new FacilityResource($facility))
+            ->setMessage('Tạo tiện ích thành công!')
+            ->setCode(201);
+    }
+
+    /**
+     * Update facility (Management)
+     */
+    public function update(Request $request, int $id)
+    {
+        $facility = Facility::query()->findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $facility->fill($request->all());
+        $facility->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new FacilityResource($facility))
+            ->setMessage('Cập nhật tiện ích thành công!');
+    }
+
+    /**
+     * Delete facility
+     */
+    public function destroy(int $id)
+    {
+        $facility = Facility::query()->findOrFail($id);
+        $facility->delete();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xóa tiện ích thành công!');
+    }
 }

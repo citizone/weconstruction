@@ -136,4 +136,74 @@ class PackageController extends BaseController
 
         return true;
     }
+
+    /**
+     * Get single package detail
+     */
+    public function show(int|string $id)
+    {
+        $package = Package::query()->findOrFail($id);
+
+        return $this
+            ->httpResponse()
+            ->setData(new PackageResource($package))
+            ->toApiResponse();
+    }
+
+    /**
+     * Create package (Management)
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'number_of_listings' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $package = new Package();
+        $package->fill($request->all());
+        $package->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new PackageResource($package))
+            ->setMessage('Tạo gói dịch vụ thành công!')
+            ->setCode(201);
+    }
+
+    /**
+     * Update package (Management)
+     */
+    public function update(Request $request, int|string $id)
+    {
+        $package = Package::query()->findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'number_of_listings' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $package->fill($request->all());
+        $package->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new PackageResource($package))
+            ->setMessage('Cập nhật gói dịch vụ thành công!');
+    }
+
+    /**
+     * Delete package
+     */
+    public function destroy(int|string $id)
+    {
+        $package = Package::query()->findOrFail($id);
+        $package->delete();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xóa gói dịch vụ thành công!');
+    }
 }

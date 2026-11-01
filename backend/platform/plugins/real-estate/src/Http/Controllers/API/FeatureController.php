@@ -99,4 +99,57 @@ class FeatureController extends BaseController
             ->setData(new FeatureResource($feature))
             ->toApiResponse();
     }
+
+    /**
+     * Create feature (Management)
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $feature = new Feature();
+        $feature->fill($request->all());
+        $feature->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new FeatureResource($feature))
+            ->setMessage('Tạo đặc tính thành công!')
+            ->setCode(201);
+    }
+
+    /**
+     * Update feature (Management)
+     */
+    public function update(Request $request, int $id)
+    {
+        $feature = Feature::query()->findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $feature->fill($request->all());
+        $feature->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new FeatureResource($feature))
+            ->setMessage('Cập nhật đặc tính thành công!');
+    }
+
+    /**
+     * Delete feature
+     */
+    public function destroy(int $id)
+    {
+        $feature = Feature::query()->findOrFail($id);
+        $feature->delete();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xóa đặc tính thành công!');
+    }
 }

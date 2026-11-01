@@ -210,4 +210,146 @@ class AccountController extends BaseController
             ->setData(ListProjectResource::collection($projects))
             ->toApiResponse();
     }
+
+    /**
+     * Create account (Admin)
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'unique:re_accounts,email'],
+            'password' => ['required', 'string', 'min:6'],
+            'phone' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $account = new Account();
+        $account->fill($request->except(['password']));
+        $account->password = bcrypt($request->input('password'));
+        $account->confirmed_at = now();
+        $account->approved_at = now();
+        $account->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new AccountResource($account))
+            ->setMessage('Tạo tài khoản thành công!')
+            ->setCode(201);
+    }
+
+    /**
+     * Update account (Admin)
+     */
+    public function update(Request $request, int $id)
+    {
+        $account = Account::query()->findOrFail($id);
+
+        $request->validate([
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'unique:re_accounts,email,' . $account->id],
+        ]);
+
+        $account->fill($request->except(['password']));
+        if ($request->filled('password')) {
+            $account->password = bcrypt($request->input('password'));
+        }
+        $account->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new AccountResource($account))
+            ->setMessage('Cập nhật tài khoản thành công!');
+    }
+
+    /**
+     * Delete account (Admin)
+     */
+    public function destroy(int $id)
+    {
+        $account = Account::query()->findOrFail($id);
+        $account->delete();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xóa tài khoản thành công!');
+    }
+
+    /**
+     * Add/deduct credits for account
+     */
+    public function addCredits(Request $request, int $id)
+    {
+        $account = Account::query()->findOrFail($id);
+
+        $request->validate([
+            'credits' => ['required', 'numeric', 'min:1'],
+            'type' => ['required', 'string', 'in:add,remove'],
+            'description' => ['nullable', 'string'],
+        ]);
+
+        $credits = (float) $request->input('credits');
+        if ($request->input('type') === 'add') {
+            $account->credits += $credits;
+        } else {
+            $account->credits = max(0, $account->credits - $credits);
+        }
+        $account->save();
+
+        \Botble\RealEstate\Models\Transaction::query()->create([
+            'user_id' => auth()->id() ?: 1,
+            'account_id' => $account->id,
+            'credits' => $credits,
+            'type' => $request->input('type'),
+            'description' => $request->input('description', 'Cập nhật điểm bởi Quản trị viên'),
+        ]);
+
+        return $this
+            ->httpResponse()
+            ->setData(new AccountResource($account))
+            ->setMessage('Cập nhật điểm tín dụng thành công!');
+    }
+
+    /**
+     * Verify email
+     */
+    public function verifyEmail(int $id)
+    {
+        $account = Account::query()->findOrFail($id);
+        $account->confirmed_at = now();
+        $account->save();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xác thực email tài khoản thành công!');
+    }
+
+    /**
+     * Verify account
+     */
+    public function verify(int $id)
+    {
+        $account = Account::query()->findOrFail($id);
+        $account->approved_at = now();
+        $account->save();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Duyệt xác minh tài khoản thành công!');
+    }
+
+    /**
+     * Unverify account
+     */
+    public function unverify(int $id)
+    {
+        $account = Account::query()->findOrFail($id);
+        $account->approved_at = null;
+        $account->save();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Hủy xác minh tài khoản thành công!');
+    }
 }

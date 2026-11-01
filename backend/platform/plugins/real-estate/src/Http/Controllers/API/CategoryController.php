@@ -239,4 +239,85 @@ class CategoryController extends BaseController
             ->setData(ListPropertyResource::collection($properties))
             ->toApiResponse();
     }
+
+    /**
+     * Create category (Management)
+     *
+     * @group Real Estate - Categories
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $category = new Category();
+        $category->fill($request->all());
+        $category->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new CategoryResource($category))
+            ->setMessage('Tạo danh mục thành công!')
+            ->setCode(201);
+    }
+
+    /**
+     * Update category (Management)
+     *
+     * @group Real Estate - Categories
+     */
+    public function update(Request $request, int $id)
+    {
+        $category = Category::query()->findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $category->fill($request->all());
+        $category->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new CategoryResource($category))
+            ->setMessage('Cập nhật danh mục thành công!');
+    }
+
+    /**
+     * Delete category
+     *
+     * @group Real Estate - Categories
+     */
+    public function destroy(int $id)
+    {
+        $category = Category::query()->findOrFail($id);
+        $category->delete();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xóa danh mục thành công!');
+    }
+
+    /**
+     * Update category tree hierarchy
+     *
+     * @group Real Estate - Categories
+     */
+    public function updateTree(Request $request)
+    {
+        $data = $request->input('data', []);
+        foreach ($data as $index => $item) {
+            if (isset($item['id'])) {
+                Category::query()->where('id', $item['id'])->update([
+                    'parent_id' => $item['parent_id'] ?? 0,
+                    'order' => $index,
+                ]);
+            }
+        }
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Cập nhật cấu trúc danh mục thành công!');
+    }
 }

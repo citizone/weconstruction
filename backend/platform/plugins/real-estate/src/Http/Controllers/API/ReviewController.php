@@ -255,4 +255,26 @@ class ReviewController extends BaseController
             ->setMessage($message ?: (trans('plugins/real-estate::review.not_found') ?: trans('plugins/real-estate::review.name') . ' not found'))
             ->toApiResponse();
     }
+
+    /**
+     * List all reviews in system (Management)
+     *
+     * @group Real Estate - Reviews
+     */
+    public function all(Request $request)
+    {
+        $perPage = min($request->integer('per_page', 10), 100);
+
+        $reviews = Review::query()
+            ->with(['author', 'reviewable'])
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('star'), fn ($q) => $q->where('star', $request->input('star')))
+            ->latest('id')
+            ->paginate($perPage);
+
+        return $this
+            ->httpResponse()
+            ->setData(ReviewResource::collection($reviews))
+            ->toApiResponse();
+    }
 }

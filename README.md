@@ -1,6 +1,6 @@
 # WE Construction
 
-**Stack:** Laravel Botble CMS (Headless API) + Nuxt 3 Frontend · MySQL 8 · Redis · Nginx
+**Stack:** (Headless API) + Nuxt 3 Frontend · MySQL 8 · Redis · Nginx
 
 ---
 
@@ -90,7 +90,7 @@ bash manage.sh app   [up|down|restart|build|logs]
 
 ```
 weconstruction/
-├── backend/          # Laravel Botble CMS (Headless)
+├── backend/          # Headless
 ├── frontend/         # Nuxt 3
 ├── docker/           # Dockerfile, nginx conf
 ├── database/         # SQL dumps, backups

@@ -1,0 +1,165 @@
+<?php
+
+namespace Botble\RealEstate\Http\Controllers\API;
+
+use Botble\Base\Http\Controllers\BaseController;
+use Botble\RealEstate\Enums\CustomFieldEnum;
+use Botble\RealEstate\Facades\RealEstateHelper;
+use Botble\RealEstate\Http\Resources\CustomFieldResource;
+use Botble\RealEstate\Models\CustomField;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class CustomFieldController extends BaseController
+{
+    /**
+     * List all custom fields
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $perPage = min((int) $request->input('per_page', 20), 100);
+
+        $fields = CustomField::query()
+            ->with(['options'])
+            ->when($request->filled('keyword'), function ($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->input('keyword') . '%');
+            })
+            ->when($request->filled('type'), function ($q) use ($request) {
+                $q->where('type', $request->input('type'));
+            })
+            ->orderBy('order')
+            ->latest('id')
+            ->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'data' => $fields,
+            'message' => 'Custom fields retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Get available custom field types or single field info
+     */
+    public function getInfo(Request $request): JsonResponse
+    {
+        if ($request->filled('id')) {
+            $field = CustomField::query()->with(['options'])->findOrFail($request->input('id'));
+
+            return response()->json([
+                'success' => true,
+                'data' => new CustomFieldResource($field),
+                'message' => 'Custom field info retrieved successfully',
+            ]);
+        }
+
+        $types = class_exists(CustomFieldEnum::class) && method_exists(CustomFieldEnum::class, 'labels')
+            ? collect(CustomFieldEnum::labels())->map(fn ($label, $val) => ['value' => $val, 'label' => $label])->values()
+            : [
+                ['value' => 'text', 'label' => 'Văn bản (Text)'],
+                ['value' => 'number', 'label' => 'Con số (Number)'],
+                ['value' => 'dropdown', 'label' => 'Hộp chọn (Dropdown)'],
+                ['value' => 'checkbox', 'label' => 'Hộp kiểm (Checkbox)'],
+                ['value' => 'radio', 'label' => 'Chọn một (Radio)'],
+            ];
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'types' => $types,
+            ],
+            'message' => 'Available custom field types retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Get single custom field
+     */
+    public function show(int|string $id): JsonResponse
+    {
+        $field = CustomField::query()->with(['options'])->findOrFail($id);
+
+        return response()->json([
+            'success' => true,
+            'data' => new CustomFieldResource($field),
+            'message' => 'Custom field retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Store new custom field
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'string'],
+            'order' => ['nullable', 'integer'],
+            'is_global' => ['nullable', 'boolean'],
+            'options' => ['nullable', 'array'],
+        ]);
+
+        $customField = new CustomField();
+        $customField->fill($request->all());
+        $customField->authorable_type = 'Botble\\ACL\\Models\\User';
+        $customField->authorable_id = auth()->id() ?: 1;
+        $customField->save();
+
+        if ($request->has('options')) {
+            $customField->saveRelations($request->all());
+        }
+
+        $customField->load('options');
+
+        return response()->json([
+            'success' => true,
+            'data' => new CustomFieldResource($customField),
+            'message' => 'Custom field created successfully',
+        ], 201);
+    }
+
+    /**
+     * Update custom field
+     */
+    public function update(Request $request, int|string $id): JsonResponse
+    {
+        $customField = CustomField::query()->findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'string'],
+            'order' => ['nullable', 'integer'],
+            'is_global' => ['nullable', 'boolean'],
+            'options' => ['nullable', 'array'],
+        ]);
+
+        $customField->fill($request->all());
+        $customField->save();
+
+        if ($request->has('options')) {
+            $customField->saveRelations($request->all());
+        }
+
+        $customField->load('options');
+
+        return response()->json([
+            'success' => true,
+            'data' => new CustomFieldResource($customField),
+            'message' => 'Custom field updated successfully',
+        ]);
+    }
+
+    /**
+     * Delete custom field
+     */
+    public function destroy(int|string $id): JsonResponse
+    {
+        $customField = CustomField::query()->findOrFail($id);
+        $customField->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Custom field deleted successfully',
+        ]);
+    }
+}

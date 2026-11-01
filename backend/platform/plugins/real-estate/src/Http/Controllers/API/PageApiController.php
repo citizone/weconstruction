@@ -528,5 +528,70 @@ class PageApiController extends BaseController
             'message' => 'General branding and layout settings retrieved successfully',
         ]);
     }
+
+    /**
+     * 12. Submit Contact / Consultation Form RESTful API
+     */
+    public function submitContact(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:120',
+            'email' => 'nullable|email|max:120',
+            'phone' => 'nullable|string|max:30',
+            'content' => 'required|string|max:3000',
+            'subject' => 'nullable|string|max:255',
+            'project_id' => 'nullable|numeric',
+            'property_id' => 'nullable|numeric',
+            'consult_custom_fields' => 'nullable|array',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $data = [
+            'name' => $request->input('name'),
+            'email' => $request->input('email'),
+            'phone' => $request->input('phone'),
+            'content' => $request->input('content'),
+            'project_id' => $request->input('project_id'),
+            'property_id' => $request->input('property_id'),
+            'ip_address' => $request->ip(),
+            'status' => 'unread',
+        ];
+
+        if ($request->has('consult_custom_fields') && is_array($request->input('consult_custom_fields'))) {
+            $data['custom_fields'] = $request->input('consult_custom_fields');
+        }
+
+        $consult = Consult::query()->create($data);
+
+        // Safe email dispatch if handler exists
+        try {
+            if (class_exists(\Botble\Base\Facades\EmailHandler::class) && defined('REAL_ESTATE_MODULE_SCREEN_NAME')) {
+                \Botble\Base\Facades\EmailHandler::setModule(REAL_ESTATE_MODULE_SCREEN_NAME)
+                    ->setVariableValues([
+                        'consult_name' => $consult->name,
+                        'consult_email' => $consult->email,
+                        'consult_phone' => $consult->phone,
+                        'consult_content' => $consult->content,
+                        'consult_ip_address' => $consult->ip_address,
+                    ])
+                    ->sendUsingTemplate('notice');
+            }
+        } catch (\Throwable $e) {
+            // Silently continue if mail is not configured
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Yêu cầu tư vấn của bạn đã được gửi thành công. WECONS sẽ liên hệ lại trong thời gian sớm nhất!',
+            'data' => $consult,
+        ], 201);
+    }
 }
 

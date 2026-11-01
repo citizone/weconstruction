@@ -176,4 +176,150 @@ class ConsultController extends BaseController
             ->setData(CustomFieldResource::collection($customFields))
             ->toApiResponse();
     }
+
+    /**
+     * List all consultation leads (CRM Management)
+     *
+     * @group Real Estate - CRM
+     */
+    public function index(Request $request)
+    {
+        $perPage = min((int) $request->input('per_page', 10), 100);
+
+        $consults = Consult::query()
+            ->with(['project', 'property'])
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('keyword'), function ($q) use ($request) {
+                $kw = '%' . $request->input('keyword') . '%';
+                $q->where(fn ($sub) => $sub->where('name', 'like', $kw)->orWhere('phone', 'like', $kw)->orWhere('email', 'like', $kw));
+            })
+            ->latest('id')
+            ->paginate($perPage);
+
+        return $this
+            ->httpResponse()
+            ->setData(ConsultResource::collection($consults))
+            ->toApiResponse();
+    }
+
+    /**
+     * Get single consultation lead
+     *
+     * @group Real Estate - CRM
+     */
+    public function show(int|string $id)
+    {
+        $consult = Consult::query()->with(['project', 'property'])->findOrFail($id);
+
+        return $this
+            ->httpResponse()
+            ->setData(new ConsultResource($consult))
+            ->toApiResponse();
+    }
+
+    /**
+     * Update consultation status / note
+     *
+     * @group Real Estate - CRM
+     */
+    public function update(Request $request, int|string $id)
+    {
+        $consult = Consult::query()->findOrFail($id);
+
+        $request->validate([
+            'status' => ['required', 'string'],
+        ]);
+
+        $consult->status = $request->input('status');
+        $consult->save();
+
+        return $this
+            ->httpResponse()
+            ->setData(new ConsultResource($consult))
+            ->setMessage('Trạng thái yêu cầu tư vấn đã được cập nhật thành công!');
+    }
+
+    /**
+     * Delete consultation lead
+     *
+     * @group Real Estate - CRM
+     */
+    public function destroy(int|string $id)
+    {
+        $consult = Consult::query()->findOrFail($id);
+        $consult->delete();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xóa yêu cầu tư vấn thành công!');
+    }
+
+    /**
+     * Create consult custom field
+     */
+    public function storeCustomField(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'string'],
+            'order' => ['nullable', 'integer'],
+            'required' => ['nullable', 'boolean'],
+            'options' => ['nullable', 'array'],
+        ]);
+
+        $field = new ConsultCustomField();
+        $field->fill($request->all());
+        $field->save();
+
+        if ($request->has('options') && method_exists($field, 'saveRelations')) {
+            $field->saveRelations($request->all());
+        }
+
+        return $this
+            ->httpResponse()
+            ->setData(new CustomFieldResource($field))
+            ->setMessage('Tạo trường tùy biến form tư vấn thành công!')
+            ->setCode(201);
+    }
+
+    /**
+     * Update consult custom field
+     */
+    public function updateCustomField(Request $request, int|string $id)
+    {
+        $field = ConsultCustomField::query()->findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'string'],
+            'order' => ['nullable', 'integer'],
+            'required' => ['nullable', 'boolean'],
+            'options' => ['nullable', 'array'],
+        ]);
+
+        $field->fill($request->all());
+        $field->save();
+
+        if ($request->has('options') && method_exists($field, 'saveRelations')) {
+            $field->saveRelations($request->all());
+        }
+
+        return $this
+            ->httpResponse()
+            ->setData(new CustomFieldResource($field))
+            ->setMessage('Cập nhật trường tùy biến form tư vấn thành công!');
+    }
+
+    /**
+     * Delete consult custom field
+     */
+    public function destroyCustomField(int|string $id)
+    {
+        $field = ConsultCustomField::query()->findOrFail($id);
+        $field->delete();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xóa trường tùy biến form tư vấn thành công!');
+    }
 }

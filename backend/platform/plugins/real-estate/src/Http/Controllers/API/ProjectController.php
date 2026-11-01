@@ -262,4 +262,85 @@ class ProjectController extends BaseController
             ->setData(ListPropertyResource::collection($properties))
             ->toApiResponse();
     }
+
+    /**
+     * Create project (Management)
+     *
+     * @group Real Estate - Projects
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $project = new Project();
+        $project->fill($request->all());
+        $project->author_type = 'Botble\\RealEstate\\Models\\Account';
+        $project->author_id = auth()->id() ?: 1;
+        $project->save();
+
+        if ($request->has('categories')) {
+            $project->categories()->sync($request->input('categories'));
+        }
+        if ($request->has('features')) {
+            $project->features()->sync($request->input('features'));
+        }
+        if ($request->has('facilities')) {
+            $project->facilities()->sync($request->input('facilities'));
+        }
+
+        return $this
+            ->httpResponse()
+            ->setData(new ProjectResource($project->load(RealEstateHelper::getProjectApiDetailRelations())))
+            ->setMessage('Tạo dự án thành công!')
+            ->setCode(201);
+    }
+
+    /**
+     * Update project (Management)
+     *
+     * @group Real Estate - Projects
+     */
+    public function update(Request $request, int $id)
+    {
+        $project = Project::query()->findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $project->fill($request->all());
+        $project->save();
+
+        if ($request->has('categories')) {
+            $project->categories()->sync($request->input('categories'));
+        }
+        if ($request->has('features')) {
+            $project->features()->sync($request->input('features'));
+        }
+        if ($request->has('facilities')) {
+            $project->facilities()->sync($request->input('facilities'));
+        }
+
+        return $this
+            ->httpResponse()
+            ->setData(new ProjectResource($project->load(RealEstateHelper::getProjectApiDetailRelations())))
+            ->setMessage('Cập nhật dự án thành công!');
+    }
+
+    /**
+     * Delete project
+     *
+     * @group Real Estate - Projects
+     */
+    public function destroy(int $id)
+    {
+        $project = Project::query()->findOrFail($id);
+        $project->delete();
+
+        return $this
+            ->httpResponse()
+            ->setMessage('Xóa dự án thành công!');
+    }
 }
