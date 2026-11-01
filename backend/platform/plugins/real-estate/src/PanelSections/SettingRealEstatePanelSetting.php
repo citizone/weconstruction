@@ -78,7 +78,7 @@ class SettingRealEstatePanelSetting extends PanelSection
                     ->setTitle(trans('plugins/real-estate::real-estate.cost_estimation_settings'))
                     ->withIcon('ti ti-calculator')
                     ->withPriority(100)
-                    ->withDescription(trans('plugins/real-estate::real-estate.cost_estimation_settings_description') ?: 'Cấu hình công thức và đơn giá dự toán xây dựng')
+                    ->withDescription(trans('plugins/real-estate::real-estate.cost_estimation_settings_description'))
                     ->withRoute('real-estate.settings.cost-estimation'),
             ]);
     }

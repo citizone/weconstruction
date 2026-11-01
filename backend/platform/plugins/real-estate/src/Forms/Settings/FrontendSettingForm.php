@@ -62,7 +62,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.address'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.address'))
-                    ->value(setting('weconstruction_address', '148-B Cống Quỳnh, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh'))
+                    ->value(setting('weconstruction_address', trans('plugins/real-estate::real-estate.defaults.address')))
             )
             ->add(
                 'weconstruction_working_hours',
@@ -70,7 +70,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.working_hours'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.working_hours'))
-                    ->value(setting('weconstruction_working_hours', 'Thứ 2 - Thứ 7: 8:00 - 17:30'))
+                    ->value(setting('weconstruction_working_hours', trans('plugins/real-estate::real-estate.defaults.working_hours')))
             )
             ->add(
                 'weconstruction_map_iframe',
@@ -140,7 +140,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.header_cta_text'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.header_cta_text'))
-                    ->value(setting('weconstruction_header_cta_text', 'Nhận tư vấn'))
+                    ->value(setting('weconstruction_header_cta_text', trans('plugins/real-estate::real-estate.defaults.header_cta_text')))
             )
             ->add(
                 'weconstruction_header_cta_link',
@@ -156,7 +156,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.footer_company_name'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.footer_company_name'))
-                    ->value(setting('weconstruction_footer_company_name', 'CÔNG TY CỔ PHẦN XÂY DỰNG WECONS'))
+                    ->value(setting('weconstruction_footer_company_name', trans('plugins/real-estate::real-estate.defaults.footer_company_name')))
             )
             ->add(
                 'weconstruction_footer_tax_id',
@@ -173,7 +173,7 @@ class FrontendSettingForm extends SettingForm
                     ->label(trans('plugins/real-estate::real-estate.fields.footer_about_text'))
                     ->rows(3)
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.footer_about_text'))
-                    ->value(setting('weconstruction_footer_about_text', 'WECONS - Đơn vị thiết kế & thi công xây dựng chuyên nghiệp. Minh bạch pháp lý, chất lượng bền vững.'))
+                    ->value(setting('weconstruction_footer_about_text', trans('plugins/real-estate::real-estate.defaults.footer_about_text')))
             )
             ->add(
                 'weconstruction_footer_copyright',
@@ -181,7 +181,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.footer_copyright'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.footer_copyright'))
-                    ->value(setting('weconstruction_footer_copyright', '© 2026 WECONS JSC. Tất cả quyền được bảo lưu.'))
+                    ->value(setting('weconstruction_footer_copyright', trans('plugins/real-estate::real-estate.defaults.footer_copyright')))
             )
             ->add(
                 'weconstruction_hero_title',
@@ -189,7 +189,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.hero_title'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.hero_title'))
-                    ->value(setting('weconstruction_hero_title', 'Kiến tạo không gian sống - Vững bền cùng thời gian'))
+                    ->value(setting('weconstruction_hero_title', trans('plugins/real-estate::real-estate.defaults.hero_title')))
             )
             ->add(
                 'weconstruction_hero_subtitle',
@@ -198,7 +198,7 @@ class FrontendSettingForm extends SettingForm
                     ->label(trans('plugins/real-estate::real-estate.fields.hero_subtitle'))
                     ->rows(2)
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.hero_subtitle'))
-                    ->value(setting('weconstruction_hero_subtitle', 'Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.'))
+                    ->value(setting('weconstruction_hero_subtitle', trans('plugins/real-estate::real-estate.defaults.hero_subtitle')))
             )
             ->add(
                 'weconstruction_hero_banner_image',

@@ -28,58 +28,31 @@
         $rawMetrics = setting('weconstruction_metrics_json');
         $metrics = is_string($rawMetrics) ? json_decode($rawMetrics, true) : $rawMetrics;
         if (!is_array($metrics) || empty($metrics)) {
-            $metrics = [
-                ['value' => '17+', 'label' => 'NĂM KINH NGHIỆM (TỪ 2007)'],
-                ['value' => '99 TỶ', 'label' => 'VỐN ĐIỀU LỆ'],
-                ['value' => '0305361561', 'label' => 'MST / GPKD TP.HCM'],
-                ['value' => '100%', 'label' => 'MINH BẠCH PHÁP LÝ'],
-            ];
+            $metrics = (array) trans('plugins/real-estate::real-estate.defaults.metrics');
         }
 
         $rawHomeValues = setting('weconstruction_home_values_json');
         $homeValues = is_string($rawHomeValues) ? json_decode($rawHomeValues, true) : $rawHomeValues;
         if (!is_array($homeValues) || empty($homeValues)) {
-            $homeValues = [
-                ['title' => 'Tư Vấn Tận Tâm', 'subtitle' => 'Lắng Nghe Mọi Mong Muốn', 'description' => 'Chúng tôi dành thời gian thấu hiểu phong cách sống và nhu cầu thực tế của từng gia chủ.'],
-                ['title' => 'Thiết Kế Đột Phá', 'subtitle' => 'Tối Ưu Hóa Không Gian', 'description' => 'Mỗi bản vẽ là sự kết hợp hài hòa giữa thẩm mỹ tinh tế và công năng sử dụng.'],
-                ['title' => 'Thi Công Chuẩn Mực', 'subtitle' => 'Cam Kết Tiến Độ & Chất Lượng', 'description' => 'Quy trình kiểm soát chất lượng nghiêm ngặt, sử dụng vật liệu chính hãng.'],
-            ];
+            $homeValues = (array) trans('plugins/real-estate::real-estate.defaults.home_values');
         }
 
         $rawServices = setting('weconstruction_service_highlights_json');
         $services = is_string($rawServices) ? json_decode($rawServices, true) : $rawServices;
         if (!is_array($services) || empty($services)) {
-            $services = [
-                ['title' => 'Thiết Kế Nội Thất Đẳng Cấp', 'description' => 'Sáng tạo không gian sống hoàn mỹ...', 'icon' => 'fa-solid fa-compass-drafting', 'slug' => 'thiet-ke-noi-that'],
-                ['title' => 'Thi Công Xây Dựng Trọn Gói', 'description' => 'Đảm bảo tiến độ, chất lượng...', 'icon' => 'fa-solid fa-trowel-bricks', 'slug' => 'thi-cong-xay-dung'],
-                ['title' => 'Thiết Kế Kiến Trúc', 'description' => 'Giải pháp kiến trúc hiện đại...', 'icon' => 'fa-solid fa-building', 'slug' => 'thiet-ke-kien-truc'],
-                ['title' => 'Cải Tạo & Nâng Cấp Công Trình', 'description' => 'Hô biến không gian cũ...', 'icon' => 'fa-solid fa-hammer', 'slug' => 'cai-tao-nha'],
-            ];
+            $services = (array) trans('plugins/real-estate::real-estate.defaults.services');
         }
 
         $rawSteps = setting('weconstruction_process_steps_json');
         $processSteps = is_string($rawSteps) ? json_decode($rawSteps, true) : $rawSteps;
         if (!is_array($processSteps) || empty($processSteps)) {
-            $processSteps = [
-                ['step' => '01', 'title' => 'Tiếp Nhận & Khảo Sát Hiện Trạng', 'description' => 'Lắng nghe nhu cầu...', 'icon' => 'fa-solid fa-comments'],
-                ['step' => '02', 'title' => 'Lên Phương Án Mặt Bằng & Ý Tưởng 3D', 'description' => 'Thiết kế bố trí...', 'icon' => 'fa-solid fa-compass-drafting'],
-                ['step' => '03', 'title' => 'Báo Giá Dự Toán & Ký Hợp Đồng', 'description' => 'Bóc tách khối lượng...', 'icon' => 'fa-solid fa-file-signature'],
-                ['step' => '04', 'title' => 'Triển Khai Thi Công & Giám Sát', 'description' => 'Thi công chuẩn kỹ thuật...', 'icon' => 'fa-solid fa-helmet-safety'],
-                ['step' => '05', 'title' => 'Nghiệm Thu, Bàn Giao & Bảo Hành', 'description' => 'Vệ sinh công nghiệp...', 'icon' => 'fa-solid fa-key'],
-            ];
+            $processSteps = (array) trans('plugins/real-estate::real-estate.defaults.process');
         }
 
         $rawCompanyValues = setting('weconstruction_company_values_json');
         $companyValues = is_string($rawCompanyValues) ? json_decode($rawCompanyValues, true) : $rawCompanyValues;
         if (!is_array($companyValues) || empty($companyValues)) {
-            $companyValues = [
-                ['title' => 'Chất Lượng Vượt Trội', 'description' => 'Tiêu chuẩn kỹ thuật cao, vật liệu chính hãng, độ bền dài lâu.', 'icon' => 'fa-solid fa-award'],
-                ['title' => 'Thiết Kế Độc Bản', 'description' => 'Không gian sống mang dấu ấn riêng biệt của từng chủ nhân.', 'icon' => 'fa-solid fa-compass-drafting'],
-                ['title' => 'Minh Bạch Chi Phí', 'description' => 'Dự toán chính xác, cam kết không phát sinh chi phí vô lý.', 'icon' => 'fa-solid fa-comments'],
-                ['title' => 'Đúng Tiến Độ', 'description' => 'Kỷ luật thi công nghiêm ngặt, bàn giao công trình đúng hẹn.', 'icon' => 'fa-solid fa-screwdriver-wrench'],
-                ['title' => 'Bảo Hành Dài Hạn', 'description' => 'Chính sách bảo hành và bảo trì chu đáo trọn đời công trình.', 'icon' => 'fa-solid fa-piggy-bank'],
-                ['title' => 'Pháp Lý An Toàn', 'description' => 'Đầy đủ hồ sơ năng lực, giấy phép xây dựng và an toàn lao động.', 'icon' => 'fa-solid fa-house-circle-check'],
-            ];
+            $companyValues = (array) trans('plugins/real-estate::real-estate.defaults.company_values');
         }
     @endphp
 
@@ -137,15 +110,15 @@
             <div class="row g-3 mb-4">
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.hero_title') }}</label>
-                    <input type="text" name="weconstruction_hero_title" class="form-control" value="{{ setting('weconstruction_hero_title', 'Kiến tạo không gian sống - Vững bền cùng thời gian') }}">
+                    <input type="text" name="weconstruction_hero_title" class="form-control" value="{{ setting('weconstruction_hero_title', trans('plugins/real-estate::real-estate.defaults.hero_title')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.hero_video_url') }}</label>
-                    <input type="text" name="weconstruction_hero_video_url" class="form-control" value="{{ setting('weconstruction_hero_video_url', 'https://admin.wecons.vn/storage/introwecons.mp4') }}">
+                    <input type="text" name="weconstruction_hero_video_url" class="form-control" value="{{ setting('weconstruction_hero_video_url', trans('plugins/real-estate::real-estate.defaults.hero_video_url')) }}">
                 </div>
                 <div class="col-12">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.hero_subtitle') }}</label>
-                    <textarea name="weconstruction_hero_subtitle" class="form-control" rows="2">{{ setting('weconstruction_hero_subtitle', 'Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.') }}</textarea>
+                    <textarea name="weconstruction_hero_subtitle" class="form-control" rows="2">{{ setting('weconstruction_hero_subtitle', trans('plugins/real-estate::real-estate.defaults.hero_subtitle')) }}</textarea>
                 </div>
                 <div class="col-12 col-md-6">
                     <div class="card p-3 border bg-body-tertiary">
@@ -302,7 +275,7 @@
             <div class="row g-3 mb-4">
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.services_title') }}</label>
-                    <input type="text" name="weconstruction_services_title" class="form-control" value="{{ setting('weconstruction_services_title', 'Các Dịch Vụ Tại WECONS') }}">
+                    <input type="text" name="weconstruction_services_title" class="form-control" value="{{ setting('weconstruction_services_title', trans('plugins/real-estate::real-estate.defaults.services_title')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <div class="card p-3 border bg-body-tertiary">
@@ -393,11 +366,11 @@
             <div class="row g-3 mb-4">
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.models_title') }}</label>
-                    <input type="text" name="weconstruction_models_title" class="form-control" value="{{ setting('weconstruction_models_title', 'Mẫu Nhà Đẹp') }}">
+                    <input type="text" name="weconstruction_models_title" class="form-control" value="{{ setting('weconstruction_models_title', trans('plugins/real-estate::real-estate.defaults.models_title')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.models_subtitle') }}</label>
-                    <input type="text" name="weconstruction_models_subtitle" class="form-control" value="{{ setting('weconstruction_models_subtitle', 'Tuyển tập các mẫu thiết kế kiến trúc biệt thự, nhà phố hiện đại') }}">
+                    <input type="text" name="weconstruction_models_subtitle" class="form-control" value="{{ setting('weconstruction_models_subtitle', trans('plugins/real-estate::real-estate.defaults.models_subtitle')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <div class="card p-3 border bg-body-tertiary">
@@ -418,11 +391,11 @@
             <div class="row g-3 mb-4">
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.blogs_title') }}</label>
-                    <input type="text" name="weconstruction_blogs_title" class="form-control" value="{{ setting('weconstruction_blogs_title', 'Tin Tức & Cẩm Nang Xây Dựng') }}">
+                    <input type="text" name="weconstruction_blogs_title" class="form-control" value="{{ setting('weconstruction_blogs_title', trans('plugins/real-estate::real-estate.defaults.blogs_title')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.blogs_subtitle') }}</label>
-                    <input type="text" name="weconstruction_blogs_subtitle" class="form-control" value="{{ setting('weconstruction_blogs_subtitle', 'Chia sẻ kinh nghiệm thiết kế kiến trúc, phong thủy và bảng giá xây dựng') }}">
+                    <input type="text" name="weconstruction_blogs_subtitle" class="form-control" value="{{ setting('weconstruction_blogs_subtitle', trans('plugins/real-estate::real-estate.defaults.blogs_subtitle')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <div class="card p-3 border bg-body-tertiary">
@@ -437,47 +410,47 @@
             <div class="row g-3 mb-4">
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.hotline') }}</label>
-                    <input type="text" name="weconstruction_hotline" class="form-control" value="{{ setting('weconstruction_hotline', '+84 353 34 93 92') }}">
+                    <input type="text" name="weconstruction_hotline" class="form-control" value="{{ setting('weconstruction_hotline', trans('plugins/real-estate::real-estate.defaults.hotline')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.phone_secondary') }}</label>
-                    <input type="text" name="weconstruction_phone_secondary" class="form-control" value="{{ setting('weconstruction_phone_secondary', '0903006985') }}">
+                    <input type="text" name="weconstruction_phone_secondary" class="form-control" value="{{ setting('weconstruction_phone_secondary', trans('plugins/real-estate::real-estate.defaults.phone_secondary')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.contact_email') }}</label>
-                    <input type="text" name="weconstruction_contact_email" class="form-control" value="{{ setting('weconstruction_contact_email', 'chanh.pth76@gmail.com') }}">
+                    <input type="text" name="weconstruction_contact_email" class="form-control" value="{{ setting('weconstruction_contact_email', trans('plugins/real-estate::real-estate.defaults.contact_email')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.email_support') }}</label>
-                    <input type="text" name="weconstruction_email_support" class="form-control" value="{{ setting('weconstruction_email_support', 'chanh.pth76@gmail.com') }}">
+                    <input type="text" name="weconstruction_email_support" class="form-control" value="{{ setting('weconstruction_email_support', trans('plugins/real-estate::real-estate.defaults.email_support')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.working_hours') }}</label>
-                    <input type="text" name="weconstruction_working_hours" class="form-control" value="{{ setting('weconstruction_working_hours', 'Thứ 2 - Thứ 7: 8:00 - 17:30') }}">
+                    <input type="text" name="weconstruction_working_hours" class="form-control" value="{{ setting('weconstruction_working_hours', trans('plugins/real-estate::real-estate.defaults.working_hours')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.social_zalo') }}</label>
-                    <input type="text" name="weconstruction_social_zalo" class="form-control" value="{{ setting('weconstruction_social_zalo', 'https://zalo.me/0903006985') }}">
+                    <input type="text" name="weconstruction_social_zalo" class="form-control" value="{{ setting('weconstruction_social_zalo', trans('plugins/real-estate::real-estate.defaults.social_zalo')) }}">
                 </div>
                 <div class="col-12 col-md-4">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.social_facebook') }}</label>
-                    <input type="text" name="weconstruction_social_facebook" class="form-control" value="{{ setting('weconstruction_social_facebook', 'https://www.facebook.com/') }}">
+                    <input type="text" name="weconstruction_social_facebook" class="form-control" value="{{ setting('weconstruction_social_facebook', trans('plugins/real-estate::real-estate.defaults.social_facebook')) }}">
                 </div>
                 <div class="col-12 col-md-4">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.social_tiktok') }}</label>
-                    <input type="text" name="weconstruction_social_tiktok" class="form-control" value="{{ setting('weconstruction_social_tiktok', 'https://www.tiktok.com/') }}">
+                    <input type="text" name="weconstruction_social_tiktok" class="form-control" value="{{ setting('weconstruction_social_tiktok', trans('plugins/real-estate::real-estate.defaults.social_tiktok')) }}">
                 </div>
                 <div class="col-12 col-md-4">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.social_youtube') }}</label>
-                    <input type="text" name="weconstruction_social_youtube" class="form-control" value="{{ setting('weconstruction_social_youtube', '') }}">
+                    <input type="text" name="weconstruction_social_youtube" class="form-control" value="{{ setting('weconstruction_social_youtube', trans('plugins/real-estate::real-estate.defaults.social_youtube')) }}">
                 </div>
                 <div class="col-12">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.address') }}</label>
-                    <input type="text" name="weconstruction_address" class="form-control" value="{{ setting('weconstruction_address', '148-B Cống Quỳnh, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh') }}">
+                    <input type="text" name="weconstruction_address" class="form-control" value="{{ setting('weconstruction_address', trans('plugins/real-estate::real-estate.defaults.address')) }}">
                 </div>
                 <div class="col-12">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.map_iframe') }}</label>
-                    <textarea name="weconstruction_map_iframe" class="form-control" rows="2">{{ setting('weconstruction_map_iframe', 'https://maps.google.com/maps?q=148-B%20Cong%20Quynh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed') }}</textarea>
+                    <textarea name="weconstruction_map_iframe" class="form-control" rows="2">{{ setting('weconstruction_map_iframe', trans('plugins/real-estate::real-estate.defaults.map_iframe')) }}</textarea>
                 </div>
                 <div class="col-12 col-md-6">
                     <div class="card p-3 border bg-body-tertiary">
@@ -516,27 +489,27 @@
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.header_cta_text') }}</label>
-                    <input type="text" name="weconstruction_header_cta_text" class="form-control" value="{{ setting('weconstruction_header_cta_text', 'Nhận tư vấn') }}">
+                    <input type="text" name="weconstruction_header_cta_text" class="form-control" value="{{ setting('weconstruction_header_cta_text', trans('plugins/real-estate::real-estate.defaults.header_cta_text')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.header_cta_link') }}</label>
-                    <input type="text" name="weconstruction_header_cta_link" class="form-control" value="{{ setting('weconstruction_header_cta_link', '/lien-he#consultation-form') }}">
+                    <input type="text" name="weconstruction_header_cta_link" class="form-control" value="{{ setting('weconstruction_header_cta_link', trans('plugins/real-estate::real-estate.defaults.header_cta_link')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_company_name') }}</label>
-                    <input type="text" name="weconstruction_footer_company_name" class="form-control" value="{{ setting('weconstruction_footer_company_name', 'CÔNG TY CỔ PHẦN XÂY DỰNG WECONS') }}">
+                    <input type="text" name="weconstruction_footer_company_name" class="form-control" value="{{ setting('weconstruction_footer_company_name', trans('plugins/real-estate::real-estate.defaults.footer_company_name')) }}">
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_tax_id') }}</label>
-                    <input type="text" name="weconstruction_footer_tax_id" class="form-control" value="{{ setting('weconstruction_footer_tax_id', '0305361561') }}">
+                    <input type="text" name="weconstruction_footer_tax_id" class="form-control" value="{{ setting('weconstruction_footer_tax_id', trans('plugins/real-estate::real-estate.defaults.footer_tax_id')) }}">
                 </div>
                 <div class="col-12">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_about_text') }}</label>
-                    <textarea name="weconstruction_footer_about_text" class="form-control" rows="2">{{ setting('weconstruction_footer_about_text', 'WECONS - Đơn vị thiết kế & thi công xây dựng chuyên nghiệp. Minh bạch pháp lý, chất lượng bền vững.') }}</textarea>
+                    <textarea name="weconstruction_footer_about_text" class="form-control" rows="2">{{ setting('weconstruction_footer_about_text', trans('plugins/real-estate::real-estate.defaults.footer_about_text')) }}</textarea>
                 </div>
                 <div class="col-12">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_copyright') }}</label>
-                    <input type="text" name="weconstruction_footer_copyright" class="form-control" value="{{ setting('weconstruction_footer_copyright', '© 2026 WECONS JSC. Tất cả quyền được bảo lưu.') }}">
+                    <input type="text" name="weconstruction_footer_copyright" class="form-control" value="{{ setting('weconstruction_footer_copyright', trans('plugins/real-estate::real-estate.defaults.footer_copyright')) }}">
                 </div>
             </div>
         @endif
@@ -644,9 +617,9 @@
                     div.className = 'home-val-row bg-white p-3 border rounded mb-3';
                     div.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge bg-primary">Giá trị #${count}</span>
+                            <span class="badge bg-primary">{{ trans('plugins/real-estate::real-estate.home_values.badge', ['number' => '']) }}${count}</span>
                             <button type="button" class="btn btn-outline-danger btn-sm remove-home-val-btn">
-                                <i class="ti ti-trash"></i> Xóa
+                                <i class="ti ti-trash"></i> {{ trans('plugins/real-estate::real-estate.home_values.delete_item') }}
                             </button>
                         </div>
                         <div class="row g-2 mb-2">
@@ -702,9 +675,9 @@
                     div.className = 'srv-row bg-white p-3 border rounded mb-3';
                     div.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge bg-success">Dịch vụ #${count}</span>
+                            <span class="badge bg-success">{{ trans('plugins/real-estate::real-estate.services.badge', ['number' => '']) }}${count}</span>
                             <button type="button" class="btn btn-outline-danger btn-sm remove-srv-btn">
-                                <i class="ti ti-trash"></i> Xóa
+                                <i class="ti ti-trash"></i> {{ trans('plugins/real-estate::real-estate.services.delete_item') }}
                             </button>
                         </div>
                         <div class="row g-2 mb-2">

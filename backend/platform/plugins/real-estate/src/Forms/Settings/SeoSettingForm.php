@@ -27,7 +27,7 @@ class SeoSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.seo.site_title'))
                     ->placeholder(trans('plugins/real-estate::real-estate.seo.placeholders.site_title'))
-                    ->value(setting('weconstruction_site_title', 'WECONS - Thiết kế & Thi công xây dựng uy tín'))
+                    ->value(setting('weconstruction_site_title', trans('plugins/real-estate::real-estate.seo.placeholders.site_title')))
             )
             ->add(
                 'weconstruction_site_description',
@@ -36,7 +36,7 @@ class SeoSettingForm extends SettingForm
                     ->label(trans('plugins/real-estate::real-estate.seo.site_description'))
                     ->rows(3)
                     ->placeholder(trans('plugins/real-estate::real-estate.seo.placeholders.site_description'))
-                    ->value(setting('weconstruction_site_description', 'Chuyên gia thiết kế kiến trúc, nội thất & thi công xây dựng trọn gói'))
+                    ->value(setting('weconstruction_site_description', trans('plugins/real-estate::real-estate.seo.placeholders.site_description')))
             )
             ->add(
                 'weconstruction_seo_keywords',
@@ -44,7 +44,7 @@ class SeoSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.seo.seo_keywords'))
                     ->placeholder(trans('plugins/real-estate::real-estate.seo.placeholders.seo_keywords'))
-                    ->value(setting('weconstruction_seo_keywords', 'thiết kế nội thất, thi công xây dựng, thiết kế kiến trúc, wecons, weconstruction'))
+                    ->value(setting('weconstruction_seo_keywords', trans('plugins/real-estate::real-estate.seo.placeholders.seo_keywords')))
             )
             ->add(
                 'weconstruction_seo_og_image',

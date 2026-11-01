@@ -9,45 +9,25 @@
         $rawMetrics = setting('weconstruction_metrics_json');
         $metrics = is_string($rawMetrics) ? json_decode($rawMetrics, true) : $rawMetrics;
         if (!is_array($metrics) || empty($metrics)) {
-            $metrics = [
-                ['value' => '17+', 'label' => 'NĂM KINH NGHIỆM (TỪ 2007)'],
-                ['value' => '99 TỶ', 'label' => 'VỐN ĐIỀU LỆ'],
-                ['value' => '0305361561', 'label' => 'MST / GPKD TP.HCM'],
-                ['value' => '100%', 'label' => 'MINH BẠCH PHÁP LÝ'],
-            ];
+            $metrics = (array) trans('plugins/real-estate::real-estate.defaults.metrics');
         }
 
         $rawServices = setting('weconstruction_service_highlights_json');
         $services = is_string($rawServices) ? json_decode($rawServices, true) : $rawServices;
         if (!is_array($services) || empty($services)) {
-            $services = [
-                ['title' => 'Thiết Kế Nội Thất Đẳng Cấp', 'description' => 'Sáng tạo không gian sống hoàn mỹ...', 'icon' => 'fa-solid fa-compass-drafting', 'slug' => 'thiet-ke-noi-that'],
-                ['title' => 'Thi Công Xây Dựng Trọn Gói', 'description' => 'Đảm bảo tiến độ, chất lượng...', 'icon' => 'fa-solid fa-trowel-bricks', 'slug' => 'thi-cong-xay-dung'],
-                ['title' => 'Thiết Kế Kiến Trúc', 'description' => 'Giải pháp kiến trúc hiện đại...', 'icon' => 'fa-solid fa-building', 'slug' => 'thiet-ke-kien-truc'],
-                ['title' => 'Cải Tạo & Nâng Cấp Công Trình', 'description' => 'Hô biến không gian cũ...', 'icon' => 'fa-solid fa-hammer', 'slug' => 'cai-tao-nha'],
-            ];
+            $services = (array) trans('plugins/real-estate::real-estate.defaults.services');
         }
 
         $rawSteps = setting('weconstruction_process_steps_json');
         $processSteps = is_string($rawSteps) ? json_decode($rawSteps, true) : $rawSteps;
         if (!is_array($processSteps) || empty($processSteps)) {
-            $processSteps = [
-                ['step' => '01', 'title' => 'Tiếp Nhận & Khảo Sát Hiện Trạng', 'description' => 'Lắng nghe nhu cầu...', 'icon' => 'fa-solid fa-comments'],
-                ['step' => '02', 'title' => 'Lên Phương Án Mặt Bằng & Ý Tưởng 3D', 'description' => 'Thiết kế bố trí...', 'icon' => 'fa-solid fa-compass-drafting'],
-                ['step' => '03', 'title' => 'Báo Giá Dự Toán & Ký Hợp Đồng', 'description' => 'Bóc tách khối lượng...', 'icon' => 'fa-solid fa-file-signature'],
-                ['step' => '04', 'title' => 'Triển Khai Thi Công & Giám Sát', 'description' => 'Thi công chuẩn kỹ thuật...', 'icon' => 'fa-solid fa-helmet-safety'],
-                ['step' => '05', 'title' => 'Nghiệm Thu, Bàn Giao & Bảo Hành', 'description' => 'Vệ sinh công nghiệp...', 'icon' => 'fa-solid fa-key'],
-            ];
+            $processSteps = (array) trans('plugins/real-estate::real-estate.defaults.process');
         }
 
         $rawHomeValues = setting('weconstruction_home_values_json');
         $homeValues = is_string($rawHomeValues) ? json_decode($rawHomeValues, true) : $rawHomeValues;
         if (!is_array($homeValues) || empty($homeValues)) {
-            $homeValues = [
-                ['title' => 'Tư Vấn Tận Tâm', 'subtitle' => 'Lắng Nghe Mọi Mong Muốn', 'description' => 'Chúng tôi dành thời gian thấu hiểu phong cách sống và nhu cầu thực tế của từng gia chủ.'],
-                ['title' => 'Thiết Kế Đột Phá', 'subtitle' => 'Tối Ưu Hóa Không Gian', 'description' => 'Mỗi bản vẽ là sự kết hợp hài hòa giữa thẩm mỹ tinh tế và công năng sử dụng.'],
-                ['title' => 'Thi Công Chuẩn Mực', 'subtitle' => 'Cam Kết Tiến Độ & Chất Lượng', 'description' => 'Quy trình kiểm soát chất lượng nghiêm ngặt, sử dụng vật liệu chính hãng.'],
-            ];
+            $homeValues = (array) trans('plugins/real-estate::real-estate.defaults.home_values');
         }
     @endphp
 

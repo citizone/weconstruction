@@ -35,17 +35,17 @@ class SettingController extends BaseController
 
         $defaultCurrency = $currencies->firstWhere('is_default', true) ?: $currencies->first();
 
-        $hotline = setting('weconstruction_hotline', theme_option('hotline', '+84 353 34 93 92'));
-        $phoneSecondary = setting('weconstruction_phone_secondary', '0903006985');
-        $contactEmail = setting('weconstruction_contact_email', theme_option('email', setting('admin_email', 'chanh.pth76@gmail.com')));
-        $emailSupport = setting('weconstruction_email_support', 'chanh.pth76@gmail.com');
-        $address = setting('weconstruction_address', theme_option('address', '148-B Cống Quỳnh, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh'));
-        $workingHours = setting('weconstruction_working_hours', 'Thứ 2 - Thứ 7: 8:00 - 17:30');
-        $mapIframe = setting('weconstruction_map_iframe', 'https://maps.google.com/maps?q=148-B%20Cong%20Quynh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed');
-        $socialZalo = setting('weconstruction_social_zalo', 'https://zalo.me/0903006985');
-        $socialFacebook = setting('weconstruction_social_facebook', 'https://www.facebook.com/');
-        $socialTiktok = setting('weconstruction_social_tiktok', 'https://www.tiktok.com/');
-        $socialYoutube = setting('weconstruction_social_youtube', '');
+        $hotline = setting('weconstruction_hotline', theme_option('hotline', trans('plugins/real-estate::real-estate.defaults.hotline')));
+        $phoneSecondary = setting('weconstruction_phone_secondary', trans('plugins/real-estate::real-estate.defaults.phone_secondary'));
+        $contactEmail = setting('weconstruction_contact_email', theme_option('email', setting('admin_email', trans('plugins/real-estate::real-estate.defaults.contact_email'))));
+        $emailSupport = setting('weconstruction_email_support', trans('plugins/real-estate::real-estate.defaults.email_support'));
+        $address = setting('weconstruction_address', theme_option('address', trans('plugins/real-estate::real-estate.defaults.address')));
+        $workingHours = setting('weconstruction_working_hours', trans('plugins/real-estate::real-estate.defaults.working_hours'));
+        $mapIframe = setting('weconstruction_map_iframe', trans('plugins/real-estate::real-estate.defaults.map_iframe'));
+        $socialZalo = setting('weconstruction_social_zalo', trans('plugins/real-estate::real-estate.defaults.social_zalo'));
+        $socialFacebook = setting('weconstruction_social_facebook', trans('plugins/real-estate::real-estate.defaults.social_facebook'));
+        $socialTiktok = setting('weconstruction_social_tiktok', trans('plugins/real-estate::real-estate.defaults.social_tiktok'));
+        $socialYoutube = setting('weconstruction_social_youtube', trans('plugins/real-estate::real-estate.defaults.social_youtube'));
 
         $logoVal = setting('weconstruction_logo', theme_option('logo', '/images/logo.png'));
         $logo = $this->resolveMediaUrl($logoVal, '/images/logo.png');
@@ -56,54 +56,35 @@ class SettingController extends BaseController
         $faviconVal = setting('weconstruction_favicon', theme_option('favicon', '/favicon.ico'));
         $favicon = $this->resolveMediaUrl($faviconVal, '/favicon.ico');
 
-        $headerCtaText = setting('weconstruction_header_cta_text', 'Nhận tư vấn');
-        $headerCtaLink = setting('weconstruction_header_cta_link', '/lien-he#consultation-form');
+        $headerCtaText = setting('weconstruction_header_cta_text', trans('plugins/real-estate::real-estate.defaults.header_cta_text'));
+        $headerCtaLink = setting('weconstruction_header_cta_link', trans('plugins/real-estate::real-estate.defaults.header_cta_link'));
 
-        $defaultHeaderNav = [
-            ['label' => 'Giới thiệu', 'pageHref' => '/gioi-thieu'],
-            ['label' => 'Dịch vụ', 'pageHref' => '/dich-vu'],
-            ['label' => 'Dự án', 'pageHref' => '/du-an'],
-            ['label' => 'Sản phẩm', 'pageHref' => '/danh-muc-san-pham'],
-            ['label' => 'Báo giá', 'pageHref' => '/bao-gia'],
-            ['label' => 'Bài viết', 'pageHref' => '/tin-tuc'],
-            ['label' => 'Liên hệ', 'pageHref' => '/lien-he'],
-        ];
+        $defaultHeaderNav = (array) trans('plugins/real-estate::real-estate.defaults.navigation_header');
         $headerNavRaw = setting('weconstruction_header_nav_json');
         $headerNav = $headerNavRaw ? (json_decode($headerNavRaw, true) ?: $defaultHeaderNav) : $defaultHeaderNav;
 
-        $footerCompanyName = setting('weconstruction_footer_company_name', theme_option('company_name', setting('admin_title', 'CÔNG TY CỔ PHẦN XÂY DỰNG WECONS')));
-        $footerTaxId = setting('weconstruction_footer_tax_id', '0305361561');
-        $footerAboutText = setting('weconstruction_footer_about_text', theme_option('about-us', 'WECONS - Đơn vị thiết kế & thi công xây dựng chuyên nghiệp. Minh bạch pháp lý, chất lượng bền vững.'));
-        $footerCopyright = setting('weconstruction_footer_copyright', theme_option('copyright', '© 2026 WECONS JSC. Tất cả quyền được bảo lưu.'));
+        $footerCompanyName = setting('weconstruction_footer_company_name', theme_option('company_name', setting('admin_title', trans('plugins/real-estate::real-estate.defaults.footer_company_name'))));
+        $footerTaxId = setting('weconstruction_footer_tax_id', trans('plugins/real-estate::real-estate.defaults.footer_tax_id'));
+        $footerAboutText = setting('weconstruction_footer_about_text', theme_option('about-us', trans('plugins/real-estate::real-estate.defaults.footer_about_text')));
+        $footerCopyright = setting('weconstruction_footer_copyright', theme_option('copyright', trans('plugins/real-estate::real-estate.defaults.footer_copyright')));
 
-        $defaultExploreLinks = [
-            ['label' => 'Giới thiệu', 'url' => '/gioi-thieu'],
-            ['label' => 'Dịch vụ', 'url' => '/dich-vu'],
-            ['label' => 'Dự án', 'url' => '/du-an'],
-            ['label' => 'Sản phẩm', 'url' => '/danh-muc-san-pham'],
-            ['label' => 'Bài viết', 'url' => '/tin-tuc'],
-            ['label' => 'Liên hệ', 'url' => '/lien-he'],
-        ];
+        $defaultExploreLinks = (array) trans('plugins/real-estate::real-estate.defaults.navigation_explore');
         $exploreLinksRaw = setting('weconstruction_footer_explore_links_json');
         $footerExploreLinks = $exploreLinksRaw ? (json_decode($exploreLinksRaw, true) ?: $defaultExploreLinks) : $defaultExploreLinks;
 
-        $defaultServicesLinks = [
-            ['label' => 'Báo giá', 'url' => '/bao-gia'],
-            ['label' => 'Quy trình', 'url' => '/process'],
-            ['label' => 'Nhận tư vấn', 'url' => '/lien-he#consultation-form'],
-        ];
+        $defaultServicesLinks = (array) trans('plugins/real-estate::real-estate.defaults.navigation_services');
         $servicesLinksRaw = setting('weconstruction_footer_services_links_json');
         $footerServicesLinks = $servicesLinksRaw ? (json_decode($servicesLinksRaw, true) ?: $defaultServicesLinks) : $defaultServicesLinks;
 
-        $siteTitle = setting('weconstruction_site_title', setting('site_title', 'WECONS - Thiết kế & Thi công xây dựng uy tín'));
-        $siteDescription = setting('weconstruction_site_description', setting('site_description', 'Chuyên gia thiết kế kiến trúc, nội thất & thi công xây dựng trọn gói'));
-        $seoKeywords = setting('weconstruction_seo_keywords', 'thiết kế nội thất, thi công xây dựng, thiết kế kiến trúc, wecons');
+        $siteTitle = setting('weconstruction_site_title', setting('site_title', trans('plugins/real-estate::real-estate.seo.placeholders.site_title')));
+        $siteDescription = setting('weconstruction_site_description', setting('site_description', trans('plugins/real-estate::real-estate.seo.placeholders.site_description')));
+        $seoKeywords = setting('weconstruction_seo_keywords', trans('plugins/real-estate::real-estate.seo.placeholders.seo_keywords'));
         $seoOgImage = $this->resolveMediaUrl(setting('weconstruction_seo_og_image'), $logo);
 
-        $heroTitle = setting('weconstruction_hero_title', 'Kiến tạo không gian sống - Vững bền cùng thời gian');
-        $heroSubtitle = setting('weconstruction_hero_subtitle', 'Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.');
+        $heroTitle = setting('weconstruction_hero_title', trans('plugins/real-estate::real-estate.defaults.hero_title'));
+        $heroSubtitle = setting('weconstruction_hero_subtitle', trans('plugins/real-estate::real-estate.defaults.hero_subtitle'));
         $heroBannerImage = $this->resolveMediaUrl(setting('weconstruction_hero_banner_image'), null);
-        $heroVideoUrl = setting('weconstruction_hero_video_url', 'https://admin.wecons.vn/storage/introwecons.mp4');
+        $heroVideoUrl = setting('weconstruction_hero_video_url', trans('plugins/real-estate::real-estate.defaults.hero_video_url'));
         $trustIntroImage = $this->resolveMediaUrl(setting('weconstruction_trust_intro_image'), 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d');
 
         $defaultPageBanner = $this->resolveMediaUrl(setting('weconstruction_default_page_banner'), '/images/pg.webp');
@@ -116,147 +97,58 @@ class SettingController extends BaseController
         $contactBanner = $this->resolveMediaUrl(setting('weconstruction_contact_banner'), '/images/pg.webp');
         $contactSidebarImage = $this->resolveMediaUrl(setting('weconstruction_contact_sidebar_image'), '/images/image-3.png');
 
-        $defaultHomeValues = [
-            [
-                'title' => 'Tư Vấn Tận Tâm',
-                'subtitle' => 'Lắng Nghe Mọi Mong Muốn',
-                'description' => 'Chúng tôi dành thời gian thấu hiểu phong cách sống và nhu cầu thực tế của từng gia chủ để đưa ra giải pháp phù hợp nhất.',
-            ],
-            [
-                'title' => 'Thiết Kế Đột Phá',
-                'subtitle' => 'Tối Ưu Hóa Không Gian',
-                'description' => 'Mỗi bản vẽ là sự kết hợp hài hòa giữa thẩm mỹ tinh tế và công năng sử dụng, mang đậm dấu ấn cá nhân.',
-            ],
-            [
-                'title' => 'Thi Công Chuẩn Mực',
-                'subtitle' => 'Cam Kết Tiến Độ & Chất Lượng',
-                'description' => 'Quy trình kiểm soát chất lượng nghiêm ngặt, sử dụng vật liệu chính hãng và đảm bảo bàn giao đúng tiến độ cam kết.',
-            ],
-        ];
+        $defaultHomeValues = (array) trans('plugins/real-estate::real-estate.defaults.home_values');
         $homeValuesRaw = setting('weconstruction_home_values_json');
         $homeValues = $homeValuesRaw ? (json_decode($homeValuesRaw, true) ?: $defaultHomeValues) : $defaultHomeValues;
 
         $defaultAboutOverview = [
-            'title' => '17+ Năm Kinh Nghiệm Kiến Tạo Công Trình Đẳng Cấp',
-            'subtitle' => 'Hành trình phát triển bền vững',
-            'description' => 'Khởi đầu từ một văn phòng tư vấn thiết kế nhỏ vào năm 2007, WECONS đã vươn mình trở thành một trong những thương hiệu uy tín hàng đầu trong lĩnh vực thiết kế và thi công xây dựng cao cấp.',
+            'title' => trans('plugins/real-estate::real-estate.defaults.about_overview_title'),
+            'subtitle' => trans('plugins/real-estate::real-estate.defaults.about_overview_subtitle'),
+            'description' => trans('plugins/real-estate::real-estate.defaults.about_overview_description'),
             'image' => $this->resolveMediaUrl(setting('weconstruction_about_overview_image'), '/images/bg-3.png'),
         ];
         $aboutOverviewRaw = setting('weconstruction_about_overview_json');
         $aboutOverview = $aboutOverviewRaw ? (json_decode($aboutOverviewRaw, true) ?: $defaultAboutOverview) : $defaultAboutOverview;
 
         $defaultAboutPortfolio = [
-            'title' => 'Dự Án Tiêu Biểu & Đẳng Cấp',
-            'description' => 'Mỗi công trình là một kiệt tác kiến trúc được kiến tạo bởi tâm huyết và chuyên môn vững vàng của đội ngũ WECONS.',
+            'title' => trans('plugins/real-estate::real-estate.defaults.about_portfolio_title'),
+            'description' => trans('plugins/real-estate::real-estate.defaults.about_portfolio_description'),
             'image' => $this->resolveMediaUrl(setting('weconstruction_about_portfolio_image'), '/images/image-2.png'),
         ];
         $aboutPortfolioRaw = setting('weconstruction_about_portfolio_json');
         $aboutPortfolio = $aboutPortfolioRaw ? (json_decode($aboutPortfolioRaw, true) ?: $defaultAboutPortfolio) : $defaultAboutPortfolio;
 
         $defaultAboutStory = [
-            'history_title' => 'Hành Trình Kiến Tạo & Phát Triển',
-            'history_badge' => 'CÂU CHUYỆN THƯƠNG HIỆU',
-            'history_description' => 'Trải qua gần hai thập kỷ xây dựng và khẳng định vị thế, WECONS đã đồng hành cùng hàng trăm dự án biệt thự, dinh thự và căn hộ cao cấp trên khắp Việt Nam.',
+            'history_title' => trans('plugins/real-estate::real-estate.defaults.about_history_title'),
+            'history_badge' => trans('plugins/real-estate::real-estate.defaults.about_history_badge'),
+            'history_description' => trans('plugins/real-estate::real-estate.defaults.about_history_description'),
             'history_image' => $this->resolveMediaUrl(setting('weconstruction_about_history_image'), '/images/imae-home-1.png'),
-            'milestones' => [
-                ['year' => '2007', 'title' => 'Thành lập công ty', 'description' => 'Khởi đầu với các công trình nhà ở riêng lẻ tại TP.HCM.'],
-                ['year' => '2015', 'title' => 'Mở rộng quy mô', 'description' => 'Phát triển dịch vụ tổng thầu thiết kế và thi công trọn gói.'],
-                ['year' => '2020', 'title' => 'Chuẩn hóa quy trình', 'description' => 'Áp dụng công nghệ quản lý hiện đại và hệ thống kiểm soát chất lượng 5 sao.'],
-                ['year' => '2026', 'title' => 'Vươn tầm vị thế', 'description' => 'Định vị thương hiệu xây dựng cao cấp với vốn điều lệ 99 tỷ đồng.'],
-            ],
-            'vision_badge' => 'TẦM NHÌN CHIẾN LƯỢC',
-            'vision_title' => 'Định Hình Đẳng Cấp Sống Đương Đại',
-            'vision_description' => 'WECONS hướng tới vị thế dẫn đầu trong phân khúc kiến trúc & xây dựng cao cấp, kiến tạo những không gian sống đậm chất nghệ thuật và trường tồn cùng năm tháng.',
+            'milestones' => (array) trans('plugins/real-estate::real-estate.defaults.about_milestones'),
+            'vision_badge' => trans('plugins/real-estate::real-estate.defaults.about_vision_badge'),
+            'vision_title' => trans('plugins/real-estate::real-estate.defaults.about_vision_title'),
+            'vision_description' => trans('plugins/real-estate::real-estate.defaults.about_vision_description'),
             'vision_image' => $this->resolveMediaUrl(setting('weconstruction_about_vision_image'), '/images/imae-home-1.png'),
-            'mission_badge' => 'SỨ MỆNH PHỤC VỤ',
-            'mission_title' => 'Hiện Thực Hóa Không Gian Ước Mơ',
-            'mission_description' => 'Chúng tôi cam kết mang lại sự an tâm tuyệt đối cho khách hàng thông qua sự minh bạch, chuẩn mực kỹ thuật và cái tâm trong từng đường nét thi công.',
+            'mission_badge' => trans('plugins/real-estate::real-estate.defaults.about_mission_badge'),
+            'mission_title' => trans('plugins/real-estate::real-estate.defaults.about_mission_title'),
+            'mission_description' => trans('plugins/real-estate::real-estate.defaults.about_mission_description'),
             'mission_image' => $this->resolveMediaUrl(setting('weconstruction_about_mission_image'), '/images/image-1.png'),
         ];
         $aboutStoryRaw = setting('weconstruction_about_story_json');
         $aboutStory = $aboutStoryRaw ? (json_decode($aboutStoryRaw, true) ?: $defaultAboutStory) : $defaultAboutStory;
 
-        $defaultCompanyValues = [
-            ['title' => 'Chất Lượng Vượt Trội', 'description' => 'Tiêu chuẩn kỹ thuật cao, vật liệu chính hãng, độ bền dài lâu.', 'icon' => 'fa-solid fa-award'],
-            ['title' => 'Thiết Kế Độc Bản', 'description' => 'Không gian sống mang dấu ấn riêng biệt của từng chủ nhân.', 'icon' => 'fa-solid fa-compass-drafting'],
-            ['title' => 'Minh Bạch Chi Phí', 'description' => 'Dự toán chính xác, cam kết không phát sinh chi phí vô lý.', 'icon' => 'fa-solid fa-comments'],
-            ['title' => 'Đúng Tiến Độ', 'description' => 'Kỷ luật thi công nghiêm ngặt, bàn giao công trình đúng hẹn.', 'icon' => 'fa-solid fa-screwdriver-wrench'],
-            ['title' => 'Bảo Hành Dài Hạn', 'description' => 'Chính sách bảo hành và bảo trì chu đáo trọn đời công trình.', 'icon' => 'fa-solid fa-piggy-bank'],
-            ['title' => 'Pháp Lý An Toàn', 'description' => 'Đầy đủ hồ sơ năng lực, giấy phép xây dựng và an toàn lao động.', 'icon' => 'fa-solid fa-house-circle-check'],
-        ];
+        $defaultCompanyValues = (array) trans('plugins/real-estate::real-estate.defaults.company_values');
         $companyValuesRaw = setting('weconstruction_company_values_json');
         $companyValues = $companyValuesRaw ? (json_decode($companyValuesRaw, true) ?: $defaultCompanyValues) : $defaultCompanyValues;
 
-        $defaultMetrics = [
-            ['value' => '17+', 'label' => 'NĂM KINH NGHIỆM (TỪ 2007)'],
-            ['value' => '99 TỶ', 'label' => 'VỐN ĐIỀU LỆ'],
-            ['value' => '0305361561', 'label' => 'MST / GPKD TP.HCM'],
-            ['value' => '100%', 'label' => 'MINH BẠCH PHÁP LÝ'],
-        ];
+        $defaultMetrics = (array) trans('plugins/real-estate::real-estate.defaults.metrics');
         $metricsRaw = setting('weconstruction_metrics_json');
         $metrics = $metricsRaw ? (json_decode($metricsRaw, true) ?: $defaultMetrics) : $defaultMetrics;
 
-        $defaultServiceHighlights = [
-            [
-                'title' => 'Thiết Kế Nội Thất Đẳng Cấp',
-                'description' => 'Sáng tạo không gian sống hoàn mỹ, tối ưu hóa công năng và thẩm mỹ theo phong cách riêng của gia chủ.',
-                'icon' => 'fa-solid fa-compass-drafting',
-                'slug' => 'thiet-ke-noi-that',
-            ],
-            [
-                'title' => 'Thi Công Xây Dựng Trọn Gói',
-                'description' => 'Đảm bảo tiến độ, chất lượng tiêu chuẩn 5 sao với quy trình giám sát nghiêm ngặt từ phần thô đến hoàn thiện.',
-                'icon' => 'fa-solid fa-trowel-bricks',
-                'slug' => 'thi-cong-xay-dung',
-            ],
-            [
-                'title' => 'Thiết Kế Kiến Trúc',
-                'description' => 'Giải pháp kiến trúc hiện đại, bền vững, kết hợp hài hòa giữa công năng và yếu tố phong thủy.',
-                'icon' => 'fa-solid fa-building',
-                'slug' => 'thiet-ke-kien-truc',
-            ],
-            [
-                'title' => 'Cải Tạo & Nâng Cấp Công Trình',
-                'description' => 'Hô biến không gian cũ thành diện mạo mới sang trọng, hiện đại với chi phí tối ưu nhất.',
-                'icon' => 'fa-solid fa-hammer',
-                'slug' => 'cai-tao-nha',
-            ],
-        ];
+        $defaultServiceHighlights = (array) trans('plugins/real-estate::real-estate.defaults.services');
         $serviceHighlightsRaw = setting('weconstruction_service_highlights_json');
         $serviceHighlights = $serviceHighlightsRaw ? (json_decode($serviceHighlightsRaw, true) ?: $defaultServiceHighlights) : $defaultServiceHighlights;
 
-        $defaultProcessSteps = [
-            [
-                'step' => '01',
-                'title' => 'Tiếp Nhận & Khảo Sát Hiện Trạng',
-                'description' => 'Lắng nghe nhu cầu, mong muốn và tiến hành đo đạc hiện trạng thực tế công trình để đưa ra định hướng ban đầu.',
-                'icon' => 'fa-solid fa-comments',
-            ],
-            [
-                'step' => '02',
-                'title' => 'Lên Phương Án Mặt Bằng & Ý Tưởng 3D',
-                'description' => 'Thiết kế bố trí mặt bằng công năng và phối cảnh không gian 3D chi tiết để khách hàng hình dung rõ nét.',
-                'icon' => 'fa-solid fa-compass-drafting',
-            ],
-            [
-                'step' => '03',
-                'title' => 'Báo Giá Dự Toán & Ký Hợp Đồng',
-                'description' => 'Bóc tách khối lượng chi tiết, báo giá minh bạch từng hạng mục và ký kết hợp đồng thi công rõ ràng.',
-                'icon' => 'fa-solid fa-file-signature',
-            ],
-            [
-                'step' => '04',
-                'title' => 'Triển Khai Thi Công & Giám Sát',
-                'description' => 'Thi công chuẩn kỹ thuật theo bản vẽ, đảm bảo an toàn lao động và có đội ngũ kỹ sư giám sát hàng ngày.',
-                'icon' => 'fa-solid fa-helmet-safety',
-            ],
-            [
-                'step' => '05',
-                'title' => 'Nghiệm Thu, Bàn Giao & Bảo Hành',
-                'description' => 'Vệ sinh công nghiệp sạch sẽ, cùng chủ đầu tư nghiệm thu từng hạng mục, bàn giao chìa khóa trao tay và kích hoạt bảo hành.',
-                'icon' => 'fa-solid fa-key',
-            ],
-        ];
+        $defaultProcessSteps = (array) trans('plugins/real-estate::real-estate.defaults.process');
         $processStepsRaw = setting('weconstruction_process_steps_json');
         $processSteps = $processStepsRaw ? (json_decode($processStepsRaw, true) ?: $defaultProcessSteps) : $defaultProcessSteps;
 
@@ -750,7 +642,7 @@ class SettingController extends BaseController
     {
         $settings = [
             'company_name_for_invoicing' => setting('company_name_for_invoicing', 'WECONS JSC'),
-            'company_address_for_invoicing' => setting('company_address_for_invoicing', '148-B Cống Quỳnh, Q.1, TP.HCM'),
+            'company_address_for_invoicing' => setting('company_address_for_invoicing', trans('plugins/real-estate::real-estate.defaults.address')),
             'company_email_for_invoicing' => setting('company_email_for_invoicing', 'info@wecons.vn'),
             'company_phone_for_invoicing' => setting('company_phone_for_invoicing', '+84 353 34 93 92'),
             'company_tax_id_for_invoicing' => setting('company_tax_id_for_invoicing', '0305361561'),
@@ -909,9 +801,9 @@ class SettingController extends BaseController
     public function getSeoSetting(): JsonResponse
     {
         $settings = [
-            'seo_title' => setting('weconstruction_site_title', 'WECONS - Thiết kế & Thi công xây dựng'),
-            'seo_description' => setting('weconstruction_site_description', 'Chuyên gia thiết kế kiến trúc, nội thất & thi công trọn gói'),
-            'seo_keywords' => setting('weconstruction_seo_keywords', 'thiết kế nội thất, thi công xây dựng, kiến trúc'),
+            'seo_title' => setting('weconstruction_site_title', trans('plugins/real-estate::real-estate.seo.placeholders.site_title')),
+            'seo_description' => setting('weconstruction_site_description', trans('plugins/real-estate::real-estate.seo.placeholders.site_description')),
+            'seo_keywords' => setting('weconstruction_seo_keywords', trans('plugins/real-estate::real-estate.seo.placeholders.seo_keywords')),
             'seo_og_image' => $this->resolveMediaUrl(setting('weconstruction_seo_og_image', 'banners/bg-3.webp')),
         ];
 
@@ -949,15 +841,7 @@ class SettingController extends BaseController
      */
     public function getNavigationSetting(): JsonResponse
     {
-        $defaultHeaderNav = [
-            ['label' => 'Giới thiệu', 'pageHref' => '/gioi-thieu'],
-            ['label' => 'Dịch vụ', 'pageHref' => '/dich-vu'],
-            ['label' => 'Dự án', 'pageHref' => '/du-an'],
-            ['label' => 'Sản phẩm', 'pageHref' => '/danh-muc-san-pham'],
-            ['label' => 'Báo giá', 'pageHref' => '/bao-gia'],
-            ['label' => 'Bài viết', 'pageHref' => '/tin-tuc'],
-            ['label' => 'Liên hệ', 'pageHref' => '/lien-he'],
-        ];
+        $defaultHeaderNav = (array) trans('plugins/real-estate::real-estate.defaults.navigation_header');
 
         $raw = setting('weconstruction_header_nav_json');
         $nav = $raw ? (json_decode($raw, true) ?: $defaultHeaderNav) : $defaultHeaderNav;

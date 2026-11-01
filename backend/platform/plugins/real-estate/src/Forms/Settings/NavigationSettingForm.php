@@ -13,30 +13,9 @@ class NavigationSettingForm extends SettingForm
     {
         parent::setup();
 
-        $defaultHeaderNav = json_encode([
-            ['label' => 'Giới thiệu', 'pageHref' => '/gioi-thieu'],
-            ['label' => 'Dịch vụ', 'pageHref' => '/dich-vu'],
-            ['label' => 'Dự án', 'pageHref' => '/du-an'],
-            ['label' => 'Sản phẩm', 'pageHref' => '/danh-muc-san-pham'],
-            ['label' => 'Báo giá', 'pageHref' => '/bao-gia'],
-            ['label' => 'Bài viết', 'pageHref' => '/tin-tuc'],
-            ['label' => 'Liên hệ', 'pageHref' => '/lien-he'],
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-
-        $defaultExploreLinks = json_encode([
-            ['label' => 'Giới thiệu', 'url' => '/gioi-thieu'],
-            ['label' => 'Dịch vụ', 'url' => '/dich-vu'],
-            ['label' => 'Dự án', 'url' => '/du-an'],
-            ['label' => 'Sản phẩm', 'url' => '/danh-muc-san-pham'],
-            ['label' => 'Bài viết', 'url' => '/tin-tuc'],
-            ['label' => 'Liên hệ', 'url' => '/lien-he'],
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-
-        $defaultServicesLinks = json_encode([
-            ['label' => 'Báo giá', 'url' => '/bao-gia'],
-            ['label' => 'Quy trình', 'url' => '/process'],
-            ['label' => 'Nhận tư vấn', 'url' => '/lien-he#consultation-form'],
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $defaultHeaderNav = json_encode((array) trans('plugins/real-estate::real-estate.defaults.navigation_header'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $defaultExploreLinks = json_encode((array) trans('plugins/real-estate::real-estate.defaults.navigation_explore'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $defaultServicesLinks = json_encode((array) trans('plugins/real-estate::real-estate.defaults.navigation_services'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         $this
             ->template('plugins/real-estate::settings.navigation-settings')

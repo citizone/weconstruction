@@ -9,38 +9,19 @@
         $rawHeaderNav = setting('weconstruction_header_nav_json');
         $headerNav = is_string($rawHeaderNav) ? json_decode($rawHeaderNav, true) : $rawHeaderNav;
         if (!is_array($headerNav) || empty($headerNav)) {
-            $headerNav = [
-                ['label' => 'Giới thiệu', 'pageHref' => '/gioi-thieu'],
-                ['label' => 'Dịch vụ', 'pageHref' => '/dich-vu'],
-                ['label' => 'Dự án', 'pageHref' => '/du-an'],
-                ['label' => 'Sản phẩm', 'pageHref' => '/danh-muc-san-pham'],
-                ['label' => 'Báo giá', 'pageHref' => '/bao-gia'],
-                ['label' => 'Bài viết', 'pageHref' => '/tin-tuc'],
-                ['label' => 'Liên hệ', 'pageHref' => '/lien-he'],
-            ];
+            $headerNav = (array) trans('plugins/real-estate::real-estate.defaults.navigation_header');
         }
 
         $rawExplore = setting('weconstruction_footer_explore_links_json');
         $exploreLinks = is_string($rawExplore) ? json_decode($rawExplore, true) : $rawExplore;
         if (!is_array($exploreLinks) || empty($exploreLinks)) {
-            $exploreLinks = [
-                ['label' => 'Giới thiệu', 'url' => '/gioi-thieu'],
-                ['label' => 'Dịch vụ', 'url' => '/dich-vu'],
-                ['label' => 'Dự án', 'url' => '/du-an'],
-                ['label' => 'Sản phẩm', 'url' => '/danh-muc-san-pham'],
-                ['label' => 'Bài viết', 'url' => '/tin-tuc'],
-                ['label' => 'Liên hệ', 'url' => '/lien-he'],
-            ];
+            $exploreLinks = (array) trans('plugins/real-estate::real-estate.defaults.navigation_explore');
         }
 
         $rawServices = setting('weconstruction_footer_services_links_json');
         $servicesLinks = is_string($rawServices) ? json_decode($rawServices, true) : $rawServices;
         if (!is_array($servicesLinks) || empty($servicesLinks)) {
-            $servicesLinks = [
-                ['label' => 'Báo giá', 'url' => '/bao-gia'],
-                ['label' => 'Quy trình', 'url' => '/process'],
-                ['label' => 'Nhận tư vấn', 'url' => '/lien-he#consultation-form'],
-            ];
+            $servicesLinks = (array) trans('plugins/real-estate::real-estate.defaults.navigation_services');
         }
     @endphp
 
