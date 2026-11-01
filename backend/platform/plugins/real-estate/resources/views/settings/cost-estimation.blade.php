@@ -520,9 +520,9 @@
                 const tr = document.createElement('tr');
                 tr.className = 'item-row';
                 tr.innerHTML = `
-                    <td><input type="text" class="form-control item-name" placeholder="Tên gói vật tư" required></td>
+                    <td><input type="text" class="form-control item-name" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.package_name') }}" required></td>
                     <td><div class="input-group"><input type="number" step="10000" class="form-control item-price" value="7000000" required><span class="input-group-text">{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.unit_currency_m2') }}</span></div></td>
-                    <td><input type="text" class="form-control item-desc" placeholder="Mô tả gói"></td>
+                    <td><input type="text" class="form-control item-desc" placeholder="{{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.package_desc') }}"></td>
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
                 `;
                 tbody.appendChild(tr);

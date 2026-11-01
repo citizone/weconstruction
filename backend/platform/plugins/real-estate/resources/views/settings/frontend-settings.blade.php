@@ -558,10 +558,10 @@
                     newRow.className = 'metric-row row g-2 mb-2 align-items-center';
                     newRow.innerHTML = `
                         <div class="col-12 col-md-4">
-                            <input type="text" class="form-control metric-input-value" placeholder="Ví dụ: 17+, 99 TỶ, 100%">
+                            <input type="text" class="form-control metric-input-value" placeholder="{{ trans('plugins/real-estate::real-estate.metrics.placeholder_value') }}">
                         </div>
                         <div class="col-10 col-md-7">
-                            <input type="text" class="form-control metric-input-label" placeholder="Ví dụ: NĂM KINH NGHIỆM (TỪ 2007)">
+                            <input type="text" class="form-control metric-input-label" placeholder="{{ trans('plugins/real-estate::real-estate.metrics.placeholder_label') }}">
                         </div>
                         <div class="col-2 col-md-1 text-center">
                             <button type="button" class="btn btn-outline-danger btn-icon btn-sm remove-metric-btn">
