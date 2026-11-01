@@ -116,7 +116,7 @@ class FeatureController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new FeatureResource($feature))
-            ->setMessage('Tạo đặc tính thành công!')
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.feature_created_success'))
             ->setCode(201);
     }
 
@@ -137,7 +137,7 @@ class FeatureController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new FeatureResource($feature))
-            ->setMessage('Cập nhật đặc tính thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.feature_updated_success'));
     }
 
     /**
@@ -150,6 +150,6 @@ class FeatureController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Xóa đặc tính thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.feature_deleted_success'));
     }
 }

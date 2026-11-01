@@ -32,14 +32,14 @@ class SyncFrontendMediaCommand extends Command
         }
 
         $folderMapping = [
-            'logo' => 'Logo & Favicon',
-            'banners' => 'Banners & Hero',
-            'about' => 'Giới thiệu (About)',
-            'services' => 'Dịch vụ (Services)',
-            'mau-nha' => 'Mẫu nhà (House Models)',
-            'icons' => 'Icons & Đồ họa',
-            'qr-zl' => 'QR Zalo & Chứng nhận',
-            'general' => 'Chung (General)',
+            'logo' => trans('plugins/real-estate::real-estate.media_folders.logo'),
+            'banners' => trans('plugins/real-estate::real-estate.media_folders.banners'),
+            'about' => trans('plugins/real-estate::real-estate.media_folders.about'),
+            'services' => trans('plugins/real-estate::real-estate.media_folders.services'),
+            'mau-nha' => trans('plugins/real-estate::real-estate.media_folders.models'),
+            'icons' => trans('plugins/real-estate::real-estate.media_folders.icons'),
+            'qr-zl' => trans('plugins/real-estate::real-estate.media_folders.qr_zl'),
+            'general' => trans('plugins/real-estate::real-estate.media_folders.general'),
         ];
 
         $storageDisk = Storage::disk('public');

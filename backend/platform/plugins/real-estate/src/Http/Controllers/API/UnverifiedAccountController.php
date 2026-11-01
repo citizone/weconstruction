@@ -66,7 +66,7 @@ class UnverifiedAccountController extends BaseController
         return response()->json([
             'success' => true,
             'data' => new AccountResource($account),
-            'message' => 'Duyệt tài khoản thành công!',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.account_approved_success'),
         ]);
     }
 
@@ -80,7 +80,8 @@ class UnverifiedAccountController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Từ chối và xóa tài khoản chưa xác thực thành công!',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.account_rejected_success'),
         ]);
     }
 }
+

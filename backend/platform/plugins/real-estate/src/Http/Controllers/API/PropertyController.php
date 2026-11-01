@@ -235,7 +235,7 @@ class PropertyController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new PropertyResource($property->load(RealEstateHelper::getPropertyApiDetailRelations())))
-            ->setMessage('Tạo công trình / bất động sản thành công!')
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.property_created_success'))
             ->setCode(201);
     }
 
@@ -268,7 +268,7 @@ class PropertyController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new PropertyResource($property->load(RealEstateHelper::getPropertyApiDetailRelations())))
-            ->setMessage('Cập nhật công trình thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.property_updated_success'));
     }
 
     /**
@@ -283,7 +283,7 @@ class PropertyController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Xóa công trình thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.property_deleted_success'));
     }
 
     /**
@@ -300,7 +300,7 @@ class PropertyController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new PropertyResource($property))
-            ->setMessage('Duyệt công trình thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.property_approved_success'));
     }
 
     /**
@@ -317,7 +317,7 @@ class PropertyController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new PropertyResource($property))
-            ->setMessage('Từ chối công trình thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.property_rejected_success'));
     }
 
     /**

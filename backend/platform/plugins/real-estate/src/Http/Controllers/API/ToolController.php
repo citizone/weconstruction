@@ -64,10 +64,10 @@ class ToolController extends BaseController
     public function downloadExampleProperties(): JsonResponse
     {
         $sampleColumns = [
-            'name' => 'Biệt Thự Hiện Đại Thảo Điền Quận 2',
+            'name' => trans('plugins/real-estate::real-estate.api_messages.sample_property_name'),
             'type' => 'sale',
-            'description' => 'Mẫu biệt thự phong cách tối giản sang trọng',
-            'content' => 'Nội dung chi tiết thiết kế và thi công...',
+            'description' => trans('plugins/real-estate::real-estate.api_messages.sample_property_desc'),
+            'content' => trans('plugins/real-estate::real-estate.api_messages.sample_property_content'),
             'price' => 12500000000,
             'number_bedroom' => 4,
             'number_bathroom' => 5,
@@ -98,7 +98,7 @@ class ToolController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Dữ liệu nhập công trình hợp lệ!',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.property_import_valid'),
         ]);
     }
 
@@ -139,7 +139,7 @@ class ToolController extends BaseController
             'data' => [
                 'imported_count' => $imported,
             ],
-            'message' => "Đã nhập thành công {$imported} công trình!",
+            'message' => trans('plugins/real-estate::real-estate.api_messages.property_import_success', ['count' => $imported]),
         ]);
     }
 
@@ -149,9 +149,9 @@ class ToolController extends BaseController
     public function downloadExampleProjects(): JsonResponse
     {
         $sampleColumns = [
-            'name' => 'Khu Nghỉ Dưỡng Sinh Thái Ven Sông',
-            'description' => 'Tổ hợp biệt thự nghỉ dưỡng cao cấp',
-            'content' => 'Quy mô 10 ha với đầy đủ tiện ích...',
+            'name' => trans('plugins/real-estate::real-estate.api_messages.sample_project_name'),
+            'description' => trans('plugins/real-estate::real-estate.api_messages.sample_project_desc'),
+            'content' => trans('plugins/real-estate::real-estate.api_messages.sample_project_content'),
             'price_from' => 5000000000,
             'price_to' => 25000000000,
             'status' => 'selling',
@@ -179,7 +179,7 @@ class ToolController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Dữ liệu nhập dự án hợp lệ!',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.project_import_valid'),
         ]);
     }
 
@@ -216,7 +216,8 @@ class ToolController extends BaseController
             'data' => [
                 'imported_count' => $imported,
             ],
-            'message' => "Đã nhập thành công {$imported} dự án!",
+            'message' => trans('plugins/real-estate::real-estate.api_messages.project_import_success', ['count' => $imported]),
         ]);
     }
 }
+

@@ -168,7 +168,7 @@ class PackageController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new PackageResource($package))
-            ->setMessage('Tạo gói dịch vụ thành công!')
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.package_created_success'))
             ->setCode(201);
     }
 
@@ -191,7 +191,7 @@ class PackageController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new PackageResource($package))
-            ->setMessage('Cập nhật gói dịch vụ thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.package_updated_success'));
     }
 
     /**
@@ -204,6 +204,6 @@ class PackageController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Xóa gói dịch vụ thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.package_deleted_success'));
     }
 }

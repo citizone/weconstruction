@@ -791,7 +791,7 @@ class SettingController extends BaseController
     {
         return response()->json([
             'success' => true,
-            'message' => 'Đồng bộ media hình ảnh frontend thành công!',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.sync_frontend_media_success'),
         ]);
     }
 

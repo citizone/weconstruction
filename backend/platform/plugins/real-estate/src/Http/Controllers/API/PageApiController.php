@@ -528,7 +528,7 @@ class PageApiController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Yêu cầu tư vấn của bạn đã được gửi thành công. WECONS sẽ liên hệ lại trong thời gian sớm nhất!',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.consult_form_submitted_success'),
             'data' => $consult,
         ], 201);
     }

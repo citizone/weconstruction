@@ -11,7 +11,7 @@ use Botble\Payment\Supports\PaymentFeeHelper;
  * The payment plugin stores a per-method fee (fixed or percentage) but only the ecommerce
  * checkout ever applied it, so the fee configured on Cash on delivery / Bank transfer was
  * silently ignored on package purchases. Every call is guarded by is_plugin_active('payment')
- * because the real estate plugin is usable without it - the checkout routes 404 in that case,
+ * because this plugin is usable without it - the checkout routes 404 in that case,
  * but the order summary is also rendered from places that must not blow up.
  */
 class PackagePaymentFeeService

@@ -93,7 +93,7 @@ class InvestorController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new InvestorResource($investor))
-            ->setMessage('Tạo chủ đầu tư thành công!')
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.investor_created_success'))
             ->setCode(201);
     }
 
@@ -114,7 +114,7 @@ class InvestorController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new InvestorResource($investor))
-            ->setMessage('Cập nhật chủ đầu tư thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.investor_updated_success'));
     }
 
     /**
@@ -127,7 +127,7 @@ class InvestorController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Xóa chủ đầu tư thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.investor_deleted_success'));
     }
 }
 

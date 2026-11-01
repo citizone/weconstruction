@@ -73,7 +73,8 @@ class InvoiceController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Xóa hóa đơn thành công!',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.invoice_deleted_success'),
         ]);
     }
 }
+

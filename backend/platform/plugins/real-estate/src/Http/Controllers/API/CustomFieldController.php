@@ -56,11 +56,11 @@ class CustomFieldController extends BaseController
         $types = class_exists(CustomFieldEnum::class) && method_exists(CustomFieldEnum::class, 'labels')
             ? collect(CustomFieldEnum::labels())->map(fn ($label, $val) => ['value' => $val, 'label' => $label])->values()
             : [
-                ['value' => 'text', 'label' => 'Văn bản (Text)'],
-                ['value' => 'number', 'label' => 'Con số (Number)'],
-                ['value' => 'dropdown', 'label' => 'Hộp chọn (Dropdown)'],
-                ['value' => 'checkbox', 'label' => 'Hộp kiểm (Checkbox)'],
-                ['value' => 'radio', 'label' => 'Chọn một (Radio)'],
+                ['value' => 'text', 'label' => trans('plugins/real-estate::real-estate.api_messages.custom_field_text')],
+                ['value' => 'number', 'label' => trans('plugins/real-estate::real-estate.api_messages.custom_field_number')],
+                ['value' => 'dropdown', 'label' => trans('plugins/real-estate::real-estate.api_messages.custom_field_dropdown')],
+                ['value' => 'checkbox', 'label' => trans('plugins/real-estate::real-estate.api_messages.custom_field_checkbox')],
+                ['value' => 'radio', 'label' => trans('plugins/real-estate::real-estate.api_messages.custom_field_radio')],
             ];
 
         return response()->json([
@@ -163,3 +163,4 @@ class CustomFieldController extends BaseController
         ]);
     }
 }
+

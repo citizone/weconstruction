@@ -56,7 +56,7 @@ class ReportController extends BaseController
         for ($i = 5; $i >= 0; $i--) {
             $month = Carbon::now()->subMonths($i);
             $key = $month->format('Y-m');
-            $label = 'Tháng ' . $month->format('m/Y');
+            $label = trans('plugins/real-estate::real-estate.api_messages.month_prefix') . ' ' . $month->format('m/Y');
             $start = $month->copy()->startOfMonth();
             $end = $month->copy()->endOfMonth();
 
@@ -82,3 +82,4 @@ class ReportController extends BaseController
         ]);
     }
 }
+

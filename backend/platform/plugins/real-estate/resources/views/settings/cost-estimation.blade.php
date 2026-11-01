@@ -336,7 +336,7 @@
                                     </div>
                                     <div class="d-flex justify-content-between text-white-50 small mb-2">
                                         <span>{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_building_area') }}</span>
-                                        <span id="sim-building-area" class="text-white fw-bold">300 m² (3 tầng)</span>
+                                        <span id="sim-building-area" class="text-white fw-bold">300 m² (3 {{ trans('plugins/real-estate::real-estate.cost_estimation.floor_label') }})</span>
                                     </div>
                                     <div class="d-flex justify-content-between text-white-50 small mb-2">
                                         <span>{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_total_converted_area') }}</span>
@@ -344,7 +344,7 @@
                                     </div>
                                     <div class="d-flex justify-content-between text-white-50 small mb-2">
                                         <span>{{ trans('plugins/real-estate::real-estate.cost_estimation.sim_applied_unit_price') }}</span>
-                                        <span id="sim-unit-price" class="text-white fw-bold">7.500.000 đ/m²</span>
+                                        <span id="sim-unit-price" class="text-white fw-bold">7.500.000 {{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.unit_currency_m2') }}</span>
                                     </div>
                                 </div>
 
@@ -477,7 +477,7 @@
                 const tr = document.createElement('tr');
                 tr.className = 'item-row';
                 tr.innerHTML = `
-                    <td><input type="text" class="form-control item-name" value="${nextVal} {{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.description') !== 'Description' ? 'tầng' : 'floors' }}" required></td>
+                    <td><input type="text" class="form-control item-name" value="${nextVal} {{ trans('plugins/real-estate::real-estate.cost_estimation.floor_label') }}" required></td>
                     <td><input type="number" step="1" min="1" class="form-control item-value" value="${nextVal}" required></td>
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
                 `;
@@ -607,9 +607,9 @@
                 const totalPrice = totalConvertedArea * selectedPackagePrice;
 
                 document.getElementById('sim-land-area').innerText = `${formatVND(landArea)} m²`;
-                document.getElementById('sim-building-area').innerText = `${formatVND(buildingArea)} m² (${floors} tầng)`;
+                document.getElementById('sim-building-area').innerText = `${formatVND(buildingArea)} m² (${floors} {{ trans('plugins/real-estate::real-estate.cost_estimation.floor_label') }})`;
                 document.getElementById('sim-total-area').innerText = `${formatVND(totalConvertedArea)} m²`;
-                document.getElementById('sim-unit-price').innerText = `${formatVND(selectedPackagePrice)} đ/m²`;
+                document.getElementById('sim-unit-price').innerText = `${formatVND(selectedPackagePrice)} {{ trans('plugins/real-estate::real-estate.cost_estimation.placeholders.unit_currency_m2') }}`;
                 document.getElementById('sim-total-price').innerText = formatVND(totalPrice);
             }
 

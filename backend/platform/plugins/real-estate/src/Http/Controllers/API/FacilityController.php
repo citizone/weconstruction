@@ -116,7 +116,7 @@ class FacilityController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new FacilityResource($facility))
-            ->setMessage('Tạo tiện ích thành công!')
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.facility_created_success'))
             ->setCode(201);
     }
 
@@ -137,7 +137,7 @@ class FacilityController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new FacilityResource($facility))
-            ->setMessage('Cập nhật tiện ích thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.facility_updated_success'));
     }
 
     /**
@@ -150,6 +150,6 @@ class FacilityController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Xóa tiện ích thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.facility_deleted_success'));
     }
 }

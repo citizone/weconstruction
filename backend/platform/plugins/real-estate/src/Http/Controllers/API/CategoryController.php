@@ -258,7 +258,7 @@ class CategoryController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new CategoryResource($category))
-            ->setMessage('Tạo danh mục thành công!')
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.category_created_success'))
             ->setCode(201);
     }
 
@@ -281,7 +281,7 @@ class CategoryController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new CategoryResource($category))
-            ->setMessage('Cập nhật danh mục thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.category_updated_success'));
     }
 
     /**
@@ -296,7 +296,7 @@ class CategoryController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Xóa danh mục thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.category_deleted_success'));
     }
 
     /**
@@ -318,6 +318,6 @@ class CategoryController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Cập nhật cấu trúc danh mục thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.category_structure_updated_success'));
     }
 }

@@ -157,21 +157,21 @@ class CouponController extends BaseController
         if (! $coupon) {
             return response()->json([
                 'success' => false,
-                'message' => 'Mã giảm giá không tồn tại',
+                'message' => trans('plugins/real-estate::real-estate.api_messages.coupon_not_found'),
             ], 404);
         }
 
         if ($coupon->expires_date && Carbon::now()->gt($coupon->expires_date)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Mã giảm giá đã hết hạn sử dụng',
+                'message' => trans('plugins/real-estate::real-estate.api_messages.coupon_expired'),
             ], 422);
         }
 
         if ($coupon->quantity !== null && $coupon->total_used >= $coupon->quantity) {
             return response()->json([
                 'success' => false,
-                'message' => 'Mã giảm giá đã hết lượt sử dụng',
+                'message' => trans('plugins/real-estate::real-estate.api_messages.coupon_exhausted'),
             ], 422);
         }
 
@@ -196,7 +196,8 @@ class CouponController extends BaseController
                 'discount_amount' => $discount,
                 'final_amount' => $finalAmount,
             ],
-            'message' => 'Áp dụng mã giảm giá thành công!',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.coupon_applied_success'),
         ]);
     }
 }
+

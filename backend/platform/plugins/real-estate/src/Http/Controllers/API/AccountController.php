@@ -234,7 +234,7 @@ class AccountController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new AccountResource($account))
-            ->setMessage('Tạo tài khoản thành công!')
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.account_created_success'))
             ->setCode(201);
     }
 
@@ -260,7 +260,7 @@ class AccountController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new AccountResource($account))
-            ->setMessage('Cập nhật tài khoản thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.account_updated_success'));
     }
 
     /**
@@ -273,7 +273,7 @@ class AccountController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Xóa tài khoản thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.account_deleted_success'));
     }
 
     /**
@@ -302,13 +302,13 @@ class AccountController extends BaseController
             'account_id' => $account->id,
             'credits' => $credits,
             'type' => $request->input('type'),
-            'description' => $request->input('description', 'Cập nhật điểm bởi Quản trị viên'),
+            'description' => $request->input('description', trans('plugins/real-estate::real-estate.api_messages.credit_updated_by_admin')),
         ]);
 
         return $this
             ->httpResponse()
             ->setData(new AccountResource($account))
-            ->setMessage('Cập nhật điểm tín dụng thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.credit_updated_success'));
     }
 
     /**
@@ -322,7 +322,7 @@ class AccountController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Xác thực email tài khoản thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.account_email_verified_success'));
     }
 
     /**
@@ -336,7 +336,7 @@ class AccountController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Duyệt xác minh tài khoản thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.account_verified_success'));
     }
 
     /**
@@ -350,6 +350,6 @@ class AccountController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Hủy xác minh tài khoản thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.account_unverified_success'));
     }
 }

@@ -236,7 +236,7 @@ class ConsultController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new ConsultResource($consult))
-            ->setMessage('Trạng thái yêu cầu tư vấn đã được cập nhật thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.consult_status_updated_success'));
     }
 
     /**
@@ -251,7 +251,7 @@ class ConsultController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Xóa yêu cầu tư vấn thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.consult_deleted_success'));
     }
 
     /**
@@ -278,7 +278,7 @@ class ConsultController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new CustomFieldResource($field))
-            ->setMessage('Tạo trường tùy biến form tư vấn thành công!')
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.consult_custom_field_created_success'))
             ->setCode(201);
     }
 
@@ -307,7 +307,7 @@ class ConsultController extends BaseController
         return $this
             ->httpResponse()
             ->setData(new CustomFieldResource($field))
-            ->setMessage('Cập nhật trường tùy biến form tư vấn thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.consult_custom_field_updated_success'));
     }
 
     /**
@@ -320,6 +320,6 @@ class ConsultController extends BaseController
 
         return $this
             ->httpResponse()
-            ->setMessage('Xóa trường tùy biến form tư vấn thành công!');
+            ->setMessage(trans('plugins/real-estate::real-estate.api_messages.consult_custom_field_deleted_success'));
     }
 }
