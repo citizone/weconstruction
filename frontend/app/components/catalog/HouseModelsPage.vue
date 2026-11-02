@@ -84,7 +84,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import ModelCard from '~/components/catalog/ModelCard.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
@@ -92,12 +93,14 @@ import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.
 import homeData from '~/data/homeContent.json'
 import type { HomeImageItem } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
+import { useHouseModelCategories } from '~/composables/useHouseModelCategories'
 
 interface DesignItem extends HomeImageItem {
   categorySlug: string
 }
 
 const { t } = useI18n()
+const route = useRoute()
 const breadcrumbItems = computed(() => [
   { label: t('house_models_page.breadcrumb_home'), to: '/' },
   { label: t('house_models_page.breadcrumb_current') },
@@ -116,16 +119,17 @@ const props = withDefaults(defineProps<{
   imageMobile: '/images/pg-mobile.webp',
 })
 
-const categories = computed(() => [
-  { id: 'all', label: t('house_models_page.category_all') },
-  { id: 'biet-thu-hien-dai', label: t('house_models_page.category_modern_villa') },
-  { id: 'biet-thu-tan-co-dien', label: t('house_models_page.category_neoclassical_villa') },
-  { id: 'nha-pho', label: t('house_models_page.category_townhouse') },
-  { id: 'can-ho', label: t('house_models_page.category_apartment') },
-  { id: 'hotel-resort', label: t('house_models_page.category_hotel_resort') },
-  { id: 'nha-hang-ca-phe', label: t('house_models_page.category_restaurant_cafe') },
-  { id: 'van-phong', label: t('house_models_page.category_office') },
-])
+const categories = useHouseModelCategories()
+
+watch(
+  () => route.query.category,
+  (categoryId) => {
+    const category = categories.value.find(item => item.id === categoryId)
+    activeCategory.value = category?.id || 'all'
+    currentPage.value = 1
+  },
+  { immediate: true },
+)
 
 const filteredDesigns = computed(() =>
   activeCategory.value === 'all'
