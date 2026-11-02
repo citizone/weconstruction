@@ -100,7 +100,7 @@ import { useHouseModelCategories } from '~/composables/useHouseModelCategories'
 const { t } = useI18n()
 const { logo, settings, headerNav } = useSiteSettings()
 const serviceHighlights = useServiceHighlights()
-const houseModelCategories = useHouseModelCategories()
+const { categories: houseModelCategories } = await useHouseModelCategories()
 const brandName = computed(() => settings.siteName || 'WE Construction')
 const isMobileMenuOpen = ref(false)
 const activeSubmenu = ref<'services' | 'houseModels' | null>(null)

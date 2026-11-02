@@ -14,6 +14,42 @@
     />
 
     <div class="blog-content">
+      <section class="blog-section categories-section" aria-labelledby="categories-heading">
+        <div class="categories-heading">
+          <h2 id="categories-heading">{{ t('article_detail.categories_title') }}</h2>
+          <button
+            class="categories-toggle"
+            type="button"
+            :aria-expanded="isCategoriesVisible"
+            aria-controls="blog-categories-content"
+            @click="isCategoriesVisible = !isCategoriesVisible"
+          >
+            {{ t(isCategoriesVisible ? 'blog_page.categories_hide' : 'blog_page.categories_show') }}
+            <i class="fa-solid" :class="isCategoriesVisible ? 'fa-angle-up' : 'fa-angle-down'" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div v-show="isCategoriesVisible" id="blog-categories-content">
+          <p v-if="categoriesError" class="categories-state" role="alert">
+            {{ t('blog_page.categories_error') }}
+          </p>
+          <p v-else-if="!rootCategories.length" class="categories-state">
+            {{ t('blog_page.categories_empty') }}
+          </p>
+          <div v-else class="categories-grid">
+            <NuxtLink
+              v-for="category in rootCategories"
+              :key="category.id"
+              class="category-box"
+              :to="`/danh-muc-bai-viet/${encodeURIComponent(category.slug)}`"
+            >
+              <span class="category-box-title">{{ category.name }}</span>
+              <span v-if="category.description" class="category-box-description">{{ category.description }}</span>
+              <span class="category-box-count">{{ category.postsCount }} {{ t('blog_page.category_articles_count') }}</span>
+            </NuxtLink>
+          </div>
+        </div>
+      </section>
+
       <BlogLoadingState v-if="loading" :label="t('blog_page.loading')" />
       <div v-else-if="errorMessage" class="blog-state" role="alert">
         <p>{{ errorMessage }}</p>
@@ -108,6 +144,7 @@ import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import AppPagination from '~/components/common/AppPagination.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import { useBlog, getDefaultPostImage } from '~/composables/useBlog'
+import { usePostCategories } from '~/composables/usePostCategories'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
@@ -124,12 +161,17 @@ const POSTS_PER_PAGE = 16
 const route = useRoute()
 const { t } = useI18n()
 const { getPosts } = useBlog()
+const { categories: rootCategories, error: categoriesError } = await usePostCategories()
 const { siteUrl } = useNavigation()
 const { settings } = useSiteSettings()
 
+const isCategoriesVisible = ref(true)
 const posts = ref<ArticleSummary[]>([])
 const featuredPosts = ref<ArticleSummary[]>([])
-const categories = ref<ArticleCategory[]>([])
+const categories = computed<ArticleCategory[]>(() => rootCategories.value.map(category => ({
+  name: category.name,
+  slug: category.slug,
+})))
 const loading = ref(true)
 const errorMessage = ref('')
 const page = ref(1)
@@ -138,17 +180,11 @@ const selectedCategory = ref(typeof route.query.category === 'string' ? route.qu
 const searchInput = ref('')
 const searchQuery = ref('')
 
-function slugifyCategory(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-}
+watch(categoriesError, (error) => {
+  if (error) console.error('[Blog listing] Failed to load categories:', error)
+}, { immediate: true })
 
-function normalizePost(item: any): ArticleSummary & { categorySlug?: string } {
+function normalizePost(item: any): ArticleSummary {
   const imageValue = item.image || item.thumbnail || item.feature_image
   const seed = item.id || item.slugable?.key || item.slug || item.name || ''
   let resolvedImage = ''
@@ -160,11 +196,6 @@ function normalizePost(item: any): ArticleSummary & { categorySlug?: string } {
 
   const category = item.categories?.[0]
   const categoryName = category?.name || ''
-  const categorySlug = category?.slug || (categoryName ? slugifyCategory(categoryName) : '')
-
-  if (categoryName && categorySlug && !categories.value.some(item => item.slug === categorySlug)) {
-    categories.value.push({ name: categoryName, slug: categorySlug })
-  }
 
   return {
     id: item.id,
@@ -173,7 +204,6 @@ function normalizePost(item: any): ArticleSummary & { categorySlug?: string } {
     excerpt: truncateText(item.description || item.excerpt || '', 180),
     image: resolvedImage || getDefaultPostImage(seed),
     category: categoryName,
-    categorySlug,
     date: item.created_at || item.published_at || '',
   }
 }
@@ -186,12 +216,11 @@ const visiblePosts = computed(() => {
     .trim()
 
   return posts.value.filter((post) => {
-    const matchesCategory = !selectedCategory.value || post.categorySlug === selectedCategory.value
     const searchableText = `${post.title} ${post.excerpt}`
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
-    return matchesCategory && (!query || searchableText.includes(query))
+    return !query || searchableText.includes(query)
   })
 })
 
@@ -360,6 +389,90 @@ const cmsPage = await useCmsPageMeta('articles', {
   width: min(1515px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
   padding: 82px 0 110px;
+}
+
+.categories-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.categories-section h2 {
+  margin-bottom: 24px;
+}
+
+.categories-toggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 24px;
+  padding: 8px 0 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-champagne);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.categories-toggle:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 3px;
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.category-box {
+  display: flex;
+  min-height: 150px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid rgba(223, 223, 223, .24);
+  background: rgba(255, 255, 255, .025);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+.category-box:hover,
+.category-box:focus-visible {
+  border-color: var(--color-gold);
+  background: rgba(214, 179, 106, .07);
+}
+
+.category-box-title {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.25;
+}
+
+.category-box-description {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.category-box-count {
+  color: var(--color-champagne);
+  font-size: 11px;
+}
+
+.categories-state {
+  padding: 20px;
+  border: 1px solid rgba(223, 223, 223, .24);
+  color: var(--color-muted);
 }
 
 .blog-section + .blog-section {
@@ -574,6 +687,10 @@ const cmsPage = await useCmsPageMeta('articles', {
 }
 
 @media (max-width: 900px) {
+  .categories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .article-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 34px 20px;
@@ -603,6 +720,15 @@ const cmsPage = await useCmsPageMeta('articles', {
     padding: 55px 0 72px;
   }
 
+  .categories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .category-box {
+    min-height: 130px;
+    padding: 18px;
+  }
+
   .blog-section + .blog-section {
     margin-top: 48px;
     padding-top: 36px;
@@ -611,6 +737,11 @@ const cmsPage = await useCmsPageMeta('articles', {
   .blog-section h2 {
     margin-bottom: 18px;
     font-size: 38px;
+  }
+
+  .categories-toggle {
+    margin-bottom: 18px;
+    font-size: 12px;
   }
 
   .article-grid {

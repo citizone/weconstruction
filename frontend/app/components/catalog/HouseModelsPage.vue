@@ -36,8 +36,11 @@
           {{ category.label }}
         </button>
       </div>
+      <p v-if="categoriesError" class="category-load-error" role="alert">
+        {{ t('house_models_page.categories_error') }}
+      </p>
 
-      <div class="models-grid" role="tabpanel">
+      <div v-if="paginatedDesigns.length" class="models-grid" role="tabpanel">
         <ModelCard
           v-for="(model, index) in paginatedDesigns"
           :key="`${model.title}-${index}`"
@@ -45,6 +48,7 @@
           :index="(currentPage - 1) * pageSize + index"
         />
       </div>
+      <p v-else class="models-empty">{{ t('house_models_page.category_empty') }}</p>
 
       <nav v-if="pageCount > 1" class="pagination" :aria-label="t('house_models_page.pagination_label')">
         <button
@@ -119,7 +123,7 @@ const props = withDefaults(defineProps<{
   imageMobile: '/images/pg-mobile.webp',
 })
 
-const categories = useHouseModelCategories()
+const { categories, error: categoriesError } = await useHouseModelCategories()
 
 watch(
   () => route.query.category,
@@ -134,7 +138,20 @@ watch(
 const filteredDesigns = computed(() =>
   activeCategory.value === 'all'
     ? designs
-    : designs.filter((design) => design.categorySlug === activeCategory.value),
+    : designs.filter((design) => {
+        const category = categories.value.find(item => item.id === activeCategory.value)
+        const normalizedCategoryName = category?.label
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+        const normalizedDesignCategory = design.category
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+
+        return design.categorySlug === activeCategory.value
+          || Boolean(normalizedCategoryName && normalizedDesignCategory.includes(normalizedCategoryName))
+      }),
 )
 const pageCount = computed(() => Math.ceil(filteredDesigns.value.length / pageSize))
 const paginatedDesigns = computed(() => {
@@ -227,6 +244,14 @@ function changePage(page: number): void {
 .category-tab.is-active {
   border-bottom-color: var(--color-gold);
   color: var(--color-gold);
+}
+
+.category-load-error,
+.models-empty {
+  padding: 18px;
+  border: 1px solid rgba(223, 223, 223, .24);
+  color: var(--color-muted);
+  text-align: center;
 }
 
 .models-grid {
