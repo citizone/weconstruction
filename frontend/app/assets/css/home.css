@@ -547,7 +547,7 @@
   position: absolute;
   z-index: 2;
   right: 0;
-  bottom: 0;
+  bottom: 10%;
   left: 0;
   padding: 26px 25px 24px;
   pointer-events: none;
@@ -606,6 +606,12 @@
 .service-copy .text-link:focus-visible {
   outline: 2px solid var(--color-champagne);
   outline-offset: 5px;
+}
+.service-copy .text-link, .service-copy .service-detail {
+  display: none;
+}
+.service-card:hover .service-copy .text-link, .service-card:hover .service-copy .service-detail {
+  display: block;
 }
 
 /* Projects */

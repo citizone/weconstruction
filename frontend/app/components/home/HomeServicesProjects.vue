@@ -9,6 +9,7 @@
   />
   <HomeCompletedProjects :projects="projects" />
   <FeaturedProjectsSlider :projects="projects" />
+  <HomeBenefitsPricingProcess />
 </template>
 
 <script setup lang="ts">
@@ -21,6 +22,7 @@ import { useServiceHighlights } from "~/composables/useServiceHighlights";
 import { normalizeImageUrl } from "~/utils/imageHelper";
 import HomeServiceCards from "~/components/home/HomeServiceCards.vue";
 import HomeCompletedProjects from "~/components/home/HomeCompletedProjects.vue";
+import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
 import FeaturedProjectsSlider from "~/components/project/FeaturedProjectsSlider.vue";
 
 const { t } = useI18n();
