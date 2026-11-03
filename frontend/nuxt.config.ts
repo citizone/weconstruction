@@ -46,6 +46,12 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'icon', type: 'image/png', href: '/images/logo.png' },
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400..700&family=Inter:wght@400..700&display=swap'
+        },
         {
           rel: 'preload',
           as: 'image',
@@ -100,6 +106,9 @@ export default defineNuxtConfig({
   routeRules: {
     '/projects': { redirect: { to: '/du-an', statusCode: 301 } },
     '/projects/**': { redirect: { to: '/du-an/**', statusCode: 301 } },
+    '/danh-muc-dich-vu/**': { redirect: { to: '/dich-vu/**', statusCode: 301 } },
+    '/san-pham/**': { redirect: { to: '/danh-muc-san-pham/**', statusCode: 301 } },
+    '/danh-muc-bai-viet/**': { redirect: { to: '/tin-tuc', statusCode: 301 } },
     '/sitemap.xml': {
       headers: {
         'Content-Type': 'application/xml; charset=utf-8',

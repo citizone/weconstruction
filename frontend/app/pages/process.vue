@@ -41,7 +41,6 @@ import type { ProcessDetail } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
-
 import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
 const { t } = useI18n()

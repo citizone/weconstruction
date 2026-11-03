@@ -369,24 +369,43 @@ const serviceArticles = computed<ArticleSummary[]>(() => {
 const pageTitle = computed(() => t('services_page.meta_title'))
 const pageDescription = computed(() => t('services_page.meta_desc'))
 const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/dich-vu`
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t('nav.home'),
+      item: `${siteUrl.replace(/\/$/, '')}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: t('services_page.banner_title'),
+      item: canonicalUrl,
+    },
+  ],
+}))
 
 useHead({
   link: [{ rel: 'canonical', href: canonicalUrl }],
-  script: [
-    {
-      type: 'application/ld+json',
-      textContent: JSON.stringify(
-        buildOrganizationJsonLd({
-          name: footerCompanyName.value,
-          url: canonicalUrl,
-          logo: logo.value,
-          hotline: hotline.value,
-          address: address.value,
-          taxId: footerTaxId.value,
-        }),
-      ),
-    },
-  ],
+  script: [{
+    type: 'application/ld+json',
+    textContent: () => JSON.stringify(breadcrumbSchema.value),
+  }, {
+    type: 'application/ld+json',
+    textContent: JSON.stringify(
+      buildOrganizationJsonLd({
+        name: footerCompanyName.value,
+        url: canonicalUrl,
+        logo: logo.value,
+        hotline: hotline.value,
+        address: address.value,
+        taxId: footerTaxId.value,
+      }),
+    ),
+  }],
 })
 
 const cmsPage = await useCmsPageMeta('services', {
@@ -410,6 +429,19 @@ const heroImageMobile = computed(() => {
   overflow: clip;
   background: var(--color-bg);
   color: var(--color-text);
+}
+
+.services-page :deep(.services-hero.editorial-hero--compact h1) {
+  font-family: var(--font-heading);
+  font-size: var(--type-service-hero);
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+}
+
+.services-page :deep(.services-hero.editorial-hero--compact h1 em) {
+  font-family: inherit;
+  font-weight: inherit;
 }
 
 .services-overview {
@@ -537,8 +569,9 @@ const heroImageMobile = computed(() => {
 
   .desktop-service-accordion-title {
     color: #fff;
-    font-size: clamp(22px, 2.25vw, 34px);
-    font-weight: 700;
+    font-family: var(--font-heading);
+    font-size: var(--type-h3);
+    font-weight: 600;
     line-height: 1.2;
     transition: color .3s ease;
   }
@@ -680,8 +713,8 @@ const heroImageMobile = computed(() => {
 
   :deep(.services-hero.editorial-hero--compact h1) {
     max-width: 360px;
-    font-size: clamp(38px, 10.5vw, 52px);
-    letter-spacing: -1.3px;
+    font-size: var(--type-service-hero);
+    letter-spacing: -0.6px;
     line-height: 1.12;
     text-align: left;
   }
@@ -853,7 +886,7 @@ const heroImageMobile = computed(() => {
 
   :deep(.projects-section > h2) {
     margin: 0 16px 16px;
-    font-size: clamp(25px, 7vw, 31px);
+    font-size: var(--type-h2);
     letter-spacing: -.5px;
   }
 
@@ -883,7 +916,8 @@ const heroImageMobile = computed(() => {
   }
 
   :deep(.projects-section .project-copy h3) {
-    font-size: clamp(19px, 5.5vw, 23px);
+    font-size: var(--type-h3);
+    font-weight: 600;
     line-height: 1.25;
   }
 
@@ -935,9 +969,9 @@ const heroImageMobile = computed(() => {
   }
 
   .services-articles-mobile :deep(.section-heading h2) {
-    font-family: var(--font-serif);
-    font-size: clamp(23px, 6.7vw, 29px);
-    font-weight: 400;
+    font-family: var(--font-heading);
+    font-size: var(--type-h2);
+    font-weight: 600;
     letter-spacing: -.5px;
     line-height: 1.2;
   }
@@ -955,8 +989,9 @@ const heroImageMobile = computed(() => {
     padding: 0 10px;
     border: 1px solid var(--color-gold);
     color: var(--color-gold);
-    font-size: 9px;
-    letter-spacing: .03em;
+    font-size: var(--type-cta);
+    font-weight: 600;
+    letter-spacing: 0;
     text-decoration: none;
     white-space: nowrap;
   }
@@ -1001,8 +1036,8 @@ const heroImageMobile = computed(() => {
     display: -webkit-box;
     overflow: hidden;
     margin-top: 5px;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--type-h3);
+    font-weight: 600;
     line-height: 1.45;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -1030,7 +1065,7 @@ const heroImageMobile = computed(() => {
   }
 
   :deep(.services-estimate > .section-heading h2) {
-    font-size: clamp(27px, 7.5vw, 34px);
+    font-size: var(--type-h2);
     line-height: 1.2;
     text-align: center;
   }
@@ -1077,7 +1112,7 @@ const heroImageMobile = computed(() => {
   }
 
   :deep(.services-estimate .home-estimate-summary h3) {
-    font-size: 17px;
+    font-size: var(--type-h3);
   }
 
   :deep(.services-estimate .home-estimate-total) {

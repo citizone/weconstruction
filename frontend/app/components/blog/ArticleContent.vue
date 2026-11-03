@@ -3,7 +3,7 @@
     <p v-if="lead" class="article-lead">{{ lead }}</p>
     <template v-for="(block, index) in blocks" :key="`${block.kind}-${index}`">
       <component
-        :is="block.level && block.level > 2 ? 'h3' : 'h2'"
+        :is="block.level && block.level > 3 ? 'h4' : block.level && block.level > 2 ? 'h3' : 'h2'"
         v-if="block.kind === 'heading'"
         :id="headingIds[index]"
       >
@@ -22,6 +22,7 @@
       </div>
       <figure v-else-if="block.kind === 'image'" class="article-inline-image">
         <img :src="normalizeImageUrl(block.text)" :alt="block.alt || ''" loading="lazy" @error="onImgError">
+        <figcaption v-if="block.caption">{{ block.caption }}</figcaption>
       </figure>
       <ul v-else-if="block.kind === 'list-item'">
         <li><template v-for="(segment, segmentIndex) in block.segments || [{ text: block.text }]" :key="segmentIndex"><a v-if="segment.href" :href="segment.href">{{ segment.text }}</a><template v-else>{{ segment.text }}</template></template></li>
@@ -64,29 +65,37 @@ function onImgError(e: Event) {
   flex-direction: column;
   gap: 22px;
   color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.95;
+  font-size: var(--type-article-body);
+  font-weight: 400;
+  line-height: 1.8;
 }
 
 .article-lead {
   color: var(--color-text);
-  font-size: 16px;
+  font-size: var(--type-article-body);
   font-weight: 400;
   line-height: 1.8;
   padding-bottom: 8px;
 }
 
 .article-body h2,
-.article-body h3 {
+.article-body h3,
+.article-body h4 {
   margin-top: 18px;
   color: var(--color-text);
-  font-size: clamp(20px, 2.5vw, 26px);
-  font-weight: 500;
+  font-size: var(--type-h2);
+  font-weight: 600;
   line-height: 1.35;
 }
 
 .article-body h3 {
-  font-size: clamp(18px, 2vw, 22px);
+  font-size: var(--type-h3);
+  font-weight: 600;
+}
+
+.article-body h4 {
+  font-size: var(--type-h4);
+  font-weight: 600;
 }
 
 .article-body a {
@@ -139,6 +148,13 @@ function onImgError(e: Event) {
   margin: 0;
 }
 
+.article-inline-image figcaption {
+  margin-top: 8px;
+  color: var(--color-subtle);
+  font-size: var(--type-caption);
+  font-weight: 400;
+}
+
 .article-inline-image img {
   display: block;
   width: 100%;
@@ -154,7 +170,7 @@ function onImgError(e: Event) {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: var(--type-cta);
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;

@@ -123,9 +123,10 @@
 .consultation-copy h2 {
   margin-top: 18px;
   color: var(--color-text);
-  font-size: clamp(34px, 4.2vw, 58px);
-  font-weight: 500;
-  letter-spacing: -1.9px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h2);
+  font-weight: 600;
+  letter-spacing: -0.5px;
   line-height: 1.13;
   text-wrap: balance;
 }
@@ -136,8 +137,8 @@
 .stories-copy h2 em,
 .consultation-copy h2 em {
   color: var(--color-champagne);
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-family: inherit;
+  font-weight: inherit;
 }
 
 .section-intro,
@@ -156,7 +157,7 @@
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(214, 179, 106, 0.6);
   color: var(--color-champagne) !important;
-  font-size: 9px;
+  font-size: var(--type-cta);
   font-weight: 600;
   letter-spacing: 1.35px;
   text-decoration: none;
@@ -181,7 +182,7 @@
   justify-content: center;
   gap: 22px;
   padding: 0 21px;
-  font-size: 9px;
+  font-size: var(--type-cta);
   font-weight: 600;
   letter-spacing: 1.3px;
   text-decoration: none;
@@ -296,8 +297,8 @@
 }
 .hero-content h1 em {
   color: var(--color-champagne);
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-family: inherit;
+  font-weight: inherit;
   letter-spacing: -2.6px;
 }
 .hero-description {
@@ -430,7 +431,7 @@
 }
 .intro-copy h2 {
   margin-bottom: 22px;
-  font-size: clamp(36px, 4vw, 55px);
+  font-size: var(--type-h2);
 }
 .intro-copy .body-copy {
   margin-bottom: 28px;
@@ -565,13 +566,15 @@
 .service-copy h3 {
   margin: 9px 0 0;
   color: #fff;
-  font-size: 22px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
   font-weight: 600;
 }
 .service-detail {
   margin: 10px 0 0;
   color: rgba(255, 255, 255, 0.86);
-  font-size: 12px;
+  font-size: var(--type-service-body);
+  font-weight: 400;
   line-height: 1.8;
   opacity: 0;
   transform: translateY(10px);
@@ -678,7 +681,8 @@
 .project-copy h3 {
   margin-top: 8px;
   color: #fff;
-  font-size: 20px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
   font-weight: 600;
 }
 .project-detail {
@@ -738,7 +742,7 @@
   margin: 0 auto 48px;
 }
 .benefits-heading h2 {
-  font-size: clamp(35px, 4.3vw, 58px);
+  font-size: var(--type-h2);
 }
 .benefit-grid {
   display: grid;
@@ -775,8 +779,9 @@
 }
 .benefit-item h3 {
   margin: 31px 0 10px;
-  font-size: 15px;
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
+  font-weight: 600;
 }
 .benefit-item p {
   max-width: 245px;
@@ -816,8 +821,9 @@
 }
 .price-card h3 {
   margin-top: 14px;
-  font-size: 24px;
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
+  font-weight: 600;
 }
 .price-description {
   min-height: 48px;
@@ -926,8 +932,9 @@
 .process-step h3 {
   max-width: 200px;
   color: #e8e4dc;
-  font-size: 13px;
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
+  font-weight: 600;
 }
 
 /* Gallery */
@@ -1014,7 +1021,7 @@
   padding-top: 100px;
 }
 .stories-copy h2 {
-  font-size: clamp(35px, 4vw, 54px);
+  font-size: var(--type-h2);
 }
 .stories-copy .body-copy {
   margin: 21px 0 25px;
@@ -1164,7 +1171,8 @@
 }
 .journal-card h3 {
   margin-top: 8px;
-  font-size: 14px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
   font-weight: 600;
   line-height: 1.45;
   min-height: 40px;
@@ -1240,7 +1248,7 @@
   margin: 0 auto;
 }
 .consultation-copy h2 {
-  font-size: clamp(38px, 4.4vw, 60px);
+  font-size: var(--type-h2);
 }
 .consultation-copy > p:not(.eyebrow) {
   max-width: 370px;
@@ -1571,8 +1579,8 @@
   .stories-copy h2,
   .consultation-copy h2 {
     margin-top: 14px;
-    font-size: clamp(32px, 9vw, 43px);
-    letter-spacing: -1.3px;
+    font-size: var(--type-h2);
+    letter-spacing: -0.5px;
   }
   .section-intro,
   .body-copy {
@@ -1642,7 +1650,7 @@
   }
   .project-copy h3,
   .project-card-1 .project-copy h3 {
-    font-size: 18px;
+    font-size: var(--type-h3);
   }
   .project-view {
     right: 15px;
@@ -1670,7 +1678,7 @@
   }
   .benefit-item h3 {
     margin-top: 25px;
-    font-size: 13px;
+    font-size: var(--type-h3);
   }
   .benefit-item p {
     font-size: 10px;
@@ -1701,7 +1709,7 @@
     margin: 13px 0;
   }
   .process-step h3 {
-    font-size: 11px;
+    font-size: var(--type-h3);
   }
   .collection-grid {
     gap: 10px;
@@ -1906,10 +1914,10 @@
 }
 .hero-content-top h1 {
   max-width: 1050px;
-  font-family: var(--font-serif);
-  font-size: clamp(58px, 8.6vw, 116px);
-  font-weight: 400;
-  letter-spacing: -4px;
+  font-family: var(--font-heading);
+  font-size: var(--type-home-hero);
+  font-weight: 600;
+  letter-spacing: -1.5px;
   line-height: 0.98;
 }
 .hero-content-top h1 em {
@@ -2027,8 +2035,9 @@
   }
 
   .hero-content-top h1 {
-    font-size: clamp(36px, 9vw, 52px);
-    letter-spacing: -1.8px;
+    font-size: var(--type-home-hero);
+    font-weight: 600;
+    letter-spacing: -0.8px;
     line-height: 1.04;
   }
 
@@ -2042,7 +2051,7 @@
     min-height: 45px;
     gap: 13px;
     padding: 0 14px;
-    font-size: 8px;
+    font-size: var(--type-cta);
   }
 }
 
@@ -2080,10 +2089,10 @@
 }
 .benefits-heading h2 {
   margin-top: 13px;
-  font-family: var(--font-serif);
-  font-size: clamp(38px, 4.1vw, 58px);
-  font-weight: 400;
-  letter-spacing: -1.5px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h2);
+  font-weight: 600;
+  letter-spacing: -0.5px;
 }
 .benefit-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2139,10 +2148,10 @@
 .projects-section .section-heading h2,
 .journal-section .section-heading h2,
 .home-estimate-section .section-heading h2 {
-  font-family: var(--font-serif);
-  font-size: clamp(24px, 4.2vw, 58px);
-  font-weight: 400;
-  letter-spacing: -1.5px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h2);
+  font-weight: 600;
+  letter-spacing: -0.5px;
 }
 .services-section .section-heading > .section-intro {
   display: none;
@@ -2158,7 +2167,16 @@
   padding: 24px 20px 22px;
 }
 .service-copy h3 {
-  font-size: clamp(17px, 1.5vw, 22px);
+  font-size: var(--type-h3);
+}
+
+.project-copy h3,
+.project-card-1 .project-copy h3,
+.benefit-item h3,
+.price-card h3,
+.process-step h3,
+.journal-card h3 {
+  font-size: var(--type-h3);
 }
 .service-number {
   color: var(--color-gold);
@@ -2196,10 +2214,10 @@
 .completed-project-list h2 {
   margin: 0 0 14px;
   color: var(--color-text);
-  font-family: var(--font-serif);
-  font-size: clamp(60px, 3vw, 38px);
-  font-weight: 400;
-  letter-spacing: -1.2px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h2);
+  font-weight: 600;
+  letter-spacing: -0.5px;
   line-height: 1.12;
 }
 .completed-project-items {
@@ -2358,10 +2376,10 @@
 .projects-section > h2 {
   margin: 0 20px 13px;
   color: #f5f3ef;
-  font-family: var(--font-serif);
-  font-size: clamp(25px, 3vw, 32px);
-  font-weight: 400;
-  letter-spacing: -0.7px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h2);
+  font-weight: 600;
+  letter-spacing: -0.5px;
   line-height: 1.2;
 }
 .project-slider {
@@ -2482,8 +2500,9 @@
   margin: 3px auto 0;
   overflow: hidden;
   color: #fff;
-  font-size: 24px;
-  font-weight: 400;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
+  font-weight: 600;
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -2590,7 +2609,7 @@
   }
   .projects-section > h2 {
     margin-bottom: 12px;
-    font-size: clamp(24px, 6.5vw, 28px);
+    font-size: var(--type-h2);
   }
   .project-slider-track {
     gap: 30px;
@@ -2617,7 +2636,7 @@
     font-size: 10px;
   }
   .projects-section .project-copy h3 {
-    font-size: 11px;
+    font-size: var(--type-h3);
   }
 }
 
@@ -2649,7 +2668,7 @@
   font-size: 7px;
 }
 .journal-card h3 {
-  font-size: 15px;
+  font-size: var(--type-h3);
 }
 .journal-card > p {
   min-height: 52px;
@@ -2669,10 +2688,10 @@
 .home-estimate-section > .section-heading h2 {
   margin-top: 0;
   color: #f5f2eb;
-  font-family: var(--font-serif);
-  font-size: clamp(42px, 4.2vw, 62px);
-  font-weight: 400;
-  letter-spacing: -1.8px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h2);
+  font-weight: 600;
+  letter-spacing: -0.5px;
   line-height: 1.1;
 }
 .home-estimate-section .section-intro {
@@ -2829,8 +2848,9 @@
 }
 .home-estimate-summary h3 {
   color: #f5f2eb;
-  font-size: 22px;
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
+  font-weight: 600;
 }
 .home-estimate-total {
   display: flex;
@@ -2944,7 +2964,7 @@
     padding-left: 28px;
   }
   .completed-project-list h2 {
-    font-size: 30px;
+    font-size: var(--type-h2);
   }
   .completed-project-item {
     gap: 8px;
@@ -2995,7 +3015,7 @@
   .projects-section .section-heading h2,
   .journal-section .section-heading h2,
   .home-estimate-section .section-heading h2 {
-    font-size: 38px;
+    font-size: var(--type-h2);
   }
   .service-grid {
     grid-template-columns: 1fr;
@@ -3008,7 +3028,7 @@
     padding: 20px;
   }
   .service-copy h3 {
-    font-size: 20px;
+    font-size: var(--type-h3);
   }
   .services-section .service-copy .text-link {
     display: none;
@@ -3021,7 +3041,7 @@
   }
   .completed-project-list h2 {
     margin-bottom: 12px;
-    font-size: 34px;
+    font-size: var(--type-h2);
   }
   .completed-project-items {
     height: 190px;
@@ -3056,13 +3076,13 @@
   }
   .project-copy h3,
   .project-card-1 .project-copy h3 {
-    font-size: 14px;
+    font-size: var(--type-h3);
   }
   .journal-grid {
     gap: 26px 12px;
   }
   .journal-card h3 {
-    font-size: 13px;
+    font-size: var(--type-h3);
   }
   .journal-card > p {
     min-height: 0;
@@ -3082,7 +3102,7 @@
   }
   .home-estimate-field label,
   .home-estimate-controls .calculator-fieldset legend {
-    font-size: 12px;
+    font-size: var(--type-service-body);
   }
   .home-estimate-field input,
   .home-estimate-field select {
@@ -3140,8 +3160,8 @@
   }
 
   .home-estimate-section > .section-heading h2 {
-    font-size: clamp(32px, 8.5vw, 38px);
-    letter-spacing: -1px;
+    font-size: var(--type-h2);
+    letter-spacing: -0.5px;
     text-align: center;
   }
 
@@ -3230,7 +3250,7 @@
   .completed-project-list h2 {
     order: 1;
     margin: 0 0 22px;
-    font-size: clamp(30px, 8.5vw, 36px);
+    font-size: var(--type-h2);
     text-align: left;
   }
 
@@ -3358,10 +3378,10 @@
   .journal-section .section-heading h2 {
     max-width: 215px;
     margin: 0;
-    font-family: var(--font-serif);
-    font-size: clamp(29px, 8vw, 35px);
-    font-weight: 400;
-    letter-spacing: -0.8px;
+    font-family: var(--font-heading);
+    font-size: var(--type-h2);
+    font-weight: 600;
+    letter-spacing: -0.5px;
     line-height: 1.08;
   }
 
@@ -3458,7 +3478,7 @@
     min-width: 0;
     min-height: 0;
     margin: 0;
-    font-size: 13px;
+    font-size: var(--type-h3);
     font-weight: 600;
     line-height: 1.45;
   }
@@ -3487,10 +3507,10 @@
   .benefits-heading h2 {
     margin-top: 12px;
     color: #f5f2eb;
-    font-family: var(--font-serif);
-    font-size: clamp(34px, 9vw, 42px);
-    font-weight: 400;
-    letter-spacing: -1px;
+    font-family: var(--font-heading);
+    font-size: var(--type-h2);
+    font-weight: 600;
+    letter-spacing: -0.5px;
     line-height: 1.1;
   }
 

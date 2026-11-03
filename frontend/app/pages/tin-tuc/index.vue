@@ -40,7 +40,7 @@
               v-for="category in rootCategories"
               :key="category.id"
               class="category-box"
-              :to="`/danh-muc-bai-viet/${encodeURIComponent(category.slug)}`"
+              :to="{ path: '/tin-tuc', query: { category_id: String(category.id) } }"
             >
               <span class="category-box-title">{{ category.name }}</span>
               <span v-if="category.description" class="category-box-description">{{ category.description }}</span>
@@ -57,8 +57,8 @@
           {{ t('blog_page.retry') }} <span aria-hidden="true">↻</span>
         </button>
       </div>
-      <template v-else-if="featuredPosts.length || posts.length">
-        <section class="blog-section featured-section" aria-labelledby="featured-heading">
+      <template v-else>
+        <section v-if="featuredPosts.length && !selectedCategory" class="blog-section featured-section" aria-labelledby="featured-heading">
           <h2 id="featured-heading">{{ t('blog_page.featured_title') }}</h2>
           <div class="article-grid featured-grid">
             <BlogCard
@@ -83,11 +83,11 @@
               </button>
               <button
                 v-for="category in categories"
-                :key="category.slug"
+                :key="category.id"
                 type="button"
-                :class="{ 'is-active': selectedCategory === category.slug }"
-                :aria-pressed="selectedCategory === category.slug"
-                @click="selectCategory(category.slug)"
+                :class="{ 'is-active': selectedCategory === String(category.id) }"
+                :aria-pressed="selectedCategory === String(category.id)"
+                @click="selectCategory(category.id)"
               >
                 {{ category.name }}
               </button>
@@ -127,17 +127,13 @@
           />
         </section>
       </template>
-      <div v-else class="blog-state">
-        <h2>{{ t('blog_page.empty_title') }}</h2>
-        <p>{{ t('blog_page.empty_desc') }}</p>
-      </div>
     </div>
   </main>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
@@ -153,12 +149,13 @@ import { getImageUrl, truncateText } from '~/utils/formatters'
 definePageMeta({ alias: ['/blog'] })
 
 interface ArticleCategory {
+  id: number | string
   name: string
-  slug: string
 }
 
 const POSTS_PER_PAGE = 16
 const route = useRoute()
+const router = useRouter()
 const { t } = useI18n()
 const { getPosts } = useBlog()
 const { categories: rootCategories, error: categoriesError } = await usePostCategories()
@@ -167,20 +164,17 @@ const { settings } = useSiteSettings()
 
 const isCategoriesVisible = ref(true)
 const posts = ref<ArticleSummary[]>([])
-if (route.query.category && typeof route.query.category === 'string') {
-  await navigateTo(`/danh-muc-bai-viet/${encodeURIComponent(route.query.category)}`, { redirectCode: 301, external: false })
-}
 
 const featuredPosts = ref<ArticleSummary[]>([])
 const categories = computed<ArticleCategory[]>(() => rootCategories.value.map(category => ({
+  id: category.id,
   name: category.name,
-  slug: category.slug,
 })))
 const loading = ref(true)
 const errorMessage = ref('')
 const page = ref(1)
 const pageCount = ref(1)
-const selectedCategory = ref(typeof route.query.category === 'string' ? route.query.category : '')
+const selectedCategory = ref(typeof route.query.category_id === 'string' ? route.query.category_id : '')
 const searchInput = ref('')
 const searchQuery = ref('')
 
@@ -237,7 +231,7 @@ async function loadPosts(targetPage = 1): Promise<void> {
     per_page: POSTS_PER_PAGE,
     page: targetPage,
   }
-  if (selectedCategory.value) params.category = selectedCategory.value
+  if (selectedCategory.value) params.category_id = selectedCategory.value
   if (searchQuery.value) params.keyword = searchQuery.value
 
   try {
@@ -273,9 +267,19 @@ async function loadPosts(targetPage = 1): Promise<void> {
   }
 }
 
-function selectCategory(category: string): void {
-  selectedCategory.value = category
-  void loadPosts(1)
+function selectCategory(categoryId: number | string): void {
+  const selectedId = String(categoryId)
+  if (selectedId === selectedCategory.value && route.path === '/tin-tuc') {
+    void loadPosts(1)
+    return
+  }
+
+  const query = { ...route.query }
+  delete query.category
+  if (selectedId) query.category_id = selectedId
+  else delete query.category_id
+
+  void router.push({ path: '/tin-tuc', query })
 }
 
 const pageTitle = computed(() => t('blog_page.meta_title'))
@@ -290,12 +294,7 @@ const blogListSchema = computed(() => ({
   description: pageDescription.value,
   url: canonicalUrl.value,
   publisher: {
-    '@type': 'Organization',
-    name: 'WE Construction',
-    logo: {
-      '@type': 'ImageObject',
-      url: `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
-    },
+    '@id': 'https://wecons.vn/#organization',
   },
 }))
 
@@ -351,8 +350,8 @@ onMounted(() => {
   void loadPosts()
 })
 
-watch(() => route.query.category, (category) => {
-  selectedCategory.value = typeof category === 'string' ? category : ''
+watch(() => route.query.category_id, (categoryId) => {
+  selectedCategory.value = typeof categoryId === 'string' ? categoryId : ''
   void loadPosts()
 })
 

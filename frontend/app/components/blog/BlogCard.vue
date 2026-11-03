@@ -92,7 +92,8 @@ function onImgError(e: Event) {
 
 .article-card h3 {
   margin-top: 7px;
-  font-size: 16px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
   font-weight: 600;
   line-height: 1.55;
 }
@@ -174,7 +175,7 @@ function onImgError(e: Event) {
   .article-card .article-card-copy h3 a {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 15px;
+    font-size: var(--type-h3);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }

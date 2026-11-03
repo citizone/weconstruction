@@ -106,8 +106,9 @@ const { t } = useI18n()
 
 .featured-copy h2 {
   margin-top: 17px;
-  font-size: clamp(25px, 3vw, 38px);
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-size: var(--type-h2);
+  font-weight: 600;
   line-height: 1.28;
 }
 

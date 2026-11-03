@@ -1,5 +1,5 @@
 <template>
-  <div class="we-app">
+  <div class="we-app font-pair-be-vietnam-inter">
     <AppHeader />
     <main class="main-content">
       <NuxtPage />
@@ -64,7 +64,8 @@ useHead(() => {
 
   const organizationSchema = {
     '@context': 'https://schema.org',
-    '@type': ['Corporation', 'HomeAndConstructionBusiness'],
+    '@id': 'https://wecons.vn/#organization',
+    '@type': ['Corporation', 'GeneralContractor'],
     name: companyName,
     legalName: legalName,
     alternateName: altNames.length ? altNames : undefined,
@@ -151,8 +152,47 @@ onMounted(() => {
   --color-muted: #aaa7a0;
   --color-subtle: #77746f;
   --color-border: rgba(214, 179, 106, 0.2);
-  --font-sans: Inter, "Segoe UI", Arial, sans-serif;
+  --font-sans: Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  --font-heading: "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --type-home-hero: 64px;
+  --type-service-hero: 48px;
+  --type-article-title: 38px;
+  --type-h2: 32px;
+  --type-h3: 24px;
+  --type-h4: 20px;
+  --type-service-body: 18px;
+  --type-article-body: 18px;
+  --type-nav: 15px;
+  --type-nav-mobile: 16px;
+  --type-cta: 16px;
+  --type-caption: 14px;
+}
+
+.font-pair-be-vietnam-inter {
+  --font-sans: Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  --font-heading: "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.font-pair-inter {
+  --font-sans: Inter, "Segoe UI", Arial, sans-serif;
+  --font-heading: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+@media (max-width: 820px) {
+  :root {
+    --type-home-hero: 36px;
+    --type-service-hero: 32px;
+    --type-article-title: 30px;
+    --type-h2: 26px;
+    --type-h3: 20px;
+    --type-h4: 18px;
+    --type-service-body: 16px;
+    --type-article-body: 16px;
+    --type-nav: 16px;
+    --type-cta: 16px;
+    --type-caption: 13px;
+  }
 }
 
 * {
@@ -170,6 +210,25 @@ body {
   color: var(--color-text);
   background-color: var(--color-bg);
   line-height: 1.5;
+}
+
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+h2 {
+  font-size: var(--type-h2);
+}
+
+h3 {
+  font-size: var(--type-h3);
+}
+
+h4 {
+  font-size: var(--type-h4);
 }
 
 button,

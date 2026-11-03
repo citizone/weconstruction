@@ -27,7 +27,8 @@ const { t } = useI18n()
 .services-note > p {
   max-width: 580px;
   color: var(--color-text);
-  font-size: 15px;
+  font-size: var(--type-service-body);
+  font-weight: 400;
   line-height: 1.8;
 }
 
@@ -39,9 +40,9 @@ const { t } = useI18n()
   padding: 0 24px;
   background: var(--color-gold);
   color: #100f0d;
-  font-size: 9px;
+  font-size: var(--type-cta);
   font-weight: 600;
-  letter-spacing: 1.2px;
+  letter-spacing: 0;
   text-decoration: none;
   flex-shrink: 0;
   transition: background-color 0.25s ease, transform 0.25s ease;

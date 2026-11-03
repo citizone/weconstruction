@@ -1,6 +1,7 @@
 <template>
   <main class="service-detail-page">
     <EditorialPageHero
+      class="service-detail-hero"
       title-id="service-detail-title"
       compact
       :breadcrumb-home="t('nav.home')"
@@ -333,6 +334,30 @@ function onImageError(event: Event): void {
 const canonicalUrl = `${siteUrl.replace(/\/$/, '')}${props.parentTo}/${props.slug}`
 const pageTitle = computed(() => `${currentService.value.title} | WECONS`)
 const pageDescription = computed(() => currentService.value.description || t('services_page.meta_desc'))
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t('nav.home'),
+      item: `${siteUrl.replace(/\/$/, '')}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: t('services_page.banner_title'),
+      item: `${siteUrl.replace(/\/$/, '')}${props.parentTo}`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: currentService.value.title,
+      item: canonicalUrl,
+    },
+  ],
+}))
 
 useHead({
   title: pageTitle,
@@ -373,6 +398,10 @@ useHead({
         areaServed: 'VN',
       }),
     },
+    {
+      type: 'application/ld+json',
+      textContent: () => JSON.stringify(breadcrumbSchema.value),
+    },
   ],
 })
 
@@ -393,6 +422,19 @@ await useCmsPageMeta('serviceDetail', {
 
 .service-detail-page :deep(.section-heading) {
   justify-content: center;
+}
+
+.service-detail-page :deep(.service-detail-hero.editorial-hero--compact h1) {
+  font-family: var(--font-heading);
+  font-size: var(--type-service-hero);
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+}
+
+.service-detail-page :deep(.service-detail-hero.editorial-hero--compact h1 em) {
+  font-family: inherit;
+  font-weight: inherit;
 }
 
 .service-detail-page > .service-section >.section-shell>.section-heading {
@@ -424,9 +466,9 @@ await useCmsPageMeta('serviceDetail', {
 .estimator-section h2 {
   margin: 0;
   color: var(--color-text);
-  font-family: var(--font-serif);
-  font-size: clamp(30px, 3.8vw, 48px);
-  font-weight: 400;
+  font-family: var(--font-heading);
+  font-size: var(--type-h2);
+  font-weight: 600;
   line-height: 1.18;
 }
 
@@ -434,8 +476,15 @@ await useCmsPageMeta('serviceDetail', {
   max-width: 650px;
   margin: 16px 0 0;
   color: var(--color-muted);
-  font-size: 14px;
+  font-size: var(--type-service-body);
+  font-weight: 400;
   line-height: 1.8;
+}
+
+.service-detail-page :deep(.section-lead),
+.service-detail-page :deep(.reason-card p) {
+  font-size: var(--type-service-body);
+  font-weight: 400;
 }
 
 .process-section {
@@ -465,14 +514,15 @@ await useCmsPageMeta('serviceDetail', {
 }
 
 .process-layout :deep(.process-timeline h3) {
-  font-family: var(--font-serif);
-  font-size: 19px;
-  font-weight: 400;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
+  font-weight: 600;
 }
 
 .process-layout :deep(.process-timeline p) {
   max-width: 700px;
-  font-size: 13px;
+  font-size: var(--type-service-body);
+  font-weight: 400;
 }
 
 .gallery-section {
@@ -625,14 +675,16 @@ await useCmsPageMeta('serviceDetail', {
 .reason-card h3 {
   margin: 7px 0;
   color: var(--color-text);
-  font-size: 15px;
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
+  font-weight: 600;
 }
 
 .reason-card p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--type-service-body);
+  font-weight: 400;
   line-height: 1.7;
 }
 
@@ -700,9 +752,9 @@ await useCmsPageMeta('serviceDetail', {
 .article-copy h3 {
   margin: 9px 0 18px;
   color: var(--color-text);
-  font-family: var(--font-serif);
-  font-size: 18px;
-  font-weight: 400;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
+  font-weight: 600;
   line-height: 1.45;
 }
 
@@ -780,7 +832,7 @@ await useCmsPageMeta('serviceDetail', {
 
   .service-section h2,
   .estimator-section h2 {
-    font-size: 32px;
+    font-size: var(--type-h2);
   }
 
   .process-layout :deep(.process-timeline li) {
@@ -789,7 +841,7 @@ await useCmsPageMeta('serviceDetail', {
   }
 
   .process-layout :deep(.process-timeline h3) {
-    font-size: 17px;
+    font-size: var(--type-h3);
   }
 
   .section-heading {
@@ -799,7 +851,7 @@ await useCmsPageMeta('serviceDetail', {
   }
 
   .section-heading .section-lead {
-    font-size: 13px;
+    font-size: var(--type-service-body);
   }
 
   .featured-gallery {
@@ -843,7 +895,7 @@ await useCmsPageMeta('serviceDetail', {
   }
 
   .article-copy h3 {
-    font-size: 15px;
+    font-size: var(--type-h3);
   }
 
   .estimator-section {
@@ -862,6 +914,10 @@ await useCmsPageMeta('serviceDetail', {
     --page-gutter: 16px;
     --home-gutter: 16px;
     background: #292929;
+  }
+
+  .service-detail-page :deep(.service-detail-hero.editorial-hero--compact h1) {
+    font-size: var(--type-service-hero);
   }
 
   :deep(.editorial-hero--compact) {
@@ -895,7 +951,7 @@ await useCmsPageMeta('serviceDetail', {
 
   .service-section h2,
   .estimator-section h2 {
-    font-size: 30px;
+    font-size: var(--type-h2);
     letter-spacing: 0;
   }
 
@@ -912,9 +968,9 @@ await useCmsPageMeta('serviceDetail', {
     display: block;
     margin: 0 16px 10px;
     color: var(--color-text);
-    font-family: var(--font-serif);
-    font-size: 30px;
-    font-weight: 400;
+    font-family: var(--font-heading);
+    font-size: var(--type-h2);
+    font-weight: 600;
     line-height: 1.2;
     text-align: center;
   }
@@ -923,7 +979,8 @@ await useCmsPageMeta('serviceDetail', {
     display: block;
     margin: 0 16px 22px;
     color: rgba(245, 242, 235, .76);
-    font-size: 13px;
+    font-size: var(--type-service-body);
+    font-weight: 400;
     line-height: 1.75;
     text-align: center;
   }
@@ -1045,8 +1102,8 @@ await useCmsPageMeta('serviceDetail', {
 
   .process-layout :deep(.process-timeline h3) {
     color: var(--color-text);
-    font-family: var(--font-sans);
-    font-size: 15px;
+    font-family: var(--font-heading);
+    font-size: var(--type-h3);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -1059,7 +1116,8 @@ await useCmsPageMeta('serviceDetail', {
     max-width: none;
     margin-top: 6px;
     color: rgba(245, 242, 235, .72);
-    font-size: 12px;
+    font-size: var(--type-service-body);
+    font-weight: 400;
     line-height: 1.7;
   }
 
@@ -1193,7 +1251,7 @@ await useCmsPageMeta('serviceDetail', {
   .service-detail-page :deep(.completed-project-list h2) {
     grid-row: 1;
     margin: 0 0 18px;
-    font-size: 30px;
+    font-size: var(--type-h2);
     text-align: center;
   }
 
@@ -1207,7 +1265,7 @@ await useCmsPageMeta('serviceDetail', {
     grid-row: 3;
     margin: 13px 0 0;
     color: var(--color-text);
-    font-size: 17px;
+    font-size: var(--type-h3);
     font-weight: 600;
     text-align: center;
   }
@@ -1259,7 +1317,7 @@ await useCmsPageMeta('serviceDetail', {
     padding: 0 16px;
     border-color: var(--color-gold);
     color: var(--color-gold);
-    font-size: 12px;
+    font-size: var(--type-cta);
   }
 
   .service-detail-page :deep(.completed-project-note) {
@@ -1357,8 +1415,8 @@ await useCmsPageMeta('serviceDetail', {
     margin: 5px 0 0;
     color: var(--color-text);
     font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--type-h3);
+    font-weight: 600;
     line-height: 1.45;
     line-clamp: 2;
     -webkit-box-orient: vertical;
