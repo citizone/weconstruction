@@ -196,21 +196,33 @@ class SyncFrontendMediaCommand extends Command
         ];
 
         // Replace any 600x600 dummy placeholder files in projects & properties on disk
-        if (! $storageDisk->exists('projects')) {
-            $storageDisk->makeDirectory('projects');
-        }
-        if (! $storageDisk->exists('properties')) {
-            $storageDisk->makeDirectory('properties');
-        }
+        $projectsDir = $storageDisk->path('projects');
+        $propertiesDir = $storageDisk->path('properties');
+        File::ensureDirectoryExists($projectsDir, 0777);
+        File::ensureDirectoryExists($propertiesDir, 0777);
+        @chmod($projectsDir, 0777);
+        @chmod($propertiesDir, 0777);
 
         for ($i = 1; $i <= 20; $i++) {
             $poolImg = $realImagesPool[($i - 1) % count($realImagesPool)];
             if ($storageDisk->exists($poolImg)) {
-                $poolContent = $storageDisk->get($poolImg);
-                $storageDisk->put("projects/{$i}.webp", $poolContent);
-                // Also overwrite legacy .jpg so direct URLs or caches never serve 600x600 dummy
-                if ($storageDisk->exists("projects/{$i}.jpg") && $storageDisk->size("projects/{$i}.jpg") <= 7000) {
-                    $storageDisk->put("projects/{$i}.jpg", $poolContent);
+                try {
+                    $poolContent = $storageDisk->get($poolImg);
+                    $targetWebp = $projectsDir . DIRECTORY_SEPARATOR . "{$i}.webp";
+                    if (File::exists($targetWebp) && ! is_writable($targetWebp)) {
+                        @chmod($targetWebp, 0666);
+                    }
+                    @File::put($targetWebp, $poolContent);
+
+                    // Also overwrite legacy .jpg so direct URLs or caches never serve 600x600 dummy
+                    $targetJpg = $projectsDir . DIRECTORY_SEPARATOR . "{$i}.jpg";
+                    if (File::exists($targetJpg) && File::size($targetJpg) <= 7000) {
+                        if (! is_writable($targetJpg)) {
+                            @chmod($targetJpg, 0666);
+                        }
+                        @File::put($targetJpg, $poolContent);
+                    }
+                } catch (\Throwable) {
                 }
             }
         }
@@ -218,10 +230,22 @@ class SyncFrontendMediaCommand extends Command
         for ($i = 1; $i <= 27; $i++) {
             $poolImg = $realImagesPool[($i + 2) % count($realImagesPool)];
             if ($storageDisk->exists($poolImg)) {
-                $poolContent = $storageDisk->get($poolImg);
-                $storageDisk->put("properties/p-{$i}.webp", $poolContent);
-                if ($storageDisk->exists("properties/p-{$i}.jpg") && $storageDisk->size("properties/p-{$i}.jpg") <= 7000) {
-                    $storageDisk->put("properties/p-{$i}.jpg", $poolContent);
+                try {
+                    $poolContent = $storageDisk->get($poolImg);
+                    $targetWebp = $propertiesDir . DIRECTORY_SEPARATOR . "p-{$i}.webp";
+                    if (File::exists($targetWebp) && ! is_writable($targetWebp)) {
+                        @chmod($targetWebp, 0666);
+                    }
+                    @File::put($targetWebp, $poolContent);
+
+                    $targetJpg = $propertiesDir . DIRECTORY_SEPARATOR . "p-{$i}.jpg";
+                    if (File::exists($targetJpg) && File::size($targetJpg) <= 7000) {
+                        if (! is_writable($targetJpg)) {
+                            @chmod($targetJpg, 0666);
+                        }
+                        @File::put($targetJpg, $poolContent);
+                    }
+                } catch (\Throwable) {
                 }
             }
         }

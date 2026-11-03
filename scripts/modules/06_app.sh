@@ -170,8 +170,10 @@ do_sync_frontend_media() {
         cp -u "$backend_pub_dir"/*.webp "$frontend_img_dir/" 2>/dev/null || true
     fi
 
-    echo -e "${YELLOW}→ [3/7] Đảm bảo liên kết storage symbolic link (storage:link)...${NC}"
+    echo -e "${YELLOW}→ [3/7] Đảm bảo liên kết storage symbolic link (storage:link) & quyền ghi 777...${NC}"
+    chmod -R 777 "$backend_pub_dir" "$DIR/backend/storage" 2>/dev/null || true
     $COMPOSE exec -T backend php artisan storage:link 2>/dev/null || true
+    $COMPOSE exec -T backend chmod -R 777 storage bootstrap/cache 2>/dev/null || true
     $COMPOSE exec -T backend chown -R www-data:www-data storage bootstrap/cache public/storage 2>/dev/null || true
 
     echo -e "${YELLOW}→ [4/7] Quét và đăng ký hình ảnh vào Media Gallery & Chuẩn hóa Settings WebP...${NC}"

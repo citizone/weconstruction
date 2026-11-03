@@ -77,13 +77,33 @@ class FrontendSettingController extends BaseSettingController
                 }
 
                 // 2. Phân loại & đồng bộ vào backend storage
-                File::ensureDirectoryExists($storagePath . '/logo');
-                File::ensureDirectoryExists($storagePath . '/banners');
-                File::ensureDirectoryExists($storagePath . '/about');
-                File::ensureDirectoryExists($storagePath . '/services');
-                File::ensureDirectoryExists($storagePath . '/mau-nha');
-                File::ensureDirectoryExists($storagePath . '/icons');
-                File::ensureDirectoryExists($storagePath . '/qr-zl');
+                $targetDirs = [
+                    $storagePath,
+                    $storagePath . '/logo',
+                    $storagePath . '/banners',
+                    $storagePath . '/about',
+                    $storagePath . '/services',
+                    $storagePath . '/mau-nha',
+                    $storagePath . '/icons',
+                    $storagePath . '/qr-zl',
+                    $storagePath . '/projects',
+                    $storagePath . '/properties',
+                ];
+                foreach ($targetDirs as $td) {
+                    File::ensureDirectoryExists($td, 0777);
+                    @chmod($td, 0777);
+                }
+
+                $safeCopy = function (string $src, string $dst): void {
+                    try {
+                        if (File::exists($dst) && ! is_writable($dst)) {
+                            @chmod($dst, 0666);
+                        }
+                        @copy($src, $dst);
+                        @chmod($dst, 0666);
+                    } catch (\Throwable) {
+                    }
+                };
 
                 foreach ($allFiles as $file) {
                     $fn = $file->getFilename();
@@ -95,28 +115,28 @@ class FrontendSettingController extends BaseSettingController
                     $relPath = str_replace('\\', '/', substr($realPath, strlen(realpath($frontendImgDir)) + 1));
 
                     // Lưu vào storage root
-                    @copy($realPath, $storagePath . '/' . $fn);
+                    $safeCopy($realPath, $storagePath . '/' . $fn);
 
                     // Phân loại vào subfolder tương ứng
                     if (str_starts_with($relPath, 'mau-nha-detail/')) {
-                        @copy($realPath, $storagePath . '/mau-nha/' . $fn);
+                        $safeCopy($realPath, $storagePath . '/mau-nha/' . $fn);
                     } elseif (str_starts_with($relPath, 'icons/')) {
-                        @copy($realPath, $storagePath . '/icons/' . $fn);
+                        $safeCopy($realPath, $storagePath . '/icons/' . $fn);
                     } elseif (str_starts_with($relPath, 'qr-zl/')) {
-                        @copy($realPath, $storagePath . '/qr-zl/' . $fn);
+                        $safeCopy($realPath, $storagePath . '/qr-zl/' . $fn);
                     }
 
                     if (str_starts_with($fn, 'logo.') || str_starts_with($fn, 'favicon.')) {
-                        @copy($realPath, $storagePath . '/logo/' . $fn);
+                        $safeCopy($realPath, $storagePath . '/logo/' . $fn);
                     }
                     if (str_starts_with($fn, 'bg-3.') || str_starts_with($fn, 'pg') || str_starts_with($fn, 'image-slider-1.')) {
-                        @copy($realPath, $storagePath . '/banners/' . $fn);
+                        $safeCopy($realPath, $storagePath . '/banners/' . $fn);
                     }
                     if (str_starts_with($fn, 'imae-home-1.') || str_starts_with($fn, 'image-1.') || str_starts_with($fn, 'image-2.')) {
-                        @copy($realPath, $storagePath . '/about/' . $fn);
+                        $safeCopy($realPath, $storagePath . '/about/' . $fn);
                     }
                     if (preg_match('/^image-[3-7]\./', $fn)) {
-                        @copy($realPath, $storagePath . '/services/' . $fn);
+                        $safeCopy($realPath, $storagePath . '/services/' . $fn);
                     }
                 }
             }
