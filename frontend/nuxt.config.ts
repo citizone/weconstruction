@@ -33,44 +33,15 @@ export default defineNuxtConfig({
       },
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=1',
-      title: 'WECONS | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS - Thiết Kế & Thi Công Trọn Gói',
       meta: [
         { 'http-equiv': 'Content-Type', content: 'text/html; charset=utf-8' },
         { 'http-equiv': 'Cache-control', content: 'public' },
         { name: 'robots', content: 'index,follow' },
         { name: 'googlebot', content: 'index,follow' },
-        { name: 'author', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' },
-        { name: 'keywords', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS, WECONS, WECONS JSC, 0305361561, xây nhà trọn gói tphcm, thi công tòa nhà văn phòng 5-20 tầng tphcm, tổng thầu tòa nhà văn phòng, xây biệt thự trọn gói tphcm, bóc tách BOQ dự toán, đơn giá xây dựng phần thô tphcm, hoàn thiện nhà thô tphcm, cải tạo thẩm mỹ viện tphcm, thiết kế khách sạn 5-15 tầng tphcm, thiết kế thi công nhà hàng tphcm, hoàn thiện nhà liền kề tphcm, thiết kế nhà phố tphcm, thủ tục xin giấy phép xây dựng nhà ở tphcm, quản lý tiến độ tòa nhà 10 tầng, bảng vật tư xây nhà trọn gói, kinh nghiệm chọn nhà thầu xây dựng tphcm, tổng thầu thiết kế thi công D&B, wecons.vn' },
-        { name: 'description', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS (MST: 0305361561) - Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp TPHCM chuyên Biệt thự, Tòa nhà văn phòng, Khách sạn 5–20 tầng (5–20+ tỷ). Dự toán BOQ BIM 5D minh bạch, cam kết không phát sinh.' },
-
-        // Open Graph
-        { property: 'og:site_name', content: 'WECONS JSC - wecons.vn' },
         { property: 'og:type', content: 'website' },
         { property: 'og:locale', content: 'vi_VN' },
-        { property: 'og:title', content: 'WECONS | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' },
-        { property: 'og:description', content: 'WECONS (MST: 0305361561) - Tổng thầu thiết kế kiến trúc & thi công xây nhà trọn gói TPHCM cho Biệt thự, Tòa nhà văn phòng, Khách sạn 5-20 tầng (5-20+ tỷ). Dự toán BOQ BIM 5D minh bạch.' },
-        { property: 'og:url', content: 'https://wecons.vn/' },
-        { property: 'og:image', content: 'https://wecons.vn/images/logo.png' },
-        { property: 'og:image:secure_url', content: 'https://wecons.vn/images/logo.png' },
-
-        // Itemprop / Schema Microdata
-        { itemprop: 'name', content: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' } as any,
-        { itemprop: 'description', content: 'Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp hàng đầu Việt Nam cho Biệt thự và Tòa nhà 5-20 tầng.' } as any,
-        { itemprop: 'image', content: 'https://wecons.vn/images/logo.png' } as any,
-
-        // Twitter Cards
-        { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:title', content: 'WECONS | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS' },
-        { name: 'twitter:description', content: 'Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp hàng đầu Việt Nam cho Biệt thự và Tòa nhà 5-20 tầng.' },
-        { name: 'twitter:image', content: 'https://wecons.vn/images/logo.png' },
-
-        // Geo Location & Classification (14B-C Cống Quỳnh, P. Nguyễn Cư Trinh, Q.1, TP.HCM)
         { name: 'distribution', content: 'Global' },
-        { name: 'RATING', content: 'GENERAL' },
-        { name: 'geo.region', content: 'VN-SG' },
-        { name: 'geo.placename', content: 'Quận 1, Thành phố Hồ Chí Minh' },
-        { name: 'geo.position', content: '10.7678;106.6859' },
-        { name: 'ICBM', content: '10.7678, 106.6859' }
+        { name: 'RATING', content: 'GENERAL' }
       ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
@@ -102,43 +73,6 @@ export default defineNuxtConfig({
         {
           type: 'text/javascript',
           innerHTML: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);var cd=(window.location.hostname.endsWith('wecons.vn')?'wecons.vn':'auto');gtag('config','${primaryGtagId}',{cookie_domain:cd});}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:4000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,3000);});}['scroll','mousemove','touchstart','click','keydown'].forEach(function(e){window.addEventListener(e,loadGtm,{once:true,passive:true});});`
-        },
-        {
-          type: 'application/ld+json',
-          textContent: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': ['Corporation', 'HomeAndConstructionBusiness'],
-            name: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS',
-            legalName: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS',
-            alternateName: [
-              'WECONS CONSTRUCTION INVESTMENT JOINT STOCK COMPANY',
-              'WECONS JSC',
-              'WE Construction'
-            ],
-            taxID: '0305361561',
-            foundingDate: '2007-11-28',
-            url: 'https://wecons.vn',
-            logo: 'https://wecons.vn/images/logo.png',
-            image: 'https://wecons.vn/images/logo.png',
-            description: 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS - Tổng thầu thiết kế kiến trúc và thi công xây dựng trọn gói cao cấp hàng đầu tại Việt Nam.',
-            telephone: '+84903006985',
-            faxNumber: '+842839208137',
-            email: 'info@wecons.vn',
-            address: {
-              '@type': 'PostalAddress',
-              streetAddress: 'Tầng 3, 14B-C Cống Quỳnh, Phường Nguyễn Cư Trinh',
-              addressLocality: 'Quận 1',
-              addressRegion: 'Thành phố Hồ Chí Minh',
-              postalCode: '700000',
-              addressCountry: 'VN'
-            },
-            geo: {
-              '@type': 'GeoCoordinates',
-              latitude: '10.7678',
-              longitude: '106.6859'
-            },
-            sameAs: []
-          })
         }
       ]
     }

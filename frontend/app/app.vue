@@ -104,6 +104,7 @@ useHead(() => {
       { name: 'description', content: siteDescription.value },
       { name: 'keywords', content: seoKeywords.value || t('common.default_keywords') },
       { property: 'og:site_name', content: ogSiteName.value },
+      { property: 'og:url', content: canonicalUrl.value },
       { property: 'og:title', content: ogTitle.value },
       { property: 'og:description', content: ogDescription.value },
       { property: 'og:image', content: ogImage.value },
@@ -116,6 +117,9 @@ useHead(() => {
       { name: 'geo.placename', content: geoPlacename.value },
       { name: 'geo.position', content: geoPosition.value },
       { name: 'ICBM', content: geoIcbm.value },
+      { itemprop: 'name', content: companyName } as any,
+      { itemprop: 'description', content: siteDescription.value } as any,
+      { itemprop: 'image', content: ogImage.value } as any,
     ],
     link: [
       { rel: 'icon', type: 'image/x-icon', href: settings.value?.favicon || '/favicon.ico' },
