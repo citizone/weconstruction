@@ -22,23 +22,102 @@ import AppScrollToTop from './components/AppScrollToTop.vue'
 import CustomCursor from './components/CustomCursor.vue'
 
 const { initLocale, t } = useI18n()
-const { siteTitle, siteDescription, settings } = useSiteSettings()
+const {
+  siteTitle,
+  siteDescription,
+  seoKeywords,
+  metaAuthor,
+  ogSiteName,
+  ogTitle,
+  ogDescription,
+  ogImage,
+  twitterCard,
+  twitterTitle,
+  twitterDescription,
+  twitterImage,
+  geoPlacename,
+  geoRegion,
+  geoPosition,
+  geoIcbm,
+  generalSettings,
+  settings
+} = useSiteSettings()
 
-useHead(() => ({
-  titleTemplate: (titleChunk) => {
-    return titleChunk ? `${titleChunk} | WECONS` : siteTitle.value
-  },
-  meta: [
-    { name: 'description', content: siteDescription.value },
-    { name: 'keywords', content: (settings.value as any)?.seo_keywords || t('common.default_keywords') },
-    { property: 'og:title', content: siteTitle.value },
-    { property: 'og:description', content: siteDescription.value },
-    { property: 'og:image', content: (settings.value as any)?.seo_og_image || settings.value.logo || '/images/logo.png' },
-  ],
-  link: [
-    { rel: 'icon', type: 'image/x-icon', href: settings.value.favicon || '/favicon.ico' },
-  ],
-}))
+useHead(() => {
+  const gs = generalSettings.value || {}
+  const companyName = gs.company_name || 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS'
+  const legalName = gs.company_legal_name || companyName
+  const altNames = typeof gs.company_alternate_names === 'string'
+    ? gs.company_alternate_names.split('\n').map((s: string) => s.trim()).filter(Boolean)
+    : ['WECONS CONSTRUCTION INVESTMENT JOINT STOCK COMPANY', 'WECONS JSC', 'WE Construction']
+  const sameAsList = typeof gs.company_same_as === 'string'
+    ? gs.company_same_as.split('\n').map((s: string) => s.trim()).filter(Boolean)
+    : []
+
+  const organizationSchema = {
+    '@context': 'https://schema.org',
+    '@type': ['Corporation', 'HomeAndConstructionBusiness'],
+    name: companyName,
+    legalName: legalName,
+    alternateName: altNames.length ? altNames : undefined,
+    taxID: gs.company_tax_id || '0305361561',
+    foundingDate: gs.company_founding_date || '2007-11-28',
+    url: 'https://wecons.vn',
+    logo: ogImage.value || 'https://wecons.vn/images/logo.png',
+    image: ogImage.value || 'https://wecons.vn/images/logo.png',
+    description: siteDescription.value,
+    telephone: gs.company_telephone || '+84903006985',
+    faxNumber: gs.company_fax || '+842839208137',
+    email: gs.company_email || 'info@wecons.vn',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: gs.company_street_address || 'Tầng 3, 14B-C Cống Quỳnh, Phường Nguyễn Cư Trinh',
+      addressLocality: gs.company_address_locality || 'Quận 1',
+      addressRegion: gs.company_address_region || 'Thành phố Hồ Chí Minh',
+      postalCode: gs.company_postal_code || '700000',
+      addressCountry: gs.company_country || 'VN'
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: gs.company_latitude || '10.7678',
+      longitude: gs.company_longitude || '106.6859'
+    },
+    sameAs: sameAsList
+  }
+
+  return {
+    titleTemplate: (titleChunk) => {
+      return titleChunk ? `${titleChunk} | WECONS` : siteTitle.value
+    },
+    meta: [
+      { name: 'author', content: metaAuthor.value },
+      { name: 'description', content: siteDescription.value },
+      { name: 'keywords', content: seoKeywords.value || t('common.default_keywords') },
+      { property: 'og:site_name', content: ogSiteName.value },
+      { property: 'og:title', content: ogTitle.value },
+      { property: 'og:description', content: ogDescription.value },
+      { property: 'og:image', content: ogImage.value },
+      { property: 'og:image:secure_url', content: ogImage.value },
+      { name: 'twitter:card', content: twitterCard.value },
+      { name: 'twitter:title', content: twitterTitle.value },
+      { name: 'twitter:description', content: twitterDescription.value },
+      { name: 'twitter:image', content: twitterImage.value },
+      { name: 'geo.region', content: geoRegion.value },
+      { name: 'geo.placename', content: geoPlacename.value },
+      { name: 'geo.position', content: geoPosition.value },
+      { name: 'ICBM', content: geoIcbm.value },
+    ],
+    link: [
+      { rel: 'icon', type: 'image/x-icon', href: settings.value?.favicon || '/favicon.ico' },
+    ],
+    script: [
+      {
+        type: 'application/ld+json',
+        textContent: JSON.stringify(organizationSchema)
+      }
+    ]
+  }
+})
 
 onMounted(() => {
   initLocale()

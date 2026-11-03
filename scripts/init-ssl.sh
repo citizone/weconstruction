@@ -253,23 +253,23 @@ EOF
         nginx_bin="$(command -v nginx)"
     fi
 
-    # Quét và tự động tạo trước mọi thư mục proxy_cache_path cấu hình trên aaPanel
-    if command -v grep >/dev/null 2>&1; then
-        grep -rhoP 'proxy_cache_path\s+\K[^;\s]+' /www/server/nginx/conf /www/server/panel/vhost/nginx 2>/dev/null | while read -r cdir; do
-            if [ -n "$cdir" ] && [ ! -d "$cdir" ]; then
-                echo -e "${YELLOW}🛠️  Tự động tạo thư mục cache Nginx: ${cdir}${NC}"
-                mkdir -p "$cdir" 2>/dev/null || true
-                chmod 777 "$cdir" 2>/dev/null || true
-            fi
-        done
-    fi
+    # Quét và tự động tạo trước mọi thư mục proxy_cache_path cấu hình trên aaPanel / Host
+    for cdir in $(grep -roh "proxy_cache_path [^;]*" /www/server/ /etc/nginx/ 2>/dev/null | awk '{print $2}'); do
+        if [ -n "$cdir" ] && [ ! -d "$cdir" ]; then
+            echo -e "${YELLOW}🛠️  Tự động tạo thư mục cache Nginx: ${cdir}${NC}"
+            mkdir -p "$cdir" 2>/dev/null || true
+            chmod 777 "$cdir" 2>/dev/null || true
+        fi
+    done
+    mkdir -p /www/wwwroot/books.mercms.shop/proxy_cache_dir 2>/dev/null || true
+    chmod -R 777 /www/wwwroot/books.mercms.shop 2>/dev/null || true
 
     # Tự động khắc phục các thư mục cache Nginx bị thiếu gây lỗi mkdir() crash Nginx Host
     if [ -n "$nginx_bin" ]; then
         for _ in 1 2 3 4 5; do
             local test_err
             test_err="$($nginx_bin -t 2>&1 || true)"
-            if echo "$test_err" | grep -q 'mkdir()'; then
+            if echo "$test_err" | grep -Fq 'mkdir()'; then
                 local missing_dir
                 missing_dir="$(echo "$test_err" | grep -o 'mkdir() "[^"]*"' | head -n 1 | cut -d'"' -f2)"
                 if [ -n "$missing_dir" ]; then
@@ -289,6 +289,7 @@ EOF
             is_listening=1
         fi
 
+        systemctl unmask nginx 2>/dev/null || true
         if [ "$is_listening" -eq 1 ] && systemctl is-active --quiet nginx 2>/dev/null; then
             $nginx_bin -s reload 2>/dev/null || systemctl reload nginx 2>/dev/null || /etc/init.d/nginx reload 2>/dev/null || true
             echo -e "${GREEN}✓ Đã nạp lại cấu hình aaPanel Gateway cổng 80 & 443 SSL thành công!${NC}"

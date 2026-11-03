@@ -4,6 +4,7 @@ namespace Botble\RealEstate\Http\Controllers\Settings;
 
 use Botble\Base\Supports\Breadcrumb;
 use Botble\Base\Http\Responses\BaseHttpResponse;
+use Botble\RealEstate\Models\WeconstructionGeneralSetting;
 use Illuminate\Http\Request;
 
 class PageSettingController extends BaseSettingController
@@ -38,6 +39,7 @@ class PageSettingController extends BaseSettingController
         return view('plugins/real-estate::settings.page-setting', [
             'currentPage' => $page,
             'allowedPages' => $this->allowedPages,
+            'generalSettings' => WeconstructionGeneralSetting::getSettings(),
         ]);
     }
 
@@ -141,6 +143,10 @@ class PageSettingController extends BaseSettingController
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );
             unset($data['company_values']);
+        }
+
+        if ($page === 'general') {
+            WeconstructionGeneralSetting::saveSettings($data);
         }
 
         return $this->performUpdate($data);

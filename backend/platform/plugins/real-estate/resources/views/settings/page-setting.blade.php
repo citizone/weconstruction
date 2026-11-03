@@ -467,49 +467,252 @@
             </div>
 
         @elseif ($currentPage === 'general')
-            {{-- PAGE: GENERAL, BRAND & FOOTER --}}
-            <div class="row g-3 mb-4">
-                <div class="col-12 col-md-4">
-                    <div class="card p-3 border bg-body-tertiary">
-                        <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.logo') }}</label>
-                        {!! Form::mediaImage('weconstruction_logo', setting('weconstruction_logo', 'logo/logo.webp')) !!}
+            {{-- PAGE: GENERAL CONFIGURATION (SEO, SOCIAL, SCHEMA, GEO, BRAND) --}}
+            @php
+                $gs = $generalSettings ?? \Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings();
+            @endphp
+
+            {{-- 1. SEO & META TOÀN TRANG --}}
+            <div class="card mb-4 border">
+                <div class="card-header bg-body-tertiary">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-seo me-2 text-primary"></i> 1. Cấu hình SEO & Meta Toàn trang
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Tiêu đề trang web mặc định (Site Title)</label>
+                            <input type="text" name="site_title" class="form-control" value="{{ $gs['site_title'] ?? '' }}">
+                            <small class="text-muted">Được áp dụng trên toàn bộ các trang chưa có tiêu đề riêng.</small>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Tác giả (Meta Author)</label>
+                            <input type="text" name="meta_author" class="form-control" value="{{ $gs['meta_author'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Mã theo dõi Google Analytics (Gtag ID)</label>
+                            <input type="text" name="gtag_id" class="form-control" placeholder="G-XXXXXXXXXX" value="{{ $gs['gtag_id'] ?? '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Từ khóa SEO (Meta Keywords)</label>
+                            <textarea name="meta_keywords" class="form-control" rows="3">{{ $gs['meta_keywords'] ?? '' }}</textarea>
+                            <small class="text-muted">Phân cách các từ khóa bằng dấu phẩy (,).</small>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Mô tả SEO mặc định (Meta Description)</label>
+                            <textarea name="meta_description" class="form-control" rows="3">{{ $gs['meta_description'] ?? '' }}</textarea>
+                        </div>
                     </div>
                 </div>
-                <div class="col-12 col-md-4">
-                    <div class="card p-3 border bg-body-tertiary">
-                        <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.logo_dark') }}</label>
-                        {!! Form::mediaImage('weconstruction_logo_dark', setting('weconstruction_logo_dark', 'logo/logo.webp')) !!}
+            </div>
+
+            {{-- 2. OPEN GRAPH & MẠNG XÃ HỘI --}}
+            <div class="card mb-4 border">
+                <div class="card-header bg-body-tertiary">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-share me-2 text-info"></i> 2. Mạng xã hội & Open Graph / Twitter Card
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Tên thương hiệu OG (OG Site Name)</label>
+                            <input type="text" name="og_site_name" class="form-control" value="{{ $gs['og_site_name'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Kiểu thẻ Twitter (Twitter Card)</label>
+                            <select name="twitter_card" class="form-select">
+                                <option value="summary_large_image" @selected(($gs['twitter_card'] ?? '') === 'summary_large_image')>summary_large_image (Ảnh lớn)</option>
+                                <option value="summary" @selected(($gs['twitter_card'] ?? '') === 'summary')>summary (Ảnh nhỏ)</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Tiêu đề chia sẻ Facebook (OG Title)</label>
+                            <input type="text" name="og_title" class="form-control" value="{{ $gs['og_title'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Tiêu đề chia sẻ Twitter (Twitter Title)</label>
+                            <input type="text" name="twitter_title" class="form-control" value="{{ $gs['twitter_title'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Mô tả chia sẻ Facebook (OG Description)</label>
+                            <textarea name="og_description" class="form-control" rows="2">{{ $gs['og_description'] ?? '' }}</textarea>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Mô tả chia sẻ Twitter (Twitter Description)</label>
+                            <textarea name="twitter_description" class="form-control" rows="2">{{ $gs['twitter_description'] ?? '' }}</textarea>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Đường dẫn ảnh OG (OG Image URL)</label>
+                            <input type="text" name="og_image" class="form-control" value="{{ $gs['og_image'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Đường dẫn ảnh Twitter (Twitter Image URL)</label>
+                            <input type="text" name="twitter_image" class="form-control" value="{{ $gs['twitter_image'] ?? '' }}">
+                        </div>
                     </div>
                 </div>
-                <div class="col-12 col-md-4">
-                    <div class="card p-3 border bg-body-tertiary">
-                        <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.favicon') }}</label>
-                        {!! Form::mediaImage('weconstruction_favicon', setting('weconstruction_favicon', 'logo/favicon.ico')) !!}
+            </div>
+
+            {{-- 3. ĐỊNH VỊ ĐỊA LÝ & TỌA ĐỘ --}}
+            <div class="card mb-4 border">
+                <div class="card-header bg-body-tertiary">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-map-pin me-2 text-danger"></i> 3. Định vị Địa lý & Tọa độ Bản đồ (Geo Tags)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Tên địa danh (Geo Placename)</label>
+                            <input type="text" name="geo_placename" class="form-control" value="{{ $gs['geo_placename'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Vùng địa lý (Geo Region Code)</label>
+                            <input type="text" name="geo_region" class="form-control" value="{{ $gs['geo_region'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Tọa độ Vị trí (Geo Position: Lat;Long)</label>
+                            <input type="text" name="geo_position" class="form-control" value="{{ $gs['geo_position'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Tọa độ ICBM (Geo ICBM: Lat, Long)</label>
+                            <input type="text" name="geo_icbm" class="form-control" value="{{ $gs['geo_icbm'] ?? '' }}">
+                        </div>
                     </div>
                 </div>
-                <div class="col-12 col-md-6">
-                    <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.header_cta_text') }}</label>
-                    <input type="text" name="weconstruction_header_cta_text" class="form-control" value="{{ setting('weconstruction_header_cta_text', trans('plugins/real-estate::real-estate.defaults.header_cta_text')) }}">
+            </div>
+
+            {{-- 4. THÔNG TIN DOANH NGHIỆP & SCHEMA.ORG --}}
+            <div class="card mb-4 border">
+                <div class="card-header bg-body-tertiary">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-building me-2 text-success"></i> 4. Thông tin Doanh nghiệp & Cấu trúc Schema.org
+                    </h5>
                 </div>
-                <div class="col-12 col-md-6">
-                    <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.header_cta_link') }}</label>
-                    <input type="text" name="weconstruction_header_cta_link" class="form-control" value="{{ setting('weconstruction_header_cta_link', trans('plugins/real-estate::real-estate.defaults.header_cta_link')) }}">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Tên thương mại Doanh nghiệp</label>
+                            <input type="text" name="company_name" class="form-control" value="{{ $gs['company_name'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Tên pháp lý đầy đủ (Legal Name)</label>
+                            <input type="text" name="company_legal_name" class="form-control" value="{{ $gs['company_legal_name'] ?? '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Tên gọi khác / Tên quốc tế (Mỗi tên 1 dòng)</label>
+                            <textarea name="company_alternate_names" class="form-control" rows="2">{{ $gs['company_alternate_names'] ?? '' }}</textarea>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Mã số thuế (Tax ID)</label>
+                            <input type="text" name="company_tax_id" class="form-control" value="{{ $gs['company_tax_id'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Ngày thành lập (Founding Date: YYYY-MM-DD)</label>
+                            <input type="text" name="company_founding_date" class="form-control" value="{{ $gs['company_founding_date'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Số điện thoại liên hệ</label>
+                            <input type="text" name="company_telephone" class="form-control" value="{{ $gs['company_telephone'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Số Fax</label>
+                            <input type="text" name="company_fax" class="form-control" value="{{ $gs['company_fax'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Email chính thức</label>
+                            <input type="email" name="company_email" class="form-control" value="{{ $gs['company_email'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Mã bưu chính (Postal Code)</label>
+                            <input type="text" name="company_postal_code" class="form-control" value="{{ $gs['company_postal_code'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Địa chỉ trụ sở (Street Address)</label>
+                            <input type="text" name="company_street_address" class="form-control" value="{{ $gs['company_street_address'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label fw-bold">Quận / Huyện (Locality)</label>
+                            <input type="text" name="company_address_locality" class="form-control" value="{{ $gs['company_address_locality'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label fw-bold">Tỉnh / Thành phố (Region)</label>
+                            <input type="text" name="company_address_region" class="form-control" value="{{ $gs['company_address_region'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Quốc gia (Country Code)</label>
+                            <input type="text" name="company_country" class="form-control" value="{{ $gs['company_country'] ?? 'VN' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Vĩ độ Schema (Latitude)</label>
+                            <input type="text" name="company_latitude" class="form-control" value="{{ $gs['company_latitude'] ?? '' }}">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Kinh độ Schema (Longitude)</label>
+                            <input type="text" name="company_longitude" class="form-control" value="{{ $gs['company_longitude'] ?? '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Liên kết mạng xã hội SameAs (Mỗi link 1 dòng: Fanpage, Youtube, LinkedIn...)</label>
+                            <textarea name="company_same_as" class="form-control" rows="2" placeholder="https://www.facebook.com/...&#10;https://www.youtube.com/...">{{ $gs['company_same_as'] ?? '' }}</textarea>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-12 col-md-6">
-                    <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_company_name') }}</label>
-                    <input type="text" name="weconstruction_footer_company_name" class="form-control" value="{{ setting('weconstruction_footer_company_name', trans('plugins/real-estate::real-estate.defaults.footer_company_name')) }}">
+            </div>
+
+            {{-- 5. THƯƠNG HIỆU & FOOTER --}}
+            <div class="card mb-4 border">
+                <div class="card-header bg-body-tertiary">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-brush me-2 text-warning"></i> 5. Logo, Nhận diện & Chân trang (Brand & Footer)
+                    </h5>
                 </div>
-                <div class="col-12 col-md-6">
-                    <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_tax_id') }}</label>
-                    <input type="text" name="weconstruction_footer_tax_id" class="form-control" value="{{ setting('weconstruction_footer_tax_id', trans('plugins/real-estate::real-estate.defaults.footer_tax_id')) }}">
-                </div>
-                <div class="col-12">
-                    <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_about_text') }}</label>
-                    <textarea name="weconstruction_footer_about_text" class="form-control" rows="2">{{ setting('weconstruction_footer_about_text', trans('plugins/real-estate::real-estate.defaults.footer_about_text')) }}</textarea>
-                </div>
-                <div class="col-12">
-                    <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_copyright') }}</label>
-                    <input type="text" name="weconstruction_footer_copyright" class="form-control" value="{{ setting('weconstruction_footer_copyright', trans('plugins/real-estate::real-estate.defaults.footer_copyright')) }}">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <div class="card p-3 border bg-body-tertiary">
+                                <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.logo') }}</label>
+                                {!! Form::mediaImage('weconstruction_logo', setting('weconstruction_logo', 'logo/logo.webp')) !!}
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="card p-3 border bg-body-tertiary">
+                                <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.logo_dark') }}</label>
+                                {!! Form::mediaImage('weconstruction_logo_dark', setting('weconstruction_logo_dark', 'logo/logo.webp')) !!}
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="card p-3 border bg-body-tertiary">
+                                <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.favicon') }}</label>
+                                {!! Form::mediaImage('weconstruction_favicon', setting('weconstruction_favicon', 'logo/favicon.ico')) !!}
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.header_cta_text') }}</label>
+                            <input type="text" name="weconstruction_header_cta_text" class="form-control" value="{{ setting('weconstruction_header_cta_text', trans('plugins/real-estate::real-estate.defaults.header_cta_text')) }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.header_cta_link') }}</label>
+                            <input type="text" name="weconstruction_header_cta_link" class="form-control" value="{{ setting('weconstruction_header_cta_link', trans('plugins/real-estate::real-estate.defaults.header_cta_link')) }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_company_name') }}</label>
+                            <input type="text" name="weconstruction_footer_company_name" class="form-control" value="{{ setting('weconstruction_footer_company_name', $gs['company_name'] ?? trans('plugins/real-estate::real-estate.defaults.footer_company_name')) }}">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_tax_id') }}</label>
+                            <input type="text" name="weconstruction_footer_tax_id" class="form-control" value="{{ setting('weconstruction_footer_tax_id', $gs['company_tax_id'] ?? trans('plugins/real-estate::real-estate.defaults.footer_tax_id')) }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_about_text') }}</label>
+                            <textarea name="weconstruction_footer_about_text" class="form-control" rows="2">{{ setting('weconstruction_footer_about_text', trans('plugins/real-estate::real-estate.defaults.footer_about_text')) }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_copyright') }}</label>
+                            <input type="text" name="weconstruction_footer_copyright" class="form-control" value="{{ setting('weconstruction_footer_copyright', trans('plugins/real-estate::real-estate.defaults.footer_copyright')) }}">
+                        </div>
+                    </div>
                 </div>
             </div>
         @endif

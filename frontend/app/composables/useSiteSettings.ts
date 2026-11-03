@@ -68,6 +68,7 @@ export interface SiteSettings {
   service_highlights?: Array<{ slug?: string; title: string; description: string; image: string; alt: string; category: string }>
   process_steps?: Array<{ title: string; description: string }>
   metrics?: Array<{ value: string; label: string }>
+  general_settings?: Record<string, any>
   featured_project_slugs?: string[]
   featured_post_slugs?: string[]
 }
@@ -130,10 +131,25 @@ export const useSiteSettings = () => {
   const footerCopyright = computed(() => settingsState.value.footer_copyright || defaultSettings.footer_copyright!)
   const footerExploreLinks = computed(() => settingsState.value.footer_explore_links || defaultSettings.footer_explore_links!)
   const footerServicesLinks = computed(() => settingsState.value.footer_services_links || defaultSettings.footer_services_links!)
-  const siteTitle = computed(() => settingsState.value.site_title || defaultSettings.site_title!)
-  const siteDescription = computed(() => settingsState.value.site_description || defaultSettings.site_description!)
-  const seoKeywords = computed(() => settingsState.value.seo_keywords || defaultSettings.seo_keywords!)
-  const seoOgImage = computed(() => settingsState.value.seo_og_image || defaultSettings.seo_og_image!)
+  const generalSettings = computed(() => settingsState.value.general_settings || {})
+  const siteTitle = computed(() => generalSettings.value?.site_title || settingsState.value.site_title || defaultSettings.site_title!)
+  const siteDescription = computed(() => generalSettings.value?.meta_description || settingsState.value.site_description || defaultSettings.site_description!)
+  const seoKeywords = computed(() => generalSettings.value?.meta_keywords || settingsState.value.seo_keywords || defaultSettings.seo_keywords!)
+  const seoOgImage = computed(() => generalSettings.value?.og_image || settingsState.value.seo_og_image || defaultSettings.seo_og_image!)
+  const metaAuthor = computed(() => generalSettings.value?.meta_author || 'CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS')
+  const ogSiteName = computed(() => generalSettings.value?.og_site_name || 'WECONS JSC - wecons.vn')
+  const ogTitle = computed(() => generalSettings.value?.og_title || siteTitle.value)
+  const ogDescription = computed(() => generalSettings.value?.og_description || siteDescription.value)
+  const ogImage = computed(() => generalSettings.value?.og_image || seoOgImage.value || '/images/logo.png')
+  const twitterCard = computed(() => generalSettings.value?.twitter_card || 'summary_large_image')
+  const twitterTitle = computed(() => generalSettings.value?.twitter_title || ogTitle.value)
+  const twitterDescription = computed(() => generalSettings.value?.twitter_description || ogDescription.value)
+  const twitterImage = computed(() => generalSettings.value?.twitter_image || ogImage.value)
+  const geoPlacename = computed(() => generalSettings.value?.geo_placename || 'Quận 1, Thành phố Hồ Chí Minh')
+  const geoRegion = computed(() => generalSettings.value?.geo_region || 'VN-SG')
+  const geoPosition = computed(() => generalSettings.value?.geo_position || '10.7678;106.6859')
+  const geoIcbm = computed(() => generalSettings.value?.geo_icbm || '10.7678, 106.6859')
+  const gtagId = computed(() => generalSettings.value?.gtag_id || 'G-1JMDD7P3N3')
   const heroTitle = computed(() => settingsState.value.hero_title || defaultSettings.hero_title!)
   const heroSubtitle = computed(() => settingsState.value.hero_subtitle || defaultSettings.hero_subtitle!)
   const heroBannerImage = computed(() => settingsState.value.hero_banner_image || null)
@@ -187,6 +203,21 @@ export const useSiteSettings = () => {
     siteDescription,
     seoKeywords,
     seoOgImage,
+    generalSettings,
+    metaAuthor,
+    ogSiteName,
+    ogTitle,
+    ogDescription,
+    ogImage,
+    twitterCard,
+    twitterTitle,
+    twitterDescription,
+    twitterImage,
+    geoPlacename,
+    geoRegion,
+    geoPosition,
+    geoIcbm,
+    gtagId,
     heroTitle,
     heroSubtitle,
     heroBannerImage,

@@ -35,6 +35,8 @@ class SettingController extends BaseController
 
         $defaultCurrency = $currencies->firstWhere('is_default', true) ?: $currencies->first();
 
+        $generalSettings = \Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings();
+
         $hotline = setting('weconstruction_hotline', theme_option('hotline', trans('plugins/real-estate::real-estate.defaults.hotline')));
         $phoneSecondary = setting('weconstruction_phone_secondary', trans('plugins/real-estate::real-estate.defaults.phone_secondary'));
         $contactEmail = setting('weconstruction_contact_email', theme_option('email', setting('admin_email', trans('plugins/real-estate::real-estate.defaults.contact_email'))));
@@ -76,10 +78,10 @@ class SettingController extends BaseController
         $servicesLinksRaw = setting('weconstruction_footer_services_links_json');
         $footerServicesLinks = $servicesLinksRaw ? (json_decode($servicesLinksRaw, true) ?: $defaultServicesLinks) : $defaultServicesLinks;
 
-        $siteTitle = setting('weconstruction_site_title', setting('site_title', trans('plugins/real-estate::real-estate.seo.placeholders.site_title')));
-        $siteDescription = setting('weconstruction_site_description', setting('site_description', trans('plugins/real-estate::real-estate.seo.placeholders.site_description')));
-        $seoKeywords = setting('weconstruction_seo_keywords', trans('plugins/real-estate::real-estate.seo.placeholders.seo_keywords'));
-        $seoOgImage = $this->resolveMediaUrl(setting('weconstruction_seo_og_image'), $logo);
+        $siteTitle = $generalSettings['site_title'] ?? setting('weconstruction_site_title', setting('site_title', trans('plugins/real-estate::real-estate.seo.placeholders.site_title')));
+        $siteDescription = $generalSettings['meta_description'] ?? setting('weconstruction_site_description', setting('site_description', trans('plugins/real-estate::real-estate.seo.placeholders.site_description')));
+        $seoKeywords = $generalSettings['meta_keywords'] ?? setting('weconstruction_seo_keywords', trans('plugins/real-estate::real-estate.seo.placeholders.seo_keywords'));
+        $seoOgImage = $this->resolveMediaUrl($generalSettings['og_image'] ?? setting('weconstruction_seo_og_image'), $logo);
 
         $heroTitle = setting('weconstruction_hero_title', trans('plugins/real-estate::real-estate.defaults.hero_title'));
         $heroSubtitle = setting('weconstruction_hero_subtitle', trans('plugins/real-estate::real-estate.defaults.hero_subtitle'));
@@ -203,6 +205,7 @@ class SettingController extends BaseController
             'metrics' => $metrics,
             'service_highlights' => $serviceHighlights,
             'process_steps' => $processSteps,
+            'general_settings' => $generalSettings,
             'cost_estimation' => \Botble\RealEstate\Http\Controllers\Settings\CostEstimationSettingController::getSettings(),
 
             // Core & Mobile App compatibility keys:
