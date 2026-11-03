@@ -301,15 +301,19 @@ for dom in "${TARGET_DOMAINS[@]}"; do
     mkdir -p "docker/certbot/www/.well-known/acme-challenge"
     chmod -R 777 "docker/certbot/www" 2>/dev/null || true
 
-    # Dọn dẹp orphan lineages tránh lỗi Certbot tạo conflict
-    for arc_dir in docker/certbot/conf/archive/${dom}*; do
-        if [ -d "$arc_dir" ]; then
-            arc_base="$(basename "$arc_dir")"
-            if [ ! -f "docker/certbot/conf/renewal/${arc_base}.conf" ]; then
-                rm -rf "$arc_dir"
-            fi
+    # Dọn dẹp renewal config rỗng hoặc hỏng
+    find "docker/certbot/conf/renewal" -type f -empty -delete 2>/dev/null || true
+
+    # Nếu live/${dom} chỉ chứa chứng chỉ dummy tự ký (không phải Let's Encrypt),
+    # tạm dời sang .dummy_bak để Certbot tạo trực tiếp live/${dom} chuẩn mà KHÔNG tạo lineage phụ ${dom}-0001
+    local is_dummy=0
+    if [ -f "docker/certbot/conf/live/${dom}/fullchain.pem" ]; then
+        if ! is_cert_valid "docker/certbot/conf/live/${dom}/fullchain.pem" "$dom"; then
+            is_dummy=1
+            mv "docker/certbot/conf/live/${dom}" "docker/certbot/conf/live/${dom}.dummy_bak" 2>/dev/null || true
+            rm -f "docker/certbot/conf/renewal/${dom}.conf" 2>/dev/null || true
         fi
-    done
+    fi
 
     # 1. Thử cấp toàn bộ domain + subdomains
     DOMAINS_ALL=(
@@ -398,13 +402,39 @@ for dom in "${TARGET_DOMAINS[@]}"; do
 
     CERT_DIR="docker/certbot/conf/live/${dom}"
 
-    # Đồng bộ nếu certbot tạo thư mục version mới (vd: wecons.vn-0001)
+    # Nếu Certbot vẫn tạo lineage phụ (vd: wecons.vn-0001), hợp nhất ngay về lineage chính
     LATEST_DIR="$(ls -d docker/certbot/conf/live/${dom}-[0-9]* 2>/dev/null | sort -V | tail -n 1)"
     if [ -n "$LATEST_DIR" ] && [ -f "$LATEST_DIR/fullchain.pem" ]; then
-        echo -e "${GREEN}✓ Đồng bộ chứng chỉ mới từ: ${LATEST_DIR}${NC}"
-        mkdir -p "$CERT_DIR"
-        cp -L "$LATEST_DIR"/*.pem "$CERT_DIR/" 2>/dev/null || true
+        local num_name="$(basename "$LATEST_DIR")"
+        echo -e "${GREEN}↪ Hợp nhất lineage phụ ${num_name} về ${dom}...${NC}"
+        mkdir -p "docker/certbot/archive/${dom}"
+        [ -d "docker/certbot/conf/archive/${num_name}" ] && cp -f "docker/certbot/conf/archive/${num_name}"/* "docker/certbot/conf/archive/${dom}/" 2>/dev/null || true
+        rm -rf "$LATEST_DIR" 2>/dev/null || true
+        rm -rf "docker/certbot/conf/archive/${num_name}" 2>/dev/null || true
+        rm -f "docker/certbot/conf/renewal/${num_name}.conf" 2>/dev/null || true
     fi
+
+    # Khôi phục lại dummy backup nếu cấp phát thất bại hoàn toàn
+    if [ ! -f "${CERT_DIR}/fullchain.pem" ] && [ -d "docker/certbot/conf/live/${dom}.dummy_bak" ]; then
+        mv "docker/certbot/conf/live/${dom}.dummy_bak" "$CERT_DIR" 2>/dev/null || true
+    else
+        rm -rf "docker/certbot/conf/live/${dom}.dummy_bak" 2>/dev/null || true
+    fi
+
+    # Đảm bảo symlink chuẩn Linux bên trong container Certbot
+    $COMPOSE run --rm --entrypoint sh certbot -c "
+        arc='/etc/letsencrypt/archive/${dom}'
+        live_dir='/etc/letsencrypt/live/${dom}'
+        if [ -d \"\$arc\" ] && [ -d \"\$live_dir\" ]; then
+            for f in cert chain fullchain privkey; do
+                latest=\$(ls -1 \"\$arc/\${f}\"*.pem 2>/dev/null | sort -V | tail -n 1)
+                if [ -n \"\$latest\" ]; then
+                    rm -f \"\$live_dir/\$f.pem\" 2>/dev/null || true
+                    ln -sf \"../../archive/${dom}/\$(basename \"\$latest\")\" \"\$live_dir/\$f.pem\"
+                fi
+            done
+        fi
+    " 2>/dev/null || true
 
     if [ "$ISSUED" -eq 1 ] || is_cert_valid "${CERT_DIR}/fullchain.pem" "$dom"; then
         echo -e "${GREEN}✓ Đã nhận chứng chỉ SSL Let's Encrypt thật cho ${dom} thành công!${NC}"

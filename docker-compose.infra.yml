@@ -9,7 +9,14 @@ services:
     ports:
       - "${HTTP_PORT:-8080}:80"
       - "${HTTPS_PORT:-8440}:443"
-    command: /bin/sh -c "while :; do sleep 12h & wait $${!}; nginx -s reload; done & nginx -g 'daemon off;'"
+    command: >
+      /bin/sh -c "while :; do
+        sleep 6h & wait \$$!;
+        if [ -f /var/www/certbot/.cert_renewed ]; then
+          rm -f /var/www/certbot/.cert_renewed 2>/dev/null || true;
+        fi;
+        nginx -t >/dev/null 2>&1 && nginx -s reload 2>/dev/null || true;
+      done & nginx -g 'daemon off;'"
     volumes:
       - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./docker/nginx/conf.d:/etc/nginx/conf.d:ro
@@ -33,8 +40,25 @@ services:
       - we_network
     entrypoint: >
       sh -c "trap exit TERM; while :; do
-        certbot renew --webroot -w /var/www/certbot --quiet;
-        sleep 12h & wait $${!};
+        find /etc/letsencrypt/renewal -type f -empty -delete 2>/dev/null || true;
+        for d in /etc/letsencrypt/live/*; do
+          [ -d \"\$$d\" ] || continue;
+          name=\$$(basename \"\$$d\");
+          arc=\"/etc/letsencrypt/archive/\$$name\";
+          if [ -d \"\$$arc\" ]; then
+            for f in cert chain fullchain privkey; do
+              if [ -e \"\$$d/\$$f.pem\" ] && [ ! -L \"\$$d/\$$f.pem\" ]; then
+                latest=\$$(ls -1 \"\$$arc/\$${f}\"*.pem 2>/dev/null | sort -V | tail -n 1);
+                if [ -n \"\$$latest\" ]; then
+                  rm -f \"\$$d/\$$f.pem\" 2>/dev/null || true;
+                  ln -sf \"../../archive/\$$name/\$$(basename \"\$$latest\")\" \"\$$d/\$$f.pem\" 2>/dev/null || true;
+                fi;
+              fi;
+            done;
+          fi;
+        done;
+        certbot renew --webroot -w /var/www/certbot --deploy-hook 'touch /var/www/certbot/.cert_renewed' --quiet || true;
+        sleep 12h & wait \$$!;
       done"
 
   # ============================================================================

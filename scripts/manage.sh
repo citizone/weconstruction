@@ -271,7 +271,8 @@ case "${1:-}" in
         do_issue_ssl
         ;;
     renew|renew-ssl)
-        do_renew_ssl
+        shift
+        do_renew_ssl "$@"
         ;;
     check-ssl|cert)
         do_check_ssl

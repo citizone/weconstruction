@@ -10,7 +10,7 @@ do_issue_ssl() {
 
 # Gia hạn SSL
 do_renew_ssl() {
-    bash scripts/renew-ssl.sh
+    bash scripts/renew-ssl.sh "$@"
 }
 
 # Kiểm tra thời hạn và SAN của chứng chỉ SSL hiện tại
@@ -23,8 +23,33 @@ do_check_ssl() {
         echo -e "${CYAN}Kiểm tra chứng chỉ SSL: ${dom}${NC}"
         if [ -f "$cert_file" ]; then
             openssl x509 -in "$cert_file" -noout -subject -dates -issuer 2>/dev/null || cat "$cert_file" | head -n 15
+            
+            # Tính số ngày còn lại
+            local end_date exp_epoch now_epoch diff_days
+            end_date="$(openssl x509 -in "$cert_file" -noout -enddate 2>/dev/null | cut -d'=' -f2- || true)"
+            if [ -n "$end_date" ] && command -v date >/dev/null 2>&1; then
+                exp_epoch=$(date -d "$end_date" +%s 2>/dev/null || true)
+                now_epoch=$(date +%s 2>/dev/null || true)
+                if [ -n "$exp_epoch" ] && [ -n "$now_epoch" ]; then
+                    diff_days=$(( (exp_epoch - now_epoch) / 86400 ))
+                    if [ "$diff_days" -gt 30 ]; then
+                        echo -e "Thời hạn: ${GREEN}Còn ${diff_days} ngày (Hoạt động tốt)${NC}"
+                    elif [ "$diff_days" -gt 0 ]; then
+                        echo -e "Thời hạn: ${YELLOW}Còn ${diff_days} ngày (Sắp hết hạn, sẽ tự động gia hạn)${NC}"
+                    else
+                        echo -e "Thời hạn: ${RED}Đã hết hạn (${diff_days} ngày trước)!${NC}"
+                    fi
+                fi
+            fi
+
             echo -e "${YELLOW}Danh sách tên miền bảo vệ (SAN):${NC}"
-            openssl x509 -in "$cert_file" -noout -text 2>/dev/null | grep -A 2 "Subject Alternative Name" | tail -n 1 || true
+            local san_list
+            san_list="$(openssl x509 -in "$cert_file" -noout -text 2>/dev/null | grep -A 1 "Subject Alternative Name:" | grep "DNS:" | sed -e 's/^[ \t]*//' || true)"
+            if [ -n "$san_list" ]; then
+                echo -e "  ${GREEN}${san_list}${NC}"
+            else
+                openssl x509 -in "$cert_file" -noout -subject 2>/dev/null || true
+            fi
         else
             echo -e "${RED}Chưa tìm thấy chứng chỉ tại $cert_file${NC}"
         fi
@@ -70,10 +95,19 @@ do_ssl_sync() {
             local lfc="$lv/fullchain.pem"
             local lpk="$lv/privkey.pem"
             if [ -f "$lfc" ] && [ -f "$lpk" ] && is_cert_matching "$lfc"; then
-                echo -e "${GREEN}✓ Đồng bộ chứng chỉ SSL thật từ: ${lv} cho ${domain_name}!${NC}"
+                local num_name="$(basename "$lv")"
+                echo -e "${GREEN}✓ Đồng bộ & hợp nhất chứng chỉ SSL từ: ${lv} cho ${domain_name}!${NC}"
                 mkdir -p "$cert_dir"
                 cp -L "$lfc" "$cert_dir/fullchain.pem"
                 cp -L "$lpk" "$cert_dir/privkey.pem"
+
+                # Hợp nhất archive và dọn dẹp lineage phụ để tránh lỗi Certbot parsefail
+                mkdir -p "docker/certbot/conf/archive/${domain_name}"
+                [ -d "docker/certbot/conf/archive/${num_name}" ] && cp -f "docker/certbot/conf/archive/${num_name}"/* "docker/certbot/conf/archive/${domain_name}/" 2>/dev/null || true
+                rm -rf "$lv" 2>/dev/null || true
+                rm -rf "docker/certbot/conf/archive/${num_name}" 2>/dev/null || true
+                rm -f "docker/certbot/conf/renewal/${num_name}.conf" 2>/dev/null || true
+
                 found_real=1
                 break
             fi
