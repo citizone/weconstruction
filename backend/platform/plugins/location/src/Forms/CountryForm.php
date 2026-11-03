@@ -17,6 +17,7 @@ use Botble\Base\Forms\Fields\TextField;
 use Botble\Base\Forms\FormAbstract;
 use Botble\Location\Http\Requests\CountryRequest;
 use Botble\Location\Models\Country;
+use Illuminate\Support\Facades\Schema;
 
 class CountryForm extends FormAbstract
 {
@@ -48,14 +49,23 @@ class CountryForm extends FormAbstract
             ->add('is_default', OnOffField::class, IsDefaultFieldOption::make());
 
         if (auth()->guard()->user()?->isSuperUser()) {
-            $form->add(
-                'is_hidden',
-                OnOffField::class,
-                OnOffFieldOption::make()
-                    ->label(trans('plugins/location::country.is_hidden'))
-                    ->value((bool) ($this->getModel()?->is_hidden ?? false))
-                    ->helperText(trans('plugins/location::country.is_hidden_helper'))
-            );
+            $hasHidden = false;
+            try {
+                $hasHidden = Schema::hasColumn('countries', 'is_hidden');
+            } catch (\Throwable) {
+                $hasHidden = false;
+            }
+
+            if ($hasHidden) {
+                $form->add(
+                    'is_hidden',
+                    OnOffField::class,
+                    OnOffFieldOption::make()
+                        ->label(trans('plugins/location::country.is_hidden'))
+                        ->value((bool) ($this->getModel()?->is_hidden ?? false))
+                        ->helperText(trans('plugins/location::country.is_hidden_helper'))
+                );
+            }
         }
 
         $form

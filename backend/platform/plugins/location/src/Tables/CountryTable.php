@@ -19,11 +19,27 @@ use Botble\Table\Columns\StatusColumn;
 use Botble\Table\Columns\YesNoColumn;
 use Botble\Table\HeaderActions\CreateHeaderAction;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class CountryTable extends TableAbstract
 {
     public function setup(): void
     {
+        $hasHiddenColumn = false;
+        try {
+            if (! Schema::hasColumn('countries', 'is_hidden')) {
+                Schema::table('countries', function (Blueprint $table): void {
+                    $table->boolean('is_hidden')->default(false);
+                });
+            }
+            $hasHiddenColumn = Schema::hasColumn('countries', 'is_hidden');
+        } catch (\Throwable) {
+            $hasHiddenColumn = false;
+        }
+
+        $isSuperUser = auth()->guard()->user()?->isSuperUser();
+
         $columns = [
             IdColumn::make(),
             NameColumn::make()->route('country.edit'),
@@ -32,7 +48,7 @@ class CountryTable extends TableAbstract
                 ->alignStart(),
         ];
 
-        if (auth()->guard()->user()?->isSuperUser()) {
+        if ($hasHiddenColumn && $isSuperUser) {
             $columns[] = YesNoColumn::make('is_hidden')
                 ->title(trans('plugins/location::country.is_hidden'))
                 ->alignStart();
@@ -58,20 +74,24 @@ class CountryTable extends TableAbstract
                 StatusBulkChange::make(),
                 CreatedAtBulkChange::make(),
             ])
-            ->queryUsing(function (Builder $query) {
-                if (! auth()->guard()->user()?->isSuperUser()) {
+            ->queryUsing(function (Builder $query) use ($hasHiddenColumn, $isSuperUser) {
+                if ($hasHiddenColumn && ! $isSuperUser) {
                     $query->notHidden();
                 }
 
-                return $query
-                    ->select([
-                        'id',
-                        'name',
-                        'nationality',
-                        'is_hidden',
-                        'created_at',
-                        'status',
-                    ]);
+                $select = [
+                    'id',
+                    'name',
+                    'nationality',
+                    'created_at',
+                    'status',
+                ];
+
+                if ($hasHiddenColumn) {
+                    $select[] = 'is_hidden';
+                }
+
+                return $query->select($select);
             });
     }
 }

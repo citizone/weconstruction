@@ -8,6 +8,7 @@ use Botble\Base\Models\BaseModel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class Country extends BaseModel
 {
@@ -36,7 +37,15 @@ class Country extends BaseModel
 
     public function scopeNotHidden(Builder $query): Builder
     {
-        return $query->where('is_hidden', false);
+        try {
+            if (Schema::hasColumn($this->getTable(), 'is_hidden')) {
+                return $query->where('is_hidden', false);
+            }
+        } catch (\Throwable) {
+            // Column does not exist yet
+        }
+
+        return $query;
     }
 
     protected static function booted(): void

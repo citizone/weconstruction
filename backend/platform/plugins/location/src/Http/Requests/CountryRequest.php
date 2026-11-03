@@ -5,6 +5,7 @@ namespace Botble\Location\Http\Requests;
 use Botble\Base\Enums\BaseStatusEnum;
 use Botble\Base\Rules\OnOffRule;
 use Botble\Support\Http\Requests\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 class CountryRequest extends Request
@@ -21,7 +22,16 @@ class CountryRequest extends Request
         ];
 
         if ($this->user()?->isSuperUser()) {
-            $rules['is_hidden'] = [new OnOffRule()];
+            $hasHidden = false;
+            try {
+                $hasHidden = Schema::hasColumn('countries', 'is_hidden');
+            } catch (\Throwable) {
+                $hasHidden = false;
+            }
+
+            if ($hasHidden) {
+                $rules['is_hidden'] = [new OnOffRule()];
+            }
         }
 
         return $rules;

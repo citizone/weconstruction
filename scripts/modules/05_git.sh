@@ -220,7 +220,7 @@ do_git_fetch_pull_smart_update() {
             $COMPOSE exec -T backend sh -c "cd /var/www/html && composer install --no-dev --optimize-autoloader" 2>/dev/null || true
         fi
 
-        if echo "$changed_files" | grep -qE 'backend/database/migrations/'; then
+        if echo "$changed_files" | grep -qE 'migrations/'; then
             echo -e "${YELLOW}  🗄️ Phát hiện migrations mới -> Chạy migrate...${NC}"
             $COMPOSE exec -T backend php artisan migrate --force --no-interaction 2>/dev/null || true
         fi
