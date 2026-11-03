@@ -45,7 +45,7 @@
 
       <img
         class="footer-dmca-badge"
-        src="/images/qr-zl/dmca.png"
+        src="/images/qr-zl/dmca.webp"
         :alt="t('footer.dmca_badge_alt')"
         width="150"
         height="30"
@@ -76,7 +76,7 @@
           :aria-label="t('footer.zalo_label')"
         >
           <span>{{ t("footer.zalo_qr_title") }}</span>
-          <img src="/images/qr-zl/zalo-qr.png" :alt="t('footer.zalo_qr_alt')" width="88" height="88" loading="lazy">
+          <img src="/images/qr-zl/zalo-qr.webp" :alt="t('footer.zalo_qr_alt')" width="88" height="88" loading="lazy">
         </a>
       </div>
 

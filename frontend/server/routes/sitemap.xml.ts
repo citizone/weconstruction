@@ -47,14 +47,10 @@ export default defineEventHandler(async (event) => {
     { loc: `${siteUrl}/du-an`, changefreq: 'daily', priority: 0.9, lastmod: formatDate() },
     { loc: `${siteUrl}/dich-vu`, changefreq: 'weekly', priority: 0.9, lastmod: formatDate() },
     { loc: `${siteUrl}/danh-muc-dich-vu`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
-    { loc: `${siteUrl}/san-pham`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
     { loc: `${siteUrl}/danh-muc-san-pham`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
     { loc: `${siteUrl}/tin-tuc`, changefreq: 'daily', priority: 0.9, lastmod: formatDate() },
-    { loc: `${siteUrl}/danh-muc-bai-viet`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
     { loc: `${siteUrl}/bao-gia`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
-    { loc: `${siteUrl}/pricing`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
     { loc: `${siteUrl}/process`, changefreq: 'monthly', priority: 0.8, lastmod: formatDate() },
-    { loc: `${siteUrl}/consultation`, changefreq: 'monthly', priority: 0.8, lastmod: formatDate() },
     { loc: `${siteUrl}/lien-he`, changefreq: 'monthly', priority: 0.8, lastmod: formatDate() }
   ]
 

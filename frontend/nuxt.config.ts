@@ -75,8 +75,6 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'icon', type: 'image/png', href: '/images/logo.png' },
-        { rel: 'canonical', href: 'https://wecons.vn/' },
-        { rel: 'canonical', itemprop: 'url', href: 'https://wecons.vn/' } as any,
         {
           rel: 'preload',
           as: 'image',

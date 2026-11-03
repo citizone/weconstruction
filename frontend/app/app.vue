@@ -22,6 +22,14 @@ import AppScrollToTop from './components/AppScrollToTop.vue'
 import CustomCursor from './components/CustomCursor.vue'
 
 const { initLocale, t } = useI18n()
+const route = useRoute()
+const siteUrl = 'https://wecons.vn'
+const canonicalUrl = computed(() => {
+  const rawPath = route.path || '/'
+  const cleanPath = rawPath === '/' ? '' : rawPath.replace(/\/+$/, '')
+  return `${siteUrl}${cleanPath}`
+})
+
 const {
   siteTitle,
   siteDescription,
@@ -87,7 +95,9 @@ useHead(() => {
 
   return {
     titleTemplate: (titleChunk) => {
-      return titleChunk ? `${titleChunk} | WECONS` : siteTitle.value
+      if (!titleChunk) return siteTitle.value
+      if (titleChunk.length > 50) return titleChunk
+      return `${titleChunk} | WECONS`
     },
     meta: [
       { name: 'author', content: metaAuthor.value },
@@ -109,6 +119,7 @@ useHead(() => {
     ],
     link: [
       { rel: 'icon', type: 'image/x-icon', href: settings.value?.favicon || '/favicon.ico' },
+      { rel: 'canonical', href: canonicalUrl.value },
     ],
     script: [
       {

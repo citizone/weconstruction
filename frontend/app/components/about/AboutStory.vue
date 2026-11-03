@@ -7,7 +7,7 @@
         <p>{{ aboutStory.vision_description || t('about_page.vision_description') }}</p>
       </div>
       <img
-        :src="aboutStory.vision_image || '/images/imae-home-1.png'"
+        :src="aboutStory.vision_image || '/images/imae-home-1.webp'"
         :alt="t('about_page.vision_image_alt')"
         loading="lazy"
         width="780"
@@ -16,7 +16,7 @@
     </article>
     <article class="about-story-column about-mission">
       <img
-        :src="aboutStory.mission_image || '/images/image-1.png'"
+        :src="aboutStory.mission_image || '/images/image-1.webp'"
         :alt="t('about_page.mission_image_alt')"
         loading="lazy"
         width="780"

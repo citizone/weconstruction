@@ -12,7 +12,7 @@
       </NuxtLink>
     </div>
     <img
-      :src="portfolio?.image || '/images/image-2.png'"
+      :src="portfolio?.image || '/images/image-2.webp'"
       :alt="t('about_page.portfolio_image_alt')"
       loading="lazy"
       width="767"

@@ -127,35 +127,35 @@
     {
       "title": "Thiết kế nội thất",
       "description": "WECONS phát triển giải pháp thiết kế nội thất dựa trên nhu cầu sống thực tế, phong cách cá nhân và mức đầu tư của từng gia chủ. Mỗi không gian được nghiên cứu kỹ về công năng, vật liệu, ánh sáng và trải nghiệm sử dụng để tạo nên một tổng thể thẩm mỹ, tiện nghi và bền vững.",
-      "image": "/images/image-3.png",
+      "image": "/images/image-3.webp",
       "alt": "Không gian nội thất phòng khách hiện đại do WECONS thiết kế",
       "category": "01"
     },
     {
       "title": "Thi công nội thất",
       "description": "Khách hàng đã có bộ hồ sơ thiết kế và đang cân nhắc nên giao nó cho ai. WECONS nhận bộ hồ sơ đó, bóc tách báo giá theo từng hạng mục, và cho anh chị biết mỗi hạng mục sẽ được nghiệm thu bằng dụng cụ gì, đạt ngưỡng nào thì mới ký bàn giao.",
-      "image": "/images/image-4.png",
+      "image": "/images/image-4.webp",
       "alt": "Đội ngũ đang thi công hoàn thiện không gian nội thất",
       "category": "02"
     },
     {
       "title": "Thiết kế kiến trúc",
       "description": "WECONS đã để lại nhiều dấu ấn trong lĩnh vực thi công xây dựng kiến trúc, với vai trò nhà thầu thiết kế thi công xây dựng nhà trọn gói WECONS dần khẳng định tên tuổi với nhiều dự án kiến trúc nội thất đa phân khúc có độ hoàn thiện cao, thời gian nhanh chóng, đảm bảo các tiêu chuẩn an toàn.",
-      "image": "/images/image-5.png",
+      "image": "/images/image-5.webp",
       "alt": "Phối cảnh nhà ở hiện đại do WECONS thiết kế kiến trúc",
       "category": "03"
     },
     {
       "title": "Xây nhà trọn gói",
       "description": "Xây nhà trọn gói là lựa chọn hàng đầu của gia chủ khi có ý định làm nhà. Dịch vụ này giúp gia chủ tiết kiệm thời gian, công sức khi chỉ cần làm việc với một đơn vị duy nhất cho toàn bộ quá trình thiết kế, xây dựng nhà. Thông tin dưới đây giúp bạn hiểu rõ về báo giá xây nhà trọn gói chi tiết mới nhất, cùng toàn bộ thông tin cần thiết dành cho chủ đầu tư đang có ý định xây dựng nhà.",
-      "image": "/images/image-6.png",
+      "image": "/images/image-6.webp",
       "alt": "Nhà phố đang được xây dựng và giám sát tại công trường",
       "category": "04"
     },
     {
       "title": "Công ty quản lý dự án",
       "description": "Giúp các chủ đầu tư quy hoạch dự án, định hướng thiết kế, chuẩn bị hồ sơ gọi thầu, tư vấn chọn thầu và thiết kế bản vẽ cho toàn dự án. Khi ở giai đoạn thi công công ty quản lý dự án như WECONS sẽ trực tiếp giám sát quản lý các nhà thầu, rà soát tiến độ thông tin các rủi ro tiềm ẩn có thể phát sinh cho chủ đầu tư, tư vấn tài chính pháp lý dự án….",
-      "image": "/images/image-7.png",
+      "image": "/images/image-7.webp",
       "alt": "Không gian phòng họp phục vụ công tác quản lý dự án",
       "category": "05"
     }
@@ -236,22 +236,22 @@
       ],
       "feature_images": [
         {
-          "src": "/images/mau-nha-detail/1.png",
+          "src": "/images/mau-nha-detail/1.webp",
           "caption": "Với thiết kế nhà ở kết hợp kinh doanh càng trở nên nổi bật.",
           "caption_en": "The villa stands out with a design that combines family living and business."
         },
         {
-          "src": "/images/mau-nha-detail/5.png",
+          "src": "/images/mau-nha-detail/5.webp",
           "caption": "Với thiết kế nhà ở kết hợp kinh doanh càng trở nên nổi bật.",
           "caption_en": "The villa stands out with a design that combines family living and business."
         },
         {
-          "src": "/images/mau-nha-detail/2.png",
+          "src": "/images/mau-nha-detail/2.webp",
           "caption": "Với thiết kế nhà ở kết hợp kinh doanh càng trở nên nổi bật.",
           "caption_en": "The villa stands out with a design that combines family living and business."
         },
         {
-          "src": "/images/mau-nha-detail/7.png",
+          "src": "/images/mau-nha-detail/7.webp",
           "caption": "Với thiết kế nhà ở kết hợp kinh doanh càng trở nên nổi bật.",
           "caption_en": "The villa stands out with a design that combines family living and business."
         }
@@ -282,7 +282,7 @@
       ],
       "cta_description": "Liên hệ ngay với đội ngũ kiến trúc sư WECONS để nhận tư vấn phác thảo mặt bằng và dự toán chi phí tối ưu cho không gian sống của bạn.",
       "cta_description_en": "Contact the WECONS architecture team for an initial floor-plan consultation and an estimate tailored to your home.",
-      "cta_image": "/images/mau-nha-detail/bg.png"
+      "cta_image": "/images/mau-nha-detail/bg.webp"
     }
   }
 }

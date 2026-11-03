@@ -91,13 +91,13 @@ class SettingController extends BaseController
 
         $defaultPageBanner = $this->resolveMediaUrl(setting('weconstruction_default_page_banner'), '/images/pg.webp');
         $defaultPageBannerMobile = $this->resolveMediaUrl(setting('weconstruction_default_page_banner_mobile'), '/images/pg-mobile.webp');
-        $aboutBanner = $this->resolveMediaUrl(setting('weconstruction_about_banner'), '/images/bg-3.png');
+        $aboutBanner = $this->resolveMediaUrl(setting('weconstruction_about_banner'), '/images/bg-3.webp');
         $projectsBanner = $this->resolveMediaUrl(setting('weconstruction_projects_banner'), '/images/pg.webp');
         $servicesBanner = $this->resolveMediaUrl(setting('weconstruction_services_banner'), '/images/pg.webp');
         $pricingBanner = $this->resolveMediaUrl(setting('weconstruction_pricing_banner'), '/images/pg.webp');
         $newsBanner = $this->resolveMediaUrl(setting('weconstruction_news_banner'), '/images/pg.webp');
         $contactBanner = $this->resolveMediaUrl(setting('weconstruction_contact_banner'), '/images/pg.webp');
-        $contactSidebarImage = $this->resolveMediaUrl(setting('weconstruction_contact_sidebar_image'), '/images/image-3.png');
+        $contactSidebarImage = $this->resolveMediaUrl(setting('weconstruction_contact_sidebar_image'), '/images/image-3.webp');
 
         $defaultHomeValues = (array) trans('plugins/real-estate::real-estate.defaults.home_values');
         $homeValuesRaw = setting('weconstruction_home_values_json');
@@ -107,7 +107,7 @@ class SettingController extends BaseController
             'title' => trans('plugins/real-estate::real-estate.defaults.about_overview_title'),
             'subtitle' => trans('plugins/real-estate::real-estate.defaults.about_overview_subtitle'),
             'description' => trans('plugins/real-estate::real-estate.defaults.about_overview_description'),
-            'image' => $this->resolveMediaUrl(setting('weconstruction_about_overview_image'), '/images/bg-3.png'),
+            'image' => $this->resolveMediaUrl(setting('weconstruction_about_overview_image'), '/images/bg-3.webp'),
         ];
         $aboutOverviewRaw = setting('weconstruction_about_overview_json');
         $aboutOverview = $aboutOverviewRaw ? (json_decode($aboutOverviewRaw, true) ?: $defaultAboutOverview) : $defaultAboutOverview;
@@ -115,7 +115,7 @@ class SettingController extends BaseController
         $defaultAboutPortfolio = [
             'title' => trans('plugins/real-estate::real-estate.defaults.about_portfolio_title'),
             'description' => trans('plugins/real-estate::real-estate.defaults.about_portfolio_description'),
-            'image' => $this->resolveMediaUrl(setting('weconstruction_about_portfolio_image'), '/images/image-2.png'),
+            'image' => $this->resolveMediaUrl(setting('weconstruction_about_portfolio_image'), '/images/image-2.webp'),
         ];
         $aboutPortfolioRaw = setting('weconstruction_about_portfolio_json');
         $aboutPortfolio = $aboutPortfolioRaw ? (json_decode($aboutPortfolioRaw, true) ?: $defaultAboutPortfolio) : $defaultAboutPortfolio;
@@ -124,16 +124,16 @@ class SettingController extends BaseController
             'history_title' => trans('plugins/real-estate::real-estate.defaults.about_history_title'),
             'history_badge' => trans('plugins/real-estate::real-estate.defaults.about_history_badge'),
             'history_description' => trans('plugins/real-estate::real-estate.defaults.about_history_description'),
-            'history_image' => $this->resolveMediaUrl(setting('weconstruction_about_history_image'), '/images/imae-home-1.png'),
+            'history_image' => $this->resolveMediaUrl(setting('weconstruction_about_history_image'), '/images/imae-home-1.webp'),
             'milestones' => (array) trans('plugins/real-estate::real-estate.defaults.about_milestones'),
             'vision_badge' => trans('plugins/real-estate::real-estate.defaults.about_vision_badge'),
             'vision_title' => trans('plugins/real-estate::real-estate.defaults.about_vision_title'),
             'vision_description' => trans('plugins/real-estate::real-estate.defaults.about_vision_description'),
-            'vision_image' => $this->resolveMediaUrl(setting('weconstruction_about_vision_image'), '/images/imae-home-1.png'),
+            'vision_image' => $this->resolveMediaUrl(setting('weconstruction_about_vision_image'), '/images/imae-home-1.webp'),
             'mission_badge' => trans('plugins/real-estate::real-estate.defaults.about_mission_badge'),
             'mission_title' => trans('plugins/real-estate::real-estate.defaults.about_mission_title'),
             'mission_description' => trans('plugins/real-estate::real-estate.defaults.about_mission_description'),
-            'mission_image' => $this->resolveMediaUrl(setting('weconstruction_about_mission_image'), '/images/image-1.png'),
+            'mission_image' => $this->resolveMediaUrl(setting('weconstruction_about_mission_image'), '/images/image-1.webp'),
         ];
         $aboutStoryRaw = setting('weconstruction_about_story_json');
         $aboutStory = $aboutStoryRaw ? (json_decode($aboutStoryRaw, true) ?: $defaultAboutStory) : $defaultAboutStory;

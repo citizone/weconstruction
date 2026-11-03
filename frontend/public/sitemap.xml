@@ -44,10 +44,10 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://wecons.vn/bai-viet</loc>
-    <lastmod>2026-10-20</lastmod>
+    <loc>https://wecons.vn/tin-tuc</loc>
+    <lastmod>2026-11-03</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://wecons.vn/lien-he</loc>
