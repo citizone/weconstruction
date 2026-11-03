@@ -253,14 +253,17 @@ EOF
         nginx_bin="$(command -v nginx)"
     fi
 
-    # Quét và tự động tạo trước mọi thư mục proxy_cache_path cấu hình trên aaPanel / Host
-    for cdir in $(grep -roh "proxy_cache_path [^;]*" /www/server/ /etc/nginx/ 2>/dev/null | awk '{print $2}'); do
-        if [ -n "$cdir" ] && [ ! -d "$cdir" ]; then
-            echo -e "${YELLOW}🛠️  Tự động tạo thư mục cache Nginx: ${cdir}${NC}"
+    # Quét và tự động tạo trước mọi thư mục proxy_cache_path cấu hình trên aaPanel / Host (hỗ trợ cả space và tab)
+    for cdir in $(grep -rohE "proxy_cache_path[[:space:]]+/[^ ;]+" /www/server/ /etc/nginx/ 2>/dev/null | awk '{print $2}'); do
+        if [ -n "$cdir" ]; then
+            local pdir="$(dirname "$cdir")"
+            [ -L "$pdir" ] && rm -f "$pdir" 2>/dev/null || true
+            [ -L "$cdir" ] && rm -f "$cdir" 2>/dev/null || true
             mkdir -p "$cdir" 2>/dev/null || true
-            chmod 777 "$cdir" 2>/dev/null || true
+            chmod -R 777 "$pdir" "$cdir" 2>/dev/null || true
         fi
     done
+    [ -L "/www/wwwroot/books.mercms.shop" ] && rm -f "/www/wwwroot/books.mercms.shop" 2>/dev/null || true
     mkdir -p /www/wwwroot/books.mercms.shop/proxy_cache_dir 2>/dev/null || true
     chmod -R 777 /www/wwwroot/books.mercms.shop 2>/dev/null || true
 
@@ -271,11 +274,14 @@ EOF
             test_err="$($nginx_bin -t 2>&1 || true)"
             if echo "$test_err" | grep -Fq 'mkdir()'; then
                 local missing_dir
-                missing_dir="$(echo "$test_err" | grep -o 'mkdir() "[^"]*"' | head -n 1 | cut -d'"' -f2)"
+                missing_dir="$(echo "$test_err" | grep -oE '"/[^"]+"' | head -n 1 | tr -d '"')"
                 if [ -n "$missing_dir" ]; then
                     echo -e "${YELLOW}🛠️  Tự động tạo thư mục cache Nginx bị thiếu: ${missing_dir}${NC}"
+                    local p_missing="$(dirname "$missing_dir")"
+                    [ -L "$p_missing" ] && rm -f "$p_missing" 2>/dev/null || true
+                    [ -L "$missing_dir" ] && rm -f "$missing_dir" 2>/dev/null || true
                     mkdir -p "$missing_dir" 2>/dev/null || true
-                    chmod 777 "$missing_dir" 2>/dev/null || true
+                    chmod -R 777 "$p_missing" "$missing_dir" 2>/dev/null || true
                 fi
             else
                 break

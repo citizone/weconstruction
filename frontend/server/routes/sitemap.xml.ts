@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
   const apiBase = (config.public.apiBase || process.env.NUXT_PUBLIC_API_BASE || 'https://api.wecons.vn/api/v1').replace(/\/$/, '')
 
   const urls: SitemapItem[] = [
-    { loc: `${siteUrl}/`, changefreq: 'daily', priority: 1.0, lastmod: formatDate() },
+    { loc: `${siteUrl}`, changefreq: 'daily', priority: 1.0, lastmod: formatDate() },
     { loc: `${siteUrl}/gioi-thieu`, changefreq: 'monthly', priority: 0.9, lastmod: formatDate() },
     { loc: `${siteUrl}/du-an`, changefreq: 'daily', priority: 0.9, lastmod: formatDate() },
     { loc: `${siteUrl}/dich-vu`, changefreq: 'weekly', priority: 0.9, lastmod: formatDate() },

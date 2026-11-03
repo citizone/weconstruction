@@ -106,7 +106,7 @@ const productDetailFallbacks = defaultSettings.product_detail_by_slug as Record<
 const defaultDetailFallback = productDetailFallbacks['biet-thu-tan-co-dien-thanh-lich'] || null
 const specificDetailFallback = computed(() => productDetailFallbacks[slug.value] || null)
 const detailFallback = computed(() => specificDetailFallback.value || defaultDetailFallback)
-const localDetailGallery = Array.from({ length: 8 }, (_, index) => `/images/mau-nha-detail/${index + 1}.png`)
+const localDetailGallery = Array.from({ length: 8 }, (_, index) => `/images/mau-nha-detail/${index + 1}.webp`)
 
 const { data: response, pending, error, refresh } = await useAsyncData<PropertyResponse | null>(
   () => `catalog-product-${slug.value}`,
