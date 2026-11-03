@@ -145,31 +145,23 @@
 
     <FeaturedProjectsSlider :projects="featuredProjects" />
 
-    <section class="services-articles-mobile" aria-labelledby="services-articles-title">
-      <SectionHeading
-        :title="t('home.journal.title')"
-        heading-id="services-articles-title"
-        link-href="/tin-tuc"
-        :link-text="t('common.view_all')"
-      />
-      <div v-if="serviceArticles.length" class="services-article-list">
-        <BlogCard v-for="article in serviceArticles" :key="article.id" :post="article" />
-      </div>
-      <p v-else class="services-articles-empty">{{ t('blog_page.empty_desc') }}</p>
-    </section>
+    <JournalSection
+      heading-id="services-articles-title"
+      section-class="services-articles-mobile section"
+      :title="t('home.journal.title')"
+      :link-text="t('common.view_all')"
+      :articles="serviceArticles"
+      :empty-text="t('blog_page.empty_desc')"
+    />
 
-    <section class="services-journal section" aria-labelledby="services-journal-title">
-      <SectionHeading
-        :title="t('home.journal.title')"
-        heading-id="services-journal-title"
-        link-href="/tin-tuc"
-        :link-text="t('about_page.events_view_all')"
-      />
-      <div v-if="featuredEvents.length" class="services-journal-grid">
-        <BlogCard v-for="event in featuredEvents" :key="event.id" :post="event" />
-      </div>
-      <p v-else class="services-journal-empty">{{ t('about_page.events_empty') }}</p>
-    </section>
+    <JournalSection
+      heading-id="services-journal-title"
+      section-class="services-journal section"
+      :title="t('home.journal.title')"
+      :link-text="t('about_page.events_view_all')"
+      :articles="featuredEvents || []"
+      :empty-text="t('about_page.events_empty')"
+    />
 
     <HomeEstimateCalculator class="services-estimate" :show-mobile-disclaimer="true" />
   </main>
@@ -181,8 +173,7 @@ import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceOverviewCard from '~/components/services/ServiceOverviewCard.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
-import SectionHeading from '~/components/common/SectionHeading.vue'
-import BlogCard from '~/components/blog/BlogCard.vue'
+import JournalSection from '~/components/blog/JournalSection.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import type { BlogPost } from '~/composables/useBlog'
 import homeData from '~/data/homeContent.json'
@@ -467,21 +458,6 @@ const heroImageMobile = computed(() => {
   margin: 0 auto 28px;
 }
 
-.services-journal-grid {
-  display: grid;
-  max-width: 1515px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin: 0 auto;
-}
-
-.services-journal-empty {
-  max-width: 1515px;
-  margin: 0 auto;
-  color: var(--color-muted);
-  font-size: 13px;
-}
-
 .desktop-service-explorer {
   display: none;
 }
@@ -687,10 +663,6 @@ const heroImageMobile = computed(() => {
     padding-top: 42px;
   }
 
-  .services-journal-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 14px;
-  }
 }
 
 @media (max-width: 600px) {
@@ -953,6 +925,8 @@ const heroImageMobile = computed(() => {
 
   .services-articles-mobile {
     display: block;
+    width: 100%;
+    max-width: none;
     padding: 32px 16px 36px;
     background: #292929;
   }
@@ -994,64 +968,6 @@ const heroImageMobile = computed(() => {
     letter-spacing: 0;
     text-decoration: none;
     white-space: nowrap;
-  }
-
-  .services-article-list {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .services-article-list :deep(.article-card) {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px 0;
-    border-top: 1px solid rgba(245, 242, 235, .16);
-  }
-
-  .services-article-list :deep(.article-image) {
-    width: 72px;
-    flex: 0 0 72px;
-    aspect-ratio: 1;
-  }
-
-  .services-article-list :deep(.article-card-copy) {
-    min-width: 0;
-    padding-top: 0;
-  }
-
-  .services-article-list :deep(.article-meta) {
-    gap: 5px;
-    font-size: 10px;
-  }
-
-  .services-article-list :deep(.article-meta svg) {
-    width: 15px;
-    height: 15px;
-    flex-basis: 15px;
-    color: var(--color-gold);
-  }
-
-  .services-article-list :deep(.article-card h3) {
-    display: -webkit-box;
-    overflow: hidden;
-    margin-top: 5px;
-    font-size: var(--type-h3);
-    font-weight: 600;
-    line-height: 1.45;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .services-article-list :deep(.article-card .text-link) {
-    display: none;
-  }
-
-  .services-articles-empty {
-    padding: 14px 0;
-    border-top: 1px solid rgba(245, 242, 235, .16);
-    color: var(--color-muted);
-    font-size: 12px;
   }
 
   :deep(.services-estimate.home-estimate-section) {

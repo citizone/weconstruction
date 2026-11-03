@@ -14,7 +14,7 @@
     />
 
     <div class="blog-content">
-      <section class="blog-section categories-section" aria-labelledby="categories-heading">
+      <!-- <section class="blog-section categories-section" aria-labelledby="categories-heading">
         <div class="categories-heading">
           <h2 id="categories-heading">{{ t('article_detail.categories_title') }}</h2>
           <button
@@ -48,7 +48,7 @@
             </NuxtLink>
           </div>
         </div>
-      </section>
+      </section> -->
 
       <BlogLoadingState v-if="loading" :label="t('blog_page.loading')" />
       <div v-else-if="errorMessage" class="blog-state" role="alert">
@@ -503,7 +503,7 @@ const cmsPage = await useCmsPageMeta('articles', {
 
 .article-toolbar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
   margin: 7px 0 23px;

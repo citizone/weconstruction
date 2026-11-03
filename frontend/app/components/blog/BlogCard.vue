@@ -99,6 +99,11 @@ function onImgError(e: Event) {
 }
 
 .article-card h3 a {
+  display: -webkit-box;
+  overflow: hidden;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--color-text);
   text-decoration: none;
   transition: color 0.25s ease;
@@ -173,11 +178,7 @@ function onImgError(e: Event) {
     width: 70%;
   }
   .article-card .article-card-copy h3 a {
-    display: -webkit-box;
-    overflow: hidden;
     font-size: var(--type-h3);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
   }
   .article-card .text-link {
     display: none;

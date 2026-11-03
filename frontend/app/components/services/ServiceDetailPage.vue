@@ -117,52 +117,15 @@
 
     <HomeCompletedProjects :projects="featuredProjects" />
 
-    <section class="service-section knowledge-section">
-      <div class="section-shell">
-        <header class="section-heading">
-          <div>
-            <p class="section-kicker">{{ detailContent.knowledge.eyebrow }}</p>
-            <h2>{{ detailContent.knowledge.title }}</h2>
-          </div>
-          <NuxtLink class="text-link" to="/tin-tuc">Xem tất cả <span aria-hidden="true">↗</span></NuxtLink>
-        </header>
-        <div class="articles-list articles-list-desktop">
-          <NuxtLink v-for="(post, index) in visiblePosts" :key="post.id" class="article-card" :to="`/tin-tuc/${post.slug || post.id}`">
-            <div class="article-image">
-              <img :src="post.image || fallbackArticleImages[index % fallbackArticleImages.length]" :alt="post.title" loading="lazy" width="720" height="500" @error="onImageError">
-              <span class="article-date">{{ formatPostDate(post.createdAt) }}</span>
-            </div>
-            <div class="article-copy">
-              <span>{{ post.category || detailContent.knowledge.fallbackCategory }}</span>
-              <h3>{{ post.title }}</h3>
-              <span class="article-more">Đọc thêm <span aria-hidden="true">→</span></span>
-            </div>
-          </NuxtLink>
-        </div>
-        <div class="articles-mobile-list">
-          <NuxtLink
-            v-for="(post, index) in visiblePosts.slice(0, 4)"
-            :key="post.id"
-            class="article-mobile-card"
-            :to="`/tin-tuc/${post.slug || post.id}`"
-          >
-            <div class="article-mobile-image">
-              <img :src="post.image || fallbackArticleImages[index % fallbackArticleImages.length]" :alt="post.title" loading="lazy" width="160" height="120" @error="onImageError">
-            </div>
-            <div class="article-mobile-copy">
-              <span v-if="post.createdAt || post.mobileDate" class="article-mobile-date">
-                <svg viewBox="0 0 20 20" aria-hidden="true">
-                  <rect x="3" y="5" width="14" height="12" rx="1.5" />
-                  <path d="M6.5 3v4M13.5 3v4M3 8.5h14M6.5 11.5h.01M10 11.5h.01M13.5 11.5h.01" />
-                </svg>
-                {{ formatPostDate(post.createdAt || post.mobileDate) }}
-              </span>
-              <h3>{{ post.title }}</h3>
-            </div>
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
+    <JournalSection
+      heading-id="service-knowledge-title"
+      section-class="service-section knowledge-section"
+      content-class="section-shell"
+      :eyebrow="detailContent.knowledge.eyebrow"
+      :title="detailContent.knowledge.title"
+      :link-text="t('common.view_all')"
+      :articles="visiblePosts"
+    />
 
     <section class="estimator-section">
       <div class="section-shell">
@@ -182,8 +145,10 @@ import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import HomeCompletedProjects from '~/components/home/HomeCompletedProjects.vue'
 import HomeServiceCards from '~/components/home/HomeServiceCards.vue'
 import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
+import JournalSection from '~/components/blog/JournalSection.vue'
 import AboutValues from '~/components/about/AboutValues.vue'
 import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
+import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import homeData from '~/data/homeContent.json'
 import pageData from '~/data/pageContent.json'
 import type { CompanyValue, HomeImageItem, ProcessDetail, ServiceHighlight } from '~/types/content'
@@ -193,17 +158,6 @@ import { useNavigation } from '~/composables/useNavigation'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { buildOrganizationJsonLd } from '~/utils/seoHelper'
-
-interface ServiceArticle {
-  id: number | string
-  title: string
-  slug?: string
-  description?: string
-  image?: string
-  category?: string
-  createdAt?: string
-  mobileDate?: string
-}
 
 const props = withDefaults(defineProps<{
   slug: string
@@ -270,16 +224,17 @@ function projectLink(project: HomeImageItem | undefined): string {
   return project?.slug ? `/du-an/${project.slug}` : '/du-an'
 }
 
-const fallbackArticleImages = ['/images/image-4.webp', '/images/image-5.webp', '/images/image-6.webp', '/images/image-7.webp']
-const fallbackArticles: ServiceArticle[] = detailContent.articles.map(article => ({
+const fallbackArticles: ArticleSummary[] = detailContent.articles.map(article => ({
   id: article.id,
   title: article.title,
-  image: article.image,
-  category: article.category,
-  mobileDate: article.date,
+  slug: '',
+  excerpt: '',
+  image: normalizeImageUrl(article.image),
+  category: article.category || '',
+  date: article.date || '',
 }))
 
-const { data: articleData } = await useAsyncData<ServiceArticle[]>(
+const { data: articleData } = await useAsyncData<ArticleSummary[]>(
   `service-articles-${props.slug}`,
   async () => {
     try {
@@ -293,12 +248,11 @@ const { data: articleData } = await useAsyncData<ServiceArticle[]>(
           return {
             id: post.id,
             title: post.name || post.title || '',
-            slug: post.slug || post.slugable?.key,
-            description: post.description || post.excerpt || '',
-            image: normalizeImageUrl(rawImage) || undefined,
+            slug: post.slug || post.slugable?.key || '',
+            excerpt: post.description || post.excerpt || '',
+            image: normalizeImageUrl(rawImage),
             category: post.categories?.[0]?.name || 'KIẾN THỨC THIẾT KẾ',
-            createdAt: rawDate || undefined,
-            mobileDate: rawDate ? undefined : fallbackArticles[index]?.mobileDate,
+            date: rawDate || fallbackArticles[index]?.date || '',
           }
         })
       }
@@ -311,18 +265,7 @@ const { data: articleData } = await useAsyncData<ServiceArticle[]>(
   { default: () => fallbackArticles },
 )
 
-const visiblePosts = computed(() => articleData.value?.length ? articleData.value : fallbackArticles)
-
-function formatIndex(index: number): string {
-  return String(index + 1).padStart(2, '0')
-}
-
-function formatPostDate(value?: string): string {
-  if (!value) return detailContent.knowledge.fallbackDateLabel
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return detailContent.knowledge.fallbackDateLabel
-  return new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
-}
+const visiblePosts = computed<ArticleSummary[]>(() => articleData.value?.length ? articleData.value : fallbackArticles)
 
 function onImageError(event: Event): void {
   const image = event.target as HTMLImageElement
@@ -692,80 +635,6 @@ await useCmsPageMeta('serviceDetail', {
   background: #111;
 }
 
-.articles-list {
-  display: flex;
-  gap: 16px;
-}
-
-.article-card {
-  display: flex;
-  min-width: 0;
-  flex: 1 1 25%;
-  flex-direction: column;
-  color: inherit;
-  text-decoration: none;
-}
-
-.article-image {
-  position: relative;
-  aspect-ratio: 1.38;
-  overflow: hidden;
-  background: #222;
-}
-
-.article-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .4s ease;
-}
-
-.article-card:hover .article-image img {
-  transform: scale(1.04);
-}
-
-.article-date {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 6px 9px;
-  background: rgba(12, 12, 12, .78);
-  color: var(--color-gold);
-  font-size: 10px;
-}
-
-.article-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 16px 0;
-}
-
-.article-copy > span:first-child {
-  color: var(--color-gold);
-  font-size: 9px;
-  letter-spacing: 1px;
-}
-
-.article-copy h3 {
-  margin: 9px 0 18px;
-  color: var(--color-text);
-  font-family: var(--font-heading);
-  font-size: var(--type-h3);
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.article-copy .article-more {
-  display: inline-flex;
-  gap: 8px;
-  margin-top: auto;
-  color: var(--color-muted);
-  font-size: 16px;
-}
-
 .estimator-section {
   padding: 40px 0 80px;
   border-bottom: 1px solid rgba(197, 160, 89, .4);
@@ -787,7 +656,6 @@ await useCmsPageMeta('serviceDetail', {
 
 .featured-gallery-mobile,
 .mobile-reasons-section,
-.articles-mobile-list,
 :deep(.services-mobile-title),
 .service-detail-page :deep(.services-section-intro) {
   display: none;
@@ -812,13 +680,6 @@ await useCmsPageMeta('serviceDetail', {
     flex-basis: 50%;
   }
 
-  .articles-list {
-    flex-wrap: wrap;
-  }
-
-  .article-card {
-    flex-basis: calc(50% - 8px);
-  }
 }
 
 @media (max-width: 600px) {
@@ -884,18 +745,6 @@ await useCmsPageMeta('serviceDetail', {
     min-height: 155px;
     flex-basis: 100%;
     padding: 18px;
-  }
-
-  .articles-list {
-    gap: 18px 12px;
-  }
-
-  .article-card {
-    flex-basis: calc(50% - 6px);
-  }
-
-  .article-copy h3 {
-    font-size: var(--type-h3);
   }
 
   .estimator-section {
@@ -1324,7 +1173,7 @@ await useCmsPageMeta('serviceDetail', {
     display: none;
   }
 
-  .knowledge-section .section-heading {
+  :deep(.knowledge-section .section-heading) {
     align-items: center;
     flex-direction: row;
     justify-content: space-between;
@@ -1332,15 +1181,15 @@ await useCmsPageMeta('serviceDetail', {
     margin-bottom: 18px;
   }
 
-  .knowledge-section .section-kicker {
+  :deep(.knowledge-section .eyebrow) {
     display: none;
   }
 
-  .knowledge-section .section-heading h2 {
+  :deep(.knowledge-section .section-heading h2) {
     font-size: 25px;
   }
 
-  .knowledge-section .section-heading .text-link {
+  :deep(.knowledge-section .section-heading .text-link) {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
@@ -1350,77 +1199,6 @@ await useCmsPageMeta('serviceDetail', {
     color: var(--color-gold);
     font-size: 10px;
     white-space: nowrap;
-  }
-
-  .articles-list-desktop {
-    display: none;
-  }
-
-  .articles-mobile-list {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .article-mobile-card {
-    display: flex;
-    min-height: 84px;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 0;
-    border-top: 1px solid rgba(245, 242, 235, .14);
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .article-mobile-image {
-    width: 82px;
-    height: 64px;
-    flex: 0 0 82px;
-    overflow: hidden;
-    background: #1b1b1b;
-  }
-
-  .article-mobile-image img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .article-mobile-copy {
-    min-width: 0;
-  }
-
-  .article-mobile-date {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: rgba(214, 179, 106, .86);
-    font-size: 10px;
-  }
-
-  .article-mobile-date svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.2;
-  }
-
-  .article-mobile-copy h3 {
-    display: -webkit-box;
-    overflow: hidden;
-    margin: 5px 0 0;
-    color: var(--color-text);
-    font-family: var(--font-sans);
-    font-size: var(--type-h3);
-    font-weight: 600;
-    line-height: 1.45;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
   }
 
   .estimator-section {
