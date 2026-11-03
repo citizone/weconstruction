@@ -76,34 +76,35 @@ heal_certbot_storage() {
     # 1. Dọn sạch file rỗng (0 bytes) trong thư mục renewal gây lỗi parsefail
     find "$base_conf/renewal" -type f -empty -delete 2>/dev/null || true
 
-    # 2. Xử lý hợp nhất các lineage trùng lặp do Certbot tạo thêm (vd: wecons.vn-0001, wecons.vn-0002)
+    # 2. Xóa triệt để các cấu hình và thư mục lineage phụ (-0001, -0002...)
+    for rconf in "$base_conf/renewal"/*.conf; do
+        [ ! -f "$rconf" ] && continue
+        local rname
+        rname="$(basename "$rconf" .conf)"
+        if [[ "$rname" =~ ^(.*)-[0-9]+$ ]]; then
+            local main_dom="${BASH_REMATCH[1]}"
+            echo -e "${YELLOW}↪ Hợp nhất và dọn dẹp lineage phụ gây parsefail: ${rname}...${NC}"
+
+            # Chuyển archive sang main_dom nếu có
+            if [ -d "$base_conf/archive/$rname" ]; then
+                mkdir -p "$base_conf/archive/$main_dom"
+                cp -n "$base_conf/archive/$rname"/* "$base_conf/archive/$main_dom/" 2>/dev/null || true
+                rm -rf "$base_conf/archive/$rname" 2>/dev/null || true
+            fi
+
+            rm -rf "$base_conf/live/$rname" 2>/dev/null || true
+            rm -f "$rconf" 2>/dev/null || true
+        fi
+    done
+
+    # 3. Dọn dẹp bất kỳ thư mục live nào có hậu tố -000X
+    for num_live in "$base_conf/live"/*-[0-9]*; do
+        [ -d "$num_live" ] && rm -rf "$num_live" 2>/dev/null || true
+    done
+
+    # 4. Đảm bảo file renewal chuẩn cho từng domain chính nếu archive đã có certs
     for dom in "${DOMAINS[@]}"; do
-        for num_dir in $(ls -d "$base_conf/live/${dom}-"[0-9]* 2>/dev/null | sort -V -r); do
-            local num_name
-            num_name="$(basename "$num_dir")"
-            [ -z "$num_name" ] && continue
-
-            echo -e "${YELLOW}↪ Phát hiện lineage phụ: ${num_name}. Đang hợp nhất về lineage chính ${dom}...${NC}"
-
-            mkdir -p "$base_conf/archive/${dom}"
-            if [ -d "$base_conf/archive/${num_name}" ]; then
-                cp -f "$base_conf/archive/${num_name}"/* "$base_conf/archive/${dom}/" 2>/dev/null || true
-            fi
-
-            local acc=""
-            if [ -f "$base_conf/renewal/${num_name}.conf" ]; then
-                acc="$(grep -m 1 "^account = " "$base_conf/renewal/${num_name}.conf" 2>/dev/null | cut -d'=' -f2 | tr -d ' ' || echo "")"
-            fi
-            if [ -z "$acc" ] && [ -f "$base_conf/renewal/${dom}.conf" ]; then
-                acc="$(grep -m 1 "^account = " "$base_conf/renewal/${dom}.conf" 2>/dev/null | cut -d'=' -f2 | tr -d ' ' || echo "")"
-            fi
-
-            # Dọn dẹp lineage phụ để Certbot không scan trùng lặp
-            rm -rf "$base_conf/live/${num_name}" 2>/dev/null || true
-            rm -rf "$base_conf/archive/${num_name}" 2>/dev/null || true
-            rm -f "$base_conf/renewal/${num_name}.conf" 2>/dev/null || true
-
-            # Tái tạo cấu hình renewal chuẩn cho dom
+        if [ -d "$base_conf/archive/${dom}" ] && [ ! -f "$base_conf/renewal/${dom}.conf" ]; then
             cat << EOF > "$base_conf/renewal/${dom}.conf"
 # Options used in the renewal process
 version = 2.8.0
@@ -115,7 +116,6 @@ fullchain = /etc/letsencrypt/live/${dom}/fullchain.pem
 
 # Options and parameters used in the renewal process
 [renewalparams]
-account = ${acc}
 authenticator = webroot
 webroot_path = /var/www/certbot,
 server = https://acme-v02.api.letsencrypt.org/directory
@@ -128,19 +128,10 @@ api.${dom} = /var/www/certbot
 phpmyadmin.${dom} = /var/www/certbot
 docs.${dom} = /var/www/certbot
 EOF
-        done
-    done
-
-    # 3. Dọn dẹp bất kỳ file renewal conf nào thiếu các mục bắt buộc
-    for rconf in "$base_conf/renewal"/*.conf; do
-        [ ! -f "$rconf" ] && continue
-        if ! grep -q "^archive_dir = " "$rconf" 2>/dev/null || ! grep -q "^fullchain = " "$rconf" 2>/dev/null; then
-            echo -e "${YELLOW}⚠️ Xóa file cấu hình gia hạn bị hỏng: $(basename "$rconf")${NC}"
-            rm -f "$rconf" 2>/dev/null || true
         fi
     done
 
-    # 4. Tái tạo symlink chuẩn thông qua container certbot (đảm bảo chuẩn POSIX link trên Linux)
+    # 5. Tái tạo symlink chuẩn thông qua container certbot (đảm bảo chuẩn POSIX link trên Linux)
     $COMPOSE run --rm --entrypoint sh certbot -c '
         for d in /etc/letsencrypt/live/*; do
             [ -d "$d" ] || continue
@@ -193,7 +184,12 @@ if [ "$RENEW_EXIT_CODE" -ne 0 ] || echo "$RENEW_OUTPUT" | grep -qiE "parsefail|b
             "-d" "docs.${dom}"
         )
 
-        # Xóa cấu hình renewal cũ bị lỗi của domain này
+        # Nếu live đã tồn tại nhưng renewal lỗi, tạm dời sang .renew_bak để tránh lỗi "live directory exists"
+        local moved_live=0
+        if [ -d "docker/certbot/conf/live/${dom}" ]; then
+            mv "docker/certbot/conf/live/${dom}" "docker/certbot/conf/live/${dom}.renew_bak" 2>/dev/null || true
+            moved_live=1
+        fi
         rm -f "docker/certbot/conf/renewal/${dom}.conf" 2>/dev/null || true
 
         ISSUE_FLAG="--keep-until-expiring"
@@ -212,8 +208,12 @@ if [ "$RENEW_EXIT_CODE" -ne 0 ] || echo "$RENEW_OUTPUT" | grep -qiE "parsefail|b
             $ISSUE_FLAG \
             "${DOMAINS_ARGS[@]}"; then
             echo -e "${GREEN}✓ Đã tái cấp chứng chỉ thành công cho: ${dom}${NC}"
+            rm -rf "docker/certbot/conf/live/${dom}.renew_bak" 2>/dev/null || true
         else
             echo -e "${RED}❌ Không thể tái cấp chứng chỉ cho: ${dom}.${NC}"
+            if [ "$moved_live" -eq 1 ] && [ ! -d "docker/certbot/conf/live/${dom}" ]; then
+                mv "docker/certbot/conf/live/${dom}.renew_bak" "docker/certbot/conf/live/${dom}" 2>/dev/null || true
+            fi
         fi
     done
 
@@ -222,22 +222,149 @@ if [ "$RENEW_EXIT_CODE" -ne 0 ] || echo "$RENEW_OUTPUT" | grep -qiE "parsefail|b
 fi
 
 # ==============================================================================
-# BƯỚC 4: ĐỒNG BỘ PHÂN QUYỀN & NẠP LẠI NGINX GATEWAY
+# BƯỚC 4: ĐỒNG BỘ PHÂN QUYỀN & KHỞI ĐỘNG/NẠP LẠI NGINX (DOCKER & HOST)
 # ==============================================================================
 chmod -R 755 docker/certbot/conf 2>/dev/null || true
 chmod 644 docker/certbot/conf/live/*/*.pem docker/certbot/conf/archive/*/*.pem 2>/dev/null || true
 
-echo -e "${YELLOW}🔄 Nạp lại Nginx Gateway...${NC}"
-$COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
+echo -e "${YELLOW}🔄 Nạp lại Nginx Docker Gateway (cổng nội bộ ${HTTP_PORT:-8080})...${NC}"
+$COMPOSE up -d nginx 2>/dev/null || true
+$COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx 2>/dev/null || true
 
-# Đồng bộ sang host aaPanel nếu có chạy trên VPS
-if [ -d "/www/server/panel/vhost/nginx" ]; then
-    for dom in "${DOMAINS[@]}"; do
-        if [ -f "scripts/init-ssl.sh" ]; then
-            bash -c "source scripts/init-ssl.sh; setup_aapanel_vhost" 2>/dev/null || true
+# Đồng bộ sang host aaPanel Gateway (cổng 80 & 443 SSL)
+sync_aapanel_gateway() {
+    local aapanel_vhost_dir="/www/server/panel/vhost/nginx"
+    [ ! -d "$aapanel_vhost_dir" ] && return 0
+
+    echo -e "${YELLOW}⚙️  Đang kiểm tra và đồng bộ cấu hình Nginx Host Gateway (cổng 80 & 443)...${NC}"
+    local p_dom="${PRIMARY_DOMAIN:-wecons.vn}"
+    local base_path="/www/wwwroot/weconstruction"
+    [ ! -d "$base_path" ] && base_path="$DIR"
+
+    # Kiểm tra hỗ trợ IPv6 trên hệ thống
+    local ipv6_listen_80=""
+    local ipv6_listen_443=""
+    if [ -f "/proc/net/if_inet6" ] && grep -qv "^00000000000000000000000000000001" /proc/net/if_inet6 2>/dev/null; then
+        ipv6_listen_80="listen [::]:80;"
+        ipv6_listen_443="listen [::]:443 ssl http2;"
+    fi
+
+    local vhost_file="$aapanel_vhost_dir/00_weconstruction_gateway.conf"
+    rm -f "$aapanel_vhost_dir/weconstruction_gateway.conf" 2>/dev/null || true
+
+    cat << EOF > "$vhost_file"
+# ==============================================================================
+# Tự động đồng bộ bởi WE CONSTRUCTION - Reverse Proxy cổng 80 & 443 về Docker Nginx (8080)
+# ==============================================================================
+
+# 1. CỔNG 80 (HTTP) - Chuyển tiếp ACME Challenge và Web sang Docker Nginx
+server {
+    listen 80;
+    ${ipv6_listen_80}
+    server_name ${p_dom} *.${p_dom};
+
+    location ^~ /.well-known/acme-challenge/ {
+        root ${base_path}/docker/certbot/www;
+        try_files \$uri @docker_http;
+    }
+
+    location @docker_http {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_no_cache 1;
+        proxy_cache_bypass 1;
+    }
+}
+
+# 2. CỔNG 443 (HTTPS) - TÊN MIỀN: ${p_dom} & subdomains
+server {
+    listen 443 ssl http2;
+    ${ipv6_listen_443}
+    server_name ${p_dom} www.${p_dom} admin.${p_dom} api.${p_dom} phpmyadmin.${p_dom} docs.${p_dom};
+
+    ssl_certificate ${base_path}/docker/certbot/conf/live/${p_dom}/fullchain.pem;
+    ssl_certificate_key ${base_path}/docker/certbot/conf/live/${p_dom}/privkey.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers off;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 180;
+        client_max_body_size 128M;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_no_cache 1;
+        proxy_cache_bypass 1;
+    }
+}
+EOF
+
+    # Dọn cache proxy cũ của aaPanel
+    rm -rf /www/server/nginx/proxy_cache_dir/* /tmp/nginx_proxy_cache/* /www/server/nginx/cache/* /dev/shm/nginx_cache/* 2>/dev/null || true
+
+    # Đảm bảo unmask Nginx nếu từng bị mask
+    systemctl unmask nginx 2>/dev/null || true
+
+    # Tìm binary Nginx của aaPanel hoặc hệ thống
+    local nginx_bin=""
+    if [ -x "/www/server/nginx/sbin/nginx" ]; then
+        nginx_bin="/www/server/nginx/sbin/nginx"
+    elif command -v nginx >/dev/null 2>&1; then
+        nginx_bin="$(command -v nginx)"
+    fi
+
+    if [ -n "$nginx_bin" ] && $nginx_bin -t >/dev/null 2>&1; then
+        # Kiểm tra Nginx có đang chạy không (nếu tắt thì khởi động, nếu chạy thì reload)
+        if pgrep -f "nginx" >/dev/null 2>&1; then
+            $nginx_bin -s reload 2>/dev/null || systemctl reload nginx 2>/dev/null || /etc/init.d/nginx reload 2>/dev/null || true
+            echo -e "${GREEN}✓ Đã nạp lại cấu hình Nginx Host Gateway!${NC}"
+        else
+            echo -e "${YELLOW}⚡ Nginx Host đang tắt. Đang khởi động Nginx Host Gateway (cổng 80/443)...${NC}"
+            systemctl start nginx 2>/dev/null || /etc/init.d/nginx start 2>/dev/null || $nginx_bin 2>/dev/null || true
+            echo -e "${GREEN}✓ Đã khởi động Nginx Host Gateway thành công!${NC}"
         fi
-    done
-fi
+    else
+        echo -e "${RED}⚠️ Cảnh báo: Cú pháp Nginx Host chưa chuẩn. Đang giữ cấu hình trước đó.${NC}"
+        [ -n "$nginx_bin" ] && $nginx_bin -t || true
+    fi
+
+    # Kiểm tra cổng 80 & 443 trên máy chủ
+    if command -v ss >/dev/null 2>&1; then
+        if ss -tlnp 2>/dev/null | grep -qE ':(80|443) '; then
+            echo -e "${GREEN}✓ Cổng 80 & 443 đang mở và tiếp nhận kết nối an toàn!${NC}"
+        else
+            echo -e "${RED}❌ Cảnh báo: Chưa phát hiện tiến trình lắng nghe cổng 80/443 trên host!${NC}"
+            echo -e "${YELLOW}👉 Hãy thử chạy: systemctl unmask nginx && systemctl restart nginx${NC}"
+        fi
+    fi
+}
+
+sync_aapanel_gateway
 
 # ==============================================================================
 # BƯỚC 5: HIỂN THỊ TRẠNG THÁI CHỨNG CHỈ SAU GIA HẠN

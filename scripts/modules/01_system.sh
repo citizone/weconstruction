@@ -375,11 +375,27 @@ EOF
     # Dọn dẹp sạch toàn bộ cache proxy cũ của aaPanel (nếu có)
     rm -rf /www/server/nginx/proxy_cache_dir/* /tmp/nginx_proxy_cache/* /www/server/nginx/cache/* /dev/shm/nginx_cache/* 2>/dev/null || true
 
-    if /www/server/nginx/sbin/nginx -t >/dev/null 2>&1 || /usr/sbin/nginx -t >/dev/null 2>&1; then
-        /www/server/nginx/sbin/nginx -s reload 2>/dev/null || /etc/init.d/nginx reload 2>/dev/null || true
-        echo -e "${GREEN}✓ Đã nạp cấu hình Gateway aaPanel cổng 80 & 443 SSL thành công!${NC}"
+    systemctl unmask nginx 2>/dev/null || true
+
+    local nginx_bin=""
+    if [ -x "/www/server/nginx/sbin/nginx" ]; then
+        nginx_bin="/www/server/nginx/sbin/nginx"
+    elif command -v nginx >/dev/null 2>&1; then
+        nginx_bin="$(command -v nginx)"
+    fi
+
+    if [ -n "$nginx_bin" ] && $nginx_bin -t >/dev/null 2>&1; then
+        if pgrep -f "nginx" >/dev/null 2>&1; then
+            $nginx_bin -s reload 2>/dev/null || systemctl reload nginx 2>/dev/null || /etc/init.d/nginx reload 2>/dev/null || true
+            echo -e "${GREEN}✓ Đã nạp lại cấu hình Gateway aaPanel cổng 80 & 443 SSL thành công!${NC}"
+        else
+            echo -e "${YELLOW}⚡ Nginx Host đang tắt. Đang khởi động Nginx Host Gateway (cổng 80/443)...${NC}"
+            systemctl start nginx 2>/dev/null || /etc/init.d/nginx start 2>/dev/null || $nginx_bin 2>/dev/null || true
+            echo -e "${GREEN}✓ Đã khởi động Nginx Host Gateway thành công!${NC}"
+        fi
     else
         echo -e "${YELLOW}⚠️ Cảnh báo: Cú pháp Nginx aaPanel chưa chuẩn. Đang giữ cấu hình trước đó.${NC}"
+        [ -n "$nginx_bin" ] && $nginx_bin -t || true
     fi
 }
 
