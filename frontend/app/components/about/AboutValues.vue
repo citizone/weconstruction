@@ -56,6 +56,7 @@ const valueOutlineIcons = [
 
 .about-values > .section-heading {
   justify-content: center;
+  align-items: center;
 }
 
 .section-heading {

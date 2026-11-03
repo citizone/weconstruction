@@ -18,6 +18,16 @@ export interface BlogPost {
   views?: number
 }
 
+export interface BlogCategory {
+  id: number | string
+  name?: string
+  parent_id?: number | string | null
+  description?: string | null
+  posts_count?: number | string | null
+  slug?: string
+  slugable?: { key?: string }
+}
+
 interface PostsApiResponse {
   success?: boolean
   error?: boolean
@@ -123,7 +133,7 @@ export const useBlog = () => {
   }
 
   const getCategories = async () => {
-    return await fetchApi('post-categories')
+    return await fetchApi<BlogCategory[]>('post-categories')
   }
 
   const getTags = async () => {
