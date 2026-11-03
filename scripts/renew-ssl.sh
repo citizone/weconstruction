@@ -338,6 +338,25 @@ EOF
         nginx_bin="$(command -v nginx)"
     fi
 
+    # Tự động khắc phục các thư mục cache Nginx bị thiếu gây lỗi mkdir() crash Nginx Host
+    if [ -n "$nginx_bin" ]; then
+        for _ in 1 2 3; do
+            local test_err
+            test_err="$($nginx_bin -t 2>&1 || true)"
+            if echo "$test_err" | grep -q 'mkdir()'; then
+                local missing_dir
+                missing_dir="$(echo "$test_err" | grep -o 'mkdir() "[^"]*"' | head -n 1 | cut -d'"' -f2)"
+                if [ -n "$missing_dir" ]; then
+                    echo -e "${YELLOW}🛠️  Tự động tạo thư mục cache Nginx bị thiếu: ${missing_dir}${NC}"
+                    mkdir -p "$missing_dir" 2>/dev/null || true
+                    chmod 777 "$missing_dir" 2>/dev/null || true
+                fi
+            else
+                break
+            fi
+        done
+    fi
+
     if [ -n "$nginx_bin" ] && $nginx_bin -t >/dev/null 2>&1; then
         # Kiểm tra Nginx có đang chạy không (nếu tắt thì khởi động, nếu chạy thì reload)
         if pgrep -f "nginx" >/dev/null 2>&1; then
