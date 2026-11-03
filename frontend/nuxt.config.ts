@@ -166,6 +166,8 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    '/projects': { redirect: { to: '/du-an', statusCode: 301 } },
+    '/projects/**': { redirect: { to: '/du-an/**', statusCode: 301 } },
     '/sitemap.xml': {
       headers: {
         'Content-Type': 'application/xml; charset=utf-8',

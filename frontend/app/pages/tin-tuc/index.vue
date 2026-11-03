@@ -167,6 +167,10 @@ const { settings } = useSiteSettings()
 
 const isCategoriesVisible = ref(true)
 const posts = ref<ArticleSummary[]>([])
+if (route.query.category && typeof route.query.category === 'string') {
+  await navigateTo(`/danh-muc-bai-viet/${encodeURIComponent(route.query.category)}`, { redirectCode: 301, external: false })
+}
+
 const featuredPosts = ref<ArticleSummary[]>([])
 const categories = computed<ArticleCategory[]>(() => rootCategories.value.map(category => ({
   name: category.name,

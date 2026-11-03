@@ -2,7 +2,7 @@
   <article class="project-card">
     <NuxtLink
       class="project-image"
-      :to="`/projects/${project.slug || project.id}`"
+      :to="`/du-an/${project.slug || project.id}`"
       :aria-label="t('projects_page.view_project', { name: project.name })"
     >
       <img
@@ -21,7 +21,7 @@
     <div class="project-copy">
       <p>{{ project.type || project.category || t('projects_page.default_category') }}</p>
       <h3>
-        <NuxtLink :to="`/projects/${project.slug || project.id}`">
+        <NuxtLink :to="`/du-an/${project.slug || project.id}`">
           {{ project.name }}
         </NuxtLink>
       </h3>

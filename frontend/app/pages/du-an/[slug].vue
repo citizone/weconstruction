@@ -9,8 +9,8 @@
       <p class="eyebrow"><span></span> {{ t('project_detail.not_found_eyebrow') }}</p>
       <h1>{{ t('project_detail.not_found_title') }}</h1>
       <p>{{ t('project_detail.not_found_desc') }}</p>
-      <NuxtLink class="text-link" to="/projects">
-        {{ t('project_detail.back_to_projects') }} <span aria-hidden="true">?</span>
+      <NuxtLink class="text-link" to="/du-an">
+        {{ t('project_detail.back_to_projects') }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </section>
     <section v-else-if="errorMessage" class="project-state" role="alert">
@@ -77,8 +77,6 @@ import { useI18n } from '~/composables/useI18n'
 import { articleContentToBlocks } from '~/utils/articleContent'
 import { getImageUrl, truncateText } from '~/utils/formatters'
 
-definePageMeta({ alias: ['/projects/:slug'] })
-
 const { t } = useI18n()
 const route = useRoute()
 const { getProject } = useRealEstate()
@@ -144,7 +142,7 @@ const errorMessage = computed(() => {
 
 const breadcrumbItems = computed(() => [
   { label: t('project_detail.breadcrumb_home'), to: '/' },
-  { label: t('project_detail.breadcrumb_projects'), to: '/projects' },
+  { label: t('project_detail.breadcrumb_projects'), to: '/du-an' },
   { label: project.value?.name || t('project_detail.breadcrumb_fallback') },
 ])
 const contentBlocks = computed(() => articleContentToBlocks(project.value?.description))
@@ -158,7 +156,7 @@ const description = computed(() =>
     ? truncateText(project.value.description.replace(/<[^>]*>/g, ' '), 160)
     : t('project_detail.meta_desc_default')
 )
-const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/projects/${encodeURIComponent(slug.value)}`)
+const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/du-an/${encodeURIComponent(slug.value)}`)
 
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement

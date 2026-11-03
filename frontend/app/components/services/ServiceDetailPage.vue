@@ -257,7 +257,7 @@ const currentService = computed<ServiceHighlight>(() => {
 
 const heroImage = computed(() => normalizeImageUrl(currentService.value.image) || servicesBanner.value || '/images/pg.webp')
 const heroImageMobile = computed(() => defaultPageBannerMobile.value || '/images/pg-mobile.webp')
-const heroContactUrl = computed(() => `/lien-he?service=${encodeURIComponent(currentService.value.title)}#consultation-form`)
+const heroContactUrl = computed(() => `/lien-he?service=${encodeURIComponent(currentService.value.slug || 'service')}#consultation-form`)
 
 const serviceSteps = detailContent.process.steps as ProcessDetail[]
 const reasons = detailContent.reasons.items

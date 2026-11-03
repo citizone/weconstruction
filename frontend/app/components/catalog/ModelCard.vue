@@ -4,7 +4,7 @@
       class="model-image"
       :to="model.slug
         ? `/danh-muc-san-pham/${model.slug}`
-        : { path: '/lien-he', hash: '#consultation-form', query: { model: model.title } }"
+        : '/lien-he#consultation-form'"
       :aria-label="model.slug ? model.title : t('house_models_page.aria_discuss', { name: model.title })"
     >
       <img

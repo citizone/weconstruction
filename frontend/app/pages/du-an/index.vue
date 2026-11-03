@@ -70,8 +70,6 @@ import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 
-definePageMeta({ alias: ['/projects'] })
-
 const { t } = useI18n()
 const { settings } = useSiteSettings()
 const { getProjects } = useRealEstate()
@@ -126,7 +124,7 @@ const projects = computed<PublishedProject[]>(() => {
 const title = t('projects_page.meta_title')
 const description = t('projects_page.meta_desc')
 useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/projects` }],
+  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/du-an` }],
 })
 
 const cmsPage = await useCmsPageMeta('projects', { title, description })

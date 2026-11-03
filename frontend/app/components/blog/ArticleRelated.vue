@@ -20,7 +20,7 @@
     </section>
     <section v-if="categories.length" class="article-categories">
       <p class="sidebar-heading">{{ t('article_detail.categories_title') }}</p>
-      <NuxtLink v-for="category in categories" :key="category.slug" :to="{ path: '/tin-tuc', query: { category: category.slug } }">
+      <NuxtLink v-for="category in categories" :key="category.slug" :to="`/danh-muc-bai-viet/${category.slug}`">
         {{ category.name }}
       </NuxtLink>
     </section>
