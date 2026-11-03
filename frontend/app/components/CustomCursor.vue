@@ -73,12 +73,6 @@ function handleMouseMove(event: MouseEvent): void {
   const element = cursor.value
   if (!element) return
 
-  const target = event.target
-  const overJournalCard = target instanceof Element && target.closest('.journal-card') !== null
-  if (isJournalHover.value !== overJournalCard) {
-    isJournalHover.value = overJournalCard
-  }
-
   if (!initialized) {
     currentX = targetX
     currentY = targetY
@@ -89,6 +83,14 @@ function handleMouseMove(event: MouseEvent): void {
   }
 
   startAnimation()
+}
+
+function handleMouseOver(event: MouseEvent): void {
+  const target = event.target
+  const overCard = target instanceof Element && target.closest('.journal-card') !== null
+  if (isJournalHover.value !== overCard) {
+    isJournalHover.value = overCard
+  }
 }
 
 function stopAnimation(): void {
@@ -118,6 +120,7 @@ function activate(): void {
 
   active = true
   window.addEventListener('mousemove', handleMouseMove, { passive: true })
+  window.addEventListener('mouseover', handleMouseOver, { passive: true })
   window.addEventListener('mouseleave', handleMouseLeave)
   document.addEventListener('visibilitychange', handleVisibilityChange)
 }
@@ -127,6 +130,7 @@ function deactivate(): void {
 
   active = false
   window.removeEventListener('mousemove', handleMouseMove)
+  window.removeEventListener('mouseover', handleMouseOver)
   window.removeEventListener('mouseleave', handleMouseLeave)
   document.removeEventListener('visibilitychange', handleVisibilityChange)
   hideCursor()

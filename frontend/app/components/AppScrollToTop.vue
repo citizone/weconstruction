@@ -22,9 +22,16 @@ import { useI18n } from '~/composables/useI18n'
 const { t } = useI18n()
 const visibilityThreshold = 400
 const isVisible = ref(false)
+let ticking = false
 
 function updateVisibility(): void {
-  isVisible.value = window.scrollY > visibilityThreshold
+  if (!ticking) {
+    window.requestAnimationFrame(() => {
+      isVisible.value = window.scrollY > visibilityThreshold
+      ticking = false
+    })
+    ticking = true
+  }
 }
 
 function scrollToTop(): void {

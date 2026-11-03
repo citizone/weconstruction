@@ -68,7 +68,6 @@ onMounted(() => {
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 92px;
 }
 

@@ -62,35 +62,7 @@
             </h1>
           </div>
           <div class="hero-content-bottom" :inert="!detailVisible">
-            <p class="hero-description">
-              <span
-                v-for="(word, wordIndex) in descriptionWords"
-                :key="`description-${wordIndex}`"
-                class="hero-description-word"
-              ><span
-                  v-for="character in word.characters"
-                  :key="character.index"
-                  class="hero-description-char"
-                  :style="getDescriptionCharStyle(character.index)"
-                >{{ character.value }}</span></span>
-            </p>
-            <NuxtLink class="button-line hero-intro-button" to="/gioi-thieu" :inert="!buttonVisible">
-              {{ t('home.hero.btn_intro') }} <span aria-hidden="true">↗</span>
-            </NuxtLink>
-          </div>
-          <div class="hero-content-bottom" :inert="!detailVisible">
-            <p class="hero-description">
-              <span
-                v-for="(word, wordIndex) in descriptionWords"
-                :key="`description-${wordIndex}`"
-                class="hero-description-word"
-              ><span
-                  v-for="character in word.characters"
-                  :key="character.index"
-                  class="hero-description-char"
-                  :style="getDescriptionCharStyle(character.index)"
-                >{{ character.value }}</span></span>
-            </p>
+            <p class="hero-description">{{ descriptionText }}</p>
             <NuxtLink class="button-line hero-intro-button" to="/gioi-thieu" :inert="!buttonVisible">
               {{ t('home.hero.btn_intro') }} <span aria-hidden="true">↗</span>
             </NuxtLink>
@@ -146,21 +118,6 @@ const headingSecondLine = computed(() =>
 )
 const headingMobile = computed(() => `${t('home.hero.title_1')} ${t('home.hero.title_2')}`)
 const descriptionText = computed(() => t('home.hero.desc'))
-const descriptionWords = computed(() => createHeadingWords(descriptionText.value))
-const descriptionCharacters = computed(() => Array.from(descriptionText.value))
-const scrollProgress = ref(0)
-
-const getDescriptionCharStyle = (index: number) => {
-  const characterProgress = scrollProgress.value * descriptionCharacters.value.length - index
-  const revealProgress = clampProgress(characterProgress)
-
-  return {
-    opacity: prefersReducedMotion ? 1 : 0.6 + revealProgress * 0.3,
-    // transform: prefersReducedMotion
-    //   ? 'none'
-    //   : `translate3d(0, ${(1 - revealProgress) * 12}px, 0)`,
-  }
-}
 
 const clampProgress = (value: number) => Math.max(0, Math.min(1, value))
 
@@ -170,23 +127,33 @@ const updateScrollProgress = () => {
   const viewport = heroViewport.value
   if (!track || !viewport) return
 
+  const isMobile = window.innerWidth <= 820
+  if (isMobile || prefersReducedMotion) {
+    detailVisible.value = true
+    buttonVisible.value = true
+    viewport.style.removeProperty('--hero-scroll-y')
+    viewport.style.setProperty('--hero-eyebrow-opacity', '1')
+    viewport.style.setProperty('--hero-detail-progress', '1')
+    viewport.style.setProperty('--hero-button-progress', '1')
+    viewport.style.setProperty('--hero-detail-y', '0px')
+    viewport.style.setProperty('--hero-button-y', '0px')
+    return
+  }
+
   const scrollDistance = Math.max(0, track.offsetHeight - window.innerHeight)
-  const progress = prefersReducedMotion || scrollDistance === 0
-    ? 0
-    : clampProgress(-track.getBoundingClientRect().top / scrollDistance)
-  scrollProgress.value = progress
-  const isMobile = window.innerWidth <= 600
-  const detailProgress = clampProgress(progress / (isMobile ? 0.12 : 0.3))
-  const buttonStart = isMobile ? 0.04 : 0.18
-  const buttonDuration = isMobile ? 0.12 : 0.3
+  const progress = scrollDistance === 0 ? 0 : clampProgress(window.scrollY / scrollDistance)
+
+  const detailProgress = clampProgress(progress / 0.3)
+  const buttonStart = 0.18
+  const buttonDuration = 0.3
   const buttonProgress = clampProgress((progress - buttonStart) / buttonDuration)
 
-  detailVisible.value = prefersReducedMotion || progress > 0.01
-  buttonVisible.value = prefersReducedMotion || buttonProgress >= 0.95
+  detailVisible.value = progress > 0.01
+  buttonVisible.value = buttonProgress >= 0.95
   viewport.style.setProperty('--hero-scroll-y', `${-progress * scrollDistance * 0.55}px`)
-  viewport.style.setProperty('--hero-eyebrow-opacity', `${prefersReducedMotion ? 1 : clampProgress(progress / 0.2)}`)
-  viewport.style.setProperty('--hero-detail-progress', `${prefersReducedMotion ? 1 : detailProgress}`)
-  viewport.style.setProperty('--hero-button-progress', `${prefersReducedMotion ? 1 : buttonProgress}`)
+  viewport.style.setProperty('--hero-eyebrow-opacity', `${clampProgress(progress / 0.2)}`)
+  viewport.style.setProperty('--hero-detail-progress', `${detailProgress}`)
+  viewport.style.setProperty('--hero-button-progress', `${buttonProgress}`)
   viewport.style.setProperty('--hero-detail-y', `${(1 - detailProgress) * 24}px`)
   viewport.style.setProperty('--hero-button-y', `${(1 - buttonProgress) * 24}px`)
 }

@@ -384,9 +384,20 @@ EOF
         nginx_bin="$(command -v nginx)"
     fi
 
+    # Quét và tự động tạo trước mọi thư mục proxy_cache_path cấu hình trên aaPanel
+    if command -v grep >/dev/null 2>&1; then
+        grep -rhoP 'proxy_cache_path\s+\K[^;\s]+' /www/server/nginx/conf /www/server/panel/vhost/nginx 2>/dev/null | while read -r cdir; do
+            if [ -n "$cdir" ] && [ ! -d "$cdir" ]; then
+                echo -e "${YELLOW}🛠️  Tự động tạo thư mục cache Nginx: ${cdir}${NC}"
+                mkdir -p "$cdir" 2>/dev/null || true
+                chmod 777 "$cdir" 2>/dev/null || true
+            fi
+        done
+    fi
+
     # Tự động khắc phục các thư mục cache Nginx bị thiếu gây lỗi mkdir() crash Nginx Host
     if [ -n "$nginx_bin" ]; then
-        for _ in 1 2 3; do
+        for _ in 1 2 3 4 5; do
             local test_err
             test_err="$($nginx_bin -t 2>&1 || true)"
             if echo "$test_err" | grep -q 'mkdir()'; then
@@ -404,12 +415,18 @@ EOF
     fi
 
     if [ -n "$nginx_bin" ] && $nginx_bin -t >/dev/null 2>&1; then
-        if pgrep -f "nginx" >/dev/null 2>&1; then
+        local is_listening=0
+        if command -v ss >/dev/null 2>&1 && ss -tlnp 2>/dev/null | grep -qE ':(80|443) '; then
+            is_listening=1
+        fi
+
+        if [ "$is_listening" -eq 1 ] && systemctl is-active --quiet nginx 2>/dev/null; then
             $nginx_bin -s reload 2>/dev/null || systemctl reload nginx 2>/dev/null || /etc/init.d/nginx reload 2>/dev/null || true
             echo -e "${GREEN}✓ Đã nạp lại cấu hình Gateway aaPanel cổng 80 & 443 SSL thành công!${NC}"
         else
-            echo -e "${YELLOW}⚡ Nginx Host đang tắt. Đang khởi động Nginx Host Gateway (cổng 80/443)...${NC}"
-            systemctl start nginx 2>/dev/null || /etc/init.d/nginx start 2>/dev/null || $nginx_bin 2>/dev/null || true
+            echo -e "${YELLOW}⚡ Đang khởi động (lại) Nginx Host Gateway (cổng 80/443)...${NC}"
+            systemctl restart nginx 2>/dev/null || systemctl start nginx 2>/dev/null || /etc/init.d/nginx restart 2>/dev/null || $nginx_bin 2>/dev/null || true
+            sleep 1
             echo -e "${GREEN}✓ Đã khởi động Nginx Host Gateway thành công!${NC}"
         fi
     else
