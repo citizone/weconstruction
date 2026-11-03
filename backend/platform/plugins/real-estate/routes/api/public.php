@@ -133,15 +133,20 @@ Route::prefix('pages')->group(function (): void {
     Route::get('about', 'PageApiController@about');
     Route::get('services', 'PageApiController@services');
     Route::get('services/{slug}', 'PageApiController@serviceDetail');
+    Route::get('projects', 'PageApiController@projects');
+    Route::get('projects/{slugOrId}', 'PageApiController@projectDetail');
     Route::get('models', 'PageApiController@models');
     Route::get('models/{slugOrId}', 'PageApiController@modelDetail');
     Route::get('pricing', 'PageApiController@pricing');
     Route::post('pricing/calculate', 'SettingController@calculateCostEstimation');
+    Route::get('process', 'PageApiController@process');
     Route::get('blogs', 'PageApiController@blogs');
     Route::get('blogs/{slugOrId}', 'PageApiController@blogDetail');
     Route::get('contact', 'PageApiController@contact');
     Route::post('contact', 'PageApiController@submitContact');
     Route::get('general', 'PageApiController@general');
+    Route::put('{page}', 'PageApiController@update');
+    Route::post('{page}', 'PageApiController@update');
 });
 
 // 16. Finance & Reports

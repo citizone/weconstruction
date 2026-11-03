@@ -12,6 +12,7 @@ use Botble\RealEstate\Models\Category as PropertyCategory;
 use Botble\RealEstate\Models\Consult;
 use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\Property;
+use Botble\RealEstate\Models\WeconstructionGeneralSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -217,7 +218,93 @@ class PageApiController extends BaseController
     }
 
     /**
-     * 5. House Models / Mẫu Nhà Page RESTful API
+     * 5. Architecture & Construction Projects Page RESTful API
+     */
+    public function projects(Request $request): JsonResponse
+    {
+        $query = Project::query()->where('status', 'selling');
+
+        if ($request->has('category_id') && is_numeric($request->input('category_id'))) {
+            $query->whereHas('categories', function ($q) use ($request) {
+                $q->where('re_categories.id', $request->input('category_id'));
+            });
+        }
+
+        if ($request->has('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where('name', 'LIKE', "%{$search}%");
+        }
+
+        $perPage = (int) $request->input('per_page', 9);
+        $projects = $query->with(['investor', 'categories'])
+            ->withCount('properties')
+            ->latest('id')
+            ->paginate($perPage);
+
+        $categories = PropertyCategory::query()->where('status', 'published')->get(['id', 'name']);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'banner' => $this->resolveMediaUrl(setting('weconstruction_projects_banner'), $this->resolveMediaUrl('banners/pg.webp')),
+                'title' => setting('weconstruction_projects_title', trans('plugins/real-estate::real-estate.defaults.projects_title')),
+                'subtitle' => setting('weconstruction_projects_subtitle', trans('plugins/real-estate::real-estate.defaults.projects_subtitle')),
+                'categories' => $categories,
+                'projects' => $projects,
+            ],
+            'message' => 'Projects retrieved successfully',
+        ]);
+    }
+
+    /**
+     * 6. Single Project Detail RESTful API
+     */
+    public function projectDetail(string $slugOrId): JsonResponse
+    {
+        $project = Project::query()
+            ->when(is_numeric($slugOrId), function ($q) use ($slugOrId) {
+                $q->where('id', $slugOrId);
+            }, function ($q) use ($slugOrId) {
+                $q->whereHas('slugable', function ($sub) use ($slugOrId) {
+                    $sub->where('key', $slugOrId);
+                });
+            })
+            ->with(['investor', 'features', 'facilities', 'categories'])
+            ->first();
+
+        if (! $project) {
+            return response()->json([
+                'success' => false,
+                'message' => trans('plugins/real-estate::real-estate.defaults.project_not_found'),
+            ], 404);
+        }
+
+        $properties = Property::query()
+            ->where('project_id', $project->id)
+            ->where('status', 'selling')
+            ->latest('id')
+            ->get();
+
+        $relatedProjects = Project::query()
+            ->where('id', '!=', $project->id)
+            ->where('status', 'selling')
+            ->latest('id')
+            ->limit(3)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'project' => $project,
+                'properties' => $properties,
+                'related_projects' => $relatedProjects,
+            ],
+            'message' => 'Project detail retrieved successfully',
+        ]);
+    }
+
+    /**
+     * 7. House Models / Mẫu Nhà Page RESTful API
      */
     public function models(Request $request): JsonResponse
     {
@@ -317,7 +404,35 @@ class PageApiController extends BaseController
     }
 
     /**
-     * 8. Blogs / News Page RESTful API
+     * 9. Process / Quy Trình Page RESTful API
+     */
+    public function process(): JsonResponse
+    {
+        $defaultProcess = (array) trans('plugins/real-estate::real-estate.defaults.process');
+
+        $data = [
+            'banner' => $this->resolveMediaUrl(setting('weconstruction_process_banner'), $this->resolveMediaUrl('banners/pg.webp')),
+            'eyebrow' => trans('plugins/real-estate::real-estate.process_page.section_eyebrow'),
+            'title' => trans('plugins/real-estate::real-estate.process_page.hero_title'),
+            'title_accent' => trans('plugins/real-estate::real-estate.process_page.hero_title_accent'),
+            'description' => trans('plugins/real-estate::real-estate.process_page.hero_desc'),
+            'steps' => $this->getDecodedSetting('weconstruction_process_steps_json', $defaultProcess),
+            'end_cta' => [
+                'text' => trans('plugins/real-estate::real-estate.process_page.end_text'),
+                'cta_label' => trans('plugins/real-estate::real-estate.process_page.end_cta'),
+                'cta_link' => '/lien-he#consultation-form',
+            ],
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'message' => 'Process page data retrieved successfully',
+        ]);
+    }
+
+    /**
+     * 10. Blogs / News Page RESTful API
      */
     public function blogs(Request $request): JsonResponse
     {
@@ -459,6 +574,7 @@ class PageApiController extends BaseController
             'footer_copyright' => setting('weconstruction_footer_copyright', trans('plugins/real-estate::real-estate.defaults.footer_copyright')),
             'footer_explore_links' => $this->getDecodedSetting('weconstruction_footer_explore_links_json', $defaultExploreLinks),
             'footer_services_links' => $this->getDecodedSetting('weconstruction_footer_services_links_json', $defaultServicesLinks),
+            'general_settings' => WeconstructionGeneralSetting::getSettings(),
         ];
 
         return response()->json([
@@ -531,6 +647,24 @@ class PageApiController extends BaseController
             'message' => trans('plugins/real-estate::real-estate.api_messages.consult_form_submitted_success'),
             'data' => $consult,
         ], 201);
+    }
+
+    /**
+     * 14. Update Specific Page Settings RESTful API
+     */
+    public function update(Request $request, string $page): JsonResponse
+    {
+        $controller = app(\Botble\RealEstate\Http\Controllers\Settings\PageSettingController::class);
+        $controller->update($request, $page);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Page '{$page}' settings updated successfully",
+            'data' => [
+                'page' => $page,
+                'updated' => true,
+            ],
+        ]);
     }
 }
 
