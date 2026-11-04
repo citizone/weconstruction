@@ -2510,6 +2510,9 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
+.project-slider-track.is-programmatic-scrolling {
+  scroll-snap-type: none;
+}
 .project-slider-track::-webkit-scrollbar {
   display: none;
 }
@@ -2524,6 +2527,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   scroll-snap-align: center;
   transform: scale(var(--project-card-scale, 0.86));
   transform-origin: center;
+  transition: transform 250ms ease;
   will-change: transform;
 }
 .projects-section .project-card[aria-hidden="true"] .project-image {
