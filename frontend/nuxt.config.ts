@@ -60,20 +60,6 @@ export default defineNuxtConfig({
         },
         {
           rel: 'preload',
-          as: 'font',
-          type: 'font/woff2',
-          href: '/fonts/PWCentraNo2-Medium.woff2',
-          crossorigin: ''
-        },
-        {
-          rel: 'preload',
-          as: 'font',
-          type: 'font/woff2',
-          href: '/fonts/PWCentraNo2-Bold.woff2',
-          crossorigin: ''
-        },
-        {
-          rel: 'preload',
           as: 'image',
           type: 'image/webp',
           href: '/images/pg-mobile.webp',

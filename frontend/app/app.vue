@@ -184,9 +184,14 @@ onMounted(() => {
   --color-muted: #aaa7a0;
   --color-subtle: #77746f;
   --color-border: rgba(214, 179, 106, 0.2);
-  --font-sans: "PWCentraNo2", "PWC-Medium", Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
-  --font-heading: "PWCentraNo2", "PWC-Bold", "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
-  --font-serif: "PWSerif", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  /* Typography mac dinh ban dau: Be Vietnam Pro + Inter */
+  --font-sans: Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  --font-heading: "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  /* Perkins&Will Stack (Ghi chu tham khao):
+     --font-sans: "PWCentraNo2", "PWC-Medium", Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+     --font-heading: "PWCentraNo2", "PWC-Bold", "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
+     --font-serif: "PWSerif", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif; */
   --type-home-hero: 64px;
   --type-service-hero: 48px;
   --type-article-title: 38px;
@@ -202,13 +207,13 @@ onMounted(() => {
 }
 
 .font-pair-be-vietnam-inter {
-  --font-sans: "PWCentraNo2", "PWC-Medium", Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
-  --font-heading: "PWCentraNo2", "PWC-Bold", "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
+  --font-sans: Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  --font-heading: "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
 }
 
 .font-pair-inter {
-  --font-sans: "PWCentraNo2", "PWC-Medium", Inter, "Segoe UI", Arial, sans-serif;
-  --font-heading: "PWCentraNo2", "PWC-Bold", Inter, "Segoe UI", Arial, sans-serif;
+  --font-sans: Inter, "Segoe UI", Arial, sans-serif;
+  --font-heading: Inter, "Segoe UI", Arial, sans-serif;
 }
 
 @media (max-width: 820px) {

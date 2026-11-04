@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Perkins&Will Typography Stack: PWCentraNo2 (Centra No. 2) & PWSerif
-   ========================================================================== */
+   [Ghi chú tham khảo] Perkins&Will Typography Stack: PWCentraNo2 (Centra No. 2) & PWSerif
+   (Tạm đóng - Sử dụng Typography mặc định Be Vietnam Pro / Inter)
+   ==========================================================================
 @font-face {
   font-family: 'PWCentraNo2';
   font-style: normal;
@@ -94,6 +95,7 @@
   font-display: swap;
   src: url('/fonts/PWSerif-Italic.woff2') format('woff2');
 }
+   ========================================================================== */
 
 @font-face {
   font-family: 'Font Awesome 6 Free';
