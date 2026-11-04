@@ -26,3 +26,4 @@ class QuotationSettingRequest extends Request
         ];
     }
 }
+
