@@ -1,3 +1,100 @@
+/* ==========================================================================
+   Perkins&Will Typography Stack: PWCentraNo2 (Centra No. 2) & PWSerif
+   ========================================================================== */
+@font-face {
+  font-family: 'PWCentraNo2';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/PWCentraNo2-Light.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PWCentraNo2';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/PWCentraNo2-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PWCentraNo2';
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url('/fonts/PWCentraNo2-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PWCentraNo2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/PWCentraNo2-Extrabold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PWCentraNo2';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/PWCentraNo2-Black.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'PWC-Light';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/PWCentraNo2-Light.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PWC-Medium';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/PWCentraNo2-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PWC-Bold';
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url('/fonts/PWCentraNo2-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PWC-Extrabold';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/PWCentraNo2-Extrabold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PWC-Black';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/PWCentraNo2-Black.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'PWSerif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/PWSerif.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PWSerif';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/PWSerif-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PWSerif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/PWSerif-Italic.woff2') format('woff2');
+}
+
 @font-face {
   font-family: 'Font Awesome 6 Free';
   font-style: normal;
