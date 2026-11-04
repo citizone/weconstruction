@@ -213,6 +213,7 @@ class SettingController extends BaseController
             'custom_header_script' => $generalSettings['custom_header_script'] ?? setting('weconstruction_custom_header_script', setting('custom_header_script')),
             'custom_body_script' => $generalSettings['custom_body_script'] ?? setting('weconstruction_custom_body_script', setting('custom_body_script')),
             'cost_estimation' => \Botble\RealEstate\Http\Controllers\Settings\CostEstimationSettingController::getSettings(),
+            'quotation' => \Botble\RealEstate\Http\Controllers\Settings\QuotationSettingController::getSettings(),
 
             // Core & Mobile App compatibility keys:
             'features' => [
@@ -430,6 +431,75 @@ class SettingController extends BaseController
                 'foundation_area' => $foundationArea,
                 'roof_area' => $roofArea,
                 'yard_area' => $yardArea,
+                'total_converted_area' => $totalConvertedArea,
+                'package_price' => $packagePrice,
+                'total_price' => $totalPrice,
+                'formatted_total_price' => number_format($totalPrice, 0, ',', '.') . ' ' . trans('plugins/real-estate::real-estate.api_messages.currency_vnd'),
+            ],
+        ]);
+    }
+
+    /**
+     * Get dynamic quotation configuration
+     */
+    public function quotation(Request $request): JsonResponse
+    {
+        $config = \Botble\RealEstate\Http\Controllers\Settings\QuotationSettingController::getSettings();
+
+        return response()->json([
+            'success' => true,
+            'data' => $config,
+        ]);
+    }
+
+    /**
+     * Calculate quotation estimate based on input params
+     */
+    public function calculateQuotation(Request $request): JsonResponse
+    {
+        $request->validate([
+            'land_area' => ['required', 'numeric', 'min:0.1'],
+            'foundation_percent' => ['nullable', 'numeric', 'min:0'],
+            'floors' => ['nullable', 'numeric', 'min:1'],
+            'basement_count' => ['nullable', 'numeric', 'min:0'],
+            'basement_area' => ['nullable', 'numeric', 'min:0'],
+            'height_extra_percent' => ['nullable', 'numeric', 'min:0'],
+            'roof_percent' => ['nullable', 'numeric', 'min:0'],
+            'yard_percent' => ['nullable', 'numeric', 'min:0'],
+            'package_price' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $landArea = (float) $request->input('land_area');
+        $floors = (float) ($request->input('floors') ?: 1);
+        $foundationPercent = (float) ($request->input('foundation_percent') ?: 0);
+        $roofPercent = (float) ($request->input('roof_percent') ?: 0);
+        $yardPercent = (float) ($request->input('yard_percent') ?: 0);
+        $basementCount = (float) ($request->input('basement_count') ?: 0);
+        $basementArea = (float) ($request->input('basement_area') ?: 0);
+        $heightExtraPercent = (float) ($request->input('height_extra_percent') ?: 0);
+        $packagePrice = (float) $request->input('package_price');
+
+        $buildingArea = round($landArea * $floors, 2);
+        $foundationArea = round($landArea * ($foundationPercent / 100), 2);
+        $roofArea = round($landArea * ($roofPercent / 100), 2);
+        $yardArea = round($landArea * ($yardPercent / 100), 2);
+        $basementConverted = round($basementCount > 0 ? $basementArea * $basementCount : 0, 2);
+        $heightExtraArea = round($landArea * ($heightExtraPercent / 100), 2);
+
+        $totalConvertedArea = round($buildingArea + $foundationArea + $roofArea + $yardArea + $basementConverted + $heightExtraArea, 2);
+        $totalPrice = round($totalConvertedArea * $packagePrice);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'land_area' => $landArea,
+                'floors' => $floors,
+                'building_area' => $buildingArea,
+                'foundation_area' => $foundationArea,
+                'roof_area' => $roofArea,
+                'yard_area' => $yardArea,
+                'basement_area' => $basementConverted,
+                'height_extra_area' => $heightExtraArea,
                 'total_converted_area' => $totalConvertedArea,
                 'package_price' => $packagePrice,
                 'total_price' => $totalPrice,

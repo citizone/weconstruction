@@ -6,303 +6,252 @@
       :breadcrumb-home="t('nav.home')"
       :breadcrumb-label="t('quote_page.hero_breadcrumb')"
       :eyebrow="t('quote_page.hero_eyebrow')"
-      :title="t('quote_page.hero_title')"
-      :description="t('quote_page.hero_description')"
+      :title="quotationConfig?.title || t('quote_page.hero_title')"
+      :description="quotationConfig?.subtitle || t('quote_page.hero_description')"
       :image="cmsPage?.image || settings?.contact_banner || '/images/pg.webp'"
       :image-mobile="cmsPage?.image || settings?.default_page_banner_mobile || '/images/pg-mobile.webp'"
       :image-alt="t('quote_page.hero_image_alt')"
     />
 
     <div class="quote-content">
-      <section class="quote-section" aria-labelledby="project-section-title">
+      <!-- SECTION 1: CÔNG CỤ DỰ TOÁN TÍNH TIỀN (CHUẨN THEO HÌNH ẢNH) -->
+      <section class="quote-section quote-calc-section" aria-labelledby="calc-section-title">
         <div class="section-title">
           <span class="section-number" aria-hidden="true">01</span>
-          <h2 id="project-section-title">{{ t('quote_page.project_section') }}</h2>
+          <h2 id="calc-section-title">{{ quotationConfig?.title || 'Dự toán xây nhà trực tiếp' }}</h2>
         </div>
 
-        <div class="project-grid">
-          <div class="project-column">
-            <div class="quote-field">
-              <label for="land-area">{{ t('quote_page.land_area') }}</label>
-              <input
-                id="land-area"
-                v-model.number="project.landArea"
-                type="number"
-                min="0.1"
-                max="100000"
-                step="0.1"
-                inputmode="decimal"
-                :placeholder="t('quote_page.land_area_placeholder')"
-                :aria-invalid="Boolean(landAreaError)"
-                :aria-describedby="landAreaError ? 'land-area-error' : undefined"
-              >
-              <p v-if="landAreaError" id="land-area-error" class="field-error" role="alert">{{ landAreaError }}</p>
+        <div class="quote-calc-panel">
+          <div class="quote-calc-controls">
+            <!-- Diện tích đất -->
+            <div class="quote-calc-field">
+              <label for="quote-land-area">Diện tích đất</label>
+              <div class="quote-calc-input-wrap">
+                <input
+                  id="quote-land-area"
+                  v-model.number="calcLandArea"
+                  type="number"
+                  min="1"
+                  max="50000"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="200"
+                >
+                <span aria-hidden="true">m²</span>
+              </div>
             </div>
-            <div class="quote-field">
-              <label for="building-type">{{ t('quote_page.building_type') }}</label>
-              <CustomSelect
-                id="building-type"
-                v-model="project.buildingType"
-                :options="localizedOptions.buildingTypes"
-              />
+
+            <!-- Loại móng -->
+            <div class="quote-calc-field">
+              <label for="quote-foundation">Loại móng</label>
+              <select id="quote-foundation" v-model="calcFoundation">
+                <option v-for="opt in foundationList" :key="opt.id || opt.name" :value="opt.percent">
+                  {{ opt.name }} ({{ opt.percent }}%)
+                </option>
+              </select>
             </div>
-            <div class="quote-field">
-              <label for="land-location">{{ t('quote_page.land_location') }}</label>
-              <CustomSelect
-                id="land-location"
-                v-model="project.landLocation"
-                :options="localizedOptions.landLocations"
-              />
+
+            <!-- Số tầng -->
+            <div class="quote-calc-field">
+              <label for="quote-floor-count">Số tầng</label>
+              <select id="quote-floor-count" v-model.number="calcFloors">
+                <option v-for="opt in floorList" :key="opt.id || opt.value" :value="opt.value">
+                  {{ opt.name || opt.value }}
+                </option>
+              </select>
             </div>
-            <div class="quote-field">
-              <label for="electrical-package">{{ t('quote_page.electrical_package') }}</label>
-              <CustomSelect
-                id="electrical-package"
-                v-model="project.electricalPackage"
-                :options="localizedOptions.materialPackages"
-              />
+
+            <!-- Số hầm -->
+            <div class="quote-calc-field">
+              <label for="quote-basement-count">Số hầm</label>
+              <select id="quote-basement-count" v-model.number="calcBasementCount">
+                <option v-for="opt in basementList" :key="opt.id || opt.count" :value="opt.count">
+                  {{ opt.name }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Diện tích tầng hầm -->
+            <div class="quote-calc-field">
+              <label for="quote-basement-area">Diện tích tầng hầm</label>
+              <div class="quote-calc-input-wrap">
+                <input
+                  id="quote-basement-area"
+                  v-model.number="calcBasementArea"
+                  type="number"
+                  min="0"
+                  max="10000"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="20"
+                >
+                <span aria-hidden="true">m²</span>
+              </div>
+            </div>
+
+            <!-- Chiều cao tầng trệt -->
+            <div class="quote-calc-field">
+              <label for="quote-ground-height">Chiều cao tầng trệt</label>
+              <select id="quote-ground-height" v-model.number="calcHeightExtraPercent">
+                <option v-for="opt in heightList" :key="opt.id || opt.name" :value="opt.extra_percent">
+                  {{ opt.name }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Loại mái -->
+            <div class="quote-calc-field">
+              <label for="quote-roof">Loại mái</label>
+              <select id="quote-roof" v-model="calcRoof">
+                <option v-for="opt in roofList" :key="opt.id || opt.name" :value="opt.percent">
+                  {{ opt.name }} ({{ opt.percent }}%)
+                </option>
+              </select>
+            </div>
+
+            <!-- Sân trước / sau -->
+            <div class="quote-calc-field">
+              <label for="quote-yard">Sân trước / sau</label>
+              <select id="quote-yard" v-model="calcYard">
+                <option v-for="opt in yardList" :key="opt.id || opt.name" :value="opt.percent">
+                  {{ opt.name }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Gói vật tư -->
+            <div class="quote-calc-field quote-calc-field--full">
+              <label>Gói vật tư</label>
+              <div class="quote-package-options">
+                <button
+                  v-for="pkg in packageList"
+                  :key="pkg.id || pkg.name"
+                  type="button"
+                  class="quote-package-btn"
+                  :class="{ 'is-active': calcSelectedPrice === pkg.price }"
+                  @click="calcSelectedPrice = pkg.price"
+                >
+                  {{ pkg.name }}
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="project-column">
-            <div class="quote-field">
-              <label for="construction-area">{{ t('quote_page.construction_area') }}</label>
-              <input
-                id="construction-area"
-                v-model.number="project.constructionArea"
-                type="number"
-                min="0.1"
-                max="100000"
-                step="0.1"
-                inputmode="decimal"
-                :placeholder="t('quote_page.construction_area_placeholder')"
-                :aria-invalid="Boolean(constructionAreaError)"
-                :aria-describedby="constructionAreaError ? 'construction-area-error' : undefined"
-              >
-              <p v-if="constructionAreaError" id="construction-area-error" class="field-error" role="alert">
-                {{ constructionAreaError }}
-              </p>
+          <!-- Bảng kết quả ước tính (Bên phải) -->
+          <aside class="quote-calc-summary" aria-live="polite">
+            <div class="summary-top">
+              <div class="summary-label">Tổng Giá Trị Ước Tính</div>
+              <div class="summary-price-wrap">
+                <span class="summary-price">{{ formatNumber(totalEstimatedCost) }}</span>
+                <span class="summary-currency">đồng</span>
+              </div>
             </div>
-            <div class="quote-field">
-              <label for="design-style">{{ t('quote_page.design_style') }}</label>
-              <CustomSelect
-                id="design-style"
-                v-model="project.designStyle"
-                :options="localizedOptions.designStyles"
-              />
-            </div>
-            <div class="quote-field">
-              <label for="site-access">{{ t('quote_page.site_access') }}</label>
-              <CustomSelect
-                id="site-access"
-                v-model="project.siteAccess"
-                :options="localizedOptions.siteAccess"
-              />
-            </div>
-            <div class="quote-field">
-              <label for="door-package">{{ t('quote_page.door_package') }}</label>
-              <CustomSelect
-                id="door-package"
-                v-model="project.doorPackage"
-                :options="localizedOptions.materialPackages"
-              />
-            </div>
-          </div>
 
-          <fieldset class="quote-field floor-field">
-            <legend>{{ t('quote_page.floor_count') }}</legend>
-            <div class="floor-options">
-              <label v-for="floor in projectOptions.floors" :key="floor.value" class="check-option">
-                <input v-model="selectedFloors" type="checkbox" :value="floor.value">
-                <span>{{ t(`quote_page.${floor.labelKey}`) }}</span>
-              </label>
-            </div>
-          </fieldset>
+            <hr class="summary-divider">
+
+            <dl class="summary-list">
+              <div class="summary-row">
+                <dt>Diện tích đất</dt>
+                <dd>{{ formatArea(calcLandArea) }}</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Diện tích sàn xây dựng</dt>
+                <dd>{{ formatArea(buildingFloorArea) }} ({{ calcFloors }} tầng)</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Tổng m² quy đổi</dt>
+                <dd>{{ formatArea(totalConvertedArea) }}</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Đơn giá áp dụng</dt>
+                <dd>{{ formatNumber(calcSelectedPrice) }} đ/m²</dd>
+              </div>
+            </dl>
+
+            <button type="button" class="quote-calc-cta" @click="scrollToConsultForm">
+              {{ quotationConfig?.cta_text || 'Nhận dự toán chi tiết miễn phí' }} <span aria-hidden="true">↗</span>
+            </button>
+          </aside>
         </div>
+
+        <p v-if="quotationConfig?.note" class="quote-section-note mt-3">
+          * {{ quotationConfig.note }}
+        </p>
       </section>
 
-      <section class="quote-section" aria-labelledby="structure-section-title">
+      <!-- SECTION 2: BẢNG BÁO GIÁ CHI TIẾT TỪNG HẠNG MỤC (ĐỘNG TỪ ADMIN) -->
+      <section v-if="quoteItemsList.length > 0" class="quote-section" aria-labelledby="detail-items-title">
         <div class="section-title">
           <span class="section-number" aria-hidden="true">02</span>
-          <h2 id="structure-section-title">{{ t('quote_page.structure_section') }}</h2>
+          <h2 id="detail-items-title">Bảng báo giá chi tiết theo từng hạng mục</h2>
         </div>
 
-        <div class="structure-grid">
-          <div class="quote-field">
-            <label for="foundation">{{ t('quote_page.foundation') }}</label>
-            <CustomSelect
-              id="foundation"
-              v-model="project.foundation"
-              :options="localizedOptions.foundations"
-            />
-          </div>
-          <div class="quote-field">
-            <label for="ground-floor-structure">{{ t('quote_page.ground_floor_structure') }}</label>
-            <CustomSelect
-              id="ground-floor-structure"
-              v-model="project.groundFloorStructure"
-              :options="localizedOptions.groundFloorStructures"
-            />
-          </div>
-          <div class="quote-field">
-            <label for="roof">{{ t('quote_page.roof') }}</label>
-            <CustomSelect
-              id="roof"
-              v-model="project.roof"
-              :options="localizedOptions.roofs"
-            />
-          </div>
+        <div class="table-scroll" tabindex="0" aria-label="Bảng chi tiết hạng mục báo giá">
+          <table class="estimate-table">
+            <thead>
+              <tr>
+                <th scope="col" style="width: 45%;">Hạng mục & Nội dung</th>
+                <th scope="col" style="width: 15%;">Nhóm</th>
+                <th scope="col" style="width: 20%;">Đơn giá</th>
+                <th scope="col" style="width: 20%;" class="text-end">Thành tiền tham khảo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in quoteItemsList" :key="item.id || item.name">
+                <td>
+                  <strong>{{ item.name }}</strong>
+                  <div v-if="item.description" class="item-description text-muted small mt-1">
+                    {{ item.description }}
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" :class="item.group === 'design' ? 'badge-design' : 'badge-construction'">
+                    {{ item.group === 'design' ? 'Thiết kế' : 'Thi công' }}
+                  </span>
+                </td>
+                <td>
+                  {{ formatNumber(item.unit_price) }} đ/{{ item.unit || 'm²' }}
+                </td>
+                <td class="money-cell text-end">
+                  {{ formatNumber(item.unit_price * (item.group === 'design' ? calcLandArea : buildingFloorArea)) }} đ
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <section class="quote-section" aria-labelledby="estimate-section-title">
+      <!-- SECTION 3: FORM ĐĂNG KÝ NHẬN DỰ TOÁN -->
+      <section id="investor-form-section" class="quote-section investor-section" aria-labelledby="investor-section-title">
         <div class="section-title">
           <span class="section-number" aria-hidden="true">03</span>
-          <h2 id="estimate-section-title">{{ t('quote_page.estimate_section') }}</h2>
-        </div>
-
-        <div class="table-scroll" tabindex="0" :aria-label="t('quote_page.horizontal_scroll_estimate')">
-          <table class="estimate-table">
-            <caption class="visually-hidden">{{ t('quote_page.estimate_caption') }}</caption>
-            <colgroup>
-              <col class="item-column">
-              <col class="area-column">
-              <col class="unit-column">
-              <col class="amount-column">
-            </colgroup>
-            <thead>
-              <tr>
-                <th scope="col">{{ t('quote_page.column_item') }}</th>
-                <th scope="col">{{ t('quote_page.column_area') }}</th>
-                <th scope="col">{{ t('quote_page.column_unit_price') }}</th>
-                <th scope="col">{{ t('quote_page.column_amount') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <template v-for="group in quoteGroups" :key="group.id">
-                <tr class="group-row">
-                  <th colspan="4" scope="colgroup">{{ t(`quote_page.${group.labelKey}`) }}</th>
-                </tr>
-                <tr v-for="item in rowsForGroup(group.id)" :key="item.id">
-                  <th scope="row" class="item-cell">
-                    <label class="item-choice">
-                      <input v-model="selectedQuoteItems" type="checkbox" :value="item.id">
-                      <span>
-                        <strong>{{ item.name }}</strong>
-                        <span class="item-description">{{ item.description }}</span>
-                      </span>
-                    </label>
-                  </th>
-                  <td>
-                    <input
-                      v-model.number="quoteItemAreas[item.id]"
-                      class="area-input"
-                      type="number"
-                      min="0"
-                      max="100000"
-                      step="0.1"
-                      inputmode="decimal"
-                      :aria-label="t('quote_page.area_for_item', { item: item.name })"
-                    >
-                  </td>
-                  <td>{{ formatCurrency(item.unitPrice) }}</td>
-                  <td class="money-cell">
-                    {{ isQuoteItemSelected(item.id) ? formatCurrency(item.amount) : '—' }}
-                  </td>
-                </tr>
-              </template>
-            </tbody>
-            <tfoot>
-              <tr class="grand-total-row">
-                <th scope="row" colspan="3">{{ t('quote_page.estimate_total') }}</th>
-                <td class="money-cell">{{ formatCurrency(quoteTotal) }}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </section>
-
-      <section class="quote-section" aria-labelledby="summary-section-title">
-        <div class="section-title">
-          <span class="section-number" aria-hidden="true">04</span>
-          <h2 id="summary-section-title">{{ t('quote_page.summary_section') }}</h2>
-        </div>
-
-        <div class="estimate-area-banner">
-          <span>{{ t('quote_page.total_area') }}</span>
-          <strong>{{ formatArea(validConstructionArea) }}</strong>
-        </div>
-        <div class="table-scroll" tabindex="0" :aria-label="t('quote_page.horizontal_scroll_summary')">
-          <table class="summary-table">
-            <caption class="visually-hidden">{{ t('quote_page.summary_caption') }}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ t('quote_page.column_item') }}</th>
-                <th scope="col">{{ t('quote_page.column_finish_profile') }}</th>
-                <th scope="col">{{ t('quote_page.column_site_profile') }}</th>
-                <th scope="col">{{ t('quote_page.column_amount') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">{{ t('quote_page.rough_and_labor') }}</th>
-                <td>{{ t('quote_page.rough_and_labor_profile') }}</td>
-                <td>{{ locationDescription }}</td>
-                <td class="money-cell">{{ formatCurrency(constructionTotal) }}</td>
-              </tr>
-              <tr>
-                <th scope="row">{{ t('quote_page.finishing_materials') }}</th>
-                <td>{{ selectedPackageLabel }}</td>
-                <td>{{ locationDescription }}</td>
-                <td class="money-cell">{{ formatCurrency(finishingMaterialsTotal) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="summary-total">
-          <span>{{ t('quote_page.basic_construction_total') }}</span>
-          <strong>{{ formatCurrency(constructionAndFinishingTotal) }}</strong>
-        </div>
-      </section>
-
-      <section class="quote-section investor-section" aria-labelledby="investor-section-title">
-        <div class="section-title">
-          <span class="section-number" aria-hidden="true">05</span>
           <h2 id="investor-section-title">{{ t('quote_page.investor_section') }}</h2>
         </div>
 
         <form class="investor-form" novalidate @submit.prevent="submitInvestorForm">
           <div class="investor-fields">
             <div class="quote-field">
-              <label for="investor-name">{{ t('quote_page.investor_name') }}</label>
+              <label for="investor-name">{{ t('quote_page.investor_name') }} *</label>
               <input
                 id="investor-name"
                 v-model="investor.name"
                 type="text"
                 autocomplete="name"
-                :placeholder="t('quote_page.investor_name_placeholder')"
-                :aria-invalid="Boolean(visibleFormErrors.name)"
-                :aria-describedby="visibleFormErrors.name ? 'investor-name-error' : undefined"
+                placeholder="Nhập họ và tên của quý khách"
+                required
               >
-              <p v-if="visibleFormErrors.name" id="investor-name-error" class="field-error" role="alert">
-                {{ visibleFormErrors.name }}
-              </p>
             </div>
             <div class="quote-field">
-              <label for="investor-phone">{{ t('quote_page.investor_phone') }}</label>
+              <label for="investor-phone">{{ t('quote_page.investor_phone') }} *</label>
               <input
                 id="investor-phone"
                 v-model="investor.phone"
                 type="tel"
                 inputmode="tel"
                 autocomplete="tel"
-                :placeholder="t('quote_page.investor_phone_placeholder')"
-                :aria-invalid="Boolean(visibleFormErrors.phone)"
-                :aria-describedby="visibleFormErrors.phone ? 'investor-phone-error' : undefined"
+                placeholder="Nhập số điện thoại liên hệ"
+                required
               >
-              <p v-if="visibleFormErrors.phone" id="investor-phone-error" class="field-error" role="alert">
-                {{ visibleFormErrors.phone }}
-              </p>
             </div>
             <div class="quote-field">
               <label for="investor-email">{{ t('quote_page.investor_email') }}</label>
@@ -311,20 +260,27 @@
                 v-model="investor.email"
                 type="email"
                 autocomplete="email"
-                :placeholder="t('quote_page.investor_email_placeholder')"
-                :aria-invalid="Boolean(visibleFormErrors.email)"
-                :aria-describedby="visibleFormErrors.email ? 'investor-email-error' : undefined"
+                placeholder="Nhập email nhận bản vẽ / dự toán"
               >
-              <p v-if="visibleFormErrors.email" id="investor-email-error" class="field-error" role="alert">
-                {{ visibleFormErrors.email }}
-              </p>
+            </div>
+            <div class="quote-field quote-field--full">
+              <label for="investor-notes">Ghi chú yêu cầu dự toán</label>
+              <textarea
+                id="investor-notes"
+                v-model="investor.note"
+                rows="3"
+                class="form-control"
+                placeholder="Yêu cầu cụ thể, địa chỉ công trình hoặc thời gian khởi công dự kiến..."
+              />
             </div>
           </div>
 
           <button class="button-gold investor-submit" type="submit" :disabled="isSubmitting">
-            {{ isSubmitting ? t('quote_page.submit_loading') : t('quote_page.submit') }}
+            {{ isSubmitting ? t('quote_page.submit_loading') : 'Gửi yêu cầu nhận dự toán miễn phí' }}
           </button>
-          <p v-if="formStatus" class="form-status" role="status">{{ formStatus }}</p>
+          <p v-if="formStatus" class="form-status" :class="{ 'is-error': formIsError }" role="status">
+            {{ formStatus }}
+          </p>
         </form>
       </section>
     </div>
@@ -332,232 +288,201 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
-import CustomSelect from '~/components/common/CustomSelect.vue'
 import { useI18n } from '~/composables/useI18n'
-import { defaultSelectedFloors, defaultSelectedQuoteItems, projectOptions } from '~/data/quoteEstimate'
-import type { QuoteItem } from '~/data/quoteEstimate'
+import { useRealEstate } from '~/composables/useRealEstate'
+import { submitConsultRequest } from '~/services/consultService'
 
 const { t } = useI18n()
+const { settings } = useSiteSettings()
+const { getQuotationSettings } = useRealEstate()
 
-const project = ref({
-  landArea: 100,
-  constructionArea: 200,
-  buildingType: 'townhouse',
-  designStyle: 'modern',
-  landLocation: 'main-road',
-  siteAccess: 'large-truck',
-  electricalPackage: 'standard',
-  doorPackage: 'standard',
-  foundation: 'piles',
-  groundFloorStructure: 'reinforced-concrete',
-  roof: 'concrete'
+// SSR fetch quotation settings from Backend
+const { data: quotationRes } = await useAsyncData('page-quotation-settings', () => getQuotationSettings(), {
+  default: () => null,
+})
+const quotationConfig = computed(() => quotationRes.value?.data || null)
+
+// Options fallback & reactive lists
+const defaultPackages = [
+  { id: 'standard', name: 'Tiêu chuẩn', price: 7500000 },
+  { id: 'premium', name: 'Cao cấp', price: 9400000 },
+  { id: 'luxury', name: 'Sang trọng', price: 11000000 },
+]
+
+const defaultFoundations = [
+  { id: 'mong_don', name: 'Móng đơn', percent: 30 },
+  { id: 'mong_bang', name: 'Móng băng', percent: 50 },
+  { id: 'mong_coc', name: 'Móng cọc', percent: 40 },
+  { id: 'mong_be', name: 'Móng bè', percent: 70 },
+]
+
+const defaultFloors = [
+  { id: 'flr_1', name: '1', value: 1 },
+  { id: 'flr_2', name: '2', value: 2 },
+  { id: 'flr_3', name: '3', value: 3 },
+  { id: 'flr_4', name: '4', value: 4 },
+  { id: 'flr_5', name: '5', value: 5 },
+]
+
+const defaultBasements = [
+  { id: 'bsm_0', name: '0 hầm', count: 0, percent: 0 },
+  { id: 'bsm_1', name: '1 hầm', count: 1, percent: 150 },
+  { id: 'bsm_2', name: '2 hầm', count: 2, percent: 200 },
+]
+
+const defaultHeights = [
+  { id: 'h_33', name: '3.3 m', height: 3.3, extra_percent: 0 },
+  { id: 'h_36', name: '3.6 m', height: 3.6, extra_percent: 1.5 },
+  { id: 'h_40', name: '4.0 m', height: 4.0, extra_percent: 3.5 },
+  { id: 'h_45', name: '4.5 m', height: 4.5, extra_percent: 6.0 },
+]
+
+const defaultRoofs = [
+  { id: 'rf_1', name: 'Mái tôn', percent: 15 },
+  { id: 'rf_2', name: 'Mái BTCT', percent: 50 },
+  { id: 'rf_3', name: 'Mái ngói vì kèo sắt', percent: 70 },
+  { id: 'rf_4', name: 'Mái ngói dán BTCT', percent: 100 },
+]
+
+const defaultYards = [
+  { id: 'yd_0', name: 'Không có sân', percent: 0 },
+  { id: 'yd_1', name: 'Sân trước', percent: 50 },
+  { id: 'yd_2', name: 'Sân trước và sau', percent: 70 },
+]
+
+const packageList = computed(() => quotationConfig.value?.packages?.length ? quotationConfig.value.packages : defaultPackages)
+const foundationList = computed(() => quotationConfig.value?.foundations?.length ? quotationConfig.value.foundations : defaultFoundations)
+const floorList = computed(() => quotationConfig.value?.floors?.length ? quotationConfig.value.floors : defaultFloors)
+const basementList = computed(() => quotationConfig.value?.basements?.length ? quotationConfig.value.basements : defaultBasements)
+const heightList = computed(() => quotationConfig.value?.ground_floor_heights?.length ? quotationConfig.value.ground_floor_heights : defaultHeights)
+const roofList = computed(() => quotationConfig.value?.roofs?.length ? quotationConfig.value.roofs : defaultRoofs)
+const yardList = computed(() => quotationConfig.value?.yards?.length ? quotationConfig.value.yards : defaultYards)
+const quoteItemsList = computed(() => quotationConfig.value?.quotation_items || [])
+
+// Calculation inputs (Khởi tạo chuẩn khớp đúng hình ảnh: 200m², Móng băng 50%, 3 tầng, 0 hầm, 20m² hầm, 3.6m trệt, Mái BTCT 50%, Không sân, Gói Sang trọng 11.000.000 đ)
+const calcLandArea = ref(200)
+const calcFoundation = ref(50)
+const calcFloors = ref(3)
+const calcBasementCount = ref(0)
+const calcBasementArea = ref(20)
+const calcHeightExtraPercent = ref(1.5)
+const calcRoof = ref(50)
+const calcYard = ref(0)
+const calcSelectedPrice = ref(11000000)
+
+// Calculation logic
+const buildingFloorArea = computed(() => {
+  return Math.round(calcLandArea.value * calcFloors.value * 10) / 10
 })
 
-const { settings } = useSiteSettings()
-const pageTitle = computed(() => t('quote_page.meta_title'))
-const pageDescription = computed(() => t('quote_page.meta_description'))
-const selectedFloors = ref([...defaultSelectedFloors])
-const selectedQuoteItems = ref([...defaultSelectedQuoteItems])
-const quoteGroups = [
-  { id: 'design', labelKey: 'design_group' },
-  { id: 'construction', labelKey: 'construction_group' }
-] as const
+const totalConvertedArea = computed(() => {
+  const base = Math.max(0, Number(calcLandArea.value) || 0)
+  const floors = Math.max(1, Number(calcFloors.value) || 1)
+  const buildingSqm = base * floors
+  const foundationSqm = base * ((Number(calcFoundation.value) || 0) / 100)
+  const roofSqm = base * ((Number(calcRoof.value) || 0) / 100)
+  const yardSqm = base * ((Number(calcYard.value) || 0) / 100)
+  const basementSqm = (Number(calcBasementCount.value) || 0) > 0
+    ? (Number(calcBasementArea.value) || 0) * (Number(calcBasementCount.value) || 0)
+    : 0
+  const heightSqm = base * ((Number(calcHeightExtraPercent.value) || 0) / 100)
 
-function localizeOptions<T extends { value: string; labelKey: string }>(options: readonly T[]) {
-  return options.map(option => ({
-    ...option,
-    label: t(`quote_page.${option.labelKey}`)
-  }))
+  return Math.round((buildingSqm + foundationSqm + roofSqm + yardSqm + basementSqm + heightSqm) * 10) / 10
+})
+
+const totalEstimatedCost = computed(() => {
+  return Math.round(totalConvertedArea.value * (Number(calcSelectedPrice.value) || 0))
+})
+
+function formatNumber(n: number): string {
+  return new Intl.NumberFormat('vi-VN').format(Math.round(n || 0))
 }
 
-const localizedOptions = computed(() => ({
-  buildingTypes: localizeOptions(projectOptions.buildingTypes),
-  designStyles: localizeOptions(projectOptions.designStyles),
-  landLocations: localizeOptions(projectOptions.landLocations),
-  siteAccess: localizeOptions(projectOptions.siteAccess),
-  materialPackages: localizeOptions(projectOptions.materialPackages),
-  foundations: localizeOptions(projectOptions.foundations),
-  groundFloorStructures: localizeOptions(projectOptions.groundFloorStructures),
-  roofs: localizeOptions(projectOptions.roofs)
-}))
+function formatArea(n: number): string {
+  return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(n || 0)} m²`
+}
 
-const validLandArea = computed(() => validPositiveArea(project.value.landArea))
-const validConstructionArea = computed(() => validPositiveArea(project.value.constructionArea))
-const landAreaError = computed(() => validateArea(project.value.landArea, t('quote_page.land_area')))
-const constructionAreaError = computed(() => validateArea(project.value.constructionArea, t('quote_page.construction_area')))
-
-const estimatedArea = computed(() => {
-  const floorCoefficient = projectOptions.floors
-    .filter(floor => selectedFloors.value.includes(floor.value))
-    .reduce((sum, floor) => sum + floor.coefficient, 0)
-  return roundArea(validConstructionArea.value * floorCoefficient)
-})
-
-const quoteItemAreas = ref<Record<string, number>>({})
-
-watch(
-  [estimatedArea, validLandArea],
-  ([constructionArea, landArea]) => {
-    for (const item of projectOptions.items) {
-      if (item.areaSource === 'manual') {
-        quoteItemAreas.value[item.id] ??= item.initialArea ?? 0
-      } else {
-        quoteItemAreas.value[item.id] = item.areaSource === 'land' ? landArea : constructionArea
-      }
-    }
-  },
-  { immediate: true }
-)
-
-const selectedLocation = computed(() =>
-  projectOptions.landLocations.find(option => option.value === project.value.landLocation) || projectOptions.landLocations[0]
-)
-const selectedBuildingType = computed(() =>
-  projectOptions.buildingTypes.find(option => option.value === project.value.buildingType) || projectOptions.buildingTypes[0]
-)
-const selectedAccess = computed(() =>
-  projectOptions.siteAccess.find(option => option.value === project.value.siteAccess) || projectOptions.siteAccess[0]
-)
-const selectedFoundation = computed(() =>
-  projectOptions.foundations.find(option => option.value === project.value.foundation) || projectOptions.foundations[0]
-)
-const selectedGroundFloorStructure = computed(() =>
-  projectOptions.groundFloorStructures.find(option => option.value === project.value.groundFloorStructure) || projectOptions.groundFloorStructures[0]
-)
-const selectedRoof = computed(() =>
-  projectOptions.roofs.find(option => option.value === project.value.roof) || projectOptions.roofs[0]
-)
-const selectedPackage = computed(() =>
-  projectOptions.materialPackages.find(option => option.value === project.value.electricalPackage) || projectOptions.materialPackages[0]
-)
-
-const siteFactor = computed(() => selectedLocation.value.factor * selectedAccess.value.factor)
-const constructionFactor = computed(() =>
-  siteFactor.value
-  * selectedBuildingType.value.factor
-  * selectedFoundation.value.factor
-  * selectedGroundFloorStructure.value.factor
-  * selectedRoof.value.factor
-)
-
-const quoteRows = computed(() => projectOptions.items.map((item: QuoteItem) => {
-  const area = validQuoteItemArea(quoteItemAreas.value[item.id])
-  const unitPrice = Math.round(item.unitPrice * (item.group === 'construction' ? constructionFactor.value : 1))
-  return {
-    ...item,
-    name: t(`quote_page.${item.nameKey}`),
-    description: t(`quote_page.${item.descriptionKey}`),
-    area,
-    unitPrice,
-    amount: Math.round(area * unitPrice)
+// Scroll to consult form
+function scrollToConsultForm() {
+  const formEl = document.getElementById('investor-form-section')
+  if (formEl) {
+    const selectedPkg = packageList.value.find((p: any) => p.price === calcSelectedPrice.value)?.name || 'Sang trọng'
+    investor.value.note = `Yêu cầu dự toán trực tiếp: Diện tích đất ${calcLandArea.value} m², ${calcFloors.value} tầng, gói ${selectedPkg}. Tổng diện tích quy đổi: ${totalConvertedArea.value} m². Tổng giá trị ước tính: ${formatNumber(totalEstimatedCost.value)} đồng.`
+    formEl.scrollIntoView({ behavior: 'smooth' })
+    const nameInput = document.getElementById('investor-name')
+    if (nameInput) nameInput.focus()
   }
-}))
+}
 
-const designTotal = computed(() => selectedGroupTotal('design'))
-const constructionTotal = computed(() => selectedGroupTotal('construction'))
-const quoteTotal = computed(() => designTotal.value + constructionTotal.value)
-
-const selectedFinishPackage = computed(() =>
-  projectOptions.materialPackages.find(option => option.value === project.value.doorPackage) || projectOptions.materialPackages[0]
-)
-const selectedPackageLabel = computed(() =>
-  `${t(`quote_page.${selectedFinishPackage.value.labelKey}`)} — ${t(`quote_page.${selectedPackage.value.labelKey}`)}`
-)
-const finishingMaterialsTotal = computed(() =>
-  Math.round(
-    validConstructionArea.value
-    * (selectedFinishPackage.value.finishRate + selectedPackage.value.electricalRate)
-    * siteFactor.value
-  )
-)
-const constructionAndFinishingTotal = computed(() => constructionTotal.value + finishingMaterialsTotal.value)
-const locationDescription = computed(() =>
-  `${t(`quote_page.${selectedLocation.value.labelKey}`)} · ${t(`quote_page.${selectedAccess.value.labelKey}`)}`
-)
-
-const investor = ref({ name: '', phone: '', email: '' })
-const submissionAttempted = ref(false)
+// Investor Form
+const investor = ref({
+  name: '',
+  phone: '',
+  email: '',
+  note: '',
+})
 const isSubmitting = ref(false)
 const formStatus = ref('')
-const formErrors = computed(() => {
-  const normalizedPhone = investor.value.phone.replace(/[\s().-]/g, '')
-  return {
-    name: investor.value.name.trim() ? '' : t('quote_page.name_required'),
-    phone: /^(?:\+?84|0)\d{8,10}$/.test(normalizedPhone)
-      ? ''
-      : t('quote_page.phone_invalid'),
-    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(investor.value.email.trim())
-      ? ''
-      : t('quote_page.email_invalid')
+const formIsError = ref(false)
+
+async function submitInvestorForm() {
+  if (!investor.value.name.trim() || !investor.value.phone.trim()) {
+    formStatus.value = 'Vui lòng điền họ tên và số điện thoại liên hệ.'
+    formIsError.value = true
+    return
   }
-})
-const visibleFormErrors = computed(() => submissionAttempted.value
-  ? formErrors.value
-  : { name: '', phone: '', email: '' }
-)
-
-function validPositiveArea(value: number): number {
-  const area = Number(value)
-  return Number.isFinite(area) && area > 0 && area <= 100_000 ? area : 0
-}
-
-function validateArea(value: number, label: string): string {
-  const area = Number(value)
-  if (!Number.isFinite(area) || area <= 0) return t('quote_page.area_too_small', { label })
-  if (area > 100_000) return t('quote_page.area_too_large', { label })
-  return ''
-}
-
-function roundArea(value: number): number {
-  return Math.round(value * 10) / 10
-}
-
-function validQuoteItemArea(value: number | undefined): number {
-  const area = Number(value)
-  return Number.isFinite(area) && area >= 0 && area <= 100_000 ? area : 0
-}
-
-function isQuoteItemSelected(id: string): boolean {
-  return selectedQuoteItems.value.includes(id)
-}
-
-function rowsForGroup(group: QuoteItem['group']) {
-  return quoteRows.value.filter(item => item.group === group)
-}
-
-function selectedGroupTotal(group: QuoteItem['group']): number {
-  return quoteRows.value
-    .filter(item => item.group === group && isQuoteItemSelected(item.id))
-    .reduce((total, item) => total + item.amount, 0)
-}
-
-function formatCurrency(amount: number): string {
-  return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(amount)} ₫`
-}
-
-function formatArea(area: number): string {
-  if (!area) return '—'
-  return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(area)} m²`
-}
-
-async function submitInvestorForm(): Promise<void> {
-  submissionAttempted.value = true
-  formStatus.value = ''
-
-  if (Object.values(formErrors.value).some(Boolean)) return
 
   isSubmitting.value = true
-  await new Promise<void>(resolve => setTimeout(resolve, 650))
-  isSubmitting.value = false
-  formStatus.value = t('quote_page.submit_success_demo')
+  formStatus.value = ''
+  formIsError.value = false
+
+  try {
+    const selectedPkg = packageList.value.find((p: any) => p.price === calcSelectedPrice.value)?.name || ''
+    const content = `[DỰ TOÁN BÁO GIÁ WECONS]\n` +
+      `- Diện tích đất: ${calcLandArea.value} m²\n` +
+      `- Số tầng: ${calcFloors.value} tầng\n` +
+      `- Hầm: ${calcBasementCount.value} hầm (${calcBasementArea.value} m²)\n` +
+      `- Móng: ${calcFoundation.value}%, Mái: ${calcRoof.value}%, Sân: ${calcYard.value}%\n` +
+      `- Gói vật tư: ${selectedPkg} (${formatNumber(calcSelectedPrice.value)} đ/m²)\n` +
+      `- Tổng m² quy đổi: ${totalConvertedArea.value} m²\n` +
+      `- Tổng giá trị dự toán ước tính: ${formatNumber(totalEstimatedCost.value)} đồng\n` +
+      `- Ghi chú khách hàng: ${investor.value.note || 'Không có'}`
+
+    const res = await submitConsultRequest({
+      name: investor.value.name,
+      phone: investor.value.phone,
+      email: investor.value.email,
+      content,
+    })
+
+    if (res.success) {
+      formStatus.value = 'Cảm ơn quý khách! WE Construction đã tiếp nhận thông tin và chuyên viên dự toán sẽ liên hệ tư vấn trong 15 phút.'
+      investor.value.name = ''
+      investor.value.phone = ''
+      investor.value.email = ''
+      investor.value.note = ''
+    } else {
+      formStatus.value = res.message || 'Gửi yêu cầu không thành công, vui lòng thử lại hoặc gọi Hotline.'
+      formIsError.value = true
+    }
+  } catch (err: any) {
+    formStatus.value = 'Đã có lỗi xảy ra. Quý khách vui lòng gọi Hotline trực tiếp để được hỗ trợ nhanh nhất.'
+    formIsError.value = true
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
+// SEO Head
+const pageTitle = computed(() => quotationConfig.value?.title || t('quote_page.meta_title') || 'Báo Giá & Dự Toán Xây Nhà')
+const pageDescription = computed(() => quotationConfig.value?.subtitle || t('quote_page.meta_description') || 'Công cụ tính chi phí xây dựng nhà trọn gói WE Construction.')
+
 useHead(() => ({
-  title: pageTitle,
+  title: pageTitle.value,
   meta: [
-    { name: 'description', content: pageDescription },
+    { name: 'description', content: pageDescription.value },
     { property: 'og:url', content: 'https://wecons.vn/bao-gia' },
   ],
   link: [{ rel: 'canonical', href: 'https://wecons.vn/bao-gia' }],
@@ -573,569 +498,420 @@ const cmsPage = await useCmsPageMeta('pricing', {
 .quote-page {
   --page-gutter: clamp(22px, 5.4vw, 78px);
   overflow: clip;
-  background: #2b2b2b;
-  color: var(--color-text);
-  font-size: 18px;
-
-}
-
-.quote-page :deep(.editorial-hero--compact) {
-  min-height: clamp(320px, 36vw, 480px);
-}
-
-.quote-page :deep(.editorial-breadcrumb) {
-  flex-wrap: wrap;
-  font-size: 18px;
-}
-
-.quote-page :deep(.editorial-breadcrumb a .fa-house) {
-  font-size: 18px;
+  background: #191a1d;
+  color: #f5f2eb;
+  font-size: 16px;
 }
 
 .quote-content {
-  width: min(1280px, calc(100% - var(--page-gutter) * 2));
+  width: min(1320px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
-  padding: clamp(52px, 7vw, 88px) 0;
-}
-
-.quote-intro {
-  max-width: 900px;
-  margin-bottom: 36px;
-  color: var(--color-muted);
-  font-size: 18px;
-  line-height: 1.7;
+  padding: clamp(40px, 6vw, 72px) 0;
 }
 
 .quote-section {
-  margin-top: 30px;
-  padding: clamp(24px, 4vw, 42px);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-soft);
+  margin-top: 36px;
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid #2b2e35;
+  background: #141518;
+  border-radius: 8px;
 }
 
 .section-title {
   display: flex;
   align-items: baseline;
   gap: 16px;
-  margin-bottom: 30px;
+  margin-bottom: 28px;
 }
 
 .section-number {
   flex: 0 0 auto;
-  color: var(--color-gold);
-  font-family: var(--font-serif);
-  font-size: 24px;
+  color: #d6b36a;
+  font-family: var(--font-serif, serif);
+  font-size: 26px;
   font-style: italic;
+  font-weight: 700;
 }
 
 .section-title h2 {
-  color: var(--color-text);
-  font-size: clamp(24px, 2.4vw, 30px);
-  font-weight: 500;
-  line-height: 1.3;
+  color: #ffffff;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  margin: 0;
 }
 
-.project-grid {
-  display: flex;
-  align-items: stretch;
-  gap: 26px 0;
+/* ========================================================
+   ESTIMATE CALCULATOR (LAYOUT & STYLING CHUẨN THEO ẢNH)
+   ======================================================== */
+.quote-calc-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 3.5vw, 48px);
+  background: #101114;
+  border: 1px solid #262930;
+  border-radius: 8px;
+  padding: clamp(24px, 3vw, 40px);
 }
 
-.project-column {
+.quote-calc-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+
+.quote-calc-field {
   display: flex;
-  flex: 1 1 0;
   flex-direction: column;
-  gap: 24px;
-  min-width: 0;
-  padding: 0 28px;
-  border-right: 1px solid rgba(214, 179, 106, 0.2);
+  gap: 8px;
 }
 
-.project-column:first-child {
-  padding-left: 0;
+.quote-calc-field--full {
+  grid-column: 1 / -1;
 }
 
-.project-column:nth-child(2) {
-  flex-grow: 1.05;
+.quote-calc-field label {
+  color: #cfd2d8;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.structure-grid,
-.investor-fields {
+.quote-calc-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.quote-calc-input-wrap input,
+.quote-calc-field select {
+  width: 100%;
+  height: 48px;
+  background: #18191d;
+  color: #ffffff;
+  border: 1px solid #32363f;
+  border-radius: 4px;
+  padding: 0 14px;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.quote-calc-input-wrap input {
+  padding-right: 44px;
+}
+
+.quote-calc-input-wrap > span {
+  position: absolute;
+  right: 14px;
+  color: #8c909a;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.quote-calc-field select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%238c909a%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.4-12.8z%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 10px;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.quote-calc-input-wrap input:focus,
+.quote-calc-field select:focus {
+  border-color: #d6b36a;
+  box-shadow: 0 0 0 2px rgba(214, 179, 106, 0.25);
+}
+
+.quote-package-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 26px 24px;
+  gap: 12px;
 }
 
-.structure-grid > .quote-field,
-.investor-fields > .quote-field {
-  flex: 1 1 calc((100% - 48px) / 3);
+.quote-package-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  background: #18191d;
+  color: #adb1b8;
+  border: 1px solid #32363f;
+  border-radius: 4px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.quote-package-btn:hover {
+  color: #ffffff;
+  border-color: #555b66;
+}
+
+.quote-package-btn.is-active {
+  background: #18191d;
+  color: #d6b36a;
+  border-color: #d6b36a;
+  box-shadow: 0 0 0 1px #d6b36a;
+}
+
+/* Cột phải: Bảng kết quả */
+.quote-calc-summary {
+  background: #1b1c20;
+  border: 1px solid #2a2e36;
+  border-radius: 6px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.summary-label {
+  color: #adb1b8;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.summary-price-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.summary-price {
+  color: #d6b36a;
+  font-size: clamp(28px, 2.8vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.summary-currency {
+  color: #d6b36a;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.summary-divider {
+  border: 0;
+  height: 1px;
+  background: #2a2e36;
+  margin: 24px 0;
+}
+
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0 0 28px 0;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.summary-row dt {
+  color: #8c909a;
+  font-weight: 400;
+}
+
+.summary-row dd {
+  color: #ffffff;
+  font-weight: 600;
+  margin: 0;
+}
+
+.quote-calc-cta {
+  width: 100%;
+  min-height: 50px;
+  background: #d6b36a;
+  color: #101114;
+  font-weight: 700;
+  font-size: 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.quote-calc-cta:hover {
+  background: #e2c179;
+}
+
+.quote-calc-cta:active {
+  transform: translateY(1px);
+}
+
+.quote-section-note {
+  color: #8c909a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ========================================================
+   SECTION 2: TABLE DETAIL ITEMS
+   ======================================================== */
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid #262930;
+  border-radius: 4px;
+}
+
+.estimate-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.estimate-table th,
+.estimate-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid #262930;
+  text-align: left;
+}
+
+.estimate-table th {
+  background: #101114;
+  color: #cfd2d8;
+  font-weight: 600;
+}
+
+.estimate-table td {
+  background: #141518;
+  color: #f5f2eb;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-design {
+  background: rgba(80, 140, 255, 0.15);
+  color: #70a1ff;
+  border: 1px solid rgba(80, 140, 255, 0.3);
+}
+
+.badge-construction {
+  background: rgba(214, 179, 106, 0.15);
+  color: #d6b36a;
+  border: 1px solid rgba(214, 179, 106, 0.3);
+}
+
+/* ========================================================
+   SECTION 3: INVESTOR FORM
+   ======================================================== */
+.investor-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .quote-field {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-width: 0;
+  gap: 8px;
 }
 
-.quote-field > label,
-.quote-field > legend {
-  color: var(--color-text);
-  font-size: 18px;
+.quote-field--full {
+  grid-column: 1 / -1;
+}
+
+.quote-field label {
+  color: #cfd2d8;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.5;
 }
 
 .quote-field input,
-.quote-field :deep(.custom-select-control) {
+.quote-field textarea {
   width: 100%;
-  min-height: 54px;
+  background: #101114;
+  border: 1px solid #32363f;
+  border-radius: 4px;
+  color: #ffffff;
   padding: 12px 14px;
-  border: 1px solid rgba(245, 242, 235, 0.25);
-  border-radius: 0;
+  font-size: 15px;
   outline: none;
-  background: #10100f;
-  color: var(--color-text);
-  font-size: 18px;
-  line-height: 1.4;
+  transition: border-color 0.2s;
 }
 
-.quote-field input::placeholder {
-  color: #aaa7a0;
-  opacity: 1;
+.quote-field input:focus,
+.quote-field textarea:focus {
+  border-color: #d6b36a;
 }
 
-.quote-field input:focus-visible,
-.quote-field :deep(.custom-select-control:focus-visible) {
-  border-color: var(--color-gold);
-  outline: 2px solid rgba(214, 179, 106, 0.45);
-  outline-offset: 2px;
-}
-
-.field-help,
-.section-note,
-.form-note {
-  color: var(--color-muted);
-  font-size: 18px;
-  line-height: 1.6;
-}
-
-.floor-field {
-  flex: 0.9 1 0;
-  min-width: 0;
-  margin: 0;
-  padding-left: 28px;
-  border: 0;
-  border-left: 1px solid rgba(214, 179, 106, 0.2);
-}
-
-.floor-field legend {
-  margin-bottom: 16px;
-}
-
-.floor-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-}
-
-.floor-options > .check-option {
-  flex: 1 1 calc((100% - 16px) / 2);
-}
-
-.check-option,
-.item-choice {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  min-width: 0;
-  color: #e4e0d8;
-  font-size: 18px;
-  line-height: 1.5;
+.button-gold {
+  margin-top: 24px;
+  min-height: 50px;
+  background: #d6b36a;
+  color: #101114;
+  font-weight: 700;
+  font-size: 15px;
+  border: none;
+  border-radius: 4px;
+  padding: 0 32px;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
-.check-option {
-  /* min-height: 46px; */
-  align-items: center;
-  /* padding: 8px 10px;
-  border: 1px solid rgba(245, 242, 235, 0.14); */
+.button-gold:hover:not(:disabled) {
+  background: #e2c179;
 }
 
-.check-option input,
-.item-choice input {
-  width: 22px;
-  height: 22px;
-  min-height: 32px;
-  flex: 0 0 22px;
-  margin-top: 2px;
-  accent-color: var(--color-gold);
-}
-
-.check-option input:focus-visible,
-.item-choice input:focus-visible {
-  outline: 2px solid var(--color-champagne);
-  outline-offset: 3px;
-}
-
-.table-scroll {
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  border: 1px solid rgba(214, 179, 106, 0.22);
-}
-
-.table-scroll:focus-visible {
-  outline: 2px solid var(--color-champagne);
-  outline-offset: 4px;
-}
-
-.estimate-table,
-.summary-table {
-  width: 100%;
-  min-width: 1000px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.estimate-table .item-column {
-  width: 48%;
-}
-
-.estimate-table .area-column {
-  width: 15%;
-}
-
-.estimate-table .unit-column {
-  width: 18%;
-}
-
-.estimate-table .amount-column {
-  width: 19%;
-}
-
-.estimate-table th,
-.estimate-table td,
-.summary-table th,
-.summary-table td {
-  padding: 16px 18px;
-  border-bottom: 1px solid rgba(214, 179, 106, 0.18);
-  color: #e4e0d8;
-  font-size: 18px;
-  line-height: 1.5;
-  vertical-align: middle;
-}
-
-.estimate-table thead th,
-.summary-table thead th {
-  background: #D9A62E0D;
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.estimate-table .group-row th {
-  padding-top: 18px;
-  padding-bottom: 18px;
-  background: #191918;
-  color: var(--color-gold);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
-.item-cell {
-  font-weight: 400;
-}
-
-.item-choice {
-  align-items: flex-start;
-}
-
-.item-choice > span {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.item-choice strong {
-  color: var(--color-text);
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.item-description {
-  color: var(--color-muted);
-  font-size: 18px;
-  font-weight: 400;
-}
-
-.money-cell {
-  color: var(--color-text) !important;
-  font-weight: 600;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.estimate-table td:nth-child(2),
-.estimate-table td:nth-child(3) {
-  white-space: nowrap;
-}
-
-.estimate-table .area-input {
-  width: 120px;
-  min-height: 46px;
-  padding: 8px 10px;
-  border: 1px solid rgba(245, 242, 235, 0.25);
-  border-radius: 0;
-  outline: none;
-  background: #10100f;
-  color: var(--color-text);
-  font-size: 18px;
-}
-
-.estimate-table .area-input:focus-visible {
-  border-color: var(--color-gold);
-  outline: 2px solid rgba(214, 179, 106, 0.45);
-  outline-offset: 2px;
-}
-
-.estimate-table tfoot th,
-.estimate-table tfoot td {
-  border-bottom: 0;
-}
-
-.estimate-table tfoot th {
-  text-align: right;
-}
-
-.estimate-table tfoot .grand-total-row th,
-.estimate-table tfoot .grand-total-row td {
-  border-top: 1px solid var(--color-gold);
-  color: var(--color-champagne) !important;
-  font-size: 24px;
-}
-
-.section-note {
-  margin-top: 18px;
-}
-
-.estimate-area-banner {
-  display: flex;
-  justify-content: flex-end;
-  align-items: baseline;
-  gap: 5px;
-  margin-bottom: 16px;
-  color: var(--color-muted);
-  font-size: 18px;
-  text-align: start;
-}
-
-.estimate-area-banner strong {
-  color: var(--color-text);
-  font-size: 18px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.summary-table {
-  min-width: 900px;
-}
-
-.summary-table th:first-child {
-  width: 36%;
-}
-
-.summary-total {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  margin-top: 22px;
-  padding: 22px;
-  border: 1px solid rgba(214, 179, 106, 0.35);
-}
-
-.summary-total span {
-  color: var(--color-text);
-  font-size: 18px;
-  line-height: 1.5;
-}
-
-.summary-total strong {
-  color: var(--color-gold);
-  font-family: var(--font-serif);
-  font-size: clamp(26px, 3vw, 34px);
-  font-weight: 500;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.investor-form {
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-}
-
-.investor-fields {
-  align-items: start;
-}
-
-.field-error {
-  color: #ffb4a9;
-  font-size: 18px;
-  line-height: 1.5;
-}
-
-.quote-field input[aria-invalid="true"] {
-  border-color: #ff8a7a;
-}
-
-.investor-submit {
-  align-self: center;
-  min-height: 58px;
-  padding: 12px 24px;
-  font-size: 18px;
-  letter-spacing: 0.02em;
-  text-align: center;
-}
-
-.investor-submit:focus-visible {
-  outline: 2px solid var(--color-champagne);
-  outline-offset: 4px;
-}
-
-.investor-submit:disabled {
-  cursor: wait;
-  opacity: 0.7;
+.button-gold:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .form-status {
-  padding: 16px;
-  border: 1px solid rgba(141, 207, 165, 0.6);
-  background: rgba(36, 90, 57, 0.2);
-  color: #c8f0d4;
-  font-size: 18px;
-  line-height: 1.6;
-  text-align: center;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background: rgba(46, 213, 115, 0.15);
+  color: #2ed573;
+  border: 1px solid rgba(46, 213, 115, 0.3);
+  font-size: 14px;
 }
 
-.form-note {
-  text-align: center;
+.form-status.is-error {
+  background: rgba(255, 71, 87, 0.15);
+  color: #ff4757;
+  border-color: rgba(255, 71, 87, 0.3);
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
-@media (max-width: 900px) {
-  .project-grid {
-    flex-wrap: wrap;
-  }
-
-  .project-column {
-    flex-basis: calc(50% - 14px);
-    padding: 0 18px 0 0;
-    border-right: 1px solid rgba(214, 179, 106, 0.2);
-  }
-
-  .project-column:nth-child(2) {
-    padding: 0 0 0 18px;
-    border-right: 0;
-  }
-
-  .floor-field {
-    flex: 1 1 100%;
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .floor-options {
-    gap: 12px 16px;
-  }
-
-  .floor-options > .check-option {
-    flex-basis: calc((100% - 64px) / 5);
-  }
-
-  .structure-grid > .quote-field,
-  .investor-fields > .quote-field {
-    flex-basis: calc((100% - 24px) / 2);
+/* Responsive */
+@media (max-width: 991px) {
+  .quote-calc-panel {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .investor-fields {
-    gap: 26px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 600px) {
-  .quote-content {
-    padding-top: 42px;
-    padding-bottom: 56px;
+@media (max-width: 640px) {
+  .quote-calc-controls {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .quote-section {
-    margin-top: 22px;
-    padding: 22px 16px;
-  }
-
-  .section-title {
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-
-  .project-grid,
-  .project-column,
-  .structure-grid,
   .investor-fields {
-    flex-direction: column;
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .project-column,
-  .project-column:nth-child(2) {
-    flex-basis: auto;
-    padding: 0;
-    border-right: 0;
-  }
-
-  .structure-grid > .quote-field,
-  .investor-fields > .quote-field {
-    flex-basis: auto;
-  }
-
-  .floor-options {
-    flex-direction: row;
-    gap: 10px;
-  }
-
-  .floor-options > .check-option {
-    flex-basis: calc((100% - 10px) / 2);
-  }
-
-  .check-option {
-    padding: 8px;
-  }
-
-  .estimate-area-banner,
-  .summary-total {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-    padding: 18px 14px;
-  }
-
-  .summary-total strong {
-    text-align: left;
-    white-space: normal;
-  }
-
-  .investor-submit {
+  .button-gold {
     width: 100%;
   }
 }

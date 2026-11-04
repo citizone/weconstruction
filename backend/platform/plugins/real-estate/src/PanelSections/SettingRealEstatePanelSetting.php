@@ -80,6 +80,12 @@ class SettingRealEstatePanelSetting extends PanelSection
                     ->withPriority(100)
                     ->withDescription(trans('plugins/real-estate::real-estate.cost_estimation_settings_description'))
                     ->withRoute('real-estate.settings.cost-estimation'),
+                PanelSectionItem::make('settings.real-estate.quotation_settings')
+                    ->setTitle(trans('plugins/real-estate::real-estate.quotation_settings'))
+                    ->withIcon('ti ti-file-invoice')
+                    ->withPriority(105)
+                    ->withDescription(trans('plugins/real-estate::real-estate.quotation_settings_description'))
+                    ->withRoute('real-estate.settings.quotation'),
             ]);
     }
 }

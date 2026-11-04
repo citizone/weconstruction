@@ -154,5 +154,17 @@ Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function
         'uses' => 'Settings\CostEstimationSettingController@update',
         'permission' => 'real-estate.settings',
     ]);
+
+    Route::get('quotation', [
+        'as' => 'quotation',
+        'uses' => 'Settings\QuotationSettingController@edit',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::put('quotation', [
+        'as' => 'quotation.update',
+        'uses' => 'Settings\QuotationSettingController@update',
+        'permission' => 'real-estate.settings',
+    ]);
 });
 

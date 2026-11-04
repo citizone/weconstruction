@@ -402,7 +402,7 @@ class RealEstateServiceProvider extends ServiceProvider
                     'parent_id' => 'cms-plugins-re-frontend-pages',
                     'name' => 'plugins/real-estate::real-estate.menu.page_pricing',
                     'icon' => 'ti ti-calculator',
-                    'url' => fn () => route('real-estate.settings.cost-estimation'),
+                    'url' => fn () => route('real-estate.settings.quotation'),
                     'permissions' => ['real-estate.settings'],
                 ])
                 ->registerItem([
@@ -486,6 +486,15 @@ class RealEstateServiceProvider extends ServiceProvider
                     'name' => 'plugins/real-estate::real-estate.cost_estimation_settings',
                     'icon' => 'ti ti-calculator',
                     'url' => fn () => route('real-estate.settings.cost-estimation'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-real-estate-quotation-settings',
+                    'priority' => 45,
+                    'parent_id' => 'cms-plugins-re-settings',
+                    'name' => 'plugins/real-estate::real-estate.quotation_settings',
+                    'icon' => 'ti ti-file-invoice',
+                    'url' => fn () => route('real-estate.settings.quotation'),
                     'permissions' => ['real-estate.settings'],
                 ])
 

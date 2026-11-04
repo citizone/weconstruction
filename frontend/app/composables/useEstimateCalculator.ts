@@ -17,7 +17,18 @@ export const useEstimateCalculator = () => {
   const foundation = ref('tape')
   const roof = ref('reinforced')
   const yard = ref('none')
-  const packageType = ref<ConstructionPackage>('premium')
+  const packageType = ref<ConstructionPackage>('luxury')
+
+  const { getQuotationSettings } = useRealEstate()
+  const dynamicConfig = ref<any>(null)
+
+  if (import.meta.client) {
+    getQuotationSettings().then(res => {
+      if (res?.data) {
+        dynamicConfig.value = res.data
+      }
+    }).catch(() => {})
+  }
 
   const packages = pricingData.constructionPackages as ConstructionPackageOption[]
   const materialPackages = packages.filter(option => option.value !== 'structural')
@@ -47,6 +58,17 @@ export const useEstimateCalculator = () => {
   })
 
   const selectedPackage = computed(() => {
+    if (dynamicConfig.value?.packages?.length) {
+      const match = dynamicConfig.value.packages.find((p: any) => p.id === packageType.value || p.name?.toLowerCase().includes(packageType.value))
+      if (match) {
+        return {
+          value: packageType.value,
+          label: match.name,
+          ratePerSqm: match.price,
+          description: match.description,
+        }
+      }
+    }
     return packages.find(opt => opt.value === packageType.value) || packages[1]
   })
 
