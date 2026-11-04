@@ -62,7 +62,18 @@
             </h1>
           </div>
           <div class="hero-content-bottom" :inert="!detailVisible">
-            <p class="hero-description">{{ descriptionText }}</p>
+            <p class="hero-description">
+              <span
+                v-for="(word, wordIndex) in descriptionWords"
+                :key="`description-${wordIndex}`"
+                class="hero-description-word"
+              ><span
+                  v-for="character in word.characters"
+                  :key="character.index"
+                  class="hero-description-char"
+                  :style="getDescriptionCharStyle(character.index)"
+                >{{ character.value }}</span></span>
+            </p>
             <NuxtLink class="button-line hero-intro-button" to="/gioi-thieu" :inert="!buttonVisible">
               {{ t('home.hero.btn_intro') }} <span aria-hidden="true">↗</span>
             </NuxtLink>
@@ -118,8 +129,20 @@ const headingSecondLine = computed(() =>
 )
 const headingMobile = computed(() => `${t('home.hero.title_1')} ${t('home.hero.title_2')}`)
 const descriptionText = computed(() => t('home.hero.desc'))
+const descriptionWords = computed(() => createHeadingWords(descriptionText.value))
+const descriptionCharacters = computed(() => Array.from(descriptionText.value))
+const scrollProgress = ref(0)
 
 const clampProgress = (value: number) => Math.max(0, Math.min(1, value))
+
+const getDescriptionCharStyle = (index: number) => {
+  const characterProgress = scrollProgress.value * descriptionCharacters.value.length - index
+  const revealProgress = clampProgress(characterProgress)
+
+  return {
+    opacity: prefersReducedMotion ? 1 : 0.6 + revealProgress * 0.3,
+  }
+}
 
 const updateScrollProgress = () => {
   scrollFrame = 0
@@ -127,8 +150,8 @@ const updateScrollProgress = () => {
   const viewport = heroViewport.value
   if (!track || !viewport) return
 
-  const isMobile = window.innerWidth <= 820
-  if (isMobile || prefersReducedMotion) {
+  if (prefersReducedMotion) {
+    scrollProgress.value = 1
     detailVisible.value = true
     buttonVisible.value = true
     viewport.style.removeProperty('--hero-scroll-y')
@@ -141,7 +164,10 @@ const updateScrollProgress = () => {
   }
 
   const scrollDistance = Math.max(0, track.offsetHeight - window.innerHeight)
-  const progress = scrollDistance === 0 ? 0 : clampProgress(window.scrollY / scrollDistance)
+  const progress = scrollDistance === 0
+    ? 0
+    : clampProgress(-track.getBoundingClientRect().top / scrollDistance)
+  scrollProgress.value = progress
 
   const detailProgress = clampProgress(progress / 0.3)
   const buttonStart = 0.18

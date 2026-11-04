@@ -1996,6 +1996,7 @@
 .hero-eyebrow {
   position: absolute;
   bottom: calc(100% + 14px);
+  opacity: var(--hero-eyebrow-opacity, 1);
 }
 .hero-content-top h1 .hero-character {
   display: inline-block;
@@ -2059,18 +2060,18 @@
 
 @media (max-width: 820px) {
   .home-page::before {
-    inset: 100svh 0 0;
+    inset: 180svh 0 0;
   }
 
   .hero-scroll-track {
-    height: auto !important;
-    min-height: 100svh !important;
+    height: 180svh !important;
+    min-height: 180svh !important;
   }
 
   .hero-section {
-    position: relative !important;
-    top: auto !important;
-    height: auto !important;
+    position: sticky !important;
+    top: 0 !important;
+    height: 100svh !important;
     min-height: 100svh !important;
   }
 
@@ -2089,15 +2090,14 @@
     position: relative;
     inset: auto;
     width: 100%;
-    transform: none !important;
-    will-change: auto;
+    transform: translate3d(0, var(--hero-scroll-y, 0px), 0);
+    will-change: transform;
   }
 
   .hero-eyebrow {
     position: relative;
     bottom: auto;
     margin-bottom: 16px;
-    opacity: 1 !important;
   }
 
   .hero-content-bottom {
@@ -2106,17 +2106,6 @@
     right: auto;
     width: 100%;
     margin-top: 24px;
-    opacity: 1 !important;
-  }
-
-  .hero-description {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  .hero-intro-button {
-    opacity: 1 !important;
-    transform: none !important;
   }
 
   .hero-heading-desktop {
@@ -2156,12 +2145,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-scroll-track {
-    height: auto;
-    min-height: 100svh;
+    height: auto !important;
+    min-height: 100svh !important;
   }
   .hero-section {
-    position: relative;
-    top: auto;
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: 100svh !important;
   }
   .hero-content-group {
     transform: none;
