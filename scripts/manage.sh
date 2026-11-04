@@ -264,8 +264,29 @@ case "${1:-}" in
             $COMPOSE restart nginx
         fi
         ;;
-    clear-cache|cache-clear)
-        do_clear_backend_cache
+    cache|cache-menu)
+        shift 2>/dev/null || true
+        sub="${1:-}"
+        case "$sub" in
+            clear|purge) do_cache_purge_all ;;
+            warm|warmup) do_cache_warmup ;;
+            refresh|all) do_cache_refresh_all ;;
+            bench|benchmark|speed) do_cache_benchmark ;;
+            "") menu_cache_optimization ;;
+            *) menu_cache_optimization ;;
+        esac
+        ;;
+    warm|warm-cache|cache-warm|warmup)
+        do_cache_warmup
+        ;;
+    clear-cache|cache-clear|purge-cache)
+        do_cache_purge_all
+        ;;
+    refresh-cache|cache-refresh)
+        do_cache_refresh_all
+        ;;
+    benchmark|speed-test)
+        do_cache_benchmark
         ;;
     ssl|init-ssl|ssl-fix|fix-ssl)
         do_issue_ssl

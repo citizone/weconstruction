@@ -53,10 +53,37 @@ function rewriteStringUrl(v: string, storageBase: string): string {
     .replace(RELATIVE_STORAGE_RE, `${storageBase}/`)
 }
 
+const PROXY_CACHE_TTL_MS = 300_000 // 5 minutes
+const proxyServerCache = new Map<string, { timestamp: number; data: any }>()
+
+export const clearApiProxyCache = () => {
+  proxyServerCache.clear()
+}
+
 export default defineEventHandler(async (event) => {
   const path = getRouterParam(event, 'path')
+  const method = getMethod(event)
+
+  // API endpoint nội bộ để xóa cache từ manage.sh
+  if (path === 'purge-cache') {
+    proxyServerCache.clear()
+    return { success: true, message: 'Server API proxy cache cleared successfully' }
+  }
+
   if (!path || path.split('/').some(segment => segment === '.' || segment === '..')) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid API path' })
+  }
+
+  const isGetOrHead = ['GET', 'HEAD'].includes(method)
+  const requestUrl = getRequestURL(event)
+  const bypassCache = requestUrl.searchParams.has('_nocache') || getHeader(event, 'x-cache-purge') === '1'
+  const cacheKey = `${method}:${path}:${requestUrl.search}`
+
+  if (isGetOrHead && !bypassCache) {
+    const cached = proxyServerCache.get(cacheKey)
+    if (cached && Date.now() - cached.timestamp < PROXY_CACHE_TTL_MS) {
+      return cached.data
+    }
   }
 
   const config = useRuntimeConfig(event)
@@ -89,7 +116,11 @@ export default defineEventHandler(async (event) => {
         headers: reqHeaders,
         body,
       })
-      return rewriteInternalUrls(res, storageBase)
+      const result = rewriteInternalUrls(res, storageBase)
+      if (isGetOrHead && result) {
+        proxyServerCache.set(cacheKey, { timestamp: Date.now(), data: result })
+      }
+      return result
     } catch (error) {
       lastError = error
       console.warn(`[API proxy] Request to ${base}/${path} failed; trying next API endpoint.`, error)

@@ -109,27 +109,24 @@ export const useSiteSettings = () => {
   }
 
   // Tự động tải dữ liệu cấu hình qua RESTful API trong quá trình SSR và Client
-  useAsyncData('site_settings_async_load', async () => {
-    if (isLoaded.value) return settingsState.value
-    try {
-      const res = await getSettings()
-      if (res && res.success && res.data) {
-        settingsState.value = { ...defaultSettings, ...res.data }
-        apiServiceHighlights.value = Array.isArray(res.data.service_highlights)
-          ? res.data.service_highlights
-          : null
-        isLoaded.value = true
-        return res.data
+  if (!isLoaded.value) {
+    useAsyncData('site_settings_async_load', async () => {
+      if (isLoaded.value) return settingsState.value
+      try {
+        const res = await getSettings()
+        if (res && res.success && res.data) {
+          settingsState.value = { ...defaultSettings, ...res.data }
+          apiServiceHighlights.value = Array.isArray(res.data.service_highlights)
+            ? res.data.service_highlights
+            : null
+          isLoaded.value = true
+          return res.data
+        }
+      } catch (e) {
+        console.warn('[useSiteSettings] Failed to fetch settings in SSR, using defaults.', e)
       }
-    } catch (e) {
-      console.warn('[useSiteSettings] Failed to fetch settings in SSR, using defaults.', e)
-    }
-    return null
-  })
-
-  // Load immediately on SSR or first use without duplicate calls
-  if (!isLoaded.value && !isFetching.value) {
-    void fetchSettings()
+      return null
+    })
   }
 
   const hotline = computed(() => settingsState.value.hotline || defaultSettings.hotline!)

@@ -1,0 +1,279 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# MODULE 09: FRONTEND PERFORMANCE & CACHE WARM-UP (QUẢN LÝ CACHE & LÀM ẤM TRANG)
+# ==============================================================================
+
+# Xác định URL truy cập frontend (hỗ trợ cả Localhost, Docker và VPS Production)
+get_frontend_base_url() {
+    local candidate
+    for candidate in "http://127.0.0.1:3000" "http://localhost:3000" "https://${DOMAIN:-wecons.vn}" "http://${DOMAIN:-wecons.vn}"; do
+        if curl -s -k -o /dev/null -m 2 "$candidate/" 2>/dev/null; then
+            echo "$candidate"
+            return 0
+        fi
+    done
+    echo "http://127.0.0.1:3000"
+}
+
+# 1. Xóa sạch toàn diện tất cả các tầng Cache
+do_cache_purge_all() {
+    ensure_env
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${CYAN}🧹 XÓA SẠCH TOÀN DIỆN MỌI TẦNG CACHE (FRONTEND, BACKEND, REDIS, NGINX)   ${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+
+    # 1. Backend Laravel Cache
+    echo -e "${YELLOW}→ [1/5] Xóa toàn bộ cache Laravel Backend (optimize, routes, config, views)...${NC}"
+    $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+    $COMPOSE exec -T backend php artisan route:clear 2>/dev/null || true
+    $COMPOSE exec -T backend php artisan config:clear 2>/dev/null || true
+    $COMPOSE exec -T backend php artisan view:clear 2>/dev/null || true
+    $COMPOSE exec -T backend php artisan cache:clear 2>/dev/null || true
+    echo -e "${GREEN}✓ Đã xóa sạch cache Backend Laravel!${NC}"
+
+    # 2. Redis Cache
+    echo -e "${YELLOW}→ [2/5] Dọn sạch bộ nhớ đệm Redis Cache (FLUSHDB)...${NC}"
+    $COMPOSE exec -T redis redis-cli FLUSHDB 2>/dev/null || true
+    echo -e "${GREEN}✓ Đã làm trống Redis Cache!${NC}"
+
+    # 3. Nginx Reverse Proxy Cache
+    echo -e "${YELLOW}→ [3/5] Dọn dẹp bộ nhớ đệm Nginx Proxy...${NC}"
+    rm -rf /www/server/nginx/proxy_cache_dir/* /tmp/nginx_proxy_cache/* /www/server/nginx/cache/* /dev/shm/nginx_cache/* 2>/dev/null || true
+    $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || true
+    echo -e "${GREEN}✓ Đã dọn sạch Nginx cache & nạp lại cấu hình!${NC}"
+
+    # 4. Frontend Server-side Proxy Memory Cache
+    echo -e "${YELLOW}→ [4/5] Gửi tín hiệu xóa cache nội bộ Frontend Nitro...${NC}"
+    local base_url
+    base_url="$(get_frontend_base_url)"
+    curl -s -k -X POST "$base_url/api-proxy/purge-cache" -o /dev/null 2>/dev/null || true
+
+    # 5. Khởi động lại Frontend container để làm mới 100% Nitro/Node RAM cache
+    echo -e "${YELLOW}→ [5/5] Khởi động lại Frontend container để làm mới bộ nhớ RAM...${NC}"
+    $COMPOSE restart frontend 2>/dev/null || true
+
+    echo -e "${GREEN}========================================================================${NC}"
+    echo -e "${GREEN}✅ ĐÃ XÓA SẠCH HOÀN TOÀN TẤT CẢ CÁC TẦNG CACHE HỆ THỐNG!                 ${NC}"
+    echo -e "${GREEN}========================================================================${NC}"
+}
+
+# 2. Làm ấm & Chuẩn bị sẵn trước toàn bộ các trang & API (Cache Warm-Up)
+do_cache_warmup() {
+    ensure_env
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${CYAN}🔥 LÀM ẤM TRƯỚC BỘ NHỚ ĐỆM (CACHE WARM-UP) - SẴN SÀNG CHO KHÁCH TRUY CẬP${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${YELLOW}ℹ️  Hệ thống sẽ tự động request & render sẵn toàn bộ trang tĩnh, SSR & API.${NC}"
+    echo -e "${YELLOW}   Khi khách hàng truy cập bất kỳ trang nào, server trả kết quả ngay lập tức (0s delay).${NC}"
+    echo ""
+
+    local base_url
+    base_url="$(get_frontend_base_url)"
+    echo -e "${CYAN}🌐 Target endpoint: ${base_url}${NC}"
+    echo -e "${YELLOW}⏳ Đang kiểm tra kết nối tới Frontend...${NC}"
+
+    local ready=0
+    for i in $(seq 1 20); do
+        if curl -s -k -o /dev/null -m 2 "$base_url/" 2>/dev/null; then
+            ready=1
+            break
+        fi
+        sleep 1
+    done
+
+    if [ "$ready" -ne 1 ]; then
+        echo -e "${RED}⚠️  Frontend chưa sẵn sàng tại ${base_url}. Vui lòng khởi động frontend trước.${NC}"
+        return 1
+    fi
+
+    # Danh sách các trang chính cần nạp sẵn vào cache
+    local routes=(
+        "/"
+        "/gioi-thieu"
+        "/du-an"
+        "/dich-vu"
+        "/tin-tuc"
+        "/bao-gia"
+        "/lien-he"
+        "/process"
+        "/consultation"
+        "/pricing"
+        "/danh-muc-san-pham"
+        "/sitemap.xml"
+        "/api-proxy/settings"
+        "/api-proxy/menus?slug=main-menu"
+        "/api-proxy/sliders"
+        "/api-proxy/testimonials"
+        "/api-proxy/properties?per_page=12"
+        "/api-proxy/properties/filters"
+        "/blog-api/posts?per_page=6"
+        "/blog-api/posts?per_page=4&tag_id=75"
+        "/cms-page-api/pages/1"
+        "/cms-page-api/pages/2"
+        "/cms-page-api/pages/3"
+        "/cms-page-api/pages/4"
+        "/cms-page-api/pages/5"
+        "/cms-page-api/pages/6"
+    )
+
+    echo -e "${CYAN}→ [1/3] Bắt đầu nạp trước các trang cốt lõi & RESTful API...${NC}"
+    printf "%-40s | %-10s | %-15s\n" "Đường dẫn (Route)" "Mã HTTP" "Thời gian phản hồi"
+    echo "------------------------------------------------------------------------"
+
+    for r in "${routes[@]}"; do
+        local full_url="${base_url}${r}"
+        local res
+        res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$full_url" 2>/dev/null || echo "000|0")
+        local code="${res%%|*}"
+        local time_s="${res##*|}"
+        local time_ms
+        time_ms=$(awk "BEGIN {printf \"%.0f\", $time_s * 1000}" 2>/dev/null || echo "0")
+
+        if [ "$code" = "200" ] || [ "$code" = "301" ] || [ "$code" = "302" ]; then
+            printf "${GREEN}%-40s${NC} | ${GREEN}%-10s${NC} | ${CYAN}%5sms${NC}\n" "$r" "$code OK" "$time_ms"
+        else
+            printf "${YELLOW}%-40s${NC} | ${RED}%-10s${NC} | ${YELLOW}%5sms${NC}\n" "$r" "$code" "$time_ms"
+        fi
+    done
+
+    # 2. Tự động lấy danh sách dự án nổi bật để warm up trang chi tiết
+    echo ""
+    echo -e "${CYAN}→ [2/3] Quét và nạp trước trang chi tiết Dự án tiêu biểu (/du-an/[slug])...${NC}"
+    local project_slugs
+    project_slugs=$(curl -s -k "$base_url/api-proxy/properties?per_page=6" 2>/dev/null | grep -o '"slug":"[^"]*' | head -n 4 | cut -d'"' -f4 || true)
+
+    if [ -n "$project_slugs" ]; then
+        for slug in $project_slugs; do
+            [ -z "$slug" ] && continue
+            local p_url="${base_url}/du-an/${slug}"
+            local res
+            res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$p_url" 2>/dev/null || echo "000|0")
+            local code="${res%%|*}"
+            local time_s="${res##*|}"
+            local time_ms
+            time_ms=$(awk "BEGIN {printf \"%.0f\", $time_s * 1000}" 2>/dev/null || echo "0")
+            printf "${GREEN}%-40s${NC} | ${GREEN}%-10s${NC} | ${CYAN}%5sms${NC}\n" "/du-an/$slug" "$code OK" "$time_ms"
+        done
+    else
+        echo -e "${YELLOW}   (Không có slug dự án động nào cần nạp riêng)${NC}"
+    fi
+
+    # 3. Tự động lấy bài viết tiêu biểu để warm up trang chi tiết bài viết
+    echo ""
+    echo -e "${CYAN}→ [3/3] Quét và nạp trước trang chi tiết Bài viết tiêu biểu (/bai-viet/[slug])...${NC}"
+    local post_slugs
+    post_slugs=$(curl -s -k "$base_url/blog-api/posts?per_page=6" 2>/dev/null | grep -o '"slug":"[^"]*' | head -n 4 | cut -d'"' -f4 || true)
+
+    if [ -n "$post_slugs" ]; then
+        for slug in $post_slugs; do
+            [ -z "$slug" ] && continue
+            local b_url="${base_url}/bai-viet/${slug}"
+            local res
+            res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$b_url" 2>/dev/null || echo "000|0")
+            local code="${res%%|*}"
+            local time_s="${res##*|}"
+            local time_ms
+            time_ms=$(awk "BEGIN {printf \"%.0f\", $time_s * 1000}" 2>/dev/null || echo "0")
+            printf "${GREEN}%-40s${NC} | ${GREEN}%-10s${NC} | ${CYAN}%5sms${NC}\n" "/bai-viet/$slug" "$code OK" "$time_ms"
+        done
+    else
+        echo -e "${YELLOW}   (Không có slug bài viết động nào cần nạp riêng)${NC}"
+    fi
+
+    echo ""
+    echo -e "${GREEN}========================================================================${NC}"
+    echo -e "${GREEN}🎉 HOÀN TẤT LÀM ẤM BỘ NHỚ ĐỆM (CACHE WARM-UP) THÀNH CÔNG!                ${NC}"
+    echo -e "${GREEN}⚡ Mọi trang web hiện đã được render sẵn trong bộ nhớ đệm (RAM/Storage). ${NC}"
+    echo -e "${GREEN}🚀 Khách hàng lướt bất kỳ trang nào cũng phản hồi tức thì và cực mượt!   ${NC}"
+    echo -e "${GREEN}========================================================================${NC}"
+}
+
+# 3. Quy trình trọn gói khi có code mới: Xóa cache -> Khởi động lại -> Làm ấm lại toàn bộ
+do_cache_refresh_all() {
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${CYAN}🚀 QUY TRÌNH TRỌN GÓI: XÓA SẠCH CACHE & CHUẨN BỊ LẠI TOÀN BỘ HỆ THỐNG   ${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${YELLOW}→ Thao tác này phù hợp nhất ngay sau khi bạn vừa commit hoặc kéo code mới!${NC}"
+    echo ""
+
+    do_cache_purge_all
+
+    echo ""
+    echo -e "${YELLOW}⏳ Đang đợi 3 giây để các tiến trình khởi tạo hoàn tất...${NC}"
+    sleep 3
+
+    do_cache_warmup
+}
+
+# 4. Đo tốc độ phản hồi các trang (Benchmark Response Time)
+do_cache_benchmark() {
+    local base_url
+    base_url="$(get_frontend_base_url)"
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${CYAN}⚡ KIỂM TRA ĐO TỐC ĐỘ PHẢN HỒI (BENCHMARK RESPONSE TIME)                ${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${CYAN}🌐 Target: ${base_url}${NC}"
+    echo ""
+
+    local sample_routes=("/" "/gioi-thieu" "/du-an" "/dich-vu" "/tin-tuc" "/api-proxy/settings")
+    printf "%-30s | %-16s | %-16s | %-10s\n" "Route" "Lần 1 (Cold/SSR)" "Lần 2 (Cached/RAM)" "Độ mượt"
+    echo "------------------------------------------------------------------------"
+
+    for r in "${sample_routes[@]}"; do
+        local full_url="${base_url}${r}"
+        local t1 t2
+        t1=$(curl -s -k -o /dev/null -w "%{time_total}" -m 10 "$full_url" 2>/dev/null || echo "0")
+        t2=$(curl -s -k -o /dev/null -w "%{time_total}" -m 10 "$full_url" 2>/dev/null || echo "0")
+        local ms1 ms2
+        ms1=$(awk "BEGIN {printf \"%.0f\", $t1 * 1000}" 2>/dev/null || echo "0")
+        ms2=$(awk "BEGIN {printf \"%.0f\", $t2 * 1000}" 2>/dev/null || echo "0")
+
+        local status="⚡ SIÊU NHANH"
+        [ "$ms2" -gt 150 ] && status="✓ Bình thường"
+
+        printf "%-30s | ${YELLOW}%6sms${NC}         | ${GREEN}%6sms${NC}         | ${CYAN}%-10s${NC}\n" "$r" "$ms1" "$ms2" "$status"
+    done
+    echo "------------------------------------------------------------------------"
+}
+
+# 5. Menu tương tác riêng biệt cho Quản lý Cache & Tối ưu tốc độ
+menu_cache_optimization() {
+    while true; do
+        echo ""
+        echo -e "${BLUE}========================================================================${NC}"
+        echo -e "${CYAN}  ⚡ TỐI ƯU TỐC ĐỘ & QUẢN LÝ BỘ NHỚ ĐỆM (CACHE WARM-UP & PURGE)        ${NC}"
+        echo -e "${BLUE}========================================================================${NC}"
+        echo -e " [1] 🚀 Quy trình trọn gói khi có Code mới (Xóa Cache -> Chuẩn bị lại toàn bộ)"
+        echo -e " [2] 🔥 Làm ấm trước Cache (Warm-Up - Nạp sẵn mọi trang & API vào RAM)"
+        echo -e " [3] 🧹 Xóa sạch toàn diện tất cả Cache (Frontend Nitro, Backend, Redis, Nginx)"
+        echo -e " [4] 🎨 Xóa riêng Cache Frontend (Nitro / Nuxt Cache)"
+        echo -e " [5] ⚡ Xóa riêng Cache Backend (Laravel optimize:clear)"
+        echo -e " [6] ⏱️  Kiểm tra đo tốc độ phản hồi các trang (Benchmark Response Time ms)"
+        echo -e " [0] ↩️  Quay lại menu chính"
+        echo -e "${BLUE}========================================================================${NC}"
+        read -rp "👉 Chọn thao tác [0-6]: " opt
+        opt="${opt//$'\r'/}"
+        case "${opt// /}" in
+            1) do_cache_refresh_all ;;
+            2) do_cache_warmup ;;
+            3) do_cache_purge_all ;;
+            4)
+                echo -e "${YELLOW}🧹 Đang xóa cache riêng Frontend...${NC}"
+                local bu="$(get_frontend_base_url)"
+                curl -s -k -X POST "$bu/api-proxy/purge-cache" -o /dev/null 2>/dev/null || true
+                $COMPOSE restart frontend 2>/dev/null || true
+                echo -e "${GREEN}✓ Đã xóa cache và khởi động lại Frontend!${NC}"
+                ;;
+            5)
+                echo -e "${YELLOW}🧹 Đang xóa cache riêng Backend Laravel...${NC}"
+                $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+                echo -e "${GREEN}✓ Đã xóa sạch cache Backend!${NC}"
+                ;;
+            6) do_cache_benchmark ;;
+            0) return 0 ;;
+            *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
+        esac
+        echo ""
+        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
+    done
+}

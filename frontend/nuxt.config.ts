@@ -24,7 +24,13 @@ export default defineNuxtConfig({
 
   devtools: { enabled: false },
 
+  experimental: {
+    payloadExtraction: true,
+    viewTransition: true
+  },
+
   app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       htmlAttrs: {
         id: 'Head1',
@@ -105,6 +111,39 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    '/': { swr: 1800 },
+    '/gioi-thieu': { swr: 3600 },
+    '/du-an': { swr: 1800 },
+    '/du-an/**': { swr: 1800 },
+    '/dich-vu': { swr: 3600 },
+    '/dich-vu/**': { swr: 3600 },
+    '/tin-tuc': { swr: 1800 },
+    '/tin-tuc/**': { swr: 1800 },
+    '/bai-viet/**': { swr: 1800 },
+    '/bao-gia': { swr: 3600 },
+    '/lien-he': { swr: 3600 },
+    '/process': { swr: 3600 },
+    '/consultation': { swr: 3600 },
+    '/pricing': { swr: 3600 },
+    '/danh-muc-san-pham/**': { swr: 1800 },
+    '/api-proxy/**': {
+      cache: {
+        maxAge: 300,
+        swr: true
+      }
+    },
+    '/blog-api/**': {
+      cache: {
+        maxAge: 300,
+        swr: true
+      }
+    },
+    '/cms-page-api/**': {
+      cache: {
+        maxAge: 300,
+        swr: true
+      }
+    },
     '/projects': { redirect: { to: '/du-an', statusCode: 301 } },
     '/projects/**': { redirect: { to: '/du-an/**', statusCode: 301 } },
     '/danh-muc-dich-vu/**': { redirect: { to: '/dich-vu/**', statusCode: 301 } },

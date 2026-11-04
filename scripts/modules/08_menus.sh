@@ -207,9 +207,10 @@ menu_frontend() {
         echo -e " [4] 📦 Cài đặt thư viện Frontend trên Host (npm / pnpm install)"
         echo -e " [5] 💻 Chạy Nuxt Dev Server trên Host (npm run dev / pnpm dev)"
         echo -e " [6] 🧶 Chạy Yarn Frontend (yarn dev / yarn add / yarn install)"
+        echo -e " [7] ⚡ Quản lý Cache & Làm ấm sẵn toàn bộ trang (Warm-Up)"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
-        read -rp "👉 Chọn thao tác [0-6]: " sub
+        read -rp "👉 Chọn thao tác [0-7]: " sub
         sub="${sub//$'\r'/}"
         case "${sub// /}" in
             1) do_service_cmd "frontend" "build" ;;
@@ -218,6 +219,7 @@ menu_frontend() {
             4) do_frontend_npm "install" ;;
             5) do_frontend_npm "dev" ;;
             6) do_frontend_yarn ;;
+            7) menu_cache_optimization ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
         esac
@@ -311,9 +313,10 @@ show_menu() {
         echo -e " [9] 👑 Thiết Lập Chuẩn Backend CMS (Key, Migrate, Seed, Publish Assets, Admin)"
         echo -e " [10] 🔀 Đồng bộ nhánh develop sang main (Giống 100%)"
         echo -e " [11] 💻 LOCALHOST DEV STACK (Backend, Frontend, API, Swagger, phpMyAdmin)"
+        echo -e " [12] ⚡ TỐI ƯU TỐC ĐỘ & CACHE WARM-UP (Xóa Cache, Chuẩn Bị Sẵn Toàn Bộ Trang)"
         echo -e " [0] ❌ Thoát"
         echo -e "${BLUE}========================================================================${NC}"
-        read -rp "👉 Chọn nhóm chức năng [0-11]: " group_choice
+        read -rp "👉 Chọn nhóm chức năng [0-12]: " group_choice
         group_choice="${group_choice//$'\r'/}"
         group_choice="${group_choice// /}"
 
@@ -329,12 +332,13 @@ show_menu() {
             9) do_cms_standard_setup ;;
             10) do_sync_to_main ;;
             11|dev|local) menu_local_dev ;;
+            12|cache|warm) menu_cache_optimization ;;
             0)
                 echo -e "${GREEN}Tạm biệt!${NC}"
                 exit 0
                 ;;
             *)
-                echo -e "${RED}Lựa chọn không hợp lệ! Vui lòng chọn số từ 0 đến 11.${NC}"
+                echo -e "${RED}Lựa chọn không hợp lệ! Vui lòng chọn số từ 0 đến 12.${NC}"
                 sleep 1
                 ;;
         esac

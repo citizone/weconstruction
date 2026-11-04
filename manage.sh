@@ -50,7 +50,11 @@
 #   bash manage.sh ps                  -> Kiểm tra trạng thái toàn bộ
 #   bash manage.sh logs                -> Xem logs tổng hợp
 #   bash manage.sh nginx reload        -> Nạp lại cấu hình Nginx (0s downtime)
-#   bash manage.sh clear-cache         -> Xóa sạch cache Backend
+#   bash manage.sh cache               -> Mở Menu Quản lý Cache & Tối ưu tốc độ Frontend
+#   bash manage.sh cache warm          -> Làm ấm trước toàn bộ các trang & API (Warm-Up)
+#   bash manage.sh cache clear         -> Xóa sạch toàn bộ cache hệ thống (Frontend, Backend, Redis, Nginx)
+#   bash manage.sh cache refresh       -> Quy trình trọn gói khi có Code mới (Xóa Cache -> Warm-Up lại)
+#   bash manage.sh clear-cache         -> Xóa sạch cache hệ thống
 #   bash manage.sh env-sync            -> Tự động kiểm tra & đồng bộ biến mới từ .env.example vào .env
 #
 # -- TIỆN ÍCH DỮ LIỆU & HỆ THỐNG --
