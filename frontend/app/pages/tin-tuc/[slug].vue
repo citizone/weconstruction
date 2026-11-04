@@ -294,17 +294,22 @@ const matchedSeo = computed(() => {
 })
 
 const pageTitle = computed(() => {
-  if (matchedSeo.value?.meta_title) return matchedSeo.value.meta_title
-  return post.value
-    ? `${post.value.title} | ${t('article_detail.meta_title_suffix')}`
-    : `${t('article_detail.breadcrumb_fallback')} | ${t('article_detail.meta_title_suffix')}`
+  const base = (matchedSeo.value?.meta_title || post.value?.title || t('article_detail.breadcrumb_fallback')).trim()
+  if (base.length > 55) {
+    return base.slice(0, 55).replace(/[,\s|–-]+[^\s]*$/, '')
+  }
+  return base
 })
 
 const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/tin-tuc/${encodeURIComponent(slug.value)}`)
 
 const description = computed(() => {
-  if (matchedSeo.value?.meta_description) return matchedSeo.value.meta_description
-  return post.value?.excerpt || t('article_detail.meta_desc_default')
+  const raw = matchedSeo.value?.meta_description || post.value?.excerpt || post.value?.description || t('article_detail.meta_desc_default')
+  const clean = String(raw).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  if (clean.length > 158) {
+    return clean.slice(0, 155).replace(/[,\s]+[^\s]*$/, '') + '...'
+  }
+  return clean
 })
 
 const keywords = computed(() => {

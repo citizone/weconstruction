@@ -247,7 +247,7 @@
     "view_project": "Xem dự án {name}",
     "default_category": "DỰ ÁN WE CONSTRUCTION",
     "meta_title": "Dự án kiến trúc và thi công | WE Construction",
-    "meta_desc": "Khám phá danh mục công trình được công bố bởi WE Construction."
+    "meta_desc": "Khám phá các dự án thiết kế kiến trúc và thi công xây dựng trọn gói tiêu biểu của WE Construction. Cam kết chất lượng, tiến độ và giải pháp tối ưu."
   },
   "project_detail": {
     "breadcrumb_home": "Trang chủ",
@@ -266,7 +266,7 @@
     "cta_title_2": "của riêng bạn",
     "cta_btn": "TRAO ĐỔI VỚI CHÚNG TÔI",
     "meta_title_suffix": "WE Construction",
-    "meta_desc_default": "Chi tiết công trình kiến trúc và thi công từ WE Construction."
+    "meta_desc_default": "Khám phá chi tiết hồ sơ thiết kế kiến trúc, giải pháp kết cấu và hình ảnh thi công thực tế công trình tiêu biểu do WE Construction trực tiếp thực hiện."
   },
   "product_detail": {
     "breadcrumb_home": "Trang chủ",
@@ -337,7 +337,7 @@
     "cta_discuss": "TRAO ĐỔI VỀ PHONG CÁCH",
     "aria_discuss": "Trao đổi về phong cách {name}",
     "meta_title": "Mẫu nhà đẹp, cảm hứng kiến trúc | WE Construction",
-    "meta_desc": "Tham khảo các mẫu nhà đẹp và cảm hứng kiến trúc cho công trình của bạn."
+    "meta_desc": "Tổng hợp các mẫu nhà phố, biệt thự đẹp và hiện đại, tối ưu công năng, chi phí xây dựng và thẩm mỹ bền vững từ các kiến trúc sư WE Construction."
   },
   "process_page": {
     "hero_eyebrow": "HOW WE WORK",
@@ -354,7 +354,7 @@
     "end_text": "Đang cân nhắc một công trình?",
     "end_cta": "TRAO ĐỔI VỚI WE CONSTRUCTION",
     "meta_title": "Quy trình thiết kế và thi công | WE Construction",
-    "meta_desc": "Tìm hiểu các giai đoạn trao đổi, thiết kế và thi công công trình cùng WE Construction."
+    "meta_desc": "Quy trình 6 bước thiết kế và thi công xây dựng trọn gói chuẩn mực tại WE Construction: từ khảo sát, lập dự toán BOQ, cấp phép đến bàn giao và bảo hành."
   },
   "blog_page": {
     "banner_title": "Tin tức",
@@ -395,7 +395,7 @@
     "empty_desc": "Khi có nội dung mới, bài viết sẽ được cập nhật tại đây.",
     "default_category": "WE CONSTRUCTION",
     "meta_title": "Kiến thức kiến trúc và xây dựng | WE Construction",
-    "meta_desc": "Bài viết và thông tin được công bố về kiến trúc, xây dựng và không gian sống."
+    "meta_desc": "Cập nhật cẩm nang xây dựng, kinh nghiệm xin phép, dự toán chi phí và xu hướng thiết kế kiến trúc mới nhất từ các chuyên gia WE Construction."
   },
   "article_detail": {
     "breadcrumb_home": "Trang chủ",
@@ -418,7 +418,7 @@
     "categories_title": "Danh mục",
     "all_articles": "← TẤT CẢ BÀI VIẾT",
     "meta_title_suffix": "WE Construction",
-    "meta_desc_default": "Bài viết kiến trúc và xây dựng từ WE Construction."
+    "meta_desc_default": "Thông tin tư vấn chuyên sâu về thiết kế kiến trúc, kỹ thuật thi công xây dựng và quản lý chi phí công trình thực tế từ đội ngũ WE Construction."
   },
   "about_page": {
     "banner_title": "Về chúng tôi",

@@ -180,6 +180,10 @@ do_cache_warmup() {
         echo -e "${YELLOW}   (Không có slug bài viết động nào cần nạp riêng)${NC}"
     fi
 
+    # 4. Tự động gửi thông báo IndexNow tới Search Engines (Bing, Yandex)
+    echo ""
+    do_indexnow_submit
+
     echo ""
     echo -e "${GREEN}========================================================================${NC}"
     echo -e "${GREEN}🎉 HOÀN TẤT LÀM ẤM BỘ NHỚ ĐỆM (CACHE WARM-UP) THÀNH CÔNG!                ${NC}"
@@ -236,7 +240,45 @@ do_cache_benchmark() {
     echo "------------------------------------------------------------------------"
 }
 
-# 5. Menu tương tác riêng biệt cho Quản lý Cache & Tối ưu tốc độ
+# 5. Gửi thông báo IndexNow tới Search Engines (Bing, Yandex)
+do_indexnow_submit() {
+    local host="${DOMAIN:-wecons.vn}"
+    local key="8f9a2b3c4d5e6f7a8b9c0d1e2f3a4b5c"
+    echo -e "${YELLOW}📡 Đang gửi tín hiệu IndexNow tới các công cụ tìm kiếm (Bing, Yandex, IndexNow)...${NC}"
+
+    local json_payload
+    json_payload=$(cat <<EOF
+{
+  "host": "${host}",
+  "key": "${key}",
+  "keyLocation": "https://${host}/${key}.txt",
+  "urlList": [
+    "https://${host}/",
+    "https://${host}/gioi-thieu",
+    "https://${host}/du-an",
+    "https://${host}/dich-vu",
+    "https://${host}/tin-tuc",
+    "https://${host}/bao-gia",
+    "https://${host}/process",
+    "https://${host}/lien-he"
+  ]
+}
+EOF
+)
+
+    local res
+    res=$(curl -s -o /dev/null -w "%{http_code}" -m 10 -X POST "https://api.indexnow.org/indexnow" \
+        -H "Content-Type: application/json; charset=utf-8" \
+        -d "$json_payload" 2>/dev/null || echo "000")
+
+    if [ "$res" = "200" ] || [ "$res" = "202" ]; then
+        echo -e "${GREEN}✓ Đã gửi thông báo IndexNow thành công (HTTP $res)!${NC}"
+    else
+        echo -e "${YELLOW}ℹ️  IndexNow phản hồi HTTP $res (Có thể máy chủ tìm kiếm đang bận).${NC}"
+    fi
+}
+
+# 6. Menu tương tác riêng biệt cho Quản lý Cache & Tối ưu tốc độ
 menu_cache_optimization() {
     while true; do
         echo ""
@@ -249,9 +291,10 @@ menu_cache_optimization() {
         echo -e " [4] 🎨 Xóa riêng Cache Frontend (Nitro / Nuxt Cache)"
         echo -e " [5] ⚡ Xóa riêng Cache Backend (Laravel optimize:clear)"
         echo -e " [6] ⏱️  Kiểm tra đo tốc độ phản hồi các trang (Benchmark Response Time ms)"
+        echo -e " [7] 📡 Gửi IndexNow thông báo bài viết & trang mới tới Search Engines"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}========================================================================${NC}"
-        read -rp "👉 Chọn thao tác [0-6]: " opt
+        read -rp "👉 Chọn thao tác [0-7]: " opt
         opt="${opt//$'\r'/}"
         case "${opt// /}" in
             1) do_cache_refresh_all ;;
@@ -270,6 +313,7 @@ menu_cache_optimization() {
                 echo -e "${GREEN}✓ Đã xóa sạch cache Backend!${NC}"
                 ;;
             6) do_cache_benchmark ;;
+            7) do_indexnow_submit ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
         esac
@@ -277,3 +321,4 @@ menu_cache_optimization() {
         read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
     done
 }
+

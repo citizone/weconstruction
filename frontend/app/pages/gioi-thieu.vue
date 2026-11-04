@@ -172,21 +172,26 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
   },
 )
 
+const aboutCanonical = `${siteUrl.replace(/\/$/, '')}/gioi-thieu`
+
 useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/gioi-thieu` }],
+  meta: [
+    { property: 'og:url', content: aboutCanonical },
+  ],
+  link: [{ rel: 'canonical', href: aboutCanonical }],
   script: [
     {
       type: 'application/ld+json',
-      textContent: JSON.stringify(
-        buildOrganizationJsonLd({
-          name: footerCompanyName.value,
-          url: `${siteUrl.replace(/\/$/, '')}/gioi-thieu`,
-          logo: logo.value,
-          hotline: hotline.value,
-          address: address.value,
-          taxId: footerTaxId.value,
-        }),
-      ),
+      textContent: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name: pageTitle.value,
+        description: pageDescription.value,
+        url: aboutCanonical,
+        publisher: {
+          '@id': 'https://wecons.vn/#organization',
+        },
+      }),
     },
   ],
 })

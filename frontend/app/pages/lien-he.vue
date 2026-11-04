@@ -58,16 +58,16 @@ useHead({
   script: [
     {
       type: 'application/ld+json',
-      textContent: JSON.stringify(
-        buildOrganizationJsonLd({
-          name: footerCompanyName.value,
-          url: canonicalUrl,
-          logo: logo.value,
-          hotline: hotline.value,
-          address: address.value,
-          taxId: footerTaxId.value,
-        }),
-      ),
+      textContent: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'ContactPage',
+        name: pageTitle.value,
+        description: pageDescription.value,
+        url: canonicalUrl,
+        mainEntity: {
+          '@id': 'https://wecons.vn/#organization',
+        },
+      }),
     },
   ],
 })

@@ -27,7 +27,10 @@ const route = useRoute()
 const siteUrl = 'https://wecons.vn'
 const canonicalUrl = computed(() => {
   const rawPath = route.path || '/'
-  const cleanPath = rawPath === '/' ? '' : rawPath.replace(/\/+$/, '')
+  if (rawPath === '/' || rawPath === '') {
+    return `${siteUrl}/`
+  }
+  const cleanPath = rawPath.replace(/\/+$/, '')
   return `${siteUrl}${cleanPath}`
 })
 
@@ -75,13 +78,14 @@ useHead(() => {
     alternateName: altNames.length ? altNames : undefined,
     taxID: gs.company_tax_id || '0305361561',
     foundingDate: gs.company_founding_date || '2007-11-28',
-    url: 'https://wecons.vn',
+    url: 'https://wecons.vn/',
     logo: ogImage.value || 'https://wecons.vn/images/logo.png',
     image: ogImage.value || 'https://wecons.vn/images/logo.png',
     description: siteDescription.value,
     telephone: gs.company_telephone || '+84903006985',
     faxNumber: gs.company_fax || '+842839208137',
     email: gs.company_email || 'info@wecons.vn',
+    priceRange: '$$$',
     address: {
       '@type': 'PostalAddress',
       streetAddress: gs.company_street_address || 'Tầng 3, 14B-C Cống Quỳnh, Phường Nguyễn Cư Trinh',
@@ -95,13 +99,26 @@ useHead(() => {
       latitude: gs.company_latitude || '10.7678',
       longitude: gs.company_longitude || '106.6859'
     },
-    sameAs: sameAsList
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        telephone: gs.company_telephone || '+84903006985',
+        contactType: 'customer service',
+        areaServed: 'VN',
+        availableLanguage: ['vi', 'en']
+      }
+    ],
+    sameAs: sameAsList.length ? sameAsList : [
+      'https://www.facebook.com/',
+      'https://zalo.me/0903006985'
+    ]
   }
 
   return {
     titleTemplate: (titleChunk) => {
-      if (!titleChunk) return siteTitle.value
-      if (titleChunk.length > 50) return titleChunk
+      if (!titleChunk) return siteTitle.value || 'WECONS | Thiết Kế & Thi Công Xây Dựng Trọn Gói'
+      if (/wecons|we construction/i.test(titleChunk)) return titleChunk
+      if (titleChunk.length > 48) return titleChunk
       return `${titleChunk} | WECONS`
     },
     meta: [
@@ -129,6 +146,8 @@ useHead(() => {
     link: [
       { rel: 'icon', type: 'image/x-icon', href: settings.value?.favicon || '/favicon.ico' },
       { rel: 'canonical', href: canonicalUrl.value },
+      { rel: 'alternate', hreflang: 'vi', href: canonicalUrl.value },
+      { rel: 'alternate', hreflang: 'x-default', href: canonicalUrl.value },
     ],
     script: [
       ...(ahrefsEnabled.value && ahrefsKey.value ? [{

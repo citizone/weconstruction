@@ -146,16 +146,20 @@ const breadcrumbItems = computed(() => [
   { label: project.value?.name || t('project_detail.breadcrumb_fallback') },
 ])
 const contentBlocks = computed(() => articleContentToBlocks(project.value?.description))
-const pageTitle = computed(() =>
-  project.value
-    ? `${project.value.name} | ${t('project_detail.meta_title_suffix')}`
-    : `${t('project_detail.breadcrumb_projects')} | ${t('project_detail.meta_title_suffix')}`
-)
-const description = computed(() =>
-  project.value?.description
-    ? truncateText(project.value.description.replace(/<[^>]*>/g, ' '), 160)
-    : t('project_detail.meta_desc_default')
-)
+const pageTitle = computed(() => {
+  if (!project.value) return `${t('project_detail.breadcrumb_projects')} | WE Construction`
+  const base = project.value.name.trim()
+  if (base.length > 45) return base
+  return `${base} | WE Construction`
+})
+const description = computed(() => {
+  const raw = project.value?.description || t('project_detail.meta_desc_default')
+  const clean = String(raw).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  if (clean.length > 158) {
+    return clean.slice(0, 155).replace(/[,\s]+[^\s]*$/, '') + '...'
+  }
+  return clean
+})
 const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/du-an/${encodeURIComponent(slug.value)}`)
 const breadcrumbSchema = computed(() => ({
   '@context': 'https://schema.org',

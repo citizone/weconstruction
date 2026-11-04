@@ -90,8 +90,6 @@ export default defineEventHandler(async (event) => {
   const internalBase = normalizeApiBase(process.env.BACKEND_API_INTERNAL_URL || 'http://backend:80/api')
   const publicBase = normalizeApiBase(String(config.public.apiBase || 'https://api.wecons.vn/api/v1'))
   const apiKey = String(config.blogApiKey || process.env.KEY_API || '')
-  const requestUrl = getRequestURL(event)
-  const method = getMethod(event)
   const body = ['GET', 'HEAD'].includes(method) ? undefined : await readBody(event)
   const headers: Record<string, string> = { Accept: 'application/json' }
 

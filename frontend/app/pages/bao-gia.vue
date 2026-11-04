@@ -556,8 +556,11 @@ async function submitInvestorForm(): Promise<void> {
 
 useHead(() => ({
   title: pageTitle,
-  meta: [{ name: 'description', content: pageDescription }],
-  link: [{ rel: 'canonical', href: 'https://wecons.vn/bao-gia' }]
+  meta: [
+    { name: 'description', content: pageDescription },
+    { property: 'og:url', content: 'https://wecons.vn/bao-gia' },
+  ],
+  link: [{ rel: 'canonical', href: 'https://wecons.vn/bao-gia' }],
 }))
 
 const cmsPage = await useCmsPageMeta('pricing', {

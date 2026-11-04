@@ -288,6 +288,9 @@ case "${1:-}" in
     benchmark|speed-test)
         do_cache_benchmark
         ;;
+    indexnow|submit-indexnow)
+        do_indexnow_submit
+        ;;
     ssl|init-ssl|ssl-fix|fix-ssl)
         do_issue_ssl
         ;;

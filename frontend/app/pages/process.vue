@@ -41,10 +41,9 @@ import type { ProcessDetail } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
-import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
 const { t } = useI18n()
-const { processSteps, footerCompanyName, hotline, address, footerTaxId, logo } = useSiteSettings()
+const { processSteps, settings } = useSiteSettings()
 const processDetails = computed(() => (processSteps.value?.length ? processSteps.value : pageData.processDetails as ProcessDetail[]))
 
 const { siteUrl } = useNavigation()
@@ -53,20 +52,23 @@ const description = t('process_page.meta_desc')
 const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/process`
 
 useHead({
+  meta: [
+    { property: 'og:url', content: canonicalUrl },
+  ],
   link: [{ rel: 'canonical', href: canonicalUrl }],
   script: [
     {
       type: 'application/ld+json',
-      textContent: JSON.stringify(
-        buildOrganizationJsonLd({
-          name: footerCompanyName.value,
-          url: canonicalUrl,
-          logo: logo.value,
-          hotline: hotline.value,
-          address: address.value,
-          taxId: footerTaxId.value,
-        }),
-      ),
+      textContent: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        description: description,
+        url: canonicalUrl,
+        publisher: {
+          '@id': 'https://wecons.vn/#organization',
+        },
+      }),
     },
   ],
 })
