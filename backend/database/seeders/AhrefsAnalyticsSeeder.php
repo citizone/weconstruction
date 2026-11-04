@@ -56,3 +56,4 @@ class AhrefsAnalyticsSeeder extends BaseSeeder
         }
     }
 }
+
