@@ -126,6 +126,17 @@
             @change="loadPosts"
           />
         </section>
+
+        <section v-if="seoCardPosts.length" class="blog-section seo-topics-section" aria-labelledby="seo-topics-heading">
+          <h2 id="seo-topics-heading">Cẩm Nang &amp; Báo Giá Xây Dựng Tiêu Biểu</h2>
+          <div class="article-grid seo-topics-grid">
+            <BlogCard
+              v-for="post in seoCardPosts"
+              :key="post.id"
+              :post="post"
+            />
+          </div>
+        </section>
       </template>
     </div>
   </main>
@@ -145,6 +156,7 @@ import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { getImageUrl, truncateText } from '~/utils/formatters'
+import seoArticlesData from '~/data/seoArticles.json'
 
 definePageMeta({ alias: ['/blog'] })
 
@@ -281,6 +293,19 @@ function selectCategory(categoryId: number | string): void {
 
   void router.push({ path: '/tin-tuc', query })
 }
+
+const seoCardPosts = computed<ArticleSummary[]>(() => {
+  return (seoArticlesData || []).map((art: any) => ({
+    id: art.source_code,
+    slug: art.clean_slug,
+    title: art.meta_title.split('|')[0].replace(/- WE Construction/i, '').trim(),
+    excerpt: art.meta_description,
+    image: getDefaultPostImage(art.source_code),
+    date: '2026-03-01',
+    author: 'WE Construction',
+    category: art.market || 'TP.HCM',
+  }))
+})
 
 const pageTitle = computed(() => t('blog_page.meta_title'))
 const pageDescription = computed(() => t('blog_page.meta_desc'))

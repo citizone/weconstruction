@@ -169,7 +169,17 @@ export default defineEventHandler(async (event) => {
     urls.set(loc, { loc, changefreq: 'monthly', priority: 0.7 })
   }
 
-  // 3. Tải thêm từ RESTful API nếu có
+  // 3. Thêm các dự án thiết kế & thi công từ homeContent
+  if (Array.isArray(homeData.projects)) {
+    for (const project of homeData.projects) {
+      const slug = project.idProject
+      if (!slug) continue
+      const loc = `${siteUrl}/du-an/${encodeURIComponent(slug)}`
+      urls.set(loc, { loc, changefreq: 'weekly', priority: 0.8 })
+    }
+  }
+
+  // 4. Tải thêm từ RESTful API nếu có
   const [posts, projects, properties] = await Promise.all([
     fetchAllPages<ApiItem>(`${apiBase}/posts`, apiKey),
     fetchAllPages<ApiItem>(`${apiBase}/projects`, apiKey),

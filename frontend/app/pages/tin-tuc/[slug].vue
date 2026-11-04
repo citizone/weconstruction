@@ -117,8 +117,7 @@ import seoArticlesData from '~/data/seoArticles.json'
 
 definePageMeta({
   alias: [
-    '/blog/:slug',
-    '/:slug(hoan-thien-nha-tho-tphcm-khao-sat-boq|chi-phi-xay-nha-tron-goi-tphcm|kinh-nghiem-chon-nha-thau-xay-nha-tron-goi|bang-vat-tu-xay-nha-tron-goi|thiet-ke-nha-pho-tphcm|hop-dong-xay-nha-tron-goi|quy-trinh-xay-nha-tron-goi|thu-tuc-xin-giay-phep-xay-dung-nha-o-tphcm|boc-tach-boq-du-toan-khach-san-10-tang|thiet-ke-khach-san-cao-tang-tphcm|so-sanh-tong-thau-thiet-ke-thi-cong-va-chia-goi-thau|thiet-ke-thi-cong-nha-hang-tphcm-cong-nang-bep-mep|bang-vat-tu-hoan-thien-nha-tho|checklist-ho-so-thiet-ke-khach-san|thi-cong-toa-nha-van-phong-5-20-tang-tong-thau-boq|cai-tao-tham-my-vien-nhieu-tang-tphcm-khao-sat-thi-cong|quan-ly-tien-do-gantt-toa-nha-10-tang-wbs|xay-biet-thu-tron-goi-tphcm-thiet-ke-vat-tu-ngan-sach|cach-danh-gia-chon-nha-thau-xay-dung-tphcm-uy-tin|hoan-thien-nha-lien-ke-moi-ban-giao-tphcm-checklist-du-toan|mau-cham-diem-nha-thau-100-diem-va-so-sanh-boq|mau-boq-hoan-thien-nha-tho-theo-phong|mau-bang-theo-doi-tien-do-toa-nha|xay-nha-tron-goi-tphcm)'
+    '/blog/:slug'
   ]
 })
 
@@ -305,9 +304,14 @@ const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/tin-tuc/${enc
 
 const description = computed(() => {
   const raw = matchedSeo.value?.meta_description || post.value?.excerpt || post.value?.description || t('article_detail.meta_desc_default')
-  const clean = String(raw).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  if (clean.length > 158) {
-    return clean.slice(0, 155).replace(/[,\s]+[^\s]*$/, '') + '...'
+  let clean = String(raw).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  if (clean.length > 150) {
+    clean = clean.slice(0, 147).replace(/[,\s]+[^\s]*$/, '') + '...'
+  } else if (clean.length < 110) {
+    clean = `${clean} - WECONS cam kết chất lượng, tiến độ và minh bạch vật tư xây dựng.`
+    if (clean.length > 150) {
+      clean = clean.slice(0, 147).replace(/[,\s]+[^\s]*$/, '') + '...'
+    }
   }
   return clean
 })
@@ -322,21 +326,34 @@ const keywords = computed(() => {
 const robots = computed(() => matchedSeo.value?.robots || 'index,follow')
 
 const relatedPosts = computed<RelatedArticle[]>(() => {
-  const candidates = (relatedData.value || [])
+  const dynamicCandidates = (relatedData.value || [])
     .filter((item: any) => String(item.id) !== String(post.value?.id))
-  return candidates.slice(0, 4).map((item: any) => {
-    const imageValue = item.image || item.thumbnail || item.feature_image
-    const imagePath = typeof imageValue === 'string'
-      ? imageValue
-      : imageValue?.url || imageValue?.thumb || ''
-    return {
-      id: item.id,
-      slug: item.slugable?.key || item.slug || String(item.id),
-      title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
-      image: getImageUrl(imagePath, '') || getDefaultPostImage(item.id || item.slug || ''),
-      date: item.created_at || item.published_at || '',
-    }
-  })
+    .map((item: any) => {
+      const imageValue = item.image || item.thumbnail || item.feature_image
+      const imagePath = typeof imageValue === 'string'
+        ? imageValue
+        : imageValue?.url || imageValue?.thumb || ''
+      return {
+        id: item.id,
+        slug: item.slugable?.key || item.slug || String(item.id),
+        title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
+        image: getImageUrl(imagePath, '') || getDefaultPostImage(item.id || item.slug || ''),
+        date: item.created_at || item.published_at || '',
+      }
+    })
+
+  const currentSlug = slug.value.replace(/^\/|\/$/g, '')
+  const seoCandidates = (seoArticlesData || [])
+    .filter((item: any) => item.clean_slug !== currentSlug)
+    .map((item: any) => ({
+      id: item.source_code,
+      slug: item.clean_slug,
+      title: item.meta_title.split('|')[0].replace(/- WE Construction/i, '').trim(),
+      image: getDefaultPostImage(item.source_code),
+      date: '2026-03-01',
+    }))
+
+  return [...dynamicCandidates, ...seoCandidates].slice(0, 4)
 })
 
 const postCategories = computed<Array<{ id?: number | string; name: string; slug: string }>>(() => {

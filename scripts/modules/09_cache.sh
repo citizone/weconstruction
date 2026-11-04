@@ -244,33 +244,38 @@ do_indexnow_submit() {
     local key="8f9a2b3c4d5e6f7a8b9c0d1e2f3a4b5c"
     echo -e "${YELLOW}📡 Đang gửi tín hiệu IndexNow tới các công cụ tìm kiếm (Bing, Yandex, IndexNow)...${NC}"
 
-    local json_payload
-    json_payload=$(cat <<EOF
-{
-  "host": "${host}",
-  "key": "${key}",
-  "keyLocation": "https://${host}/${key}.txt",
-  "urlList": [
-    "https://${host}/",
-    "https://${host}/gioi-thieu",
-    "https://${host}/du-an",
-    "https://${host}/dich-vu",
-    "https://${host}/tin-tuc",
-    "https://${host}/bao-gia",
-    "https://${host}/process",
-    "https://${host}/lien-he"
-  ]
-}
-EOF
-)
+    local base_url
+    base_url="$(get_frontend_base_url)"
+
+    # Lấy toàn bộ danh sách URL từ sitemap.xml
+    local url_list
+    url_list=$(curl -s -k "$base_url/sitemap.xml" 2>/dev/null | grep -o '<loc>[^<]*' | sed 's/<loc>//g' || true)
+
+    if [ -z "$url_list" ]; then
+        url_list="https://${host}/ https://${host}/gioi-thieu https://${host}/du-an https://${host}/dich-vu https://${host}/tin-tuc https://${host}/bao-gia https://${host}/process https://${host}/lien-he https://${host}/danh-muc-san-pham"
+    fi
+
+    # Format JSON array
+    local formatted_urls=""
+    for u in $url_list; do
+        [ -z "$u" ] && continue
+        if [ -n "$formatted_urls" ]; then
+            formatted_urls="${formatted_urls},"
+        fi
+        formatted_urls="${formatted_urls}\"${u}\""
+    done
+
+    local json_payload="{\"host\":\"${host}\",\"key\":\"${key}\",\"keyLocation\":\"https://${host}/${key}.txt\",\"urlList\":[${formatted_urls}]}"
 
     local res
-    res=$(curl -s -o /dev/null -w "%{http_code}" -m 10 -X POST "https://api.indexnow.org/indexnow" \
+    res=$(curl -s -o /dev/null -w "%{http_code}" -m 15 -X POST "https://api.indexnow.org/indexnow" \
         -H "Content-Type: application/json; charset=utf-8" \
         -d "$json_payload" 2>/dev/null || echo "000")
 
     if [ "$res" = "200" ] || [ "$res" = "202" ]; then
-        echo -e "${GREEN}✓ Đã gửi thông báo IndexNow thành công (HTTP $res)!${NC}"
+        local url_count
+        url_count=$(echo "$url_list" | wc -w)
+        echo -e "${GREEN}✓ Đã gửi thông báo IndexNow thành công toàn bộ ${url_count} URLs (HTTP $res)!${NC}"
     else
         echo -e "${YELLOW}ℹ️  IndexNow phản hồi HTTP $res (Có thể máy chủ tìm kiếm đang bận).${NC}"
     fi

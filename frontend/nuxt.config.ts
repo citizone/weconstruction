@@ -146,9 +146,16 @@ export default defineNuxtConfig({
     },
     '/projects': { redirect: { to: '/du-an', statusCode: 301 } },
     '/projects/**': { redirect: { to: '/du-an/**', statusCode: 301 } },
+    '/danh-muc-dich-vu': { redirect: { to: '/dich-vu', statusCode: 301 } },
     '/danh-muc-dich-vu/**': { redirect: { to: '/dich-vu/**', statusCode: 301 } },
+    '/san-pham': { redirect: { to: '/danh-muc-san-pham', statusCode: 301 } },
     '/san-pham/**': { redirect: { to: '/danh-muc-san-pham/**', statusCode: 301 } },
+    '/danh-muc-bai-viet': { redirect: { to: '/tin-tuc', statusCode: 301 } },
     '/danh-muc-bai-viet/**': { redirect: { to: '/tin-tuc', statusCode: 301 } },
+    '/bai-viet': { redirect: { to: '/tin-tuc', statusCode: 301 } },
+    '/bai-viet/**': { redirect: { to: '/tin-tuc/**', statusCode: 301 } },
+    '/blog': { redirect: { to: '/tin-tuc', statusCode: 301 } },
+    '/blog/**': { redirect: { to: '/tin-tuc/**', statusCode: 301 } },
     '/sitemap.xml': {
       headers: {
         'Content-Type': 'application/xml; charset=utf-8',

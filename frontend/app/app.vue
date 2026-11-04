@@ -117,9 +117,13 @@ useHead(() => {
   return {
     titleTemplate: (titleChunk) => {
       if (!titleChunk) return siteTitle.value || 'WECONS | Thiết Kế & Thi Công Xây Dựng Trọn Gói'
-      if (/wecons|we construction/i.test(titleChunk)) return titleChunk
-      if (titleChunk.length > 48) return titleChunk
-      return `${titleChunk} | WECONS`
+      let clean = titleChunk.trim()
+      if (clean.length > 60) {
+        clean = clean.slice(0, 57).replace(/[\s|–-]+[^\s]*$/, '')
+      }
+      if (/wecons|we construction/i.test(clean)) return clean
+      const combined = `${clean} | WECONS`
+      return combined.length <= 60 ? combined : clean
     },
     meta: [
       { name: 'author', content: metaAuthor.value },

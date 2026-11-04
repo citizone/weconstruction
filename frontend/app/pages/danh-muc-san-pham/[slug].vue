@@ -311,7 +311,7 @@ const consultationLink = computed(() => ({
 const pageTitle = computed(() => model.value
   ? `${model.value.title} | ${t('product_detail.meta_title_suffix')}`
   : t('product_detail.not_found_title'))
-const pageDescription = computed(() => truncateText(storyText.value, 160))
+const pageDescription = computed(() => truncateText(storyText.value, 148))
 const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/danh-muc-san-pham/${encodeURIComponent(slug.value)}`)
 
 function retryLoad(): void {

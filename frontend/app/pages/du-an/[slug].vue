@@ -153,10 +153,14 @@ const pageTitle = computed(() => {
   return `${base} | WE Construction`
 })
 const description = computed(() => {
-  const raw = project.value?.description || t('project_detail.meta_desc_default')
-  const clean = String(raw).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  if (clean.length > 158) {
-    return clean.slice(0, 155).replace(/[,\s]+[^\s]*$/, '') + '...'
+  const fallback = t('project_detail.meta_desc_default')
+  const raw = project.value?.description || fallback
+  let clean = String(raw).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  if (clean.length < 110 && fallback) {
+    clean = `${clean} - ${fallback}`
+  }
+  if (clean.length > 150) {
+    return clean.slice(0, 147).replace(/[,\s]+[^\s]*$/, '') + '...'
   }
   return clean
 })
