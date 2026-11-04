@@ -200,9 +200,11 @@ do_update_code() {
             $COMPOSE exec -T backend php artisan cms:real-estate:sync-media 2>/dev/null || true
         fi
 
-        # Clear cache Backend và restart backend
-        echo -e "${YELLOW}  🧹 Xóa cache Backend (optimize:clear)...${NC}"
+        # Clear cache Backend, tái nạp cache chuẩn và restart backend
+        echo -e "${YELLOW}  🧹 Tối ưu & nạp cache Backend (optimize:clear & config:cache)...${NC}"
         $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+        $COMPOSE exec -T backend php artisan config:cache 2>/dev/null || true
+        $COMPOSE exec -T backend php artisan route:cache 2>/dev/null || true
         $COMPOSE restart $BACKEND_SERVICES
         echo -e "${GREEN}✓ Đã cập nhật xong Backend!${NC}"
     fi

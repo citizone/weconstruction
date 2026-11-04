@@ -62,6 +62,12 @@ ensure_env() {
     if [ -f "$DIR/backend/.env" ]; then
         chmod 666 "$DIR/backend/.env" 2>/dev/null || true
         sed -i -E 's/^ADMIN_DIR=.*/ADMIN_DIR=""/' "$DIR/backend/.env" 2>/dev/null || true
+        sed -i -E 's/^DB_HOST=127\.0\.0\.1/DB_HOST=mysql/' "$DIR/backend/.env" 2>/dev/null || true
+        sed -i -E 's/^DB_HOST=localhost/DB_HOST=mysql/' "$DIR/backend/.env" 2>/dev/null || true
+        sed -i -E 's/^DB_DATABASE="?laravel"?/DB_DATABASE=weconstruction_db/' "$DIR/backend/.env" 2>/dev/null || true
+        sed -i -E 's/^DB_USERNAME="?root"?/DB_USERNAME=we_user/' "$DIR/backend/.env" 2>/dev/null || true
+        sed -i -E 's/^DB_PASSWORD="?your_db_password"?/DB_PASSWORD=we_pass_mysql_2026!/' "$DIR/backend/.env" 2>/dev/null || true
+        sed -i -E 's/^REDIS_HOST=127\.0\.0\.1/REDIS_HOST=redis/' "$DIR/backend/.env" 2>/dev/null || true
     fi
 
     # 3. Đồng bộ file frontend/.env từ frontend/.env.example

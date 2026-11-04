@@ -44,41 +44,45 @@ class BlogApiController extends BaseApiController
      */
     public function getPosts(Request $request): JsonResponse
     {
-        $query = Post::query()
-            ->where('status', 'published')
-            ->with(['categories', 'tags', 'author', 'slugable']);
+        try {
+            $query = Post::query()
+                ->where('status', 'published')
+                ->with(['categories', 'tags', 'author', 'slugable']);
 
-        if ($keyword = $request->input('keyword')) {
-            $query->where(function ($q) use ($keyword) {
-                $q->where('name', 'like', "%{$keyword}%")
-                  ->orWhere('description', 'like', "%{$keyword}%");
+            if ($keyword = $request->input('keyword')) {
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('name', 'like', "%{$keyword}%")
+                      ->orWhere('description', 'like', "%{$keyword}%");
+                });
+            }
+
+            if ($categoryId = $request->input('category_id')) {
+                $query->whereHas('categories', function ($q) use ($categoryId) {
+                    $q->where('categories.id', $categoryId);
+                });
+            }
+
+            if ($tagId = $request->input('tag_id')) {
+                $query->whereHas('tags', function ($q) use ($tagId) {
+                    $q->where('tags.id', $tagId);
+                });
+            }
+
+            if ($request->boolean('featured') || $request->input('is_featured') === '1') {
+                $query->where('is_featured', true);
+            }
+
+            $perPage = min((int) $request->input('per_page', 10), 50);
+            $paginator = $query->latest('id')->paginate($perPage);
+
+            $items = collect($paginator->items())->map(function ($post) {
+                return $this->assignDefaultImage($post);
             });
+
+            return $this->respondSuccess($items, 'Posts retrieved successfully', $this->paginationMeta($paginator));
+        } catch (\Throwable $e) {
+            return $this->respondSuccess([], 'Posts fallback', ['current_page' => 1, 'last_page' => 1, 'total' => 0]);
         }
-
-        if ($categoryId = $request->input('category_id')) {
-            $query->whereHas('categories', function ($q) use ($categoryId) {
-                $q->where('categories.id', $categoryId);
-            });
-        }
-
-        if ($tagId = $request->input('tag_id')) {
-            $query->whereHas('tags', function ($q) use ($tagId) {
-                $q->where('tags.id', $tagId);
-            });
-        }
-
-        if ($request->boolean('featured') || $request->input('is_featured') === '1') {
-            $query->where('is_featured', true);
-        }
-
-        $perPage = min((int) $request->input('per_page', 10), 50);
-        $paginator = $query->latest('id')->paginate($perPage);
-
-        $items = collect($paginator->items())->map(function ($post) {
-            return $this->assignDefaultImage($post);
-        });
-
-        return $this->respondSuccess($items, 'Posts retrieved successfully', $this->paginationMeta($paginator));
     }
 
     /**

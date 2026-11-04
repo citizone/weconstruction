@@ -15,6 +15,8 @@ services:
       DB_DATABASE: ${MYSQL_DATABASE:-weconstruction_db}
       DB_USERNAME: ${MYSQL_USER:-we_user}
       DB_PASSWORD: ${MYSQL_PASSWORD:-we_pass_mysql_2026!}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
       APP_URL: ${BACKEND_APP_URL:-https://admin.wecons.vn}
       APP_DEBUG: ${APP_DEBUG:-false}
       ADMIN_DIR: ""
@@ -50,6 +52,8 @@ services:
       DB_DATABASE: ${MYSQL_DATABASE:-weconstruction_db}
       DB_USERNAME: ${MYSQL_USER:-we_user}
       DB_PASSWORD: ${MYSQL_PASSWORD:-we_pass_mysql_2026!}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
       APP_URL: ${BACKEND_APP_URL:-https://admin.wecons.vn}
       ADMIN_DIR: ""
       CMS_DISABLE_FRONT_THEME: "true"

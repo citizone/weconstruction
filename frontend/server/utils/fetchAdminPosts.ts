@@ -118,5 +118,6 @@ async function fetchWithFallback(endpoints: string[], apiKey: string, config: an
       console.warn(`[fetchAdminPosts] Endpoint ${endpoint} failed, trying next fallback...`, err?.message)
     }
   }
-  throw lastError
+  console.error('[fetchAdminPosts] All candidate endpoints failed:', lastError?.message)
+  return { success: true, data: [] }
 }

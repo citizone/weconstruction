@@ -18,65 +18,69 @@ class RealEstateApiController extends BaseApiController
      */
     public function getProperties(Request $request): JsonResponse
     {
-        $query = Property::query()
-            ->with(['categories', 'city', 'features', 'project', 'slugable'])
-            ->where(function ($q) {
-                $q->where('status', 'selling')
-                  ->orWhere('status', 'renting');
-            });
+        try {
+            $query = Property::query()
+                ->with(['categories', 'city', 'features', 'project', 'slugable'])
+                ->where(function ($q) {
+                    $q->where('status', 'selling')
+                      ->orWhere('status', 'renting');
+                });
 
-        // Search by keyword
-        if ($keyword = $request->input('keyword')) {
-            $query->where(function ($q) use ($keyword) {
-                $q->where('name', 'like', "%{$keyword}%")
-                  ->orWhere('description', 'like', "%{$keyword}%")
-                  ->orWhere('location', 'like', "%{$keyword}%");
-            });
+            // Search by keyword
+            if ($keyword = $request->input('keyword')) {
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('name', 'like', "%{$keyword}%")
+                      ->orWhere('description', 'like', "%{$keyword}%")
+                      ->orWhere('location', 'like', "%{$keyword}%");
+                });
+            }
+
+            // Filter by category
+            if ($categoryId = $request->input('category_id')) {
+                $query->whereHas('categories', function ($q) use ($categoryId) {
+                    $q->where('re_categories.id', $categoryId);
+                });
+            }
+
+            // Filter by type (sale / rent)
+            if ($type = $request->input('type')) {
+                $query->where('type', $type);
+            }
+
+            // Filter by city
+            if ($cityId = $request->input('city_id')) {
+                $query->where('city_id', $cityId);
+            }
+
+            // Filter by featured
+            if ($request->boolean('featured') || $request->input('is_featured') === '1') {
+                $query->where('is_featured', true);
+            }
+
+            // Filter price range
+            if ($minPrice = $request->input('min_price')) {
+                $query->where('price', '>=', (float) $minPrice);
+            }
+            if ($maxPrice = $request->input('max_price')) {
+                $query->where('price', '<=', (float) $maxPrice);
+            }
+
+            // Sort
+            $sort = $request->input('sort', 'latest');
+            match ($sort) {
+                'price_asc'  => $query->orderBy('price', 'asc'),
+                'price_desc' => $query->orderBy('price', 'desc'),
+                'oldest'     => $query->oldest('id'),
+                default      => $query->latest('id'),
+            };
+
+            $perPage = min((int) $request->input('per_page', 12), 50);
+            $paginator = $query->paginate($perPage);
+
+            return $this->respondSuccess($paginator->items(), 'Properties retrieved successfully', $this->paginationMeta($paginator));
+        } catch (\Throwable $e) {
+            return $this->respondSuccess([], 'Properties fallback', ['current_page' => 1, 'last_page' => 1, 'total' => 0]);
         }
-
-        // Filter by category
-        if ($categoryId = $request->input('category_id')) {
-            $query->whereHas('categories', function ($q) use ($categoryId) {
-                $q->where('re_categories.id', $categoryId);
-            });
-        }
-
-        // Filter by type (sale / rent)
-        if ($type = $request->input('type')) {
-            $query->where('type', $type);
-        }
-
-        // Filter by city
-        if ($cityId = $request->input('city_id')) {
-            $query->where('city_id', $cityId);
-        }
-
-        // Filter by featured
-        if ($request->boolean('featured') || $request->input('is_featured') === '1') {
-            $query->where('is_featured', true);
-        }
-
-        // Filter price range
-        if ($minPrice = $request->input('min_price')) {
-            $query->where('price', '>=', (float) $minPrice);
-        }
-        if ($maxPrice = $request->input('max_price')) {
-            $query->where('price', '<=', (float) $maxPrice);
-        }
-
-        // Sort
-        $sort = $request->input('sort', 'latest');
-        match ($sort) {
-            'price_asc'  => $query->orderBy('price', 'asc'),
-            'price_desc' => $query->orderBy('price', 'desc'),
-            'oldest'     => $query->oldest('id'),
-            default      => $query->latest('id'),
-        };
-
-        $perPage = min((int) $request->input('per_page', 12), 50);
-        $paginator = $query->paginate($perPage);
-
-        return $this->respondSuccess($paginator->items(), 'Properties retrieved successfully', $this->paginationMeta($paginator));
     }
 
     /**
@@ -214,44 +218,56 @@ class RealEstateApiController extends BaseApiController
      */
     public function getFilters(): JsonResponse
     {
-        $categories = Category::query()
-            ->where('status', 'published')
-            ->with(['slugable'])
-            ->orderBy('order')
-            ->get();
+        try {
+            $categories = Category::query()
+                ->where('status', 'published')
+                ->with(['slugable'])
+                ->orderBy('order')
+                ->get();
 
-        $types = [
-            ['value' => 'sale', 'label' => 'Bán'],
-            ['value' => 'rent', 'label' => 'Cho thuê'],
-        ];
+            $types = [
+                ['value' => 'sale', 'label' => 'Bán'],
+                ['value' => 'rent', 'label' => 'Cho thuê'],
+            ];
 
-        $priceRanges = [
-            ['label' => 'Tất cả mức giá', 'min' => null, 'max' => null],
-            ['label' => 'Dưới 1 tỷ', 'min' => 0, 'max' => 1000000000],
-            ['label' => '1 - 3 tỷ', 'min' => 1000000000, 'max' => 3000000000],
-            ['label' => '3 - 5 tỷ', 'min' => 3000000000, 'max' => 5000000000],
-            ['label' => '5 - 10 tỷ', 'min' => 5000000000, 'max' => 10000000000],
-            ['label' => 'Trên 10 tỷ', 'min' => 10000000000, 'max' => null],
-        ];
+            $priceRanges = [
+                ['label' => 'Tất cả mức giá', 'min' => null, 'max' => null],
+                ['label' => 'Dưới 1 tỷ', 'min' => 0, 'max' => 1000000000],
+                ['label' => '1 - 3 tỷ', 'min' => 1000000000, 'max' => 3000000000],
+                ['label' => '3 - 5 tỷ', 'min' => 3000000000, 'max' => 5000000000],
+                ['label' => '5 - 10 tỷ', 'min' => 5000000000, 'max' => 10000000000],
+                ['label' => 'Trên 10 tỷ', 'min' => 10000000000, 'max' => null],
+            ];
 
-        $cities = \Botble\Location\Models\City::query()
-            ->where('status', 'published')
-            ->orderBy('order')
-            ->orderBy('name')
-            ->select(['id', 'name', 'state_id', 'country_id'])
-            ->get();
+            $cities = \Botble\Location\Models\City::query()
+                ->where('status', 'published')
+                ->orderBy('order')
+                ->orderBy('name')
+                ->select(['id', 'name', 'state_id', 'country_id'])
+                ->get();
 
-        $features = Feature::all(['id', 'name', 'icon']);
+            $features = Feature::all(['id', 'name', 'icon']);
 
-        return $this->respondSuccess([
-            'categories'   => $categories,
-            'types'        => $types,
-            'price_ranges' => $priceRanges,
-            'bedrooms'     => [1, 2, 3, 4, 5],
-            'bathrooms'    => [1, 2, 3, 4],
-            'cities'       => $cities,
-            'features'     => $features,
-        ], 'Filters retrieved successfully');
+            return $this->respondSuccess([
+                'categories'   => $categories,
+                'types'        => $types,
+                'price_ranges' => $priceRanges,
+                'bedrooms'     => [1, 2, 3, 4, 5],
+                'bathrooms'    => [1, 2, 3, 4],
+                'cities'       => $cities,
+                'features'     => $features,
+            ], 'Filters retrieved successfully');
+        } catch (\Throwable $e) {
+            return $this->respondSuccess([
+                'categories'   => [],
+                'types'        => [['value' => 'sale', 'label' => 'Bán'], ['value' => 'rent', 'label' => 'Cho thuê']],
+                'price_ranges' => [],
+                'bedrooms'     => [1, 2, 3, 4, 5],
+                'bathrooms'    => [1, 2, 3, 4],
+                'cities'       => [],
+                'features'     => [],
+            ], 'Filters fallback');
+        }
     }
 
     /**

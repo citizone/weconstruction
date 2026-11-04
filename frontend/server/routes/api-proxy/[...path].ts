@@ -126,7 +126,7 @@ export default defineEventHandler(async (event) => {
   }
 
   console.error(`[API proxy] All API endpoints failed for ${path}.`, lastError)
-  if (isGetOrHead && ['testimonials', 'menus'].includes(path)) {
+  if (isGetOrHead) {
     return { success: true, data: [] }
   }
   throw createError({

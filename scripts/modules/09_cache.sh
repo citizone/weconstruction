@@ -29,7 +29,9 @@ do_cache_purge_all() {
     $COMPOSE exec -T backend php artisan config:clear 2>/dev/null || true
     $COMPOSE exec -T backend php artisan view:clear 2>/dev/null || true
     $COMPOSE exec -T backend php artisan cache:clear 2>/dev/null || true
-    echo -e "${GREEN}✓ Đã xóa sạch cache Backend Laravel!${NC}"
+    $COMPOSE exec -T backend php artisan config:cache 2>/dev/null || true
+    $COMPOSE exec -T backend php artisan route:cache 2>/dev/null || true
+    echo -e "${GREEN}✓ Đã xóa sạch & tái nạp cache Backend Laravel!${NC}"
 
     # 2. Redis Cache
     echo -e "${YELLOW}→ [2/5] Dọn sạch bộ nhớ đệm Redis Cache (FLUSHDB)...${NC}"
