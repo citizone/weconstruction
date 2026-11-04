@@ -11,6 +11,7 @@
             'blogs' => trans('plugins/real-estate::real-estate.menu.page_blogs'),
             'contact' => trans('plugins/real-estate::real-estate.menu.page_contact'),
             'general' => trans('plugins/real-estate::real-estate.menu.page_general'),
+            'analytics' => trans('plugins/real-estate::real-estate.menu.page_analytics'),
         ];
 
         $pageIcons = [
@@ -22,6 +23,7 @@
             'blogs' => 'ti ti-news',
             'contact' => 'ti ti-phone-call',
             'general' => 'ti ti-palette',
+            'analytics' => 'ti ti-chart-dots',
         ];
 
         // Decoded settings for repeaters
@@ -711,6 +713,183 @@
                         <div class="col-12">
                             <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.footer_copyright') }}</label>
                             <input type="text" name="weconstruction_footer_copyright" class="form-control" value="{{ setting('weconstruction_footer_copyright', trans('plugins/real-estate::real-estate.defaults.footer_copyright')) }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 6. CẤU HÌNH AHREFS ANALYTICS & TRACKING CODES --}}
+            <div class="card mb-4 border border-primary-subtle shadow-sm">
+                <div class="card-header bg-primary-subtle d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 text-primary">
+                        <i class="ti ti-chart-dots me-2"></i> 6. Cấu hình Ahrefs Analytics &amp; Mã Theo Dõi (Tracking Codes)
+                    </h5>
+                    <a href="{{ route('real-estate.settings.pages', ['page' => 'analytics']) }}" class="btn btn-sm btn-primary">
+                        <i class="ti ti-settings me-1"></i> Quản lý chuyên sâu
+                    </a>
+                </div>
+                <div class="card-body">
+                    <input type="hidden" name="ahrefs_analytics_enabled_present" value="1">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" role="switch" id="ahrefs_enabled_gen" name="ahrefs_analytics_enabled" value="1" @checked(!empty($gs['ahrefs_analytics_enabled']))>
+                                <label class="form-check-label fw-bold" for="ahrefs_enabled_gen">Bật Ahrefs Analytics</label>
+                            </div>
+                            <small class="text-muted d-block mt-1">Đồng bộ tự động xuống thẻ &lt;head&gt; của Frontend Nuxt</small>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Ahrefs Data-Key (data-key)</label>
+                            <input type="text" name="ahrefs_analytics_key" class="form-control font-monospace" placeholder="1inyAPLurw5U9kqE9BIvuQ" value="{{ $gs['ahrefs_analytics_key'] ?? '1inyAPLurw5U9kqE9BIvuQ' }}">
+                            <small class="text-muted">Giá trị data-key được Ahrefs cung cấp</small>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Đường dẫn Script (Script URL)</label>
+                            <input type="text" name="ahrefs_analytics_src" class="form-control font-monospace" value="{{ $gs['ahrefs_analytics_src'] ?? 'https://analytics.ahrefs.com/analytics.js' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Mã nhúng tùy chỉnh Ahrefs / Custom Script</label>
+                            <textarea name="ahrefs_custom_script" class="form-control font-monospace" rows="2" placeholder='<script src="https://analytics.ahrefs.com/analytics.js" data-key="1inyAPLurw5U9kqE9BIvuQ" async></script>'>{{ $gs['ahrefs_custom_script'] ?? '<script src="https://analytics.ahrefs.com/analytics.js" data-key="1inyAPLurw5U9kqE9BIvuQ" async></script>' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        @elseif ($currentPage === 'analytics')
+            {{-- PAGE: AHREFS ANALYTICS & TRACKING CODES --}}
+            @php
+                $gs = $generalSettings ?? \Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings();
+                $ahrefsKey = $gs['ahrefs_analytics_key'] ?? '1inyAPLurw5U9kqE9BIvuQ';
+                $ahrefsSrc = $gs['ahrefs_analytics_src'] ?? 'https://analytics.ahrefs.com/analytics.js';
+                $ahrefsSnippet = $gs['ahrefs_custom_script'] ?? '<script src="https://analytics.ahrefs.com/analytics.js" data-key="' . $ahrefsKey . '" async></script>';
+            @endphp
+
+            <input type="hidden" name="ahrefs_analytics_enabled_present" value="1">
+
+            {{-- 1. HƯỚNG DẪN CÀI ĐẶT TỪ AHREFS --}}
+            <div class="card mb-4 border border-info shadow-sm">
+                <div class="card-header bg-info-subtle d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 text-info fw-bold d-flex align-items-center gap-2">
+                        <i class="ti ti-brand-google-analytics fs-3"></i>
+                        <span>Ahrefs Web Analytics - Hướng dẫn &amp; Đoạn mã cài đặt</span>
+                    </h5>
+                    <span class="badge bg-success px-3 py-2">Đã tích hợp Frontend &amp; Backend</span>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3 text-muted">
+                        Hệ thống tự động nhúng đoạn mã script Ahrefs vào phần <code>&lt;head&gt;</code> của toàn bộ website Frontend Nuxt. Sau khi lưu thông số, bạn chỉ cần quay lại trang quản trị Ahrefs và nhấn nút <strong>“Recheck installation”</strong> để hoàn tất xác thực.
+                    </p>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-lg-6">
+                            <div class="card h-100 bg-body-tertiary border">
+                                <div class="card-header fw-bold bg-transparent d-flex justify-content-between align-items-center">
+                                    <span><i class="ti ti-code me-1 text-primary"></i> Cách 1: Chèn trực tiếp vào thẻ &lt;head&gt;</span>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText(document.getElementById('ahrefs_head_snippet').innerText); alert('Đã sao chép mã snippet!');">
+                                        <i class="ti ti-copy me-1"></i> Copy snippet
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <pre id="ahrefs_head_snippet" class="p-3 bg-dark text-light rounded font-monospace small mb-0" style="white-space: pre-wrap;">&lt;script src="{{ $ahrefsSrc }}" data-key="{{ $ahrefsKey }}" async&gt;&lt;/script&gt;</pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-6">
+                            <div class="card h-100 bg-body-tertiary border">
+                                <div class="card-header fw-bold bg-transparent d-flex justify-content-between align-items-center">
+                                    <span><i class="ti ti-brand-google me-1 text-danger"></i> Cách 2: Cài đặt qua Google Tag Manager (GTM)</span>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText(document.getElementById('ahrefs_gtm_snippet').innerText); alert('Đã sao chép mã GTM!');">
+                                        <i class="ti ti-copy me-1"></i> Copy GTM Code
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <pre id="ahrefs_gtm_snippet" class="p-3 bg-dark text-light rounded font-monospace small mb-0" style="white-space: pre-wrap;">&lt;script&gt;
+  var ahrefs_analytics_script = document.createElement('script');
+  ahrefs_analytics_script.async = true;
+  ahrefs_analytics_script.src = '{{ $ahrefsSrc }}';
+  ahrefs_analytics_script.setAttribute('data-key', '{{ $ahrefsKey }}');
+  document.getElementsByTagName('head')[0].appendChild(ahrefs_analytics_script);
+&lt;/script&gt;</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 2. THÔNG SỐ CẤU HÌNH BIẾN AHREFS --}}
+            <div class="card mb-4 border">
+                <div class="card-header bg-body-tertiary">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-adjustments me-2 text-primary"></i> Thông số biến Ahrefs Analytics (Lưu trữ CSDL)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                            <div class="card p-3 border bg-body-tertiary h-100">
+                                <label class="form-label fw-bold mb-2">Trạng thái kích hoạt</label>
+                                <div class="form-check form-switch mt-1">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="ahrefs_analytics_enabled" name="ahrefs_analytics_enabled" value="1" @checked(!empty($gs['ahrefs_analytics_enabled']))>
+                                    <label class="form-check-label fw-bold" for="ahrefs_analytics_enabled">
+                                        Kích hoạt theo dõi Ahrefs
+                                    </label>
+                                </div>
+                                <small class="text-muted mt-2">Bật để kích hoạt script trên toàn bộ các trang Frontend.</small>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Ahrefs Data-Key (<span class="text-danger">*</span>)</label>
+                            <input type="text" name="ahrefs_analytics_key" class="form-control font-monospace" placeholder="1inyAPLurw5U9kqE9BIvuQ" value="{{ $ahrefsKey }}" required>
+                            <small class="text-muted">Mã định danh dự án trên Ahrefs (data-key).</small>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label class="form-label fw-bold">Đường dẫn Script (Script URL)</label>
+                            <input type="text" name="ahrefs_analytics_src" class="form-control font-monospace" value="{{ $ahrefsSrc }}">
+                            <small class="text-muted">Mặc định: <code>https://analytics.ahrefs.com/analytics.js</code></small>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Toàn bộ mã nhúng tùy chỉnh Ahrefs (Custom Snippet)</label>
+                            <textarea name="ahrefs_custom_script" class="form-control font-monospace" rows="3">{{ $ahrefsSnippet }}</textarea>
+                            <small class="text-muted">Được dùng khi bạn muốn chèn trực tiếp custom tag hoặc mã đặc thù.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 3. CÁC CÔNG CỤ TRACKING KHÁC (GOOGLE ANALYTICS / CUSTOM SCRIPTS) --}}
+            <div class="card mb-4 border">
+                <div class="card-header bg-body-tertiary">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-code-plus me-2 text-warning"></i> Công cụ phân tích khác &amp; Custom Scripts (Gtag / Header / Body)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">Google Analytics Measurement ID (gtag_id)</label>
+                            <input type="text" name="gtag_id" class="form-control font-monospace" placeholder="G-1JMDD7P3N3" value="{{ $gs['gtag_id'] ?? 'G-1JMDD7P3N3' }}">
+                            <small class="text-muted">Mã theo dõi Google Analytics 4 (GA4).</small>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">RESTful API Endpoint đồng bộ</label>
+                            <input type="text" class="form-control font-monospace bg-body-tertiary" value="/api/v1/settings/analytics" readonly>
+                            <small class="text-muted">Endpoint chuẩn JSON cung cấp dữ liệu cho NuxtJS.</small>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Custom Header Script (Chèn trước thẻ &lt;/head&gt;)</label>
+                            <textarea name="custom_header_script" class="form-control font-monospace" rows="3" placeholder="<!-- Meta tags, pixel scripts, verification codes... -->">{{ $gs['custom_header_script'] ?? '' }}</textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Custom Body Script (Chèn sau thẻ &lt;body&gt;)</label>
+                            <textarea name="custom_body_script" class="form-control font-monospace" rows="3" placeholder="<!-- GTM noscript, chat widgets, marketing pixels... -->">{{ $gs['custom_body_script'] ?? '' }}</textarea>
                         </div>
                     </div>
                 </div>

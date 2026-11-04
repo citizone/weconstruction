@@ -145,6 +145,7 @@ Route::prefix('pages')->group(function (): void {
     Route::get('contact', 'PageApiController@contact');
     Route::post('contact', 'PageApiController@submitContact');
     Route::get('general', 'PageApiController@general');
+    Route::get('analytics', 'PageApiController@analytics');
     Route::put('{page}', 'PageApiController@update');
     Route::post('{page}', 'PageApiController@update');
 });
@@ -174,6 +175,9 @@ Route::put('settings/pages/{page}', 'SettingController@updatePageSetting');
 Route::post('settings/pages/{page}', 'SettingController@updatePageSetting');
 Route::get('settings/general', 'SettingController@getGeneralSetting');
 Route::put('settings/general', 'SettingController@updateGeneralSetting');
+Route::get('settings/analytics', 'SettingController@getAnalyticsSetting');
+Route::put('settings/analytics', 'SettingController@updateAnalyticsSetting');
+Route::post('settings/analytics', 'SettingController@updateAnalyticsSetting');
 Route::get('settings/currencies', 'SettingController@getCurrencySetting');
 Route::put('settings/currencies', 'SettingController@updateCurrencySetting');
 Route::get('settings/accounts', 'SettingController@getAccountSetting');

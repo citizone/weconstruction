@@ -34,6 +34,7 @@ class DatabaseSeeder extends BaseSeeder
         $this->call(TestimonialSeeder::class);
         $this->call(InvestorSeeder::class);
         $this->call(ProjectSeeder::class);
+        $this->call(AhrefsAnalyticsSeeder::class);
 
         $this->finished();
     }

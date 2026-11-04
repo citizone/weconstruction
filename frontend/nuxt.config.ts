@@ -89,6 +89,7 @@ export default defineNuxtConfig({
     cmsApiBase: process.env.NUXT_CMS_API_BASE || 'https://api.wecons.vn/api/v1',
     public: {
       gtagId: primaryGtagId,
+      ahrefsKey: process.env.NUXT_PUBLIC_AHREFS_KEY || '1inyAPLurw5U9kqE9BIvuQ',
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://api.wecons.vn/api/v1',
       adminUrl: process.env.NUXT_PUBLIC_ADMIN_URL || 'https://admin.wecons.vn',
       storageBaseUrl: process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (process.env.NUXT_PUBLIC_ADMIN_URL ? `${process.env.NUXT_PUBLIC_ADMIN_URL.replace(/\/$/, '')}/storage` : 'https://admin.wecons.vn/storage'),

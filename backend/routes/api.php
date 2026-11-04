@@ -83,6 +83,7 @@ Route::prefix('v1')->group(function () {
         Route::get('blogs/{slugOrId}', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'blogDetail'])->name('api.pages.blogs.show');
         Route::get('contact', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'contact'])->name('api.pages.contact');
         Route::get('general', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'general'])->name('api.pages.general');
+        Route::get('analytics', [\Botble\RealEstate\Http\Controllers\API\PageApiController::class, 'analytics'])->name('api.pages.analytics');
     });
 
     Route::get('pages', [ContentApiController::class, 'getPages'])->name('api.pages.index');
@@ -90,6 +91,9 @@ Route::prefix('v1')->group(function () {
     Route::get('menus', [ContentApiController::class, 'getMenus'])->name('api.menus.index');
     Route::get('sliders', [ContentApiController::class, 'getSliders'])->name('api.sliders.index');
     Route::get('settings', [ContentApiController::class, 'getSettings'])->name('api.settings.index');
+    Route::get('settings/analytics', [\Botble\RealEstate\Http\Controllers\API\SettingController::class, 'getAnalyticsSetting'])->name('api.settings.analytics');
+    Route::put('settings/analytics', [\Botble\RealEstate\Http\Controllers\API\SettingController::class, 'updateAnalyticsSetting'])->name('api.settings.analytics.update');
+    Route::post('settings/analytics', [\Botble\RealEstate\Http\Controllers\API\SettingController::class, 'updateAnalyticsSetting'])->name('api.settings.analytics.store');
     Route::get('frontend-config', [ContentApiController::class, 'getSettings'])->name('api.frontend.config');
     Route::get('frontend/config', [ContentApiController::class, 'getSettings'])->name('api.frontend.config_nested');
 

@@ -47,6 +47,9 @@ const {
   geoRegion,
   geoPosition,
   geoIcbm,
+  ahrefsKey,
+  ahrefsEnabled,
+  ahrefsSrc,
   generalSettings,
   settings
 } = useSiteSettings()
@@ -127,6 +130,11 @@ useHead(() => {
       { rel: 'canonical', href: canonicalUrl.value },
     ],
     script: [
+      ...(ahrefsEnabled.value && ahrefsKey.value ? [{
+        src: ahrefsSrc.value || 'https://analytics.ahrefs.com/analytics.js',
+        'data-key': ahrefsKey.value,
+        async: true
+      }] : []),
       {
         type: 'application/ld+json',
         textContent: JSON.stringify(organizationSchema)

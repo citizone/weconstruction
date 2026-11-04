@@ -69,6 +69,10 @@ export interface SiteSettings {
   process_steps?: Array<{ title: string; description: string }>
   metrics?: Array<{ value: string; label: string }>
   general_settings?: Record<string, any>
+  ahrefs_analytics_key?: string
+  ahrefs_analytics_enabled?: boolean | number | string
+  ahrefs_analytics_src?: string
+  ahrefs_custom_script?: string
   featured_project_slugs?: string[]
   featured_post_slugs?: string[]
 }
@@ -168,6 +172,14 @@ export const useSiteSettings = () => {
   const geoPosition = computed(() => generalSettings.value?.geo_position || '10.7678;106.6859')
   const geoIcbm = computed(() => generalSettings.value?.geo_icbm || '10.7678, 106.6859')
   const gtagId = computed(() => generalSettings.value?.gtag_id || 'G-1JMDD7P3N3')
+  const ahrefsKey = computed(() => generalSettings.value?.ahrefs_analytics_key || settingsState.value.ahrefs_analytics_key || '1inyAPLurw5U9kqE9BIvuQ')
+  const ahrefsEnabled = computed(() => {
+    const val = generalSettings.value?.ahrefs_analytics_enabled ?? settingsState.value.ahrefs_analytics_enabled
+    if (val === undefined || val === null || val === '') return true
+    return val === true || val === 1 || val === '1' || val === 'true'
+  })
+  const ahrefsSrc = computed(() => generalSettings.value?.ahrefs_analytics_src || settingsState.value.ahrefs_analytics_src || 'https://analytics.ahrefs.com/analytics.js')
+  const ahrefsCustomScript = computed(() => generalSettings.value?.ahrefs_custom_script || settingsState.value.ahrefs_custom_script || '')
   const heroTitle = computed(() => settingsState.value.hero_title || defaultSettings.hero_title!)
   const heroSubtitle = computed(() => settingsState.value.hero_subtitle || defaultSettings.hero_subtitle!)
   const heroBannerImage = computed(() => settingsState.value.hero_banner_image || null)
@@ -236,6 +248,10 @@ export const useSiteSettings = () => {
     geoPosition,
     geoIcbm,
     gtagId,
+    ahrefsKey,
+    ahrefsEnabled,
+    ahrefsSrc,
+    ahrefsCustomScript,
     heroTitle,
     heroSubtitle,
     heroBannerImage,

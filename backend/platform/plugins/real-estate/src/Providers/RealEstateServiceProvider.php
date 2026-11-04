@@ -432,6 +432,24 @@ class RealEstateServiceProvider extends ServiceProvider
                     'url' => fn () => route('real-estate.settings.pages', ['page' => 'general']),
                     'permissions' => ['real-estate.settings'],
                 ])
+                ->registerItem([
+                    'id' => 'cms-plugins-re-page-analytics',
+                    'priority' => 85,
+                    'parent_id' => 'cms-plugins-re-frontend-pages',
+                    'name' => 'plugins/real-estate::real-estate.menu.page_analytics',
+                    'icon' => 'ti ti-chart-dots',
+                    'url' => fn () => route('real-estate.settings.pages', ['page' => 'analytics']),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-re-sub-analytics',
+                    'priority' => 10,
+                    'parent_id' => 'cms-plugins-re-page-general',
+                    'name' => 'plugins/real-estate::real-estate.menu.page_analytics',
+                    'icon' => 'ti ti-chart-dots',
+                    'url' => fn () => route('real-estate.settings.pages', ['page' => 'analytics']),
+                    'permissions' => ['real-estate.settings'],
+                ])
 
                 // ── GROUP 3: ID SETTINGS (Top-level, sub-menu cấp 1 bên phải) ──────
                 ->registerItem([

@@ -150,6 +150,7 @@ return [
         'page_blogs' => 'Tin Tức & Blog',
         'page_contact' => 'Liên Hệ & Hotline',
         'page_general' => 'Header, Footer & Brand',
+        'page_analytics' => 'Ahrefs & Analytics Tracking',
     ],
     'pages' => [
         'home' => 'Cấu hình Trang Chủ',
@@ -168,6 +169,8 @@ return [
         'contact_description' => 'Quản lý thông tin hotline, địa chỉ, bản đồ Google Maps và mạng xã hội.',
         'general' => 'Cấu hình Header, Footer & Brand',
         'general_description' => 'Quản lý Logo nhận diện, Favicon, nút CTA nhận tư vấn và thông tin pháp lý.',
+        'analytics' => 'Cấu hình Ahrefs Analytics & Mã Theo Dõi',
+        'analytics_description' => 'Quản lý Ahrefs Analytics key, Google Analytics, Google Tag Manager và các script tracking.',
     ],
     'services' => [
         'title' => 'Danh sách Dịch Vụ Nổi Bật',

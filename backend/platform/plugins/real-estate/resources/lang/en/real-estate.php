@@ -150,6 +150,7 @@ return [
         'page_blogs' => 'Blogs & News',
         'page_contact' => 'Contact & Hotline',
         'page_general' => 'Header, Footer & Brand',
+        'page_analytics' => 'Ahrefs & Analytics Tracking',
     ],
     'pages' => [
         'home' => 'Home Page Settings',
@@ -168,6 +169,8 @@ return [
         'contact_description' => 'Manage hotline, physical address, Google Maps iframe, and social channels.',
         'general' => 'Header, Footer & Brand Settings',
         'general_description' => 'Manage brand logos, favicon, CTA button, copyright, and legal information.',
+        'analytics' => 'Ahrefs Analytics & Tracking Codes',
+        'analytics_description' => 'Manage Ahrefs Analytics data-key, Google Analytics, Google Tag Manager, and custom tracking scripts.',
     ],
     'services' => [
         'title' => 'Featured Services List',

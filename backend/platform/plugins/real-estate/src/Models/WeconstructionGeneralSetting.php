@@ -54,8 +54,14 @@ class WeconstructionGeneralSetting extends BaseModel
             'company_longitude' => '106.6859',
             'company_same_as' => '',
 
-            // Tracking
+            // Tracking & Analytics
             'gtag_id' => 'G-1JMDD7P3N3',
+            'ahrefs_analytics_key' => '1inyAPLurw5U9kqE9BIvuQ',
+            'ahrefs_analytics_enabled' => true,
+            'ahrefs_analytics_src' => 'https://analytics.ahrefs.com/analytics.js',
+            'ahrefs_custom_script' => '<script src="https://analytics.ahrefs.com/analytics.js" data-key="1inyAPLurw5U9kqE9BIvuQ" async></script>',
+            'custom_header_script' => null,
+            'custom_body_script' => null,
         ];
     }
 

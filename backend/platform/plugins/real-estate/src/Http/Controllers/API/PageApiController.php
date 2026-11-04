@@ -585,6 +585,30 @@ class PageApiController extends BaseController
     }
 
     /**
+     * 11b. Ahrefs & Analytics Tracking RESTful API
+     */
+    public function analytics(): JsonResponse
+    {
+        $gs = WeconstructionGeneralSetting::getSettings();
+        $data = [
+            'ahrefs_analytics_key' => $gs['ahrefs_analytics_key'] ?? '1inyAPLurw5U9kqE9BIvuQ',
+            'ahrefs_analytics_enabled' => (bool) ($gs['ahrefs_analytics_enabled'] ?? true),
+            'ahrefs_analytics_src' => $gs['ahrefs_analytics_src'] ?? 'https://analytics.ahrefs.com/analytics.js',
+            'ahrefs_custom_script' => $gs['ahrefs_custom_script'] ?? '<script src="https://analytics.ahrefs.com/analytics.js" data-key="1inyAPLurw5U9kqE9BIvuQ" async></script>',
+            'gtag_id' => $gs['gtag_id'] ?? 'G-1JMDD7P3N3',
+            'custom_header_script' => $gs['custom_header_script'] ?? null,
+            'custom_body_script' => $gs['custom_body_script'] ?? null,
+            'general_settings' => $gs,
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'message' => 'Analytics tracking configuration retrieved successfully',
+        ]);
+    }
+
+    /**
      * 12. Submit Contact / Consultation Form RESTful API
      */
     public function submitContact(Request $request): JsonResponse

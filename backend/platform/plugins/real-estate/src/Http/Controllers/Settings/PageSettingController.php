@@ -17,6 +17,7 @@ class PageSettingController extends BaseSettingController
         'blogs',
         'contact',
         'general',
+        'analytics',
     ];
 
     protected function breadcrumb(): Breadcrumb
@@ -145,7 +146,12 @@ class PageSettingController extends BaseSettingController
             unset($data['company_values']);
         }
 
-        if ($page === 'general') {
+        if ($page === 'general' || $page === 'analytics') {
+            if ($request->has('ahrefs_analytics_enabled_present')) {
+                $data['ahrefs_analytics_enabled'] = $request->boolean('ahrefs_analytics_enabled');
+            } elseif ($request->has('ahrefs_analytics_key')) {
+                $data['ahrefs_analytics_enabled'] = $request->has('ahrefs_analytics_enabled') ? 1 : 0;
+            }
             WeconstructionGeneralSetting::saveSettings($data);
         }
 

@@ -181,6 +181,11 @@ class ContentApiController extends BaseApiController
             'metrics'                  => is_array($metrics) && ! empty($metrics) ? $metrics : $defaultMetrics,
             'featured_project_slugs'   => array_filter(array_map('trim', explode(',', (string) setting('featured_project_slugs', 'modern-villa,contemporary-townhouse,resort-villa')))),
             'featured_post_slugs'      => array_filter(array_map('trim', explode(',', (string) setting('featured_post_slugs', '')))),
+            'general_settings'         => class_exists(\Botble\RealEstate\Models\WeconstructionGeneralSetting::class) ? \Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings() : [],
+            'ahrefs_analytics_key'     => class_exists(\Botble\RealEstate\Models\WeconstructionGeneralSetting::class) ? (\Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings()['ahrefs_analytics_key'] ?? '1inyAPLurw5U9kqE9BIvuQ') : '1inyAPLurw5U9kqE9BIvuQ',
+            'ahrefs_analytics_enabled' => class_exists(\Botble\RealEstate\Models\WeconstructionGeneralSetting::class) ? (bool) (\Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings()['ahrefs_analytics_enabled'] ?? true) : true,
+            'ahrefs_analytics_src'     => class_exists(\Botble\RealEstate\Models\WeconstructionGeneralSetting::class) ? (\Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings()['ahrefs_analytics_src'] ?? 'https://analytics.ahrefs.com/analytics.js') : 'https://analytics.ahrefs.com/analytics.js',
+            'ahrefs_custom_script'     => class_exists(\Botble\RealEstate\Models\WeconstructionGeneralSetting::class) ? (\Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings()['ahrefs_custom_script'] ?? '<script src="https://analytics.ahrefs.com/analytics.js" data-key="1inyAPLurw5U9kqE9BIvuQ" async></script>') : '<script src="https://analytics.ahrefs.com/analytics.js" data-key="1inyAPLurw5U9kqE9BIvuQ" async></script>',
         ];
 
         return $this->respondSuccess($settings, 'Settings retrieved successfully');

@@ -206,6 +206,12 @@ class SettingController extends BaseController
             'service_highlights' => $serviceHighlights,
             'process_steps' => $processSteps,
             'general_settings' => $generalSettings,
+            'ahrefs_analytics_key' => $generalSettings['ahrefs_analytics_key'] ?? setting('weconstruction_ahrefs_analytics_key', setting('ahrefs_analytics_key', '1inyAPLurw5U9kqE9BIvuQ')),
+            'ahrefs_analytics_enabled' => (bool) ($generalSettings['ahrefs_analytics_enabled'] ?? setting('weconstruction_ahrefs_analytics_enabled', setting('ahrefs_analytics_enabled', true))),
+            'ahrefs_analytics_src' => $generalSettings['ahrefs_analytics_src'] ?? setting('weconstruction_ahrefs_analytics_src', setting('ahrefs_analytics_src', 'https://analytics.ahrefs.com/analytics.js')),
+            'ahrefs_custom_script' => $generalSettings['ahrefs_custom_script'] ?? setting('weconstruction_ahrefs_custom_script', setting('ahrefs_custom_script', '<script src="https://analytics.ahrefs.com/analytics.js" data-key="1inyAPLurw5U9kqE9BIvuQ" async></script>')),
+            'custom_header_script' => $generalSettings['custom_header_script'] ?? setting('weconstruction_custom_header_script', setting('custom_header_script')),
+            'custom_body_script' => $generalSettings['custom_body_script'] ?? setting('weconstruction_custom_body_script', setting('custom_body_script')),
             'cost_estimation' => \Botble\RealEstate\Http\Controllers\Settings\CostEstimationSettingController::getSettings(),
 
             // Core & Mobile App compatibility keys:
@@ -572,6 +578,59 @@ class SettingController extends BaseController
             'success' => true,
             'data' => $data,
             'message' => 'General settings updated successfully',
+        ]);
+    }
+
+    /**
+     * Get Ahrefs & Analytics tracking settings
+     */
+    public function getAnalyticsSetting(): JsonResponse
+    {
+        $gs = \Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings();
+
+        $data = [
+            'ahrefs_analytics_key' => $gs['ahrefs_analytics_key'] ?? setting('weconstruction_ahrefs_analytics_key', setting('ahrefs_analytics_key', '1inyAPLurw5U9kqE9BIvuQ')),
+            'ahrefs_analytics_enabled' => (bool) ($gs['ahrefs_analytics_enabled'] ?? setting('weconstruction_ahrefs_analytics_enabled', setting('ahrefs_analytics_enabled', true))),
+            'ahrefs_analytics_src' => $gs['ahrefs_analytics_src'] ?? setting('weconstruction_ahrefs_analytics_src', setting('ahrefs_analytics_src', 'https://analytics.ahrefs.com/analytics.js')),
+            'ahrefs_custom_script' => $gs['ahrefs_custom_script'] ?? setting('weconstruction_ahrefs_custom_script', setting('ahrefs_custom_script', '<script src="https://analytics.ahrefs.com/analytics.js" data-key="1inyAPLurw5U9kqE9BIvuQ" async></script>')),
+            'gtag_id' => $gs['gtag_id'] ?? setting('weconstruction_gtag_id', setting('gtag_id', 'G-1JMDD7P3N3')),
+            'custom_header_script' => $gs['custom_header_script'] ?? setting('weconstruction_custom_header_script', setting('custom_header_script')),
+            'custom_body_script' => $gs['custom_body_script'] ?? setting('weconstruction_custom_body_script', setting('custom_body_script')),
+        ];
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+            'message' => 'Analytics tracking settings retrieved successfully',
+        ]);
+    }
+
+    /**
+     * Update Ahrefs & Analytics tracking settings
+     */
+    public function updateAnalyticsSetting(Request $request): JsonResponse
+    {
+        $payload = $request->except(['_token', '_method', 'api_key']);
+
+        if ($request->has('ahrefs_analytics_enabled')) {
+            $payload['ahrefs_analytics_enabled'] = $request->boolean('ahrefs_analytics_enabled');
+        }
+
+        \Botble\RealEstate\Models\WeconstructionGeneralSetting::saveSettings($payload);
+
+        $botbleSettings = [];
+        foreach ($payload as $k => $v) {
+            $botbleSettings[$k] = $v;
+            $botbleSettings["weconstruction_{$k}"] = $v;
+        }
+        if (! empty($botbleSettings)) {
+            setting($botbleSettings)->save();
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => \Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings(),
+            'message' => 'Analytics tracking settings updated successfully',
         ]);
     }
 
