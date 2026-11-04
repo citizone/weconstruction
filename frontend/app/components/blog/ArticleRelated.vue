@@ -20,7 +20,13 @@
     </section>
     <section v-if="categories.length" class="article-categories">
       <p class="sidebar-heading">{{ t('article_detail.categories_title') }}</p>
-      <NuxtLink v-for="category in categories" :key="category.slug" :to="`/danh-muc-bai-viet/${category.slug}`">
+      <NuxtLink
+        v-for="category in categories"
+        :key="category.id ?? category.slug"
+        :to="category.id
+          ? { path: '/tin-tuc', query: { category_id: String(category.id) } }
+          : '/tin-tuc'"
+      >
         {{ category.name }}
       </NuxtLink>
     </section>
@@ -44,7 +50,7 @@ export interface RelatedArticle {
 
 defineProps<{
   posts: RelatedArticle[]
-  categories: Array<{ name: string; slug: string }>
+  categories: Array<{ id?: number | string; name: string; slug: string }>
 }>()
 
 const { t } = useI18n()

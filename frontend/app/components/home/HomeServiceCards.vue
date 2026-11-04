@@ -3,6 +3,7 @@
     <SectionHeading
       :eyebrow="eyebrow"
       :title="title"
+      :style-center="true"
     />
     <h2 v-if="mobileTitle" class="services-mobile-title">{{ mobileTitle }}</h2>
     <p v-if="description" class="services-section-intro">{{ description }}</p>

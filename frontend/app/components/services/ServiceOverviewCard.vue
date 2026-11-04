@@ -102,7 +102,8 @@ function onImgError(e: Event) {
 
 .service-item-heading h3 {
   color: var(--color-text);
-  font-size: clamp(17px, 1.4vw, 22px);
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
   font-weight: 600;
   letter-spacing: -.4px;
 }
@@ -110,7 +111,8 @@ function onImgError(e: Event) {
 .service-item-copy > p {
   max-width: 480px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--type-service-body);
+  font-weight: 400;
   line-height: 1.7;
 }
 
@@ -120,9 +122,9 @@ function onImgError(e: Event) {
   gap: 6px;
   margin-top: 18px;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: var(--type-cta);
   font-weight: 600;
-  letter-spacing: 1.2px;
+  letter-spacing: 0;
   text-decoration: none;
   transition: gap 0.25s ease, color 0.25s ease;
 }
@@ -144,7 +146,7 @@ function onImgError(e: Event) {
   }
 
   .service-item-heading h3 {
-    font-size: clamp(24px, 6vw, 32px);
+    font-size: var(--type-h3);
   }
 
   .service-item-image {

@@ -1,5 +1,5 @@
 <template>
-  <div class="section-heading" :class="customClass">
+  <div class="section-heading" :class="customClass" :style="styleCenter ? 'justify-content: center;' : ''">
     <div>
       <p v-if="eyebrow" class="eyebrow">
         <span></span> {{ eyebrow }}
@@ -31,6 +31,7 @@ defineProps<{
   linkText?: string
   linkTextMobile?: string
   customClass?: string
+  styleCenter?: boolean
 }>()
 </script>
 

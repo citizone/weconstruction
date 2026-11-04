@@ -4,6 +4,7 @@ export interface ArticleBlock {
   kind: 'heading' | 'paragraph' | 'quote' | 'list-item' | 'video' | 'image'
   text: string
   alt?: string
+  caption?: string
   level?: number
   segments?: Array<{ text: string; href?: string }>
 }
@@ -60,7 +61,7 @@ function getAttribute(tag: string, name: string): string {
   return attribute?.[1] || attribute?.[2] || attribute?.[3] || ''
 }
 
-function pushArticleImage(blocks: ArticleBlock[], imageTag: string): void {
+function pushArticleImage(blocks: ArticleBlock[], imageTag: string, caption = ''): void {
   const source = getAttribute(imageTag, 'src')
   if (!source) return
 
@@ -71,6 +72,7 @@ function pushArticleImage(blocks: ArticleBlock[], imageTag: string): void {
     kind: 'image',
     text: src,
     alt: decodeEntities(getAttribute(imageTag, 'alt')),
+    ...(caption ? { caption } : {}),
   })
 }
 
@@ -121,7 +123,9 @@ export function articleContentToBlocks(content?: string): ArticleBlock[] {
     const element = match[0]
     if (/^<figure\b/i.test(element)) {
       const image = /<img\b[^>]*\/?>/i.exec(element)
-      if (image) pushArticleImage(blocks, image[0])
+      const captionMatch = /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption\s*>/i.exec(element)
+      const caption = captionMatch ? toPlainText(captionMatch[1] || '') : ''
+      if (image) pushArticleImage(blocks, image[0], caption)
       continue
     }
 

@@ -132,7 +132,7 @@ interface Article {
   category: string
   date: string
   author: string
-  categories: Array<{ name: string; slug: string }>
+  categories: Array<{ id?: number | string; name: string; slug: string }>
 }
 
 const route = useRoute()
@@ -158,7 +158,9 @@ function normalizeArticle(item: BlogPost): Article {
     ? categories.flatMap((category) => {
       const name = category?.name || ''
       const categorySlug = category?.slug || (name ? slugifyHeading(name) : '')
-      return name && categorySlug ? [{ name, slug: categorySlug }] : []
+      return name && categorySlug
+        ? [{ id: category.id, name, slug: categorySlug }]
+        : []
     })
     : []
 
@@ -332,17 +334,18 @@ const relatedPosts = computed<RelatedArticle[]>(() => {
   })
 })
 
-const postCategories = computed<Array<{ name: string; slug: string }>>(() => {
-  const categoryMap = new Map<string, { name: string; slug: string }>()
+const postCategories = computed<Array<{ id?: number | string; name: string; slug: string }>>(() => {
+  const categoryMap = new Map<string, { id?: number | string; name: string; slug: string }>()
   for (const item of (relatedData.value || [])) {
     for (const category of item.categories || []) {
       const name = category?.name || ''
-      const categorySlug = category?.slug || (name ? slugifyHeading(name) : '')
-      if (name && categorySlug) categoryMap.set(categorySlug, { name, slug: categorySlug })
+      const categorySlug = category?.slug || category?.slugable?.key || (name ? slugifyHeading(name) : '')
+      const key = String(category?.id ?? categorySlug)
+      if (name && categorySlug) categoryMap.set(key, { id: category.id, name, slug: categorySlug })
     }
   }
   for (const category of post.value?.categories || []) {
-    categoryMap.set(category.slug, category)
+    categoryMap.set(String(category.id ?? category.slug), category)
   }
   return [...categoryMap.values()]
 })
@@ -376,12 +379,7 @@ const articleSchema = computed(() => ({
     url: siteUrl,
   },
   publisher: {
-    '@type': 'Organization',
-    name: 'WE Construction',
-    logo: {
-      '@type': 'ImageObject',
-      url: `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
-    },
+    '@id': 'https://wecons.vn/#organization',
   },
   mainEntityOfPage: {
     '@type': 'WebPage',
@@ -508,9 +506,9 @@ await useCmsPageMeta('articleDetail', {
 
 .article-header h1 {
   margin-top: 16px;
-  font-family: var(--font-serif);
-  font-size: clamp(32px, 3.6vw, 54px);
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-size: var(--type-article-title);
+  font-weight: 650;
   line-height: 1.15;
   letter-spacing: -.7px;
   overflow-wrap: anywhere;
@@ -767,7 +765,7 @@ await useCmsPageMeta('articleDetail', {
   }
 
   .article-header h1 {
-    font-size: clamp(30px, 9vw, 42px);
+    font-size: var(--type-article-title);
   }
 
   .article-cover {

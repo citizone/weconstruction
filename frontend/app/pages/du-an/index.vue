@@ -15,6 +15,7 @@
     />
 
     <section class="projects-content" aria-labelledby="projects-list-title">
+      <AppBreadcrumb :items="breadcrumbItems" />
       <div class="projects-heading">
         <div>
           <p class="eyebrow"><span></span> {{ t('projects_page.section_eyebrow') }}</p>
@@ -60,6 +61,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ProjectCard from '~/components/project/ProjectCard.vue'
 import AppFeedbackState from '~/components/common/AppFeedbackState.vue'
@@ -123,8 +125,35 @@ const projects = computed<PublishedProject[]>(() => {
 
 const title = t('projects_page.meta_title')
 const description = t('projects_page.meta_desc')
+const breadcrumbItems = computed(() => [
+  { label: t('project_detail.breadcrumb_home'), to: '/' },
+  { label: t('project_detail.breadcrumb_projects') },
+])
+const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/du-an`
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: breadcrumbItems.value[0].label,
+      item: `${siteUrl.replace(/\/$/, '')}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: breadcrumbItems.value[1].label,
+      item: canonicalUrl,
+    },
+  ],
+}))
 useHead({
-  link: [{ rel: 'canonical', href: `${siteUrl.replace(/\/$/, '')}/du-an` }],
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+  script: [{
+    type: 'application/ld+json',
+    textContent: () => JSON.stringify(breadcrumbSchema.value),
+  }],
 })
 
 const cmsPage = await useCmsPageMeta('projects', { title, description })

@@ -1,208 +1,217 @@
-import { defineEventHandler, setResponseHeaders } from 'h3'
+import { createError, defineEventHandler, setResponseHeaders } from 'h3'
+import homeData from '../../app/data/homeContent.json'
+import pageData from '../../app/data/pageContent.json'
 
 interface SitemapItem {
   loc: string
   lastmod?: string
-  changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
-  priority?: number
-  image?: {
-    loc: string
-    title?: string
+  changefreq: 'daily' | 'weekly' | 'monthly'
+  priority: number
+}
+
+interface ApiItem {
+  id?: number | string
+  slug?: string
+  slugable?: { key?: string }
+  updated_at?: string
+  created_at?: string
+}
+
+interface PaginatedApiResponse<T> {
+  success?: boolean
+  data?: T[]
+  meta?: {
+    current_page?: number
+    last_page?: number
   }
 }
 
-function escapeXml(unsafe: string): string {
-  return unsafe.replace(/[<>&'"]/g, (c) => {
-    switch (c) {
+const itemsPerPage = 50
+const maxPages = 1_000
+const maxUrls = 50_000
+
+function escapeXml(value: string): string {
+  return value.replace(/[<>&'"]/g, (character) => {
+    switch (character) {
       case '<': return '&lt;'
       case '>': return '&gt;'
       case '&': return '&amp;'
       case '\'': return '&apos;'
       case '"': return '&quot;'
-      default: return c
+      default: return character
     }
   })
 }
 
-function formatDate(dateStr?: string | Date): string {
-  const fallback = new Date().toISOString().slice(0, 10)
-  if (!dateStr) return fallback
+function formatDate(value?: string): string | undefined {
+  if (!value) return undefined
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString().slice(0, 10)
+}
+
+function getSlug(item: ApiItem): string | undefined {
+  const slug = item.slugable?.key || item.slug || item.id
+  return slug === undefined || slug === null || String(slug).trim() === ''
+    ? undefined
+    : String(slug)
+}
+
+async function fetchPage<T>(url: string, apiKey: string): Promise<PaginatedApiResponse<T>> {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 10_000)
+
   try {
-    const d = new Date(dateStr)
-    if (isNaN(d.getTime())) return fallback
-    return d.toISOString().slice(0, 10)
-  } catch {
-    return fallback
+    const response = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+        'X-API-KEY': apiKey,
+      },
+      signal: controller.signal,
+    })
+
+    if (!response.ok) {
+      throw createError({
+        statusCode: 502,
+        statusMessage: `Sitemap source returned HTTP ${response.status}`,
+      })
+    }
+
+    const payload = await response.json() as PaginatedApiResponse<T>
+    if (payload.success === false || !Array.isArray(payload.data)) {
+      throw createError({
+        statusCode: 502,
+        statusMessage: 'Sitemap source returned an invalid response',
+      })
+    }
+
+    return payload
+  } catch (error) {
+    if (error && typeof error === 'object' && 'statusCode' in error) throw error
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Unable to load sitemap content from the CMS API',
+      cause: error,
+    })
+  } finally {
+    clearTimeout(timeout)
   }
+}
+
+async function fetchAllPages<T>(endpoint: string, apiKey: string): Promise<T[]> {
+  const firstUrl = `${endpoint}?per_page=${itemsPerPage}&page=1`
+  const firstPage = await fetchPage<T>(firstUrl, apiKey)
+  const lastPage = Number(firstPage.meta?.last_page ?? 1)
+
+  if (!Number.isInteger(lastPage) || lastPage < 1 || lastPage > maxPages) {
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Sitemap source returned invalid pagination metadata',
+    })
+  }
+
+  const pages = await Promise.all(
+    Array.from({ length: lastPage - 1 }, (_, index) =>
+      fetchPage<T>(`${endpoint}?per_page=${itemsPerPage}&page=${index + 2}`, apiKey),
+    ),
+  )
+
+  return [firstPage, ...pages].flatMap((page) => {
+    if (!Array.isArray(page.data)) {
+      throw createError({
+        statusCode: 502,
+        statusMessage: 'Sitemap source returned an invalid page',
+      })
+    }
+    return page.data
+  })
 }
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
-  const siteUrl = (config.public.siteUrl || process.env.NUXT_PUBLIC_SITE_URL || 'https://wecons.vn').replace(/\/$/, '')
-  const apiBase = (config.public.apiBase || process.env.NUXT_PUBLIC_API_BASE || 'https://api.wecons.vn/api/v1').replace(/\/$/, '')
+  const siteUrl = (config.public.siteUrl || 'https://wecons.vn').replace(/\/+$/, '')
+  const apiBase = (config.public.apiBase || 'https://api.wecons.vn/api/v1').replace(/\/+$/, '')
+  const apiKey = config.blogApiKey || process.env.KEY_API || ''
 
-  const urls: SitemapItem[] = [
-    { loc: `${siteUrl}`, changefreq: 'daily', priority: 1.0, lastmod: formatDate() },
-    { loc: `${siteUrl}/gioi-thieu`, changefreq: 'monthly', priority: 0.9, lastmod: formatDate() },
-    { loc: `${siteUrl}/du-an`, changefreq: 'daily', priority: 0.9, lastmod: formatDate() },
-    { loc: `${siteUrl}/dich-vu`, changefreq: 'weekly', priority: 0.9, lastmod: formatDate() },
-    { loc: `${siteUrl}/danh-muc-dich-vu`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
-    { loc: `${siteUrl}/danh-muc-san-pham`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
-    { loc: `${siteUrl}/tin-tuc`, changefreq: 'daily', priority: 0.9, lastmod: formatDate() },
-    { loc: `${siteUrl}/bao-gia`, changefreq: 'weekly', priority: 0.8, lastmod: formatDate() },
-    { loc: `${siteUrl}/process`, changefreq: 'monthly', priority: 0.8, lastmod: formatDate() },
-    { loc: `${siteUrl}/lien-he`, changefreq: 'monthly', priority: 0.8, lastmod: formatDate() }
+  if (!apiKey) {
+    throw createError({
+      statusCode: 500,
+      statusMessage: 'Sitemap API key is not configured',
+    })
+  }
+
+  const staticRoutes: SitemapItem[] = [
+    { loc: siteUrl, changefreq: 'daily', priority: 1 },
+    { loc: `${siteUrl}/gioi-thieu`, changefreq: 'monthly', priority: 0.8 },
+    { loc: `${siteUrl}/dich-vu`, changefreq: 'weekly', priority: 0.9 },
+    { loc: `${siteUrl}/du-an`, changefreq: 'daily', priority: 0.9 },
+    { loc: `${siteUrl}/danh-muc-san-pham`, changefreq: 'weekly', priority: 0.8 },
+    { loc: `${siteUrl}/bao-gia`, changefreq: 'weekly', priority: 0.8 },
+    { loc: `${siteUrl}/process`, changefreq: 'monthly', priority: 0.7 },
+    { loc: `${siteUrl}/tin-tuc`, changefreq: 'daily', priority: 0.9 },
+    { loc: `${siteUrl}/lien-he`, changefreq: 'monthly', priority: 0.7 },
   ]
 
-  // Dynamic content fetchers with safety timeout
-  const fetchWithTimeout = async (url: string, timeoutMs = 3000) => {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), timeoutMs)
-    try {
-      const res = await fetch(url, {
-        headers: { Accept: 'application/json' },
-        signal: controller.signal
+  const [posts, projects, properties] = await Promise.all([
+    fetchAllPages<ApiItem>(`${apiBase}/posts`, apiKey),
+    fetchAllPages<ApiItem>(`${apiBase}/projects`, apiKey),
+    fetchAllPages<ApiItem>(`${apiBase}/properties`, apiKey),
+  ])
+  const urls = new Map(staticRoutes.map(item => [item.loc, item]))
+
+  for (const service of pageData.serviceHighlights) {
+    if (!service.slug) continue
+    const loc = `${siteUrl}/dich-vu/${encodeURIComponent(service.slug)}`
+    urls.set(loc, { loc, changefreq: 'monthly', priority: 0.7 })
+  }
+
+  for (const design of homeData.designs) {
+    if (!design.slug) continue
+    const loc = `${siteUrl}/danh-muc-san-pham/${encodeURIComponent(design.slug)}`
+    urls.set(loc, { loc, changefreq: 'monthly', priority: 0.7 })
+  }
+
+  for (const [content, prefix, priority] of [
+    [posts, '/tin-tuc', 0.8],
+    [projects, '/du-an', 0.8],
+    [properties, '/danh-muc-san-pham', 0.7],
+  ] as const) {
+    for (const item of content) {
+      const slug = getSlug(item)
+      if (!slug) continue
+      const loc = `${siteUrl}${prefix}/${encodeURIComponent(slug)}`
+      urls.set(loc, {
+        loc,
+        lastmod: formatDate(item.updated_at || item.created_at),
+        changefreq: 'weekly',
+        priority,
       })
-      clearTimeout(timer)
-      if (!res.ok) return null
-      return await res.json()
-    } catch {
-      clearTimeout(timer)
-      return null
     }
   }
 
-  try {
-    const [postsRes, postCatsRes, projectsRes, propertiesRes, categoriesRes] = await Promise.allSettled([
-      fetchWithTimeout(`${apiBase}/posts?per_page=100`),
-      fetchWithTimeout(`${apiBase}/post-categories`),
-      fetchWithTimeout(`${apiBase}/projects?per_page=100`),
-      fetchWithTimeout(`${apiBase}/properties?per_page=100`),
-      fetchWithTimeout(`${apiBase}/categories`)
-    ])
-
-    // 1. Posts (/tin-tuc/:slug)
-    if (postsRes.status === 'fulfilled' && postsRes.value?.data && Array.isArray(postsRes.value.data)) {
-      postsRes.value.data.forEach((item: any) => {
-        const slug = item.slug || item.id
-        if (slug) {
-          urls.push({
-            loc: `${siteUrl}/tin-tuc/${slug}`,
-            lastmod: formatDate(item.updated_at || item.created_at),
-            changefreq: 'weekly',
-            priority: 0.8,
-            image: item.image ? { loc: item.image.startsWith('http') ? item.image : `${siteUrl}${item.image}`, title: item.name } : undefined
-          })
-        }
-      })
-    }
-
-    // 2. Post Categories (/danh-muc-bai-viet/:slug)
-    if (postCatsRes.status === 'fulfilled' && postCatsRes.value?.data && Array.isArray(postCatsRes.value.data)) {
-      postCatsRes.value.data.forEach((item: any) => {
-        const slug = item.slug || item.id
-        if (slug) {
-          urls.push({
-            loc: `${siteUrl}/danh-muc-bai-viet/${slug}`,
-            lastmod: formatDate(item.updated_at || item.created_at),
-            changefreq: 'weekly',
-            priority: 0.7
-          })
-        }
-      })
-    }
-
-    // 3. Projects (/du-an/:slug)
-    if (projectsRes.status === 'fulfilled' && projectsRes.value?.data && Array.isArray(projectsRes.value.data)) {
-      projectsRes.value.data.forEach((item: any) => {
-        const slug = item.slug || item.id
-        if (slug) {
-          urls.push({
-            loc: `${siteUrl}/du-an/${slug}`,
-            lastmod: formatDate(item.updated_at || item.created_at),
-            changefreq: 'weekly',
-            priority: 0.8,
-            image: item.image ? { loc: item.image.startsWith('http') ? item.image : `${siteUrl}${item.image}`, title: item.name } : undefined
-          })
-        }
-      })
-    }
-
-    // 4. Properties (/du-an/:slug or /san-pham/:slug)
-    if (propertiesRes.status === 'fulfilled' && propertiesRes.value?.data && Array.isArray(propertiesRes.value.data)) {
-      propertiesRes.value.data.forEach((item: any) => {
-        const slug = item.slug || item.id
-        if (slug) {
-          urls.push({
-            loc: `${siteUrl}/san-pham/${slug}`,
-            lastmod: formatDate(item.updated_at || item.created_at),
-            changefreq: 'weekly',
-            priority: 0.8,
-            image: item.image ? { loc: item.image.startsWith('http') ? item.image : `${siteUrl}${item.image}`, title: item.name } : undefined
-          })
-        }
-      })
-    }
-
-    // 5. Product & Service Categories
-    if (categoriesRes.status === 'fulfilled' && categoriesRes.value?.data && Array.isArray(categoriesRes.value.data)) {
-      categoriesRes.value.data.forEach((item: any) => {
-        const slug = item.slug || item.id
-        if (slug) {
-          urls.push({
-            loc: `${siteUrl}/danh-muc-san-pham/${slug}`,
-            lastmod: formatDate(item.updated_at || item.created_at),
-            changefreq: 'weekly',
-            priority: 0.7
-          })
-          urls.push({
-            loc: `${siteUrl}/danh-muc-dich-vu/${slug}`,
-            lastmod: formatDate(item.updated_at || item.created_at),
-            changefreq: 'weekly',
-            priority: 0.7
-          })
-        }
-      })
-    }
-  } catch (err) {
-    console.error('[Sitemap Generation Notice]: Fallback to static routes', err)
+  if (urls.size > maxUrls) {
+    throw createError({
+      statusCode: 500,
+      statusMessage: 'Sitemap exceeds the 50,000 URL limit',
+    })
   }
 
-  // XML Construction
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...Array.from(urls.values()).flatMap((item) => [
+      '  <url>',
+      `    <loc>${escapeXml(item.loc)}</loc>`,
+      ...(item.lastmod ? [`    <lastmod>${item.lastmod}</lastmod>`] : []),
+      `    <changefreq>${item.changefreq}</changefreq>`,
+      `    <priority>${item.priority.toFixed(1)}</priority>`,
+      '  </url>',
+    ]),
+    '</urlset>',
   ]
-
-  for (const item of urls) {
-    xml.push('  <url>')
-    xml.push(`    <loc>${escapeXml(item.loc)}</loc>`)
-    if (item.lastmod) {
-      xml.push(`    <lastmod>${item.lastmod}</lastmod>`)
-    }
-    if (item.changefreq) {
-      xml.push(`    <changefreq>${item.changefreq}</changefreq>`)
-    }
-    if (item.priority !== undefined) {
-      xml.push(`    <priority>${item.priority.toFixed(1)}</priority>`)
-    }
-    if (item.image?.loc) {
-      xml.push('    <image:image>')
-      xml.push(`      <image:loc>${escapeXml(item.image.loc)}</image:loc>`)
-      if (item.image.title) {
-        xml.push(`      <image:title>${escapeXml(item.image.title)}</image:title>`)
-      }
-      xml.push('    </image:image>')
-    }
-    xml.push('  </url>')
-  }
-
-  xml.push('</urlset>')
 
   setResponseHeaders(event, {
     'Content-Type': 'application/xml; charset=utf-8',
     'Cache-Control': 'public, max-age=3600, s-maxage=14400, stale-while-revalidate=86400',
-    'X-Robots-Tag': 'noindex, follow'
   })
 
   return xml.join('\n')

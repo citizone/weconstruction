@@ -1,57 +1,23 @@
 <template>
-  <section id="journal" class="section journal-section" aria-labelledby="journal-title">
-    <SectionHeading
-      :eyebrow="t('home.journal.eyebrow')"
-      :title="t('home.journal.title')"
-      heading-id="journal-title"
-      link-href="/tin-tuc"
-      :link-text="t('home.journal.view_all')"
-      :link-text-mobile="t('common.view_all')"
-    />
-    <div class="journal-grid">
-      <article v-for="article in articles" :key="article.slug || article.title" class="journal-card">
-        <NuxtLink class="journal-image" :to="article.slug ? `/tin-tuc/${article.slug}` : '/tin-tuc'">
-          <img
-            :src="getOptimizedImageUrl(article.image, 600)"
-            :srcset="getImageSrcset(article.image, [360, 600, 900])"
-            sizes="(max-width: 768px) 100vw, 400px"
-            :alt="article.alt"
-            loading="lazy"
-            width="900"
-            height="620"
-            @error="onImgError"
-          >
-          <span aria-hidden="true">↗</span>
-        </NuxtLink>
-        <div class="journal-meta">
-          <span class="journal-date">
-            <svg class="journal-date-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            {{ article.date || '27/07/2026' }}
-          </span>
-          <span class="journal-category">{{ article.category }}</span>
-        </div>
-        <h3><NuxtLink :to="article.slug ? `/tin-tuc/${article.slug}` : '/tin-tuc'">{{ article.title }}</NuxtLink></h3>
-        <p v-if="article.detail">{{ article.detail }}</p>
-        <NuxtLink class="read-link" :to="article.slug ? `/tin-tuc/${article.slug}` : '/tin-tuc'">
-          {{ t('home.journal.read_article') }} <span aria-hidden="true">›</span>
-        </NuxtLink>
-      </article>
-    </div>
-  </section>
+  <JournalSection
+    section-id="journal"
+    section-class="section"
+    heading-id="journal-title"
+    :eyebrow="t('home.journal.eyebrow')"
+    :title="t('home.journal.title')"
+    :link-text="t('home.journal.view_all')"
+    :link-text-mobile="t('common.view_all')"
+    :articles="articles"
+  />
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { HomeImageItem } from '~/types/content'
-import { getOptimizedImageUrl, getImageSrcset, normalizeImageUrl } from '~/utils/imageHelper'
+import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
+import JournalSection from '~/components/blog/JournalSection.vue'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 import { useBlog } from '~/composables/useBlog'
-import SectionHeading from '~/components/common/SectionHeading.vue'
 
 const { t } = useI18n()
 const { getPosts } = useBlog()
@@ -109,14 +75,6 @@ function formatDate(val?: string): string {
   }
 }
 
-function onImgError(e: Event) {
-  const target = e.target as HTMLImageElement
-  if (target && !target.dataset.fallbackApplied) {
-    target.dataset.fallbackApplied = 'true'
-    target.src = '/images/image-1.webp'
-  }
-}
-
 const { data: blogPosts } = await useAsyncData(
   'home-journal-posts',
   async () => {
@@ -170,15 +128,21 @@ const { data: blogPosts } = await useAsyncData(
   { default: () => FIGMA_SAMPLE_POSTS },
 )
 
-const articles = computed(() => {
+const articles = computed<ArticleSummary[]>(() => {
   const list = (blogPosts.value && blogPosts.value.length > 0) ? blogPosts.value : FIGMA_SAMPLE_POSTS
-  if (list.length < 4) {
-    const copy = [...list]
-    while (copy.length < 4) {
-      copy.push(FIGMA_SAMPLE_POSTS[copy.length % FIGMA_SAMPLE_POSTS.length])
-    }
-    return copy
+  const fourArticles = [...list.slice(0, 4)]
+  while (fourArticles.length < 4) {
+    fourArticles.push(FIGMA_SAMPLE_POSTS[fourArticles.length % FIGMA_SAMPLE_POSTS.length])
   }
-  return list.slice(0, 4)
+
+  return fourArticles.map((article, index) => ({
+    id: article.slug || `home-journal-${index}`,
+    slug: article.slug || '',
+    title: article.title,
+    excerpt: article.detail,
+    image: normalizeImageUrl(article.image),
+    category: article.category,
+    date: article.date || '27/07/2026',
+  }))
 })
 </script>

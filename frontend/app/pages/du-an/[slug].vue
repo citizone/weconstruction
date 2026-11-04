@@ -157,6 +157,18 @@ const description = computed(() =>
     : t('project_detail.meta_desc_default')
 )
 const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/du-an/${encodeURIComponent(slug.value)}`)
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumbItems.value.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.label,
+    item: index === breadcrumbItems.value.length - 1
+      ? canonicalUrl.value
+      : `${siteUrl.replace(/\/$/, '')}${item.to || '/'}`,
+  })),
+}))
 
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
@@ -183,6 +195,10 @@ useSeoMeta({
 
 useHead({
   link: [{ rel: 'canonical', href: canonicalUrl }],
+  script: [{
+    type: 'application/ld+json',
+    textContent: () => JSON.stringify(breadcrumbSchema.value),
+  }],
 })
 </script>
 

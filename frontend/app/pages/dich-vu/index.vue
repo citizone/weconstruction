@@ -145,31 +145,23 @@
 
     <FeaturedProjectsSlider :projects="featuredProjects" />
 
-    <section class="services-articles-mobile" aria-labelledby="services-articles-title">
-      <SectionHeading
-        :title="t('home.journal.title')"
-        heading-id="services-articles-title"
-        link-href="/tin-tuc"
-        :link-text="t('common.view_all')"
-      />
-      <div v-if="serviceArticles.length" class="services-article-list">
-        <BlogCard v-for="article in serviceArticles" :key="article.id" :post="article" />
-      </div>
-      <p v-else class="services-articles-empty">{{ t('blog_page.empty_desc') }}</p>
-    </section>
+    <JournalSection
+      heading-id="services-articles-title"
+      section-class="services-articles-mobile section"
+      :title="t('home.journal.title')"
+      :link-text="t('common.view_all')"
+      :articles="serviceArticles"
+      :empty-text="t('blog_page.empty_desc')"
+    />
 
-    <section class="services-journal section" aria-labelledby="services-journal-title">
-      <SectionHeading
-        :title="t('home.journal.title')"
-        heading-id="services-journal-title"
-        link-href="/tin-tuc"
-        :link-text="t('about_page.events_view_all')"
-      />
-      <div v-if="featuredEvents.length" class="services-journal-grid">
-        <BlogCard v-for="event in featuredEvents" :key="event.id" :post="event" />
-      </div>
-      <p v-else class="services-journal-empty">{{ t('about_page.events_empty') }}</p>
-    </section>
+    <JournalSection
+      heading-id="services-journal-title"
+      section-class="services-journal section"
+      :title="t('home.journal.title')"
+      :link-text="t('about_page.events_view_all')"
+      :articles="featuredEvents || []"
+      :empty-text="t('about_page.events_empty')"
+    />
 
     <HomeEstimateCalculator class="services-estimate" :show-mobile-disclaimer="true" />
   </main>
@@ -181,8 +173,7 @@ import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceOverviewCard from '~/components/services/ServiceOverviewCard.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
-import SectionHeading from '~/components/common/SectionHeading.vue'
-import BlogCard from '~/components/blog/BlogCard.vue'
+import JournalSection from '~/components/blog/JournalSection.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import type { BlogPost } from '~/composables/useBlog'
 import homeData from '~/data/homeContent.json'
@@ -369,24 +360,43 @@ const serviceArticles = computed<ArticleSummary[]>(() => {
 const pageTitle = computed(() => t('services_page.meta_title'))
 const pageDescription = computed(() => t('services_page.meta_desc'))
 const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/dich-vu`
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t('nav.home'),
+      item: `${siteUrl.replace(/\/$/, '')}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: t('services_page.banner_title'),
+      item: canonicalUrl,
+    },
+  ],
+}))
 
 useHead({
   link: [{ rel: 'canonical', href: canonicalUrl }],
-  script: [
-    {
-      type: 'application/ld+json',
-      textContent: JSON.stringify(
-        buildOrganizationJsonLd({
-          name: footerCompanyName.value,
-          url: canonicalUrl,
-          logo: logo.value,
-          hotline: hotline.value,
-          address: address.value,
-          taxId: footerTaxId.value,
-        }),
-      ),
-    },
-  ],
+  script: [{
+    type: 'application/ld+json',
+    textContent: () => JSON.stringify(breadcrumbSchema.value),
+  }, {
+    type: 'application/ld+json',
+    textContent: JSON.stringify(
+      buildOrganizationJsonLd({
+        name: footerCompanyName.value,
+        url: canonicalUrl,
+        logo: logo.value,
+        hotline: hotline.value,
+        address: address.value,
+        taxId: footerTaxId.value,
+      }),
+    ),
+  }],
 })
 
 const cmsPage = await useCmsPageMeta('services', {
@@ -412,6 +422,19 @@ const heroImageMobile = computed(() => {
   color: var(--color-text);
 }
 
+.services-page :deep(.services-hero.editorial-hero--compact h1) {
+  font-family: var(--font-heading);
+  font-size: var(--type-service-hero);
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+}
+
+.services-page :deep(.services-hero.editorial-hero--compact h1 em) {
+  font-family: inherit;
+  font-weight: inherit;
+}
+
 .services-overview {
   width: min(1515px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
@@ -433,21 +456,6 @@ const heroImageMobile = computed(() => {
 .services-journal :deep(.section-heading) {
   max-width: 1515px;
   margin: 0 auto 28px;
-}
-
-.services-journal-grid {
-  display: grid;
-  max-width: 1515px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin: 0 auto;
-}
-
-.services-journal-empty {
-  max-width: 1515px;
-  margin: 0 auto;
-  color: var(--color-muted);
-  font-size: 13px;
 }
 
 .desktop-service-explorer {
@@ -537,8 +545,9 @@ const heroImageMobile = computed(() => {
 
   .desktop-service-accordion-title {
     color: #fff;
-    font-size: clamp(22px, 2.25vw, 34px);
-    font-weight: 700;
+    font-family: var(--font-heading);
+    font-size: var(--type-h3);
+    font-weight: 600;
     line-height: 1.2;
     transition: color .3s ease;
   }
@@ -654,10 +663,6 @@ const heroImageMobile = computed(() => {
     padding-top: 42px;
   }
 
-  .services-journal-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 14px;
-  }
 }
 
 @media (max-width: 600px) {
@@ -680,8 +685,8 @@ const heroImageMobile = computed(() => {
 
   :deep(.services-hero.editorial-hero--compact h1) {
     max-width: 360px;
-    font-size: clamp(38px, 10.5vw, 52px);
-    letter-spacing: -1.3px;
+    font-size: var(--type-service-hero);
+    letter-spacing: -0.6px;
     line-height: 1.12;
     text-align: left;
   }
@@ -853,7 +858,7 @@ const heroImageMobile = computed(() => {
 
   :deep(.projects-section > h2) {
     margin: 0 16px 16px;
-    font-size: clamp(25px, 7vw, 31px);
+    font-size: var(--type-h2);
     letter-spacing: -.5px;
   }
 
@@ -883,7 +888,8 @@ const heroImageMobile = computed(() => {
   }
 
   :deep(.projects-section .project-copy h3) {
-    font-size: clamp(19px, 5.5vw, 23px);
+    font-size: var(--type-h3);
+    font-weight: 600;
     line-height: 1.25;
   }
 
@@ -919,6 +925,8 @@ const heroImageMobile = computed(() => {
 
   .services-articles-mobile {
     display: block;
+    width: 100%;
+    max-width: none;
     padding: 32px 16px 36px;
     background: #292929;
   }
@@ -935,9 +943,9 @@ const heroImageMobile = computed(() => {
   }
 
   .services-articles-mobile :deep(.section-heading h2) {
-    font-family: var(--font-serif);
-    font-size: clamp(23px, 6.7vw, 29px);
-    font-weight: 400;
+    font-family: var(--font-heading);
+    font-size: var(--type-h2);
+    font-weight: 600;
     letter-spacing: -.5px;
     line-height: 1.2;
   }
@@ -955,68 +963,11 @@ const heroImageMobile = computed(() => {
     padding: 0 10px;
     border: 1px solid var(--color-gold);
     color: var(--color-gold);
-    font-size: 9px;
-    letter-spacing: .03em;
+    font-size: var(--type-cta);
+    font-weight: 600;
+    letter-spacing: 0;
     text-decoration: none;
     white-space: nowrap;
-  }
-
-  .services-article-list {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .services-article-list :deep(.article-card) {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px 0;
-    border-top: 1px solid rgba(245, 242, 235, .16);
-  }
-
-  .services-article-list :deep(.article-image) {
-    width: 72px;
-    flex: 0 0 72px;
-    aspect-ratio: 1;
-  }
-
-  .services-article-list :deep(.article-card-copy) {
-    min-width: 0;
-    padding-top: 0;
-  }
-
-  .services-article-list :deep(.article-meta) {
-    gap: 5px;
-    font-size: 10px;
-  }
-
-  .services-article-list :deep(.article-meta svg) {
-    width: 15px;
-    height: 15px;
-    flex-basis: 15px;
-    color: var(--color-gold);
-  }
-
-  .services-article-list :deep(.article-card h3) {
-    display: -webkit-box;
-    overflow: hidden;
-    margin-top: 5px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.45;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .services-article-list :deep(.article-card .text-link) {
-    display: none;
-  }
-
-  .services-articles-empty {
-    padding: 14px 0;
-    border-top: 1px solid rgba(245, 242, 235, .16);
-    color: var(--color-muted);
-    font-size: 12px;
   }
 
   :deep(.services-estimate.home-estimate-section) {
@@ -1030,7 +981,7 @@ const heroImageMobile = computed(() => {
   }
 
   :deep(.services-estimate > .section-heading h2) {
-    font-size: clamp(27px, 7.5vw, 34px);
+    font-size: var(--type-h2);
     line-height: 1.2;
     text-align: center;
   }
@@ -1077,7 +1028,7 @@ const heroImageMobile = computed(() => {
   }
 
   :deep(.services-estimate .home-estimate-summary h3) {
-    font-size: 17px;
+    font-size: var(--type-h3);
   }
 
   :deep(.services-estimate .home-estimate-total) {

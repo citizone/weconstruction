@@ -92,12 +92,18 @@ function onImgError(e: Event) {
 
 .article-card h3 {
   margin-top: 7px;
-  font-size: 16px;
+  font-family: var(--font-heading);
+  font-size: var(--type-h3);
   font-weight: 600;
   line-height: 1.55;
 }
 
 .article-card h3 a {
+  display: -webkit-box;
+  overflow: hidden;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--color-text);
   text-decoration: none;
   transition: color 0.25s ease;
@@ -172,11 +178,7 @@ function onImgError(e: Event) {
     width: 70%;
   }
   .article-card .article-card-copy h3 a {
-    display: -webkit-box;
-    overflow: hidden;
-    font-size: 15px;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    font-size: var(--type-h3);
   }
   .article-card .text-link {
     display: none;

@@ -187,9 +187,10 @@ onBeforeUnmount(() => {
   max-width: 720px;
   margin: 0;
   color: #f5f2eb;
-  font-size: clamp(34px, 4.2vw, 58px);
+  font-family: var(--font-heading);
+  font-size: var(--type-h2);
   font-weight: 600;
-  letter-spacing: -1.9px;
+  letter-spacing: -0.5px;
   line-height: 1.13;
   text-wrap: balance;
 }
@@ -231,7 +232,7 @@ onBeforeUnmount(() => {
   }
 
   .work-motion > .work-motion-eyebrow { margin-bottom: 12px; font-size: 8px; }
-  .work-motion-copy h2 { font-size: clamp(26px, 7.8vw, 40px); letter-spacing: -1.2px; }
+  .work-motion-copy h2 { font-size: var(--type-h2); letter-spacing: -0.5px; }
   .work-motion-description { max-width: 430px; margin-top: 12px; font-size: 11px; line-height: 1.7; }
 }
 
