@@ -108,10 +108,22 @@ async function fetchAllPages<T>(endpoint: string, apiKey: string): Promise<T[]> 
   }
 }
 
+let sitemapCache: { timestamp: number; xml: string } | null = null
+const SITEMAP_CACHE_TTL = 3_600_000 // 1 hour
+
 export default defineEventHandler(async (event) => {
+  if (sitemapCache && (Date.now() - sitemapCache.timestamp < SITEMAP_CACHE_TTL)) {
+    setResponseHeaders(event, {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600, s-maxage=14400, stale-while-revalidate=86400',
+    })
+    return sitemapCache.xml
+  }
+
   const config = useRuntimeConfig()
   const siteUrl = (config.public.siteUrl || 'https://wecons.vn').replace(/\/+$/, '')
-  const apiBase = (config.public.apiBase || 'https://api.wecons.vn/api/v1').replace(/\/+$/, '')
+  const rawApiBase = process.env.BACKEND_API_INTERNAL_URL || (config.public.apiBase as string) || 'http://backend:80/api'
+  const apiBase = rawApiBase.replace(/(?:\/v1)+\/?$/i, '').replace(/\/$/, '') + '/v1'
   const apiKey = (config.blogApiKey || process.env.KEY_API || 'NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7') as string
 
   // Danh mục trang tĩnh cốt lõi
@@ -201,5 +213,7 @@ export default defineEventHandler(async (event) => {
     'Cache-Control': 'public, max-age=3600, s-maxage=14400, stale-while-revalidate=86400',
   })
 
-  return xml.join('\n')
+  const resultXml = xml.join('\n')
+  sitemapCache = { timestamp: Date.now(), xml: resultXml }
+  return resultXml
 })

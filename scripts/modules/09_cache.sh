@@ -96,8 +96,6 @@ do_cache_warmup() {
         "/bao-gia"
         "/lien-he"
         "/process"
-        "/consultation"
-        "/pricing"
         "/danh-muc-san-pham"
         "/sitemap.xml"
         "/api-proxy/settings"
@@ -140,45 +138,43 @@ do_cache_warmup() {
     echo ""
     echo -e "${CYAN}→ [2/3] Quét và nạp trước trang chi tiết Dự án tiêu biểu (/du-an/[slug])...${NC}"
     local project_slugs
-    project_slugs=$(curl -s -k "$base_url/api-proxy/properties?per_page=6" 2>/dev/null | grep -o '"slug":"[^"]*' | head -n 4 | cut -d'"' -f4 || true)
-
-    if [ -n "$project_slugs" ]; then
-        for slug in $project_slugs; do
-            [ -z "$slug" ] && continue
-            local p_url="${base_url}/du-an/${slug}"
-            local res
-            res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$p_url" 2>/dev/null || echo "000|0")
-            local code="${res%%|*}"
-            local time_s="${res##*|}"
-            local time_ms
-            time_ms=$(awk "BEGIN {printf \"%.0f\", $time_s * 1000}" 2>/dev/null || echo "0")
-            printf "${GREEN}%-40s${NC} | ${GREEN}%-10s${NC} | ${CYAN}%5sms${NC}\n" "/du-an/$slug" "$code OK" "$time_ms"
-        done
-    else
-        echo -e "${YELLOW}   (Không có slug dự án động nào cần nạp riêng)${NC}"
+    project_slugs=$(curl -s -k "$base_url/api-proxy/properties?per_page=6" "$base_url/api-proxy/projects?per_page=6" 2>/dev/null | grep -oE '"(key|slug)":"[^"]+' | cut -d'"' -f4 | grep -v '^[0-9]\+$' | sort -u | head -n 4 || true)
+    if [ -z "$project_slugs" ]; then
+        project_slugs="modern-villa contemporary-townhouse resort-villa minimalist-home"
     fi
+
+    for slug in $project_slugs; do
+        [ -z "$slug" ] && continue
+        local p_url="${base_url}/du-an/${slug}"
+        local res
+        res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$p_url" 2>/dev/null || echo "000|0")
+        local code="${res%%|*}"
+        local time_s="${res##*|}"
+        local time_ms
+        time_ms=$(awk "BEGIN {printf \"%.0f\", $time_s * 1000}" 2>/dev/null || echo "0")
+        printf "${GREEN}%-40s${NC} | ${GREEN}%-10s${NC} | ${CYAN}%5sms${NC}\n" "/du-an/$slug" "$code OK" "$time_ms"
+    done
 
     # 3. Tự động lấy bài viết tiêu biểu để warm up trang chi tiết bài viết
     echo ""
-    echo -e "${CYAN}→ [3/3] Quét và nạp trước trang chi tiết Bài viết tiêu biểu (/bai-viet/[slug])...${NC}"
+    echo -e "${CYAN}→ [3/3] Quét và nạp trước trang chi tiết Bài viết & Tin tức tiêu biểu (/tin-tuc/[slug])...${NC}"
     local post_slugs
-    post_slugs=$(curl -s -k "$base_url/blog-api/posts?per_page=6" 2>/dev/null | grep -o '"slug":"[^"]*' | head -n 4 | cut -d'"' -f4 || true)
-
-    if [ -n "$post_slugs" ]; then
-        for slug in $post_slugs; do
-            [ -z "$slug" ] && continue
-            local b_url="${base_url}/bai-viet/${slug}"
-            local res
-            res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$b_url" 2>/dev/null || echo "000|0")
-            local code="${res%%|*}"
-            local time_s="${res##*|}"
-            local time_ms
-            time_ms=$(awk "BEGIN {printf \"%.0f\", $time_s * 1000}" 2>/dev/null || echo "0")
-            printf "${GREEN}%-40s${NC} | ${GREEN}%-10s${NC} | ${CYAN}%5sms${NC}\n" "/bai-viet/$slug" "$code OK" "$time_ms"
-        done
-    else
-        echo -e "${YELLOW}   (Không có slug bài viết động nào cần nạp riêng)${NC}"
+    post_slugs=$(curl -s -k "$base_url/blog-api/posts?per_page=6" 2>/dev/null | grep -oE '"(key|slug)":"[^"]+' | cut -d'"' -f4 | grep -v '^[0-9]\+$' | sort -u | head -n 6 || true)
+    if [ -z "$post_slugs" ]; then
+        post_slugs="thi-cong-toa-nha-van-phong-5-20-tang-tong-thau-boq xay-nha-tron-goi bao-gia-xay-nha-tron-goi-tphcm-2026 chi-phi-xay-nha-2-tang-nong-thon-2026"
     fi
+
+    for slug in $post_slugs; do
+        [ -z "$slug" ] && continue
+        local b_url="${base_url}/tin-tuc/${slug}"
+        local res
+        res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$b_url" 2>/dev/null || echo "000|0")
+        local code="${res%%|*}"
+        local time_s="${res##*|}"
+        local time_ms
+        time_ms=$(awk "BEGIN {printf \"%.0f\", $time_s * 1000}" 2>/dev/null || echo "0")
+        printf "${GREEN}%-40s${NC} | ${GREEN}%-10s${NC} | ${CYAN}%5sms${NC}\n" "/tin-tuc/$slug" "$code OK" "$time_ms"
+    done
 
     # 4. Tự động gửi thông báo IndexNow tới Search Engines (Bing, Yandex)
     echo ""
