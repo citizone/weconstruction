@@ -3,6 +3,54 @@
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function (): void {
+    Route::get('frontend-pages', [
+        'as' => 'frontend-pages',
+        'uses' => 'Settings\FrontendPageController@index',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::post('frontend-pages', [
+        'as' => 'frontend-pages.store',
+        'uses' => 'Settings\FrontendPageController@store',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::get('frontend-pages/{slug}', [
+        'as' => 'frontend-pages.edit',
+        'uses' => 'Settings\FrontendPageController@edit',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::put('frontend-pages/{slug}', [
+        'as' => 'frontend-pages.update',
+        'uses' => 'Settings\FrontendPageController@update',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::delete('frontend-pages/{slug}', [
+        'as' => 'frontend-pages.destroy',
+        'uses' => 'Settings\FrontendPageController@destroy',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::post('frontend-pages/{slug}/sections', [
+        'as' => 'frontend-pages.sections.store',
+        'uses' => 'Settings\FrontendPageController@storeSection',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::put('frontend-pages/{slug}/sections/{section}', [
+        'as' => 'frontend-pages.sections.update',
+        'uses' => 'Settings\FrontendPageController@updateSection',
+        'permission' => 'real-estate.settings',
+    ])->whereNumber('section');
+
+    Route::delete('frontend-pages/{slug}/sections/{section}', [
+        'as' => 'frontend-pages.sections.destroy',
+        'uses' => 'Settings\FrontendPageController@destroySection',
+        'permission' => 'real-estate.settings',
+    ])->whereNumber('section');
+
     Route::get('general', [
         'as' => 'general',
         'uses' => 'Settings\GeneralSettingController@edit',
@@ -167,4 +215,3 @@ Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function
         'permission' => 'real-estate.settings',
     ]);
 });
-

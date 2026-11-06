@@ -117,6 +117,11 @@
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.hero_video_url') }}</label>
                     <input type="text" name="weconstruction_hero_video_url" class="form-control" value="{{ setting('weconstruction_hero_video_url', trans('plugins/real-estate::real-estate.defaults.hero_video_url')) }}">
+                    <small class="form-text text-muted">{{ trans('plugins/real-estate::real-estate.fields.hero_video_url_helper') }}</small>
+                    <div class="mt-2">
+                        <label class="form-label">{{ trans('plugins/real-estate::real-estate.fields.hero_video_file') }}</label>
+                        {!! Form::mediaFile('weconstruction_hero_video_media_path', setting('weconstruction_hero_video_media_path')) !!}
+                    </div>
                 </div>
                 <div class="col-12">
                     <label class="form-label fw-bold">{{ trans('plugins/real-estate::real-estate.fields.hero_subtitle') }}</label>
@@ -1273,4 +1278,3 @@
         });
     </script>
 @endpush
-

@@ -48,6 +48,7 @@ use Botble\RealEstate\Models\CustomFieldOption;
 use Botble\RealEstate\Models\CustomFieldValue;
 use Botble\RealEstate\Models\Facility;
 use Botble\RealEstate\Models\Feature;
+use Botble\RealEstate\Models\FrontendPage;
 use Botble\RealEstate\Models\Investor;
 use Botble\RealEstate\Models\Invoice;
 use Botble\RealEstate\Models\Package;
@@ -349,6 +350,32 @@ class RealEstateServiceProvider extends ServiceProvider
                     'url' => fn () => route('reports.index'),
                     'permissions' => ['reports.index'],
                 ])
+
+                ->registerItem([
+                    'id' => 'cms-plugins-re-frontend-pages-cms',
+                    'priority' => 6,
+                    'parent_id' => null,
+                    'name' => 'plugins/real-estate::real-estate.frontend_pages.title',
+                    'icon' => 'ti ti-files',
+                    'url' => fn () => route('real-estate.settings.frontend-pages'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->when(\Illuminate\Support\Facades\Schema::hasTable('frontend_pages'), function (DashboardMenuSupport $dashboardMenu): void {
+                    FrontendPage::query()
+                        ->orderBy('name')
+                        ->get(['slug', 'name'])
+                        ->each(function (FrontendPage $page, int $index) use ($dashboardMenu): void {
+                            $dashboardMenu->registerItem([
+                                'id' => 'cms-plugins-re-frontend-page-' . $page->slug,
+                                'priority' => ($index + 1) * 10,
+                                'parent_id' => 'cms-plugins-re-frontend-pages-cms',
+                                'name' => $page->name,
+                                'icon' => 'ti ti-file',
+                                'url' => fn () => route('real-estate.settings.frontend-pages.edit', $page->slug),
+                                'permissions' => ['real-estate.settings'],
+                            ]);
+                        });
+                })
 
                 // ── GROUP 2: FRONTEND PAGES (Top-level, sub-menu cấp 1 bên phải) ──
                 ->registerItem([

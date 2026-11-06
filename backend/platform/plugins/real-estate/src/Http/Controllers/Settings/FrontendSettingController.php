@@ -4,6 +4,7 @@ namespace Botble\RealEstate\Http\Controllers\Settings;
 
 use Botble\Base\Http\Responses\BaseHttpResponse;
 use Botble\Base\Supports\Breadcrumb;
+use Botble\Media\Facades\RvMedia;
 use Botble\RealEstate\Forms\Settings\FrontendSettingForm;
 use Botble\RealEstate\Http\Requests\Settings\FrontendSettingRequest;
 use Illuminate\Http\Request;
@@ -28,6 +29,10 @@ class FrontendSettingController extends BaseSettingController
     public function update(FrontendSettingRequest $request)
     {
         $data = $request->validated();
+
+        if ($request->filled('weconstruction_hero_video_media_path')) {
+            $data['weconstruction_hero_video_url'] = RvMedia::url($request->input('weconstruction_hero_video_media_path'));
+        }
 
         if ($request->has('metrics') && is_array($request->input('metrics'))) {
             $metrics = [];

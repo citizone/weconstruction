@@ -4,6 +4,7 @@ namespace Botble\RealEstate\Http\Controllers\Settings;
 
 use Botble\Base\Supports\Breadcrumb;
 use Botble\Base\Http\Responses\BaseHttpResponse;
+use Botble\Media\Facades\RvMedia;
 use Botble\RealEstate\Models\WeconstructionGeneralSetting;
 use Illuminate\Http\Request;
 
@@ -51,6 +52,10 @@ class PageSettingController extends BaseSettingController
         }
 
         $data = $request->except(['_token', '_method']);
+
+        if ($page === 'home' && $request->filled('weconstruction_hero_video_media_path')) {
+            $data['weconstruction_hero_video_url'] = RvMedia::url($request->input('weconstruction_hero_video_media_path'));
+        }
 
         // Format and clean JSON repeaters if present in request
         if ($request->has('metrics') && is_array($request->input('metrics'))) {
@@ -158,4 +163,3 @@ class PageSettingController extends BaseSettingController
         return $this->performUpdate($data);
     }
 }
-

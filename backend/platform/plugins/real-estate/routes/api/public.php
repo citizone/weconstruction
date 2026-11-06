@@ -126,6 +126,7 @@ Route::delete('consults/custom-fields/{id}', 'ConsultController@destroyCustomFie
 
 // 14. Home feed
 Route::get('home', 'HomeController@index');
+Route::get('frontend-pages/{slug}', 'FrontendPageApiController@show')->where('slug', '[a-z0-9-]+');
 
 // 15. Dedicated RESTful APIs for Frontend Pages
 Route::prefix('pages')->group(function (): void {

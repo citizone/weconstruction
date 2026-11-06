@@ -33,6 +33,7 @@ class FrontendSettingRequest extends Request
             'weconstruction_hero_subtitle' => ['nullable', 'string', 'max:500'],
             'weconstruction_hero_banner_image' => ['nullable', 'string', 'max:255'],
             'weconstruction_hero_video_url' => ['nullable', 'string', 'max:500'],
+            'weconstruction_hero_video_media_path' => ['nullable', 'string', 'max:500'],
             'weconstruction_trust_intro_image' => ['nullable', 'string', 'max:500'],
             'weconstruction_about_overview_image' => ['nullable', 'string', 'max:500'],
             'weconstruction_about_vision_image' => ['nullable', 'string', 'max:500'],

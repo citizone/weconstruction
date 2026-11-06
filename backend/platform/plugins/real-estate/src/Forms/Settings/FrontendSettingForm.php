@@ -3,10 +3,12 @@
 namespace Botble\RealEstate\Forms\Settings;
 
 use Botble\Base\Forms\FieldOptions\HiddenFieldOption;
+use Botble\Base\Forms\FieldOptions\MediaFileFieldOption;
 use Botble\Base\Forms\FieldOptions\MediaImageFieldOption;
 use Botble\Base\Forms\FieldOptions\TextareaFieldOption;
 use Botble\Base\Forms\FieldOptions\TextFieldOption;
 use Botble\Base\Forms\Fields\HiddenField;
+use Botble\Base\Forms\Fields\MediaFileField;
 use Botble\Base\Forms\Fields\MediaImageField;
 use Botble\Base\Forms\Fields\TextareaField;
 use Botble\Base\Forms\Fields\TextField;
@@ -212,8 +214,16 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.hero_video_url'))
+                    ->helperText(trans('plugins/real-estate::real-estate.fields.hero_video_url_helper'))
                     ->placeholder('https://admin.wecons.vn/storage/introwecons.mp4')
                     ->value(setting('weconstruction_hero_video_url', 'https://admin.wecons.vn/storage/introwecons.mp4'))
+            )
+            ->add(
+                'weconstruction_hero_video_media_path',
+                MediaFileField::class,
+                MediaFileFieldOption::make()
+                    ->label(trans('plugins/real-estate::real-estate.fields.hero_video_file'))
+                    ->value(setting('weconstruction_hero_video_media_path'))
             )
             ->add(
                 'weconstruction_trust_intro_image',
