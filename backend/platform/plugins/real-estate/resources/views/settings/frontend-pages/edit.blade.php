@@ -208,39 +208,48 @@
                     </div>
                     <label class="form-label">{{ trans('plugins/real-estate::real-estate.frontend_pages.section_json') }}</label>
                     <textarea class="form-control font-monospace mb-3" name="content" data-section-json rows="12" required maxlength="50000">{{ $sectionContent }}</textarea>
-                    @if ($mediaFields)
-                        <div class="mb-3">
-                            <h3 class="h6">{{ trans('plugins/real-estate::real-estate.frontend_pages.section_media') }}</h3>
-                            <p class="text-muted small">{{ trans('plugins/real-estate::real-estate.frontend_pages.section_media_helper') }}</p>
-                            <div class="row g-3">
-                                @foreach ($mediaFields as $mediaFieldIndex => $mediaField)
-                                    @php
-                                        $mediaInputName = 'section_media_' . $section->id . '_' . $mediaFieldIndex;
-                                        $mediaPathLabel = implode(' → ', $mediaField['path']);
-                                        $mediaValue = $mediaField['type'] === 'video' && filter_var($mediaField['value'], FILTER_VALIDATE_URL)
-                                            ? null
-                                            : $mediaField['value'];
-                                    @endphp
-                                    <div class="col-12 col-md-6">
-                                        <div
-                                            class="border rounded p-3 h-100"
-                                            data-section-media
-                                            data-content-path="{{ json_encode($mediaField['path'], JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT) }}"
-                                            data-initial-value="{{ $mediaValue }}"
-                                        >
-                                            <label class="form-label">{{ $mediaPathLabel }}</label>
-                                            @if ($mediaField['type'] === 'image')
-                                                {!! Form::mediaImage($mediaInputName, $mediaValue) !!}
-                                            @else
-                                                {!! Form::mediaFile($mediaInputName, $mediaValue) !!}
-                                                <small class="form-text text-muted">{{ trans('plugins/real-estate::real-estate.frontend_pages.video_picker_helper') }}</small>
-                                            @endif
-                                        </div>
+                    <div class="mb-3" data-section-media-manager data-collection="{{ $section->section_type === 'slider' ? 'slides' : 'images' }}">
+                        <h3 class="h6">{{ trans('plugins/real-estate::real-estate.frontend_pages.section_media') }}</h3>
+                        <p class="text-muted small">{{ trans('plugins/real-estate::real-estate.frontend_pages.section_media_helper') }}</p>
+                        <div class="row g-3 mb-3" data-section-media-list>
+                            @foreach ($mediaFields as $mediaFieldIndex => $mediaField)
+                                @php
+                                    $mediaInputName = 'section_media_' . $section->id . '_' . $mediaFieldIndex;
+                                    $mediaPathLabel = implode(' → ', $mediaField['path']);
+                                    $mediaValue = $mediaField['type'] === 'video' && filter_var($mediaField['value'], FILTER_VALIDATE_URL)
+                                        ? null
+                                        : $mediaField['value'];
+                                @endphp
+                                <div class="col-12 col-md-6">
+                                    <div
+                                        class="border rounded p-3 h-100"
+                                        data-section-media
+                                        data-content-path="{{ json_encode($mediaField['path'], JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT) }}"
+                                        data-initial-value="{{ $mediaValue }}"
+                                    >
+                                        <label class="form-label">{{ $mediaPathLabel }}</label>
+                                        @if ($mediaField['type'] === 'image')
+                                            {!! Form::mediaImage($mediaInputName, $mediaValue) !!}
+                                        @else
+                                            {!! Form::mediaFile($mediaInputName, $mediaValue) !!}
+                                            <small class="form-text text-muted">{{ trans('plugins/real-estate::real-estate.frontend_pages.video_picker_helper') }}</small>
+                                        @endif
                                     </div>
-                                @endforeach
-                            </div>
+                                </div>
+                            @endforeach
                         </div>
-                    @endif
+                        <template data-section-image-template data-image-label="{{ trans('plugins/real-estate::real-estate.frontend_pages.new_image') }}">
+                            <div class="col-12 col-md-6">
+                                <div class="border rounded p-3 h-100" data-section-media data-new-section-image data-content-path="[]" data-initial-value="">
+                                    <label class="form-label">{{ trans('plugins/real-estate::real-estate.frontend_pages.new_image') }}</label>
+                                    {!! Form::mediaImage('section_new_image_' . $section->id, null) !!}
+                                </div>
+                            </div>
+                        </template>
+                        <button class="btn btn-outline-primary" type="button" data-add-section-image>
+                            {{ trans('plugins/real-estate::real-estate.frontend_pages.add_image') }}
+                        </button>
+                    </div>
                     <div class="d-flex flex-wrap gap-2">
                         <button class="btn btn-primary" type="submit">{{ trans('plugins/real-estate::real-estate.frontend_pages.save_section') }}</button>
                 {!! Form::close() !!}
@@ -303,28 +312,112 @@
                 return;
             }
 
-            form.addEventListener('submit', () => {
+            const mediaManager = form.querySelector('[data-section-media-manager]');
+            const mediaList = mediaManager?.querySelector('[data-section-media-list]');
+            const imageTemplate = mediaManager?.querySelector('[data-section-image-template]');
+
+            mediaManager?.querySelector('[data-add-section-image]')?.addEventListener('click', () => {
                 let content;
 
                 try {
                     content = JSON.parse(contentField.value);
                 } catch {
+                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object')));
+                    contentField.focus();
                     return;
                 }
 
-                form.querySelectorAll('[data-section-media]').forEach((mediaField) => {
-                    const mediaInput = mediaField.querySelector('.image-data, .attachment-url');
-                    const path = JSON.parse(mediaField.dataset.contentPath);
+                if (!content || typeof content !== 'object' || Array.isArray(content)) {
+                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object')));
+                    contentField.focus();
+                    return;
+                }
 
-                    if (!mediaInput || path.length === 0 || (!mediaInput.value && !mediaField.dataset.initialValue)) {
-                        return;
+                const collection = mediaManager.dataset.collection;
+                const images = content[collection];
+
+                if (images !== undefined && !Array.isArray(images)) {
+                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.image_collection_must_be_array')));
+                    contentField.focus();
+                    return;
+                }
+
+                const existingIndexes = [...mediaList.querySelectorAll('[data-content-path]')]
+                    .map((field) => JSON.parse(field.dataset.contentPath))
+                    .filter((path) => path[0] === collection && Number.isInteger(Number(path[1])))
+                    .map((path) => Number(path[1]) + 1);
+                const imageIndex = Math.max(images?.length ?? 0, ...existingIndexes);
+                const path = [collection, imageIndex, 'image'];
+                const item = imageTemplate.content.firstElementChild.cloneNode(true);
+                const mediaField = item.querySelector('[data-section-media]');
+                const inputName = `section_new_image_${Date.now()}_${imageIndex}`;
+
+                mediaField.querySelector('label').textContent = `${imageTemplate.dataset.imageLabel} ${imageIndex + 1}`;
+                mediaField.dataset.contentPath = JSON.stringify(path);
+                mediaField.querySelector('.image-data').name = inputName;
+                mediaField.querySelectorAll('[data-result]').forEach((element) => {
+                    element.dataset.result = inputName;
+                });
+                mediaField.querySelectorAll('[data-bb-target]').forEach((element) => {
+                    element.dataset.bbTarget = `.image-box-${inputName}`;
+                });
+
+                const imageBox = mediaField.querySelector('.image-box');
+                imageBox.classList.forEach((className) => {
+                    if (className.startsWith('image-box-section_new_image_')) {
+                        imageBox.classList.remove(className);
                     }
+                });
+                imageBox.classList.add(`image-box-${inputName}`);
+                mediaList.append(item);
 
+                mediaField.querySelectorAll('[data-bb-toggle="image-picker-choose"][data-target="popup"]').forEach((chooseImage) => {
+                    $(chooseImage).rvMedia({
+                        multiple: false,
+                        filter: 'image',
+                        view_in: 'all_media',
+                        onSelectFiles: (files, element) => {
+                            if (!files.length) {
+                                return;
+                            }
+
+                            const selected = files[0];
+                            const box = element.closest('.image-box');
+                            const allowThumb = element.data('allow-thumb');
+                            box.find('.image-data').val(selected.url).trigger('change');
+                            box.find('.preview-image').attr('src', allowThumb && selected.thumb ? selected.thumb : selected.full_url);
+                            box.find('[data-bb-toggle="image-picker-remove"]').show();
+                            box.find('.preview-image').removeClass('default-image');
+                        },
+                    });
+                });
+            });
+
+            form.addEventListener('submit', (event) => {
+                let content;
+
+                try {
+                    content = JSON.parse(contentField.value);
+                } catch {
+                    event.preventDefault();
+                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object')));
+                    contentField.focus();
+                    return;
+                }
+
+                if (!content || typeof content !== 'object' || Array.isArray(content)) {
+                    event.preventDefault();
+                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object')));
+                    contentField.focus();
+                    return;
+                }
+
+                const setContentPath = (path, value) => {
                     let target = content;
 
                     for (const [index, key] of path.entries()) {
                         if (index === path.length - 1) {
-                            target[key] = mediaInput.value;
+                            target[key] = value;
                             break;
                         }
 
@@ -334,6 +427,27 @@
 
                         target = target[key];
                     }
+                };
+                const collection = mediaManager.dataset.collection;
+                let nextImageIndex = Array.isArray(content[collection]) ? content[collection].length : 0;
+
+                form.querySelectorAll('[data-section-media]').forEach((mediaField) => {
+                    const mediaInput = mediaField.querySelector('.image-data, .attachment-url');
+                    const path = JSON.parse(mediaField.dataset.contentPath);
+
+                    if (mediaField.hasAttribute('data-new-section-image')) {
+                        if (mediaInput?.value) {
+                            setContentPath([collection, nextImageIndex++, 'image'], mediaInput.value);
+                        }
+
+                        return;
+                    }
+
+                    if (!mediaInput || path.length === 0 || (!mediaInput.value && !mediaField.dataset.initialValue)) {
+                        return;
+                    }
+
+                    setContentPath(path, mediaInput.value);
                 });
 
                 contentField.value = JSON.stringify(content, null, 2);
