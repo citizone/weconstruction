@@ -3881,7 +3881,7 @@
           "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
         ],
         "summary": "Lấy nội dung trang Frontend theo slug",
-        "description": "Trả về thông tin trang, SEO và các section đã xuất bản. Trang hoặc section ở trạng thái nháp sẽ không được trả về.",
+        "description": "Trả về thông tin trang, SEO và các section đã xuất bản theo slug: home, about, services, models, pricing, news hoặc contact. Trang Dịch vụ và Mẫu nhà có section slider với danh sách slides. Trang hoặc section ở trạng thái nháp sẽ không được trả về.",
         "security": [
           {
             "ApiKeyAuth": []
@@ -3892,11 +3892,11 @@
             "name": "slug",
             "in": "path",
             "required": true,
-            "description": "Slug của trang, ví dụ: home",
+            "description": "Slug của trang. Các trang được khởi tạo sẵn gồm home, about, services, models, pricing, news và contact; CMS có thể có slug khác.",
             "schema": {
               "type": "string",
               "pattern": "^[a-z0-9-]+$",
-              "example": "home"
+              "example": "about"
             }
           }
         ],
@@ -3917,11 +3917,11 @@
                       "properties": {
                         "slug": {
                           "type": "string",
-                          "example": "home"
+                          "example": "about"
                         },
                         "name": {
                           "type": "string",
-                          "example": "Trang chủ"
+                          "example": "Giới thiệu"
                         },
                         "seo": {
                           "type": "object",
@@ -3930,8 +3930,24 @@
                         },
                         "sections": {
                           "type": "array",
+                          "description": "Các section được sắp xếp theo sort_order. Trang services và models bao gồm section type slider; content.slides chứa các slide.",
                           "items": {
                             "type": "object",
+                            "example": {
+                              "key": "featured_projects_slider",
+                              "type": "slider",
+                              "content": {
+                                "title": "Dự án tiêu biểu",
+                                "autoplay": false,
+                                "slides": [
+                                  {
+                                    "title": "Tên công trình",
+                                    "image": "/images/project.webp",
+                                    "url": "/du-an"
+                                  }
+                                ]
+                              }
+                            },
                             "properties": {
                               "key": {
                                 "type": "string",
@@ -3960,20 +3976,95 @@
                 "example": {
                   "success": true,
                   "data": {
-                    "slug": "home",
-                    "name": "Trang chủ",
+                    "slug": "about",
+                    "name": "Giới thiệu",
                     "seo": {
-                      "title": "WE Construction | Thiết kế & thi công kiến trúc",
-                      "description": "Dịch vụ thiết kế kiến trúc và thi công xây dựng trọn gói."
+                      "title": "Giới thiệu WECONS | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS",
+                      "description": "CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS (MST: 0305361561) - Hơn 17 năm kinh nghiệm thiết kế kiến trúc và thi công xây dựng trọn gói uy tín.",
+                      "canonical_url": "/gioi-thieu"
                     },
                     "sections": [
                       {
                         "key": "hero",
                         "type": "hero",
                         "content": {
-                          "title_1": "Kiến tạo không gian",
-                          "title_2": "sống hiện đại, cao cấp",
-                          "image": "/images/pg.webp"
+                          "title": "Thiết kế có chiều sâu",
+                          "title_accent": "thi công bằng trách nhiệm",
+                          "image": "/images/bg-3.webp"
+                        }
+                      },
+                      {
+                        "key": "overview",
+                        "type": "overview",
+                        "content": {
+                          "title": "WECONS – Thiết kế và thi công trọn gói uy tín",
+                          "image": "/images/bg-3.webp",
+                          "metrics": [
+                            {
+                              "value": "17+",
+                              "label": "NĂM KINH NGHIỆM (TỪ 2007)"
+                            },
+                            {
+                              "value": "99 TỶ",
+                              "label": "VỐN ĐIỀU LỆ"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "key": "vision_mission",
+                        "type": "vision_mission",
+                        "content": {
+                          "vision_title": "Tầm nhìn chiến lược trong hành trình kiến tạo không gian sống",
+                          "mission_title": "Sứ mệnh mang đến những giá trị bền vững trong thiết kế và thi công nhà ở",
+                          "vision_image": "/images/imae-home-1.webp",
+                          "mission_image": "/images/image-1.webp"
+                        }
+                      },
+                      {
+                        "key": "services",
+                        "type": "services",
+                        "content": {
+                          "title": "Các dịch vụ tại WECONS",
+                          "items": [
+                            {
+                              "slug": "thiet-ke-noi-that",
+                              "title": "Thiết kế nội thất",
+                              "image": "/images/image-3.webp",
+                              "alt": "Không gian nội thất phòng khách hiện đại do WECONS thiết kế"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "key": "values",
+                        "type": "values",
+                        "content": {
+                          "title": "Vì sao chọn",
+                          "title_accent": "WECONS",
+                          "items": [
+                            {
+                              "number": "01",
+                              "title": "Kiến thức, kinh nghiệm, trải nghiệm thi công chất lượng cao"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "key": "portfolio",
+                        "type": "portfolio",
+                        "content": {
+                          "title": "Dự án tiêu biểu",
+                          "link_url": "/du-an",
+                          "image": "/images/image-2.webp"
+                        }
+                      },
+                      {
+                        "key": "events",
+                        "type": "events",
+                        "content": {
+                          "title": "Sự kiện nổi bật",
+                          "view_all_url": "/tin-tuc"
                         }
                       }
                     ]
