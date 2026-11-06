@@ -227,6 +227,7 @@
                     <div class="col-12 col-md-12">
                         <div class="card p-3 shadow-none border bg-body-tertiary">
                             {!! $form->getField('weconstruction_hero_video_url')->render() !!}
+                            {!! $form->getField('weconstruction_hero_video_media_path')->render() !!}
                         </div>
                     </div>
                 </div>

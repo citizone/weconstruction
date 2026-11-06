@@ -3875,6 +3875,129 @@
         }
       }
     },
+    "/frontend-pages/{slug}": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Lấy nội dung trang Frontend theo slug",
+        "description": "Trả về thông tin trang, SEO và các section đã xuất bản. Trang hoặc section ở trạng thái nháp sẽ không được trả về.",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Slug của trang, ví dụ: home",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "example": "home"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lấy nội dung trang thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "type": "string",
+                          "example": "home"
+                        },
+                        "name": {
+                          "type": "string",
+                          "example": "Trang chủ"
+                        },
+                        "seo": {
+                          "type": "object",
+                          "description": "Các trường metadata SEO của trang.",
+                          "additionalProperties": true
+                        },
+                        "sections": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "example": "hero"
+                              },
+                              "type": {
+                                "type": "string",
+                                "example": "hero"
+                              },
+                              "content": {
+                                "type": "object",
+                                "description": "Nội dung JSON tùy theo loại section.",
+                                "additionalProperties": true
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Frontend page retrieved successfully."
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "slug": "home",
+                    "name": "Trang chủ",
+                    "seo": {
+                      "title": "WE Construction | Thiết kế & thi công kiến trúc",
+                      "description": "Dịch vụ thiết kế kiến trúc và thi công xây dựng trọn gói."
+                    },
+                    "sections": [
+                      {
+                        "key": "hero",
+                        "type": "hero",
+                        "content": {
+                          "title_1": "Kiến tạo không gian",
+                          "title_2": "sống hiện đại, cao cấp",
+                          "image": "/images/pg.webp"
+                        }
+                      }
+                    ]
+                  },
+                  "message": "Frontend page retrieved successfully."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy trang hoặc trang chưa được xuất bản",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Frontend page not found."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/investors": {
       "get": {
         "tags": [
@@ -7562,7 +7685,7 @@
           "Cấu hình Frontend & Hệ Thống"
         ],
         "summary": "Cập nhật cấu hình Frontend (Yêu cầu API Key)",
-        "description": "Cập nhật các trường cấu hình hệ thống hoặc UI texts/banners. Header xác thực `X-API-KEY: NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7`.",
+        "description": "Cập nhật các trường cấu hình hệ thống hoặc nội dung giao diện. Xác thực bằng header `X-API-KEY`.",
         "security": [
           {
             "ApiKeyAuth": []
@@ -9410,7 +9533,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-API-KEY",
-        "description": "API Key chứng thực hệ thống: NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7 (Nhập key này vào ô Value và nhấn Authorize để test trực tiếp tất cả API)"
+        "description": "API Key xác thực API. Lấy giá trị hiện hành từ cấu hình môi trường của hệ thống."
       },
       "BearerAuth": {
         "type": "http",
