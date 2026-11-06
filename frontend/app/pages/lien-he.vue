@@ -1,5 +1,9 @@
 <template>
-  <main class="consultation-page">
+  <main
+    ref="consultationPage"
+    class="consultation-page"
+    :class="{ 'motion-reveal-enabled': revealEnabled }"
+  >
     <EditorialPageHero
       title-id="contact-title"
       compact
@@ -16,7 +20,7 @@
     <section class="consultation-form-section" aria-labelledby="consultation-form-title">
       <div class="consultation-form-layout">
         <div class="consultation-form-copy">
-          <header class="contact-form-heading">
+          <header class="contact-form-heading contact-reveal-target">
             <h2 id="consultation-form-title">{{ t('contact_page.form_title') }}</h2>
             <p>{{ t('contact_page.form_intro') }}</p>
           </header>
@@ -31,6 +35,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ConsultationLeadForm from '~/components/consultation/ConsultationLeadForm.vue'
 import ContactInfoSidebar from '~/components/contact/ContactInfoSidebar.vue'
@@ -42,6 +47,10 @@ import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 const { settings, hotline, contactEmail, address, footerCompanyName, footerTaxId, logo } = useSiteSettings()
+const consultationPage = ref<HTMLElement | null>(null)
+const revealEnabled = ref(false)
+let revealObserver: IntersectionObserver | undefined
+let motionPreference: MediaQueryList | undefined
 
 const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/lien-he`
 const pageTitle = computed(() => t('consultation_page.meta_title'))
@@ -75,6 +84,66 @@ useHead({
 const cmsPage = await useCmsPageMeta('consultation', {
   title: pageTitle,
   description: pageDescription,
+})
+
+function setupContactReveal(): void {
+  const page = consultationPage.value
+  if (!page || !('IntersectionObserver' in window) || motionPreference?.matches) return
+
+  revealObserver?.disconnect()
+  const targets = page.querySelectorAll<HTMLElement>([
+    '.editorial-hero-copy',
+    '.consultation-form-copy',
+    '.contact-form-heading',
+    '.consultation-field',
+    '.consultation-submit',
+    '.contact-details-list li',
+    '.contact-interior-image',
+  ].join(', '))
+  const parentIndexes = new Map<HTMLElement, number>()
+
+  targets.forEach((target) => {
+    target.classList.add('contact-reveal-target')
+    const parent = target.parentElement
+    if (!parent) return
+
+    const index = parentIndexes.get(parent) ?? 0
+    parentIndexes.set(parent, index + 1)
+    target.style.setProperty('--contact-reveal-delay', `${Math.min(index, 4) * 80}ms`)
+  })
+
+  revealEnabled.value = true
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-revealed')
+        revealObserver?.unobserve(entry.target)
+      }
+    })
+  }, { threshold: 0, rootMargin: '0px 0px 100px 0px' })
+
+  targets.forEach(target => revealObserver?.observe(target))
+}
+
+function updateMotionPreference(event: MediaQueryListEvent): void {
+  if (event.matches) {
+    revealObserver?.disconnect()
+    revealEnabled.value = false
+    return
+  }
+
+  setupContactReveal()
+}
+
+onMounted(() => {
+  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  motionPreference.addEventListener('change', updateMotionPreference)
+  setupContactReveal()
+})
+
+onBeforeUnmount(() => {
+  revealObserver?.disconnect()
+  motionPreference?.removeEventListener('change', updateMotionPreference)
 })
 </script>
 
@@ -133,10 +202,32 @@ const cmsPage = await useCmsPageMeta('consultation', {
   line-height: 1.7;
 }
 
+.consultation-page.motion-reveal-enabled :deep(.contact-reveal-target) {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 700ms ease,
+    transform 700ms cubic-bezier(0.2, 0.65, 0.3, 1);
+  transition-delay: var(--contact-reveal-delay, 0ms);
+}
+
+.consultation-page.motion-reveal-enabled :deep(.contact-reveal-target.is-revealed) {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 @media (max-width: 900px) {
   .consultation-form-layout {
     grid-template-columns: 1fr;
     gap: 28px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .consultation-page.motion-reveal-enabled :deep(.contact-reveal-target) {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 }
 

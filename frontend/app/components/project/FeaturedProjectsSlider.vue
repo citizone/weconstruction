@@ -27,6 +27,8 @@
         :aria-label="t('home.projects.slider_instructions')"
         @keydown.left.prevent="navigateProjects(-1)"
         @keydown.right.prevent="navigateProjects(1)"
+        @pointerdown="interruptProgrammaticScroll"
+        @wheel.passive="interruptProgrammaticScroll"
         @scroll.passive="onProjectScroll"
         @scrollend.passive="onProjectScrollEnd"
       >
@@ -110,6 +112,7 @@ const AUTO_SLIDE_DELAY = 5000
 let autoSlideTimer: ReturnType<typeof setTimeout> | undefined
 let scrollSettleTimer: ReturnType<typeof setTimeout> | undefined
 let activeCardFrame = 0
+let scrollAnimationFrame = 0
 let navigationRevision = 0
 let isProgrammaticNavigation = false
 let isProjectSliderVisible = false
@@ -143,7 +146,10 @@ async function navigateProjects(direction: number): Promise<void> {
   if (!track || safeProjects.value.length === 0) return
 
   clearAutoSlideTimer()
+  if (scrollAnimationFrame) cancelAnimationFrame(scrollAnimationFrame)
+  scrollAnimationFrame = 0
   isProgrammaticNavigation = true
+  track.classList.add('is-programmatic-scrolling')
 
   const projectCount = safeProjects.value.length
   let targetIndex = activeProjectCard.value + direction
@@ -158,15 +164,54 @@ async function navigateProjects(direction: number): Promise<void> {
   if (revision !== navigationRevision || projectTrack.value !== track) return
 
   const card = track.querySelectorAll<HTMLElement>('.project-card')[targetIndex]
-  if (!card) return
-
-  track.scrollTo({
-    left: getProjectScrollPosition(track, card),
-    behavior: prefersReducedMotion ? 'auto' : 'smooth',
-  })
+  if (!card) {
+    isProgrammaticNavigation = false
+    track.classList.remove('is-programmatic-scrolling')
+    return
+  }
 
   if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
-  scrollSettleTimer = setTimeout(() => void finishProjectScroll(), 700)
+  scrollSettleTimer = undefined
+
+  const startLeft = track.scrollLeft
+  const targetLeft = getProjectScrollPosition(track, card)
+  if (prefersReducedMotion) {
+    track.scrollLeft = targetLeft
+    void finishProjectScroll()
+    return
+  }
+
+  const duration = 520
+  let startTime = 0
+  const animateScroll = (timestamp: number) => {
+    if (!startTime) startTime = timestamp
+    const progress = Math.min((timestamp - startTime) / duration, 1)
+    const easedProgress = 1 - (1 - progress) ** 3
+    track.scrollLeft = startLeft + (targetLeft - startLeft) * easedProgress
+
+    if (progress < 1) {
+      scrollAnimationFrame = requestAnimationFrame(animateScroll)
+      return
+    }
+
+    scrollAnimationFrame = 0
+    track.scrollLeft = targetLeft
+    void finishProjectScroll()
+  }
+
+  scrollAnimationFrame = requestAnimationFrame(animateScroll)
+}
+
+function interruptProgrammaticScroll(): void {
+  const track = projectTrack.value
+  if (!isProgrammaticNavigation || !track) return
+
+  if (scrollAnimationFrame) cancelAnimationFrame(scrollAnimationFrame)
+  scrollAnimationFrame = 0
+  isProgrammaticNavigation = false
+  track.classList.remove('is-programmatic-scrolling')
+  if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+  scrollSettleTimer = setTimeout(() => void finishProjectScroll(), 250)
 }
 
 function updateActiveProject(track: HTMLElement): number {
@@ -231,6 +276,7 @@ async function finishProjectScroll(): Promise<void> {
 
   updateProjectCardScales(track)
   isProgrammaticNavigation = false
+  track.classList.remove('is-programmatic-scrolling')
   scheduleAutoSlide()
 }
 
@@ -254,19 +300,25 @@ function onProjectScroll(): void {
       if (!isProgrammaticNavigation) updateActiveProject(track)
     })
   }
+  if (isProgrammaticNavigation) return
   if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
   scrollSettleTimer = setTimeout(() => void finishProjectScroll(), 250)
 }
 
 function onProjectScrollEnd(): void {
+  if (isProgrammaticNavigation) return
   if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
   void finishProjectScroll()
 }
 
 function onMotionPreferenceChange(event: MediaQueryListEvent): void {
   prefersReducedMotion = event.matches
-  if (prefersReducedMotion) clearAutoSlideTimer()
-  else scheduleAutoSlide()
+  if (prefersReducedMotion) {
+    clearAutoSlideTimer()
+    interruptProgrammaticScroll()
+    return
+  }
+  scheduleAutoSlide()
 }
 
 function onDocumentVisibilityChange(): void {
@@ -314,6 +366,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onDocumentVisibilityChange)
   clearAutoSlideTimer()
   if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+  if (scrollAnimationFrame) cancelAnimationFrame(scrollAnimationFrame)
   if (activeCardFrame) cancelAnimationFrame(activeCardFrame)
 })
 </script>
