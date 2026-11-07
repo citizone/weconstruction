@@ -3,17 +3,17 @@
     <div class="about-portfolio-copy">
       <h2 id="about-portfolio-title">
         <span class="about-portfolio-title-default">{{ portfolio?.title || t('about_page.portfolio_title') }}</span>
-        <span class="about-portfolio-title-mobile">{{ t('about_page.portfolio_title') }}</span>
+        <span class="about-portfolio-title-mobile">{{ portfolio?.title || t('about_page.portfolio_title') }}</span>
       </h2>
       <p>{{ portfolio?.description || t('about_page.portfolio_description') }}</p>
-      <p class="about-portfolio-description-secondary">{{ t('about_page.portfolio_description_secondary') }}</p>
-      <NuxtLink class="text-link" to="/du-an">
-        {{ t('about_page.portfolio_link') }} <span aria-hidden="true">›</span>
+      <p class="about-portfolio-description-secondary">{{ portfolio?.description_secondary || t('about_page.portfolio_description_secondary') }}</p>
+      <NuxtLink class="text-link" :to="portfolio?.button_url || portfolio?.link || '/du-an'">
+        {{ portfolio?.button_text || t('about_page.portfolio_link') }} <span aria-hidden="true">›</span>
       </NuxtLink>
     </div>
     <img
       :src="portfolio?.image || '/images/image-2.webp'"
-      :alt="t('about_page.portfolio_image_alt')"
+      :alt="portfolio?.image_alt || t('about_page.portfolio_image_alt')"
       loading="lazy"
       width="767"
       height="510"
@@ -28,7 +28,12 @@ defineProps<{
   portfolio?: {
     title: string
     description: string
+    description_secondary?: string
     image: string
+    image_alt?: string
+    button_text?: string
+    button_url?: string
+    link?: string
   }
 }>()
 

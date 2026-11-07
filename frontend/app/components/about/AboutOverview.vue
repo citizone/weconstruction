@@ -36,9 +36,9 @@ defineProps<{
     image: string
   }
   metrics: Array<{
-    value: string
-    label: string
-    icon: string
+    value?: string
+    label?: string
+    icon?: string
   }>
 }>()
 
