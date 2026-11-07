@@ -1,10 +1,14 @@
 <template>
   <div ref="homePage" class="home-page" :class="{ 'motion-reveal-enabled': revealEnabled }">
     <HomeHero />
-    <HomeServicesProjects />
-    <div class="home-journal-estimate">
-      <LazyHomeGalleryJournal />
-      <LazyHomeEstimateCalculator />
+    <HomeHeroContent />
+    <div class="home-background" aria-hidden="true"></div>
+    <div class="home-content">
+      <HomeServicesProjects />
+      <div class="home-journal-estimate">
+        <LazyHomeGalleryJournal />
+        <LazyHomeEstimateCalculator />
+      </div>
     </div>
   </div>
 </template>
@@ -16,6 +20,7 @@ import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useNavigation } from '~/composables/useNavigation'
 import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 import HomeHero from '~/components/home/HomeHero.vue'
+import HomeHeroContent from '~/components/home/HomeHeroContent.vue'
 import HomeServicesProjects from '~/components/home/HomeServicesProjects.vue'
 
 const { t } = useI18n()
