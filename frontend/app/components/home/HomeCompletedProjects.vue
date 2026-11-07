@@ -2,7 +2,7 @@
   <section class="completed-project-section" aria-labelledby="completed-project-title">
     <div class="completed-project-list">
       <h2 id="completed-project-title">
-        {{ t('home.projects.completed_title_1') }} {{ t('home.projects.completed_title_2') }}
+        {{ title || `${t('home.projects.completed_title_1')} ${t('home.projects.completed_title_2')}` }}
       </h2>
       <div class="completed-project-items" :aria-label="t('home.projects.title')">
         <button
@@ -22,7 +22,7 @@
           </span>
         </button>
       </div>
-      <NuxtLink class="completed-project-all-link" to="/du-an">
+      <NuxtLink class="completed-project-all-link" :to="viewAllUrl || '/du-an'">
         {{ t('common.view_all') }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </div>
@@ -43,7 +43,7 @@
         ref="projectVideo"
         class="completed-project-video"
         v-show="!showProjectImage"
-        :src="heroVideoUrl"
+        :src="selectedProject.videoUrl || heroVideoUrl"
         :poster="getOptimizedImageUrl(selectedProject.image, 900)"
         muted
         loop
@@ -84,10 +84,13 @@ import { getImageSrcset, getOptimizedImageUrl } from '~/utils/imageHelper'
 
 interface HomeCompletedProject extends HomeImageItem {
   idProject: string
+  videoUrl?: string
 }
 
 const props = defineProps<{
   projects: HomeCompletedProject[]
+  title?: string
+  viewAllUrl?: string
 }>()
 
 const { t } = useI18n()
@@ -130,6 +133,7 @@ async function selectProject(idProject: string): Promise<void> {
   if (!video) return
 
   video.currentTime = 0
+  video.load()
   video.play().catch((error: unknown) => {
     showProjectImage.value = true
     console.error('[HomeCompletedProjects] Unable to play project video:', error)

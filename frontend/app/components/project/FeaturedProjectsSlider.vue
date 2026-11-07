@@ -4,13 +4,13 @@
     class="projects-section"
     aria-labelledby="featured-projects-title"
   >
-    <h2 id="featured-projects-title">{{ t("home.projects.title") }}</h2>
+    <h2 id="featured-projects-title">{{ title || t("home.projects.title") }}</h2>
 
     <div
       ref="projectSlider"
       class="project-slider"
       role="region"
-      :aria-label="t('home.projects.title')"
+      :aria-label="title || t('home.projects.title')"
     >
       <button
         class="project-slider-button project-slider-button-prev"
@@ -41,7 +41,7 @@
         >
           <NuxtLink
             class="project-image"
-            :to="project.slug ? `/du-an/${project.slug}` : '/du-an'"
+            :to="project.slug ? `/du-an/${project.slug.replace(/^\/+/, '')}` : '/du-an'"
             :tabindex="Math.abs(index - activeProjectCard) <= 1 ? 0 : -1"
             :aria-label="t('home.projects.view_project', { name: project.title })"
           >
@@ -73,7 +73,7 @@
       </button>
     </div>
 
-    <NuxtLink class="projects-cta" to="/du-an">
+    <NuxtLink class="projects-cta" :to="viewAllUrl || '/du-an'">
       {{ t("common.view_all") }} <span aria-hidden="true">↗</span>
     </NuxtLink>
   </section>
@@ -86,7 +86,11 @@ import { useI18n } from '~/composables/useI18n'
 import { getImageSrcset, getOptimizedImageUrl } from '~/utils/imageHelper'
 
 const props = withDefaults(
-  defineProps<{ projects?: HomeImageItem[] }>(),
+  defineProps<{
+    projects?: HomeImageItem[]
+    title?: string
+    viewAllUrl?: string
+  }>(),
   {
     projects: () => [],
   },

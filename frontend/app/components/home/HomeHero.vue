@@ -3,8 +3,8 @@
     <div class="hero-section">
       <video
         class="hero-image"
-        :src="heroVideoUrl"
-        :poster="heroPoster"
+        :src="resolvedVideoUrl"
+        :poster="resolvedPoster"
         autoplay
         muted
         loop
@@ -23,12 +23,19 @@
 import { computed } from 'vue'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 
+const props = defineProps<{
+  videoUrl?: string
+  poster?: string
+}>()
+
 const { heroVideoUrl } = useSiteSettings()
 
-const heroPoster = computed(() => {
+const defaultPoster = computed(() => {
   if (import.meta.client && window.innerWidth > 768) {
     return '/images/pg.webp'
   }
   return '/images/pg-mobile.webp'
 })
+const resolvedVideoUrl = computed(() => props.videoUrl?.trim() || heroVideoUrl.value)
+const resolvedPoster = computed(() => props.poster?.trim() || defaultPoster.value)
 </script>

@@ -9,11 +9,11 @@
           <div class="hero-content-top">
             <p class="eyebrow hero-eyebrow">
               <span></span>
-              <span class="hero-eyebrow-copy">{{ t('home.hero.eyebrow') }}</span>
+              <span class="hero-eyebrow-copy">{{ eyebrow }}</span>
             </p>
             <h1
               id="hero-title"
-              :aria-label="`${t('home.hero.title_1')} ${t('home.hero.title_2')}`"
+              :aria-label="`${titleFirstLine} ${titleSecondLine}`"
             >
               <span class="hero-heading-desktop" aria-hidden="true">
                 <span
@@ -58,8 +58,8 @@
                   :style="getDescriptionCharStyle(character.index)"
                 >{{ character.value }}</span></span>
             </p>
-            <NuxtLink class="button-line hero-intro-button" to="/gioi-thieu" :inert="!buttonVisible">
-              {{ t('home.hero.btn_intro') }} <span aria-hidden="true">↗</span>
+            <NuxtLink class="button-line hero-intro-button" :to="buttonUrl" :inert="!buttonVisible">
+              {{ buttonText }} <span aria-hidden="true">↗</span>
             </NuxtLink>
           </div>
         </div>
@@ -71,6 +71,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
+
+const props = defineProps<{
+  content?: {
+    eyebrow?: string
+    title_1?: string
+    title_2?: string
+    description?: string
+    button_url?: string
+    button_text?: string
+  }
+}>()
 
 const { t } = useI18n()
 const heroContentTrack = ref<HTMLElement | null>(null)
@@ -94,15 +105,20 @@ const createHeadingWords = (text: string, initialIndex = 0) => {
   })
 }
 
-const headingFirstLine = computed(() => createHeadingWords(t('home.hero.title_1')))
+const titleFirstLine = computed(() => props.content?.title_1?.trim() || t('home.hero.title_1'))
+const titleSecondLine = computed(() => props.content?.title_2?.trim() || t('home.hero.title_2'))
+const eyebrow = computed(() => props.content?.eyebrow?.trim() || t('home.hero.eyebrow'))
+const buttonText = computed(() => props.content?.button_text?.trim() || t('home.hero.btn_intro'))
+const buttonUrl = computed(() => props.content?.button_url?.trim() || '/gioi-thieu')
+const headingFirstLine = computed(() => createHeadingWords(titleFirstLine.value))
 const headingSecondLine = computed(() =>
   createHeadingWords(
-    t('home.hero.title_2'),
-    Array.from(t('home.hero.title_1') + ' ').length,
+    titleSecondLine.value,
+    Array.from(titleFirstLine.value + ' ').length,
   ),
 )
-const headingMobile = computed(() => `${t('home.hero.title_1')} ${t('home.hero.title_2')}`)
-const descriptionText = computed(() => t('home.hero.desc'))
+const headingMobile = computed(() => `${titleFirstLine.value} ${titleSecondLine.value}`)
+const descriptionText = computed(() => props.content?.description?.trim() || t('home.hero.desc'))
 const descriptionWords = computed(() => createHeadingWords(descriptionText.value))
 const descriptionCharacters = computed(() => Array.from(descriptionText.value))
 const scrollProgress = ref(0)

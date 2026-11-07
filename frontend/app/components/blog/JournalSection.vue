@@ -5,7 +5,7 @@
         :eyebrow="eyebrow"
         :title="title"
         :heading-id="headingId"
-        link-href="/tin-tuc"
+        :link-href="linkHref"
         :link-text="linkText"
         :link-text-mobile="linkTextMobile"
       />
@@ -92,6 +92,7 @@ withDefaults(defineProps<{
   title: string
   headingId: string
   eyebrow?: string
+  linkHref?: string
   linkText?: string
   linkTextMobile?: string
   sectionId?: string
@@ -100,6 +101,7 @@ withDefaults(defineProps<{
   emptyText?: string
 }>(), {
   sectionId: undefined,
+  linkHref: '/tin-tuc',
   sectionClass: 'section',
   contentClass: undefined,
   emptyText: undefined,

@@ -3,10 +3,11 @@
     section-id="journal"
     section-class="section"
     heading-id="journal-title"
-    :eyebrow="t('home.journal.eyebrow')"
-    :title="t('home.journal.title')"
-    :link-text="t('home.journal.view_all')"
-    :link-text-mobile="t('common.view_all')"
+    :eyebrow="section?.eyebrow?.trim() || t('home.journal.eyebrow')"
+    :title="section?.title?.trim() || t('home.journal.title')"
+    :link-href="viewAllUrl"
+    :link-text="viewAllText"
+    :link-text-mobile="viewAllText"
     :articles="articles"
   />
 </template>
@@ -20,7 +21,30 @@ import { useI18n } from '~/composables/useI18n'
 import { useBlog } from '~/composables/useBlog'
 
 const { t } = useI18n()
-const { getPosts } = useBlog()
+const { getPost, getPosts } = useBlog()
+
+const props = defineProps<{
+  section?: {
+    title?: string
+    eyebrow?: string
+    button?: {
+      url?: string
+      title?: string
+    }
+    items?: Array<{
+      id?: number | string
+      slug?: string
+    }>
+  }
+}>()
+
+const viewAllUrl = computed(() => {
+  const url = props.section?.button?.url?.trim()
+  if (!url) return '/tin-tuc'
+  if (/^https?:\/\//i.test(url)) return url
+  return url.startsWith('/') ? url : `/${url}`
+})
+const viewAllText = computed(() => props.section?.button?.title?.trim() || t('home.journal.view_all'))
 
 const FIGMA_SAMPLE_POSTS = [
   {
@@ -76,8 +100,60 @@ function formatDate(val?: string): string {
 }
 
 const { data: blogPosts } = await useAsyncData(
-  'home-journal-posts',
+  `home-journal-posts-${(props.section?.items || []).map(item => item.id ?? item.slug ?? '').join('-') || 'latest'}`,
   async () => {
+    const journalItems = props.section?.items
+    if (Array.isArray(journalItems) && journalItems.length > 0) {
+      const fetchedPosts = await Promise.all(journalItems.map(async (journalItem, index) => {
+        const postId = journalItem.id ?? journalItem.slug
+        if (postId === undefined || postId === null || postId === '') {
+          console.error(`[Home journal] Item ${index + 1} has no post ID or slug.`)
+          return null
+        }
+
+        try {
+          const response = await getPost(postId)
+          if (!response?.success || !response.data || typeof response.data !== 'object' || Array.isArray(response.data)) {
+            console.error(`[Home journal] Post API returned no valid data for ID ${postId}.`)
+            return null
+          }
+
+          const post = response.data
+          const fallback = FIGMA_SAMPLE_POSTS[index % FIGMA_SAMPLE_POSTS.length]
+          const postTitle = (post.name || post.title || '').trim()
+          if (!postTitle) {
+            console.error(`[Home journal] Post API returned no title for ID ${postId}.`)
+            return null
+          }
+          const postImage = typeof post.image === 'string'
+            ? post.image.trim()
+            : typeof post.image === 'object' && post.image
+              ? (post.image.url || post.image.thumb || '').trim()
+              : ''
+          const image = normalizeImageUrl(postImage) || fallback.image
+          const slug = journalItem.slug?.trim() || post.slugable?.key || post.slug || ''
+
+          return {
+            id: post.id || postId,
+            title: postTitle || fallback.title,
+            category: post.categories?.[0]?.name || fallback.category,
+            image,
+            alt: postTitle || fallback.title,
+            detail: post.description || post.excerpt || fallback.detail,
+            slug,
+            date: formatDate(post.published_at || post.created_at),
+          }
+        } catch (error) {
+          console.error(`[Home journal] Failed to load post ID ${postId}:`, error)
+          return null
+        }
+      }))
+
+      const validPosts = fetchedPosts.filter((post): post is NonNullable<typeof post> => post !== null)
+      if (validPosts.length > 0) return validPosts
+      console.warn('[Home journal] No configured post could be loaded; falling back to latest posts.')
+    }
+
     try {
       const res = await getPosts({ per_page: 4 })
       if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
@@ -120,8 +196,8 @@ const { data: blogPosts } = await useAsyncData(
 
         return mapped
       }
-    } catch {
-      // fallback
+    } catch (error) {
+      console.error('[Home journal] Failed to load posts; using static fallback articles.', error)
     }
     return FIGMA_SAMPLE_POSTS
   },

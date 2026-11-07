@@ -1,12 +1,19 @@
 <template>
   <section id="benefits" class="section benefits-section" aria-labelledby="benefits-title">
     <div class="benefits-heading">
-      <p class="eyebrow"><span></span> {{ t('home.benefits.eyebrow') }}</p>
-      <h2 id="benefits-title">{{ t('home.benefits.title') }}</h2>
+      <p class="eyebrow"><span></span> {{ eyebrow }}</p>
+      <h2 id="benefits-title">{{ title }}</h2>
     </div>
     <div class="benefit-grid">
       <article v-for="(benefit, index) in benefits" :key="benefit.title" class="benefit-item">
+        <i
+          v-if="benefit.iconClass"
+          class="benefit-icon"
+          :class="benefit.iconClass"
+          aria-hidden="true"
+        ></i>
         <svg
+          v-else
           class="benefit-icon"
           viewBox="0 0 24 24"
           fill="none"
@@ -25,11 +32,41 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import homeData from '~/data/homeContent.json'
 import { useI18n } from '~/composables/useI18n'
 
+const props = defineProps<{
+  section?: {
+    eyebrow?: string
+    title?: string
+    items?: Array<{ title?: string; description?: string; icon?: string }>
+  }
+}>()
+
 const { t } = useI18n()
-const benefits = homeData.benefits
+const eyebrow = computed(() => props.section?.eyebrow?.trim() || t('home.benefits.eyebrow'))
+const title = computed(() => props.section?.title?.trim() || t('home.benefits.title'))
+const getFontAwesomeClasses = (value?: string): string[] => {
+  const classes = value?.trim().split(/\s+/) || []
+  const isFontAwesomeClass = (name: string) =>
+    /^(?:fa-[a-z0-9-]+|fa|fas|far|fab|fal|fad|fat|fass|fasr|fasl|fasds)$/i.test(name)
+
+  return classes.length > 0 && classes.every(isFontAwesomeClass) && classes.some(name => name.startsWith('fa-'))
+    ? classes
+    : []
+}
+
+const benefits = computed(() => {
+  const items = props.section?.items
+  if (!Array.isArray(items) || items.length === 0) return homeData.benefits
+
+  return items.slice(0, icons.length).map((item, index) => ({
+    title: item.title?.trim() || homeData.benefits[index]?.title || '',
+    body: item.description?.trim() || item.title?.trim() || homeData.benefits[index]?.body || '',
+    iconClass: getFontAwesomeClasses(item.icon).join(' '),
+  }))
+})
 const icons = [
   ['M9 18h6', 'M10 22h4', 'M8.2 14.5A7 7 0 1 1 15.8 14.5c-.9.6-1.3 1.4-1.3 2.5h-5c0-1.1-.4-1.9-1.3-2.5Z'],
   ['M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z', 'M8 11.5h.01', 'M12 11.5h.01', 'M16 11.5h.01'],
