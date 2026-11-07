@@ -170,7 +170,9 @@
                 return $fields;
             };
 
-            $mediaFields = $collectMediaFields($sectionContentData);
+            $mediaFields = is_array($sectionContentData)
+                ? $collectMediaFields($sectionContentData)
+                : [];
         @endphp
         <div class="card mb-3">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
