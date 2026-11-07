@@ -22,19 +22,33 @@
         <p class="collection-description">{{ t('house_models_page.collection_desc') }}</p>
       </div>
 
-      <div class="category-tabs" role="tablist" :aria-label="t('house_models_page.category_filter')">
-        <button
-          v-for="category in categories"
-          :key="category.id"
-          class="category-tab"
-          :class="{ 'is-active': activeCategory === category.id }"
-          type="button"
-          role="tab"
-          :aria-selected="activeCategory === category.id"
-          @click="selectCategory(category.id)"
+      <div
+        class="category-tabs-wrap"
+        :class="{ 'has-more-categories': hasMoreCategories }"
+      >
+        <div
+          ref="categoryTabs"
+          class="category-tabs"
+          role="tablist"
+          :aria-label="t('house_models_page.category_filter')"
+          @scroll.passive="updateCategoryTabs"
         >
-          {{ category.label }}
-        </button>
+          <button
+            v-for="category in categories"
+            :key="category.id"
+            class="category-tab"
+            :class="{ 'is-active': activeCategory === category.id }"
+            type="button"
+            role="tab"
+            :aria-selected="activeCategory === category.id"
+            @click="selectCategory(category.id)"
+          >
+            {{ category.label }}
+          </button>
+        </div>
+        <span v-if="hasMoreCategories" class="category-tabs-scroll-hint" aria-hidden="true">
+          {{ t('house_models_page.swipe_categories') }} <span>→</span>
+        </span>
       </div>
       <p v-if="categoriesError" class="category-load-error" role="alert">
         {{ t('house_models_page.categories_error') }}
@@ -88,7 +102,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import ModelCard from '~/components/catalog/ModelCard.vue'
@@ -103,7 +117,7 @@ interface DesignItem extends HomeImageItem {
   categorySlug: string
 }
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const breadcrumbItems = computed(() => [
   { label: t('house_models_page.breadcrumb_home'), to: '/' },
@@ -114,6 +128,11 @@ const designs = homeData.designs as DesignItem[]
 const activeCategory = ref('all')
 const currentPage = ref(1)
 const pageSize = 12
+const categoryTabs = ref<HTMLElement | null>(null)
+const hasMoreCategories = ref(false)
+let categoryTabsResizeObserver: ResizeObserver | undefined
+let categoryTabsMutationObserver: MutationObserver | undefined
+let mobileCategoryQuery: MediaQueryList | undefined
 
 const props = withDefaults(defineProps<{
   image: string
@@ -124,6 +143,49 @@ const props = withDefaults(defineProps<{
 })
 
 const { categories, error: categoriesError } = await useHouseModelCategories()
+
+function updateCategoryTabs(): void {
+  const tabs = categoryTabs.value
+  hasMoreCategories.value = !!tabs
+    && (mobileCategoryQuery?.matches ?? false)
+    && tabs.scrollWidth > tabs.clientWidth + 1
+    && tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1
+}
+
+function refreshCategoryTabs(): void {
+  const tabs = categoryTabs.value
+  if (!tabs) return
+
+  categoryTabsResizeObserver?.observe(tabs)
+  tabs.querySelectorAll('button').forEach((button) => categoryTabsResizeObserver?.observe(button))
+  updateCategoryTabs()
+}
+
+watch([categories, locale], async () => {
+  await nextTick()
+  refreshCategoryTabs()
+})
+
+onMounted(() => {
+  mobileCategoryQuery = window.matchMedia('(max-width: 600px)')
+  mobileCategoryQuery.addEventListener('change', updateCategoryTabs)
+  categoryTabsResizeObserver = new ResizeObserver(updateCategoryTabs)
+  categoryTabsMutationObserver = new MutationObserver(refreshCategoryTabs)
+
+  if (categoryTabs.value) {
+    categoryTabsMutationObserver.observe(categoryTabs.value, { childList: true, subtree: true })
+  }
+
+  window.addEventListener('resize', updateCategoryTabs, { passive: true })
+  refreshCategoryTabs()
+})
+
+onBeforeUnmount(() => {
+  mobileCategoryQuery?.removeEventListener('change', updateCategoryTabs)
+  window.removeEventListener('resize', updateCategoryTabs)
+  categoryTabsResizeObserver?.disconnect()
+  categoryTabsMutationObserver?.disconnect()
+})
 
 watch(
   () => route.query.category,
@@ -211,6 +273,7 @@ function changePage(page: number): void {
 }
 
 .category-tabs {
+  position: relative;
   display: flex;
   justify-content: center;
   gap: 0;
@@ -218,6 +281,14 @@ function changePage(page: number): void {
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--color-gold) #222;
+}
+
+.category-tabs-wrap {
+  position: relative;
+}
+
+.category-tabs-scroll-hint {
+  display: none;
 }
 
 .category-tab {
@@ -298,9 +369,40 @@ function changePage(page: number): void {
 @media (max-width: 600px) {
   .collection-section { padding-top: 52px; }
   .models-grid { gap: 22px; }
-  .category-tabs { margin-right: calc(var(--page-gutter) * -1); margin-left: calc(var(--page-gutter) * -1); padding: 0 var(--page-gutter); }
+  .category-tabs-wrap {
+    margin-left: calc(var(--page-gutter) * -1);
+    margin-right: calc(var(--page-gutter) * -1);
+  }
+  .category-tabs { margin-right: 0; margin-left: 0; padding: 0 var(--page-gutter); }
   .category-tab { padding-right: 9px; padding-left: 9px; }
   .category-tab + .category-tab::before { margin-right: 9px; }
+
+  .category-tabs-wrap.has-more-categories::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 6px;
+    width: 94px;
+    background: linear-gradient(90deg, transparent, rgba(17, 17, 17, .94) 35%);
+    content: "";
+    pointer-events: none;
+  }
+
+  .category-tabs-scroll-hint {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    padding-left: 12px;
+    color: var(--color-gold);
+    font-size: 9px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -72,25 +72,39 @@
         <section class="blog-section all-articles-section" aria-labelledby="all-articles-heading">
           <h2 id="all-articles-heading">{{ t('blog_page.all_articles') }}</h2>
           <div class="article-toolbar">
-            <div class="category-tabs" role="group" :aria-label="t('blog_page.filter_categories')">
-              <button
-                type="button"
-                :class="{ 'is-active': selectedCategory === '' }"
-                :aria-pressed="selectedCategory === ''"
-                @click="selectCategory('')"
+            <div
+              class="category-tabs-wrap"
+              :class="{ 'has-more-categories': hasMoreCategories }"
+            >
+              <div
+                ref="categoryTabs"
+                class="category-tabs"
+                role="group"
+                :aria-label="t('blog_page.filter_categories')"
+                @scroll.passive="updateCategoryTabs"
               >
-                {{ t('blog_page.all_categories') }}
-              </button>
-              <button
-                v-for="category in categories"
-                :key="category.id"
-                type="button"
-                :class="{ 'is-active': selectedCategory === String(category.id) }"
-                :aria-pressed="selectedCategory === String(category.id)"
-                @click="selectCategory(category.id)"
-              >
-                {{ category.name }}
-              </button>
+                <button
+                  type="button"
+                  :class="{ 'is-active': selectedCategory === '' }"
+                  :aria-pressed="selectedCategory === ''"
+                  @click="selectCategory('')"
+                >
+                  {{ t('blog_page.all_categories') }}
+                </button>
+                <button
+                  v-for="category in categories"
+                  :key="category.id"
+                  type="button"
+                  :class="{ 'is-active': selectedCategory === String(category.id) }"
+                  :aria-pressed="selectedCategory === String(category.id)"
+                  @click="selectCategory(category.id)"
+                >
+                  {{ category.name }}
+                </button>
+              </div>
+              <span v-if="hasMoreCategories" class="category-tabs-scroll-hint" aria-hidden="true">
+                {{ t('blog_page.swipe_categories') }} <span>→</span>
+              </span>
             </div>
             <form class="article-search" role="search" @submit.prevent="loadPosts()">
               <label class="visually-hidden" for="article-search">{{ t('blog_page.search_label') }}</label>
@@ -143,7 +157,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
@@ -168,7 +182,7 @@ interface ArticleCategory {
 const POSTS_PER_PAGE = 16
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { getPosts } = useBlog()
 const { categories: rootCategories, error: categoriesError } = await usePostCategories()
 const { siteUrl } = useNavigation()
@@ -187,8 +201,56 @@ const errorMessage = ref('')
 const page = ref(1)
 const pageCount = ref(1)
 const selectedCategory = ref(typeof route.query.category_id === 'string' ? route.query.category_id : '')
+const categoryTabs = ref<HTMLElement | null>(null)
+const hasMoreCategories = ref(false)
 const searchInput = ref('')
 const searchQuery = ref('')
+let categoryTabsResizeObserver: ResizeObserver | undefined
+let categoryTabsMutationObserver: MutationObserver | undefined
+let mobileCategoryQuery: MediaQueryList | undefined
+
+function updateCategoryTabs(): void {
+  const tabs = categoryTabs.value
+  hasMoreCategories.value = !!tabs
+    && (mobileCategoryQuery?.matches ?? false)
+    && tabs.scrollWidth > tabs.clientWidth + 1
+    && tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1
+}
+
+function refreshCategoryTabs(): void {
+  const tabs = categoryTabs.value
+  if (!tabs) return
+
+  categoryTabsResizeObserver?.observe(tabs)
+  tabs.querySelectorAll('button').forEach((button) => categoryTabsResizeObserver?.observe(button))
+  updateCategoryTabs()
+}
+
+watch([categories, locale, loading], async () => {
+  await nextTick()
+  refreshCategoryTabs()
+})
+
+onMounted(() => {
+  mobileCategoryQuery = window.matchMedia('(max-width: 600px)')
+  mobileCategoryQuery.addEventListener('change', updateCategoryTabs)
+  categoryTabsResizeObserver = new ResizeObserver(updateCategoryTabs)
+  categoryTabsMutationObserver = new MutationObserver(refreshCategoryTabs)
+
+  if (categoryTabs.value) {
+    categoryTabsMutationObserver.observe(categoryTabs.value, { childList: true, subtree: true })
+  }
+
+  window.addEventListener('resize', updateCategoryTabs, { passive: true })
+  refreshCategoryTabs()
+})
+
+onBeforeUnmount(() => {
+  mobileCategoryQuery?.removeEventListener('change', updateCategoryTabs)
+  window.removeEventListener('resize', updateCategoryTabs)
+  categoryTabsResizeObserver?.disconnect()
+  categoryTabsMutationObserver?.disconnect()
+})
 
 watch(categoriesError, (error) => {
   if (error) console.error('[Blog listing] Failed to load categories:', error)
@@ -541,6 +603,10 @@ const cmsPage = await useCmsPageMeta('articles', {
   gap: 7px 21px;
 }
 
+.category-tabs-scroll-hint {
+  display: none;
+}
+
 .category-tabs button {
   position: relative;
   padding: 4px 0 8px;
@@ -726,6 +792,7 @@ const cmsPage = await useCmsPageMeta('articles', {
 
   .article-toolbar {
     flex-direction: column;
+    align-items: stretch;
     gap: 15px;
   }
 
@@ -781,8 +848,55 @@ const cmsPage = await useCmsPageMeta('articles', {
     gap: 7px 16px;
   }
 
+  .category-tabs-wrap {
+    position: relative;
+    margin-left: calc(var(--page-gutter) * -1);
+    margin-right: calc(var(--page-gutter) * -1);
+    background: var(--blog-surface);
+  }
+
+  .category-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0 var(--page-gutter);
+    scrollbar-width: none;
+  }
+
+  .category-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-tabs-wrap.has-more-categories::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 5px;
+    width: 94px;
+    background: linear-gradient(90deg, transparent, rgba(43, 43, 43, .94) 35%);
+    content: "";
+    pointer-events: none;
+  }
+
+  .category-tabs-scroll-hint {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    padding: 4px 0 8px 12px;
+    color: var(--color-gold);
+    font-size: 9px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
   .category-tabs button {
+    flex: 0 0 auto;
     font-size: 10px;
+    white-space: nowrap;
   }
 
   .pagination {
