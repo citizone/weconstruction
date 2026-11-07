@@ -74,7 +74,7 @@
     </div>
 
     <NuxtLink class="projects-cta" :to="viewAllUrl || '/du-an'">
-      {{ t("common.view_all") }} <span aria-hidden="true">↗</span>
+      {{ buttonText || t("common.view_all") }} <span aria-hidden="true">↗</span>
     </NuxtLink>
   </section>
 </template>
@@ -90,6 +90,7 @@ const props = withDefaults(
     projects?: HomeImageItem[]
     title?: string
     viewAllUrl?: string
+    buttonText?: string
   }>(),
   {
     projects: () => [],
