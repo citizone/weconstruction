@@ -3540,6 +3540,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     opacity: 1;
     transform: translateY(0);
   }
+
+  .services-section .service-card .service-detail {
+    display: block;
+  }
+
+  .services-section .service-card .service-copy .text-link {
+    display: block;
+  }
 }
 
 @media (max-width: 600px) {
