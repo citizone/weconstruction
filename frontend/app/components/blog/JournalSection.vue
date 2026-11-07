@@ -276,7 +276,7 @@ function onImageError(event: Event): void {
     right: 0;
     bottom: 6px;
     width: 94px;
-    background: linear-gradient(90deg, transparent, rgba(9, 9, 9, 0.92) 35%);
+    background: linear-gradient(90deg, transparent, #292929 35%);
     content: "";
     pointer-events: none;
   }
