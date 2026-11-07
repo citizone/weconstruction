@@ -7,12 +7,12 @@
       :breadcrumb-home="t('nav.home')"
       :breadcrumb-label="t('services_page.banner_title')"
       :eyebrow="t('services_page.hero_eyebrow')"
-      :title="heroContent.title || t('services_page.banner_title')"
+      :title="t('services_page.banner_title')"
       :mobile-title="t('services_page.section_title')"
       :description="t('services_page.hero_desc')"
       :image="heroImage"
       :image-mobile="heroImageMobile"
-      :image-alt="heroContent.image_alt || t('services_page.hero_image_alt')"
+      :image-alt="t('services_page.hero_image_alt')"
       :cta-label="t('services_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
       :caption="t('services_page.hero_caption')"
@@ -143,19 +143,13 @@
       </div>
     </section>
 
-    <FeaturedProjectsSlider
-      :projects="featuredProjects"
-      :title="projectsContent?.title"
-      :view-all-url="projectsButtonUrl"
-      :button-text="projectsContent?.button"
-    />
+    <FeaturedProjectsSlider :projects="featuredProjects" />
 
     <JournalSection
       heading-id="services-articles-title"
       section-class="services-articles-mobile section"
-      :title="articlesContent?.title || t('home.journal.title')"
-      :link-href="articlesButtonUrl"
-      :link-text="articlesContent?.button || articlesContent?.button_text || t('common.view_all')"
+      :title="t('home.journal.title')"
+      :link-text="t('common.view_all')"
       :articles="serviceArticles"
       :empty-text="t('blog_page.empty_desc')"
     />
@@ -163,9 +157,8 @@
     <JournalSection
       heading-id="services-journal-title"
       section-class="services-journal section"
-      :title="articlesContent?.title || t('home.journal.title')"
-      :link-href="articlesButtonUrl"
-      :link-text="articlesContent?.button || articlesContent?.button_text || t('about_page.events_view_all')"
+      :title="t('home.journal.title')"
+      :link-text="t('about_page.events_view_all')"
       :articles="featuredEvents || []"
       :empty-text="t('about_page.events_empty')"
     />
@@ -187,12 +180,10 @@ import homeData from '~/data/homeContent.json'
 import defaultServiceOverview from '~/data/services-overview.default.json'
 import type { HomeImageItem } from '~/types/content'
 import { useBlog } from '~/composables/useBlog'
-import { useApi } from '~/composables/useApi'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useServiceHighlights } from '~/composables/useServiceHighlights'
-import type { SharedServiceItem } from '~/composables/useServiceHighlights'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
@@ -200,99 +191,6 @@ definePageMeta({ alias: ['/services'] })
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
-const { fetchApi } = useApi()
-
-interface ServicesPageSection<TContent extends Record<string, unknown> = Record<string, unknown>> {
-  key: string
-  type?: string
-  content: TContent
-}
-
-interface ServicesPageResponse {
-  slug?: string
-  name?: string
-  seo?: {
-    title?: string
-    description?: string
-    robots?: string
-    keywords?: string
-    canonical_url?: string
-    og_title?: string
-    og_description?: string
-    og_image?: string
-    twitter_card?: string
-    twitter_title?: string
-    twitter_description?: string
-    twitter_image?: string
-  }
-  sections: ServicesPageSection[]
-}
-
-interface ServicesHeroContent extends Record<string, unknown> {
-  title?: string
-  image?: string
-  image_mobile?: string
-  image_alt?: string
-}
-
-interface ServicesOverviewContent extends Record<string, unknown> {
-  image?: string
-  items?: Array<{
-    title?: string
-    category?: string
-    description?: string
-    alt?: string
-    slug?: string
-    image?: string
-  }>
-}
-
-interface FeaturedProjectsContent extends Record<string, unknown> {
-  title?: string
-  button?: string
-  button_url?: string
-  items?: Array<{
-    title?: string
-    category?: string
-    detail?: string
-    image?: string
-    alt?: string
-    slug?: string
-  }>
-}
-
-interface ServicesArticlesContent extends Record<string, unknown> {
-  title?: string
-  button?: string
-  button_text?: string
-  button_url?: string
-  items?: Array<{ id?: number | string; slug?: string }>
-}
-
-const { data: servicesPageData } = await useAsyncData<ServicesPageResponse | null>(
-  'frontend-page-services',
-  async () => {
-    const response = await fetchApi<ServicesPageResponse>('frontend-pages/services')
-    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
-      console.error('[Services page] Frontend page API request failed or returned invalid data:', response.message)
-      return null
-    }
-
-    return response.data
-  },
-  { default: () => null },
-)
-
-const getSectionContent = <TContent extends Record<string, unknown>>(key: string): TContent | undefined => {
-  const content = servicesPageData.value?.sections.find(section => section.key === key)?.content
-  if (!content || typeof content !== 'object' || Array.isArray(content)) return undefined
-  return content as TContent
-}
-
-const heroContent = computed(() => getSectionContent<ServicesHeroContent>('services-hero-banner') || {})
-const servicesContent = computed(() => getSectionContent<ServicesOverviewContent>('services-overview'))
-const projectsContent = computed(() => getSectionContent<FeaturedProjectsContent>('featured-projects'))
-const articlesContent = computed(() => getSectionContent<ServicesArticlesContent>('articles'))
 
 const fallbackFeaturedProjects = Array.isArray(homeData.projects)
   ? (homeData.projects as HomeImageItem[])
@@ -310,32 +208,41 @@ const getArticleFallback = (index: number): typeof fallbackArticles[number] | un
   return fallbackArticles[index] ?? fallbackArticles[0]
 }
 
-const { getPost, getPosts } = useBlog()
+const { getPosts } = useBlog()
+const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
+  'services-featured-journal-tag-75',
+  async () => {
+    try {
+      const response = await getPosts({ per_page: 4, tag_id: 75 })
+      if (!response.success || !Array.isArray(response.data)) {
+        console.error('[Services page] Featured journal API returned an invalid response.')
+        return []
+      }
+
+      return response.data.slice(0, 4).map((post: BlogPost) => ({
+        id: post.id,
+        slug: post.slug || post.slugable?.key || String(post.id),
+        title: post.name || post.title || '',
+        excerpt: post.description || post.excerpt || '',
+        image: typeof post.image === 'string'
+          ? post.image
+          : post.image?.url || post.image?.thumb || '',
+        category: post.categories?.[0]?.name || '',
+        date: post.published_at || post.created_at || '',
+      }))
+    } catch (error) {
+      console.error('[Services page] Failed to load featured journal during SSR:', error)
+      return []
+    }
+  },
+)
+
 const { footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
-const sharedServiceHighlights = useServiceHighlights()
+const serviceHighlights = useServiceHighlights()
 const defaultServiceOverviewItems = defaultServiceOverview.items
 const defaultServiceImage = normalizeImageUrl(defaultServiceOverviewItems[0]?.image)
 const defaultServiceAlt = defaultServiceOverviewItems[0]?.alt
 const defaultDesktopServiceImage = defaultServiceImage
-const serviceHighlights = computed<SharedServiceItem[]>(() => {
-  const items = servicesContent.value?.items
-  if (!Array.isArray(items) || items.length === 0) return sharedServiceHighlights.value
-
-  const sectionImage = normalizeImageUrl(servicesContent.value?.image)
-  return items.map((item, index) => {
-    const fallback = sharedServiceHighlights.value[index] || sharedServiceHighlights.value[0]
-    return {
-      id: fallback?.id ?? index + 1,
-      title: toSafeText(item.title, fallback?.title || ''),
-      description: toSafeText(item.description, fallback?.description || ''),
-      image: normalizeImageUrl(item.image) || sectionImage || fallback?.image || defaultServiceImage,
-      alt: toSafeText(item.alt, fallback?.alt || item.title || ''),
-      category: toSafeText(item.category, fallback?.category || String(index + 1).padStart(2, '0')),
-      slug: toSafeText(item.slug, fallback?.slug || ''),
-      href: fallback?.href || '',
-    }
-  })
-})
 const desktopServiceItems = serviceHighlights
 const openDesktopServiceIndex = ref(0)
 const activeDesktopService = computed(
@@ -374,6 +281,7 @@ function onDesktopServiceImageError(event: Event): void {
 
 const openServiceIndex = ref<number | null>(0)
 const activeService = computed(() => serviceHighlights.value[openServiceIndex.value ?? 0] || serviceHighlights.value[0])
+const featuredProjects = computed<HomeImageItem[]>(() => fallbackFeaturedProjects)
 
 function toggleService(index: number): void {
   openServiceIndex.value = openServiceIndex.value === index ? null : index
@@ -387,78 +295,9 @@ function onServiceImageError(event: Event): void {
   }
 }
 
-const featuredProjects = computed<HomeImageItem[]>(() => {
-  const items = projectsContent.value?.items
-  if (!Array.isArray(items) || items.length === 0) return fallbackFeaturedProjects
-
-  return items.map((item, index) => {
-    const fallback = fallbackFeaturedProjects[index] || fallbackFeaturedProjects[0]
-    const title = toSafeText(item.title, fallback?.title || '')
-    const rawSlug = item.slug?.trim()
-    return {
-      title,
-      category: toSafeText(item.category, fallback?.category || ''),
-      detail: toSafeText(item.detail, fallback?.detail || ''),
-      image: normalizeImageUrl(item.image) || fallback?.image || '/images/pg.webp',
-      alt: toSafeText(item.alt, fallback?.alt || title),
-      slug: rawSlug && rawSlug !== 'du-an' ? rawSlug : undefined,
-    }
-  })
-})
-
-const normalizeInternalUrl = (value: string | undefined, fallback: string): string => {
-  const url = value?.trim()
-  if (!url) return fallback
-  if (url.startsWith('http://') || url.startsWith('https://')) return url
-  return url.startsWith('/') ? url : `/${url}`
-}
-
-const projectsButtonUrl = computed(() => normalizeInternalUrl(projectsContent.value?.button_url, '/du-an'))
-const articlesButtonUrl = computed(() => normalizeInternalUrl(articlesContent.value?.button_url, '/tin-tuc'))
-
 const { data: featuredArticles } = await useAsyncData<ArticleSummary[]>(
   'services-featured-articles',
   async () => {
-    const configuredItems = articlesContent.value?.items
-    if (Array.isArray(configuredItems) && configuredItems.length > 0) {
-      const posts = await Promise.all(configuredItems.map(async (item, index) => {
-        const postId = item.id ?? item.slug
-        if (postId === undefined || postId === null || postId === '') {
-          console.error(`[Services page] Article item ${index + 1} has no post ID or slug.`)
-          return null
-        }
-
-        try {
-          const response = await getPost(postId)
-          const post = response.data
-          const title = post?.name || post?.title || ''
-          if (!response.success || !title) {
-            console.error(`[Services page] Article API returned no valid data for ID ${postId}.`)
-            return null
-          }
-
-          return {
-            id: post.id || postId,
-            slug: item.slug || post.slug || post.slugable?.key || String(postId),
-            title,
-            excerpt: post.description || post.excerpt || '',
-            image: typeof post.image === 'string'
-              ? post.image
-              : post.image?.url || post.image?.thumb || '',
-            category: post.categories?.[0]?.name || '',
-            date: post.published_at || post.created_at || '',
-          }
-        } catch (error) {
-          console.error(`[Services page] Failed to load article ID ${postId}:`, error)
-          return null
-        }
-      }))
-      const validPosts = posts.filter((post): post is NonNullable<typeof post> => post !== null)
-      if (validPosts.length) return validPosts
-      console.warn('[Services page] No configured article could be loaded; using fallback content.')
-      return []
-    }
-
     try {
       const response = await getPosts({ per_page: 4 })
       if (!response.success || !Array.isArray(response.data)) {
@@ -483,45 +322,6 @@ const { data: featuredArticles } = await useAsyncData<ArticleSummary[]>(
     }
   },
 )
-
-const { data: fallbackFeaturedEvents } = await useAsyncData<ArticleSummary[]>(
-  'services-featured-journal-tag-75',
-  async () => {
-    if (
-      Array.isArray(articlesContent.value?.items)
-      && articlesContent.value.items.length > 0
-      && featuredArticles.value?.length
-    ) return []
-
-    try {
-      const response = await getPosts({ per_page: 4, tag_id: 75 })
-      if (!response.success || !Array.isArray(response.data)) {
-        console.error('[Services page] Featured journal API returned an invalid response.')
-        return []
-      }
-
-      return response.data.slice(0, 4).map((post: BlogPost) => ({
-        id: post.id,
-        slug: post.slug || post.slugable?.key || String(post.id),
-        title: post.name || post.title || '',
-        excerpt: post.description || post.excerpt || '',
-        image: typeof post.image === 'string'
-          ? post.image
-          : post.image?.url || post.image?.thumb || '',
-        category: post.categories?.[0]?.name || '',
-        date: post.published_at || post.created_at || '',
-      }))
-    } catch (error) {
-      console.error('[Services page] Failed to load featured journal during SSR:', error)
-      return []
-    }
-  },
-)
-const featuredEvents = computed(() => {
-  return featuredArticles.value?.length
-    ? featuredArticles.value
-    : fallbackFeaturedEvents.value || []
-})
 const serviceArticles = computed<ArticleSummary[]>(() => {
   const fallbackArticlesList: ArticleSummary[] = fallbackArticles.map(article => ({
     id: article.id,
@@ -557,18 +357,9 @@ const serviceArticles = computed<ArticleSummary[]>(() => {
   return articles
 })
 
-const nonEmptyString = (value: unknown): string | undefined =>
-  typeof value === 'string' && value.trim() ? value.trim() : undefined
-const absoluteUrl = (value: string) => {
-  try {
-    return new URL(value, siteUrl).toString()
-  } catch {
-    return value
-  }
-}
-const pageTitle = computed(() => nonEmptyString(servicesPageData.value?.seo?.title) || t('services_page.meta_title'))
-const pageDescription = computed(() => nonEmptyString(servicesPageData.value?.seo?.description) || t('services_page.meta_desc'))
-const canonicalUrl = computed(() => absoluteUrl(nonEmptyString(servicesPageData.value?.seo?.canonical_url) || '/dich-vu'))
+const pageTitle = computed(() => t('services_page.meta_title'))
+const pageDescription = computed(() => t('services_page.meta_desc'))
+const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/dich-vu`
 const breadcrumbSchema = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -583,12 +374,13 @@ const breadcrumbSchema = computed(() => ({
       '@type': 'ListItem',
       position: 2,
       name: t('services_page.banner_title'),
-      item: canonicalUrl.value,
+      item: canonicalUrl,
     },
   ],
 }))
 
 useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
   script: [{
     type: 'application/ld+json',
     textContent: () => JSON.stringify(breadcrumbSchema.value),
@@ -597,7 +389,7 @@ useHead({
     textContent: JSON.stringify(
       buildOrganizationJsonLd({
         name: footerCompanyName.value,
-        url: canonicalUrl.value,
+        url: canonicalUrl,
         logo: logo.value,
         hotline: hotline.value,
         address: address.value,
@@ -607,47 +399,18 @@ useHead({
   }],
 })
 
-useHead(() => {
-  const seo = servicesPageData.value?.seo
-  const title = pageTitle.value
-  const description = pageDescription.value
-  const ogTitle = nonEmptyString(seo?.og_title) || title
-  const ogDescription = nonEmptyString(seo?.og_description) || description
-  const ogImage = nonEmptyString(seo?.og_image)
-  const twitterTitle = nonEmptyString(seo?.twitter_title) || ogTitle
-  const twitterDescription = nonEmptyString(seo?.twitter_description) || ogDescription
-  const twitterImage = nonEmptyString(seo?.twitter_image) || ogImage
-  const canonical = canonicalUrl.value
-
-  return {
-    title,
-    meta: [
-      { name: 'description', content: description },
-      ...(nonEmptyString(seo?.robots) ? [{ name: 'robots', content: nonEmptyString(seo?.robots)! }] : []),
-      ...(nonEmptyString(seo?.keywords) ? [{ name: 'keywords', content: nonEmptyString(seo?.keywords)! }] : []),
-      { property: 'og:title', content: ogTitle },
-      { property: 'og:description', content: ogDescription },
-      ...(ogImage ? [{ property: 'og:image', content: absoluteUrl(normalizeImageUrl(ogImage)) }] : []),
-      { property: 'og:url', content: canonical },
-      ...(nonEmptyString(seo?.twitter_card) ? [{ name: 'twitter:card', content: nonEmptyString(seo?.twitter_card)! }] : []),
-      { name: 'twitter:title', content: twitterTitle },
-      { name: 'twitter:description', content: twitterDescription },
-      ...(twitterImage ? [{ name: 'twitter:image', content: absoluteUrl(normalizeImageUrl(twitterImage)) }] : []),
-    ],
-    link: [{ rel: 'canonical', href: canonical }],
-  }
+const cmsPage = await useCmsPageMeta('services', {
+  title: pageTitle,
+  description: pageDescription,
 })
 
 const heroImage = computed(() => {
-  return normalizeImageUrl(heroContent.value.image) || servicesBanner.value || '/images/pg.webp'
+  const custom = normalizeImageUrl(cmsPage.value?.image)
+  return custom || servicesBanner.value || '/images/pg.webp'
 })
 
 const heroImageMobile = computed(() => {
-  const mobileImage = normalizeImageUrl(heroContent.value.image_mobile)
-  if (mobileImage) return mobileImage
-  return heroContent.value.image
-    ? undefined
-    : defaultPageBannerMobile.value || '/images/pg-mobile.webp'
+  return cmsPage.value?.image ? undefined : (defaultPageBannerMobile.value || '/images/pg-mobile.webp')
 })
 </script>
 

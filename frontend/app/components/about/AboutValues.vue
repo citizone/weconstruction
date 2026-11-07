@@ -2,14 +2,14 @@
   <section class="about-values" aria-labelledby="about-values-title">
     <div class="section-heading">
       <h2 id="about-values-title">
-        {{ title || t('about_page.values_title') }} {{ titleAccent || t('about_page.values_title_accent') }}
+        {{ t('about_page.values_title') }} {{ t('about_page.values_title_accent') }}
       </h2>
     </div>
     <ol class="about-value-list">
-      <li v-for="(value, index) in values" :key="value.title">
+      <li v-for="(value, index) in values" :key="value.number">
         <span class="about-value-icon" aria-hidden="true">
-          <i :class="value.icon || valueIcons[index]" aria-hidden="true"></i>
-          <i :class="value.icon || valueOutlineIcons[index]" class="about-value-icon-mobile" aria-hidden="true"></i>
+          <i :class="valueIcons[index]" aria-hidden="true"></i>
+          <i :class="valueOutlineIcons[index]" class="about-value-icon-mobile" aria-hidden="true"></i>
         </span>
         <h3>{{ value.title }}</h3>
         <p v-if="value.description">{{ value.description }}</p>
@@ -20,11 +20,10 @@
 
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
+import type { CompanyValue } from '~/types/content'
 
 defineProps<{
-  values: Array<{ title: string; description: string; icon?: string; number?: string }>
-  title?: string
-  titleAccent?: string
+  values: CompanyValue[]
 }>()
 
 const { t } = useI18n()
