@@ -16,6 +16,8 @@ return [
     'email' => 'Email',
     'phone' => 'Điện thoại',
     'phone_placeholder' => 'Điện thoại',
+    'blog_expertise' => 'Kinh nghiệm / lĩnh vực phụ trách Blog',
+    'blog_expertise_placeholder' => 'Mô tả ngắn kinh nghiệm hoặc lĩnh vực chuyên môn của tác giả',
     'role' => 'Vai trò',
     'username' => 'Tên đăng nhập',
     'last_name' => 'Tên',

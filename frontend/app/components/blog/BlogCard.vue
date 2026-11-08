@@ -16,6 +16,7 @@
       >
     </NuxtLink>
     <div class="article-card-copy">
+      <span v-if="post.isFeatured" class="featured-label">{{ t('blog_page.featured_label') }}</span>
       <p v-if="post.date" class="article-meta">
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <rect x="3" y="5" width="14" height="12" rx="1.5" />
@@ -88,6 +89,16 @@ function onImgError(e: Event) {
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+}
+
+.featured-label {
+  align-self: flex-start;
+  margin-bottom: 5px;
+  color: var(--color-gold);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
 }
 
 .article-card h3 {
