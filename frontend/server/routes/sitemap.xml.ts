@@ -124,7 +124,7 @@ export default defineEventHandler(async (event) => {
   const siteUrl = (config.public.siteUrl || 'https://wecons.vn').replace(/\/+$/, '')
   const rawApiBase = process.env.BACKEND_API_INTERNAL_URL || (config.public.apiBase as string) || 'http://backend:80/api'
   const apiBase = rawApiBase.replace(/(?:\/v1)+\/?$/i, '').replace(/\/$/, '') + '/v1'
-  const apiKey = (config.blogApiKey || process.env.KEY_API || 'NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7') as string
+  const apiKey = String(config.blogApiKey || process.env.KEY_API || '')
 
   // Danh mục trang tĩnh cốt lõi
   const staticRoutes: SitemapItem[] = [

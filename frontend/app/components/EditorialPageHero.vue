@@ -19,7 +19,7 @@
       <nav v-if="compact && breadcrumbLabel" class="editorial-breadcrumb" :aria-label="t('common.breadcrumb_label', 'Điều hướng trang')">
         <NuxtLink to="/">
           <i class="fa-solid fa-house" aria-hidden="true"></i>
-          {{ breadcrumbHome }}
+          {{ resolvedBreadcrumbHome }}
         </NuxtLink>
         <template v-if="breadcrumbParent">
           <span aria-hidden="true">·</span>
