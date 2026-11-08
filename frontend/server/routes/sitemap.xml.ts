@@ -126,7 +126,7 @@ export default defineEventHandler(async (event) => {
   const apiBase = rawApiBase.replace(/(?:\/v1)+\/?$/i, '').replace(/\/$/, '') + '/v1'
   const apiKey = String(config.blogApiKey || process.env.KEY_API || '')
 
-  // Danh mục trang tĩnh cốt lõi
+  // Chỉ đưa URL blog canonical vào sitemap; /bai-viet là bản thiết kế noindex.
   const staticRoutes: SitemapItem[] = [
     { loc: `${siteUrl}/`, changefreq: 'daily', priority: 1.0 },
     { loc: `${siteUrl}/gioi-thieu`, changefreq: 'monthly', priority: 0.8 },
