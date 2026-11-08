@@ -117,8 +117,10 @@ export default defineNuxtConfig({
     '/du-an/**': { swr: 1800 },
     '/dich-vu': { swr: 3600 },
     '/dich-vu/**': { swr: 3600 },
-    '/tin-tuc': { swr: 1800 },
-    '/tin-tuc/**': { swr: 1800 },
+    '/tin-tuc': {
+      swr: false,
+      headers: { 'Cache-Control': 'no-store' },
+    },
     '/bai-viet/**': { swr: 1800 },
     '/bao-gia': { swr: 3600 },
     '/lien-he': { swr: 3600 },
@@ -152,8 +154,7 @@ export default defineNuxtConfig({
     '/san-pham/**': { redirect: { to: '/danh-muc-san-pham/**', statusCode: 301 } },
     '/danh-muc-bai-viet': { redirect: { to: '/tin-tuc', statusCode: 301 } },
     '/danh-muc-bai-viet/**': { redirect: { to: '/tin-tuc', statusCode: 301 } },
-    '/bai-viet': { redirect: { to: '/tin-tuc', statusCode: 301 } },
-    '/bai-viet/**': { redirect: { to: '/tin-tuc/**', statusCode: 301 } },
+    '/tin-tuc-demo': { redirect: { to: '/bai-viet', statusCode: 301 } },
     '/blog': { redirect: { to: '/tin-tuc', statusCode: 301 } },
     '/blog/**': { redirect: { to: '/tin-tuc/**', statusCode: 301 } },
     '/sitemap.xml': {

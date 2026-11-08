@@ -294,6 +294,10 @@ watch([categories, locale, loading], async () => {
 })
 
 onMounted(() => {
+  if (errorMessage.value && !posts.value.length) {
+    void loadPosts()
+  }
+
   mobileCategoryQuery = window.matchMedia('(max-width: 600px)')
   mobileCategoryQuery.addEventListener('change', updateCategoryTabs)
   categoryTabsResizeObserver = new ResizeObserver(updateCategoryTabs)
