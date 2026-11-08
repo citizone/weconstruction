@@ -11,7 +11,8 @@
       :image-mobile="heroImageMobile"
       :image-alt="heroContent.image_alt || t('blog_page.hero_image_alt')"
       :compact="true"
-      :breadcrumb-label="`${heroContent.title || t('blog_page.banner_title')} ${heroContent.title_accent || ''}`.trim()"
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-label="breadcrumbLabel"
     />
 
     <div class="blog-content">
@@ -175,6 +176,12 @@ interface ArticleCategory {
 interface NewsPageData {
   seo?: Record<string, string | undefined>
   sections: Array<{ key: string; content: Record<string, unknown> }>
+}
+
+interface BlogArchiveData {
+  posts: ArticleSummary[]
+  pageCount: number
+  errorMessage: string
 }
 
 const route = useRoute()
@@ -383,6 +390,62 @@ const { data: configuredFeaturedPosts } = await useAsyncData<ArticleSummary[]>(
 )
 featuredPosts.value = configuredFeaturedPosts.value
 
+const initialCategoryId = selectedCategory.value
+const { data: initialArchive } = await useAsyncData<BlogArchiveData>(
+  `frontend-page-news-archive-${locale.value}-${initialCategoryId || 'all'}`,
+  async () => {
+    const params: Record<string, string | number> = {
+      per_page: pageSize.value,
+      page: 1,
+    }
+    if (initialCategoryId) params.category_id = initialCategoryId
+
+    try {
+      const response = await getPosts(params)
+      if (!response.success || !Array.isArray(response.data)) {
+        return {
+          posts: [],
+          pageCount: 1,
+          errorMessage: response.message || t('blog_page.empty_desc'),
+        }
+      }
+
+      const result = response.data
+        .map(normalizePost)
+        .filter((post: ArticleSummary) => post.id && post.title)
+      const lastPage = Number(response.meta?.last_page)
+      const total = Number(response.meta?.total)
+
+      return {
+        posts: result,
+        pageCount: lastPage > 0
+          ? lastPage
+          : total > 0
+            ? Math.ceil(total / pageSize.value)
+            : response.meta?.has_more
+              ? 2
+              : 1,
+        errorMessage: '',
+      }
+    } catch (error) {
+      console.error('[News page] Failed to load articles during SSR:', error)
+      return {
+        posts: [],
+        pageCount: 1,
+        errorMessage: t('blog_page.empty_desc'),
+      }
+    }
+  },
+  { default: () => ({ posts: [], pageCount: 1, errorMessage: '' }) },
+)
+posts.value = initialArchive.value.posts
+pageCount.value = initialArchive.value.pageCount
+errorMessage.value = initialArchive.value.errorMessage
+loading.value = false
+if (!featuredPosts.value.length && !initialCategoryId && !errorMessage.value) {
+  featuredPosts.value = posts.value.slice(0, 4)
+}
+
 const visiblePosts = computed(() => {
   const query = searchQuery.value
     .normalize('NFD')
@@ -461,6 +524,9 @@ function selectCategory(categoryId: number | string): void {
 
 const pageTitle = computed(() => text(newsPageData.value?.seo?.title, t('blog_page.meta_title')))
 const pageDescription = computed(() => text(newsPageData.value?.seo?.description, t('blog_page.meta_desc')))
+const breadcrumbLabel = computed(() =>
+  `${heroContent.value.title || t('blog_page.banner_title')} ${heroContent.value.title_accent || ''}`.trim(),
+)
 
 const absoluteUrl = (value: string) => {
   try {
@@ -492,13 +558,13 @@ const breadcrumbSchema = computed(() => ({
     {
       '@type': 'ListItem',
       position: 1,
-      name: t('article_detail.breadcrumb_home'),
-      item: siteUrl,
+      name: t('nav.home'),
+      item: `${siteUrl.replace(/\/$/, '')}/`,
     },
     {
       '@type': 'ListItem',
       position: 2,
-      name: t('article_detail.breadcrumb_blog'),
+      name: breadcrumbLabel.value,
       item: canonicalUrl.value,
     },
   ],
@@ -534,10 +600,6 @@ useHead({
       textContent: () => JSON.stringify(breadcrumbSchema.value),
     },
   ],
-})
-
-onMounted(() => {
-  void loadPosts()
 })
 
 watch(() => route.query.category_id, (categoryId) => {

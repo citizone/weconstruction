@@ -308,6 +308,18 @@ const breadcrumbItems = computed(() => [
   { label: t('product_detail.breadcrumb_collection'), to: '/danh-muc-san-pham' },
   { label: model.value?.title || slug.value },
 ])
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumbItems.value.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.label,
+    item: index === breadcrumbItems.value.length - 1
+      ? canonicalUrl.value
+      : `${siteUrl.replace(/\/$/, '')}${item.to || '/'}`,
+  })),
+}))
 
 const consultationLink = computed(() => ({
   path: '/lien-he',
@@ -337,6 +349,10 @@ useHead(() => ({
     { name: 'robots', content: model.value ? 'index, follow' : 'noindex, nofollow' },
   ],
   link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  script: model.value ? [{
+    type: 'application/ld+json',
+    textContent: JSON.stringify(breadcrumbSchema.value),
+  }] : [],
 }))
 </script>
 

@@ -145,6 +145,7 @@ interface Article {
   excerpt: string
   content: string
   image: string
+  schemaImage: string
   category: string
   date: string
   modifiedDate?: string
@@ -152,6 +153,7 @@ interface Article {
   authorExpertise: string
   authorAvatar: string
   authorIsPerson: boolean
+  authorIsOrganization: boolean
   isFeatured: boolean
   categories: Array<{ id?: number | string; name: string; slug: string }>
 }
@@ -174,7 +176,11 @@ function normalizeArticle(item: BlogPost): Article {
   const imagePath = typeof imageValue === 'string'
     ? imageValue
     : imageValue?.url || imageValue?.thumb || ''
+  const resolvedImage = getImageUrl(imagePath, '')
   const seed = item.id || item.slugable?.key || item.slug || slug.value || ''
+  const authorName = typeof author === 'string'
+    ? author
+    : author?.name || [author?.first_name, author?.last_name].filter(Boolean).join(' ')
   const normalizedCategories = Array.isArray(categories)
     ? categories.flatMap((category) => {
       const name = category?.name || ''
@@ -191,15 +197,18 @@ function normalizeArticle(item: BlogPost): Article {
     title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
     excerpt: truncateText(item.description || item.excerpt || '', 220),
     content: item.content || item.body || '',
-    image: getImageUrl(imagePath, '') || getDefaultPostImage(seed),
+    image: resolvedImage || getDefaultPostImage(seed),
+    schemaImage: resolvedImage,
     category: Array.isArray(categories) ? categories[0]?.name || '' : '',
     categories: normalizedCategories,
     date: item.published_at || item.created_at || '',
     modifiedDate: item.updated_at,
-    authorName: typeof author === 'string' ? author : author?.name || '',
+    authorName,
     authorExpertise: typeof author === 'object' && author ? author.expertise || '' : '',
     authorAvatar: typeof author === 'object' && author ? getImageUrl(author.avatar_url || '', '') : '',
-    authorIsPerson: typeof author === 'object' && author !== null,
+    authorIsPerson: Boolean(authorName.trim())
+      && authorName.trim().toLowerCase() !== 'we construction',
+    authorIsOrganization: authorName.trim().toLowerCase() === 'we construction',
     isFeatured: item.is_featured === true || item.is_featured === 1 || item.is_featured === '1',
   }
 }
@@ -260,6 +269,7 @@ const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await u
         excerpt: matched.meta_description,
         content: `<h2>${matched.focus_keyword}</h2><p>${matched.meta_description}</p>`,
         image: getDefaultPostImage(matched.source_code),
+        schemaImage: '',
         category: matched.market || 'TP.HCM',
         categories: [{ name: matched.market || 'TP.HCM', slug: 'tin-tuc' }],
         date: '',
@@ -267,6 +277,7 @@ const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await u
         authorExpertise: '',
         authorAvatar: '',
         authorIsPerson: false,
+        authorIsOrganization: false,
         isFeatured: false,
       }
     }
@@ -424,26 +435,29 @@ const seoImage = computed(() => {
   return `${siteUrl.replace(/\/$/, '')}${img.startsWith('/') ? '' : '/'}${img}`
 })
 
+const articleSchemaDescription = computed(() => {
+  const raw = matchedSeo.value?.meta_description || post.value?.excerpt || post.value?.description
+  return String(raw || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+})
+
 const articleSchema = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: post.value?.title || pageTitle.value,
-  description: description.value,
-  image: [seoImage.value],
+  ...(articleSchemaDescription.value ? { description: articleSchemaDescription.value } : {}),
+  ...(post.value?.schemaImage ? { image: [post.value.schemaImage] } : {}),
   ...(post.value?.date ? { datePublished: post.value.date } : {}),
   ...(post.value?.modifiedDate ? { dateModified: post.value.modifiedDate } : {}),
-  author: post.value?.authorIsPerson
-    ? {
+  ...(post.value?.authorIsPerson
+    ? { author: {
         '@type': 'Person',
         name: post.value?.authorName || '',
         ...(post.value.authorExpertise ? { jobTitle: post.value.authorExpertise } : {}),
         ...(post.value.authorAvatar ? { image: post.value.authorAvatar } : {}),
-      }
-    : {
-        '@type': 'Organization',
-        name: post.value?.authorName || 'WE Construction',
-        url: siteUrl,
-      },
+      } }
+    : post.value?.authorIsOrganization
+      ? { author: { '@id': 'https://wecons.vn/#organization' } }
+      : {}),
   publisher: {
     '@id': 'https://wecons.vn/#organization',
   },
@@ -461,7 +475,7 @@ const breadcrumbSchema = computed(() => ({
       '@type': 'ListItem',
       position: 1,
       name: t('article_detail.breadcrumb_home'),
-      item: siteUrl,
+      item: `${siteUrl.replace(/\/$/, '')}/`,
     },
     {
       '@type': 'ListItem',
