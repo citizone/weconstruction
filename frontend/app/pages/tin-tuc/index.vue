@@ -3,14 +3,15 @@
     <EditorialPageHero
       class="blog-hero"
       title-id="blog-title"
-      :eyebrow="t('blog_page.hero_eyebrow')"
-      :title="t('blog_page.banner_title')"
-      :description="t('blog_page.hero_desc')"
-      :image="cmsPage?.image || settings?.news_banner || '/images/pg.webp'"
-      :image-mobile="cmsPage?.image || settings?.default_page_banner_mobile || '/images/pg-mobile.webp'"
-      :image-alt="t('blog_page.hero_image_alt')"
+      :eyebrow="heroContent.eyebrow || t('blog_page.hero_eyebrow')"
+      :title="heroContent.title || t('blog_page.banner_title')"
+      :title-accent="heroContent.title_accent || ''"
+      :description="heroContent.description || t('blog_page.hero_desc')"
+      :image="heroImage"
+      :image-mobile="heroImageMobile"
+      :image-alt="heroContent.image_alt || t('blog_page.hero_image_alt')"
       :compact="true"
-      :breadcrumb-label="t('blog_page.banner_title')"
+      :breadcrumb-label="`${heroContent.title || t('blog_page.banner_title')} ${heroContent.title_accent || ''}`.trim()"
     />
 
     <div class="blog-content">
@@ -58,8 +59,8 @@
         </button>
       </div>
       <template v-else>
-        <section v-if="featuredPosts.length && !selectedCategory" class="blog-section featured-section" aria-labelledby="featured-heading">
-          <h2 id="featured-heading">{{ t('blog_page.featured_title') }}</h2>
+        <section v-if="featuredPosts.length && (!selectedCategory || showFeaturedWhenFiltered)" class="blog-section featured-section" aria-labelledby="featured-heading">
+          <h2 id="featured-heading">{{ featuredContent.title || t('blog_page.featured_title') }}</h2>
           <div class="article-grid featured-grid">
             <BlogCard
               v-for="post in featuredPosts"
@@ -70,9 +71,10 @@
         </section>
 
         <section class="blog-section all-articles-section" aria-labelledby="all-articles-heading">
-          <h2 id="all-articles-heading">{{ t('blog_page.all_articles') }}</h2>
+          <h2 id="all-articles-heading">{{ archiveContent.title || t('blog_page.all_articles') }}</h2>
           <div class="article-toolbar">
             <div
+              v-if="categoriesFilterEnabled"
               class="category-tabs-wrap"
               :class="{ 'has-more-categories': hasMoreCategories }"
             >
@@ -106,7 +108,7 @@
                 {{ t('blog_page.swipe_categories') }} <span>→</span>
               </span>
             </div>
-            <form class="article-search" role="search" @submit.prevent="loadPosts()">
+            <form v-if="searchEnabled" class="article-search" role="search" @submit.prevent="loadPosts()">
               <label class="visually-hidden" for="article-search">{{ t('blog_page.search_label') }}</label>
               <input
                 id="article-search"
@@ -130,9 +132,10 @@
               :post="post"
             />
           </div>
-          <p v-else class="no-results">{{ t('blog_page.no_results') }}</p>
+          <p v-else class="no-results">{{ archiveContent.empty_message || t('blog_page.no_results') }}</p>
 
           <AppPagination
+            v-if="paginationEnabled"
             :current-page="page"
             :page-count="pageCount"
             :loading="loading"
@@ -141,16 +144,6 @@
           />
         </section>
 
-        <section v-if="seoCardPosts.length" class="blog-section seo-topics-section" aria-labelledby="seo-topics-heading">
-          <h2 id="seo-topics-heading">Cẩm Nang &amp; Báo Giá Xây Dựng Tiêu Biểu</h2>
-          <div class="article-grid seo-topics-grid">
-            <BlogCard
-              v-for="post in seoCardPosts"
-              :key="post.id"
-              :post="post"
-            />
-          </div>
-        </section>
       </template>
     </div>
   </main>
@@ -169,8 +162,8 @@ import { usePostCategories } from '~/composables/usePostCategories'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useApi } from '~/composables/useApi'
 import { getImageUrl, truncateText } from '~/utils/formatters'
-import seoArticlesData from '~/data/seoArticles.json'
 
 definePageMeta({ alias: ['/blog'] })
 
@@ -179,14 +172,76 @@ interface ArticleCategory {
   name: string
 }
 
-const POSTS_PER_PAGE = 16
+interface NewsPageData {
+  seo?: Record<string, string | undefined>
+  sections: Array<{ key: string; content: Record<string, unknown> }>
+}
+
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
-const { getPosts } = useBlog()
+const { getPosts, getPost } = useBlog()
 const { categories: rootCategories, error: categoriesError } = await usePostCategories()
 const { siteUrl } = useNavigation()
 const { settings } = useSiteSettings()
+const { fetchApi } = useApi()
+
+const { data: newsPageData } = await useAsyncData<NewsPageData | null>(
+  'frontend-page-news',
+  async () => {
+    const response = await fetchApi<NewsPageData>('frontend-pages/news')
+    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+      console.error('[News page] Frontend page API request failed or returned invalid data:', response.message)
+      return null
+    }
+
+    return response.data
+  },
+  { default: () => null },
+)
+
+const getSectionContent = <TContent extends Record<string, unknown>>(key: string): TContent | undefined => {
+  const content = newsPageData.value?.sections.find(section => section.key === key)?.content
+  if (!content || typeof content !== 'object' || Array.isArray(content)) return undefined
+  return content as TContent
+}
+const text = (value: unknown, fallback: string): string =>
+  typeof value === 'string' && value.trim() ? value.trim() : fallback
+const heroContent = computed(() => getSectionContent<{
+  eyebrow?: string
+  title?: string
+  title_accent?: string
+  description?: string
+  image?: string
+  image_mobile?: string
+  image_alt?: string
+}>('hero') || {})
+const featuredContent = computed(() => getSectionContent<{
+  title?: string
+  limit?: number
+  items?: Array<{ id?: number | string; slug?: string }>
+  show_when_filtered?: boolean
+}>('featured_articles') || {})
+const archiveContent = computed(() => getSectionContent<{
+  title?: string
+  per_page?: number
+  empty_message?: string
+  categories_filter_enabled?: boolean
+  search_enabled?: boolean
+  pagination_enabled?: boolean
+}>('article_archive') || {})
+const heroImage = computed(() => heroContent.value.image || settings.value?.news_banner || '/images/pg.webp')
+const heroImageMobile = computed(() =>
+  heroContent.value.image_mobile || settings.value?.default_page_banner_mobile || '/images/pg-mobile.webp',
+)
+const pageSize = computed(() => {
+  const configuredSize = Number(archiveContent.value.per_page)
+  return Number.isInteger(configuredSize) && configuredSize > 0 ? configuredSize : 16
+})
+const categoriesFilterEnabled = computed(() => archiveContent.value.categories_filter_enabled !== false)
+const searchEnabled = computed(() => archiveContent.value.search_enabled !== false)
+const paginationEnabled = computed(() => archiveContent.value.pagination_enabled !== false)
+const showFeaturedWhenFiltered = computed(() => featuredContent.value.show_when_filtered === true)
 
 const isCategoriesVisible = ref(true)
 const posts = ref<ArticleSummary[]>([])
@@ -280,6 +335,37 @@ function normalizePost(item: any): ArticleSummary {
   }
 }
 
+const { data: configuredFeaturedPosts } = await useAsyncData<ArticleSummary[]>(
+  'frontend-page-news-featured',
+  async () => {
+    const items = featuredContent.value.items
+    if (!Array.isArray(items) || !items.length) return []
+
+    const limit = Number(featuredContent.value.limit)
+    const requestedItems = items.slice(0, Number.isInteger(limit) && limit > 0 ? limit : items.length)
+    const results = await Promise.all(requestedItems.map(async (item) => {
+      const identifier = item.id ?? item.slug
+      if (identifier === undefined || identifier === null || identifier === '') return null
+
+      try {
+        const response = await getPost(identifier)
+        if (!response.success || !response.data) {
+          console.error(`[News page] Failed to load configured featured article ${identifier}:`, response.message)
+          return null
+        }
+        return normalizePost(response.data)
+      } catch (error) {
+        console.error(`[News page] Failed to load configured featured article ${identifier}:`, error)
+        return null
+      }
+    }))
+
+    return results.filter((post): post is ArticleSummary => !!post && !!post.id && !!post.title)
+  },
+  { default: () => [] },
+)
+featuredPosts.value = configuredFeaturedPosts.value
+
 const visiblePosts = computed(() => {
   const query = searchQuery.value
     .normalize('NFD')
@@ -302,7 +388,7 @@ async function loadPosts(targetPage = 1): Promise<void> {
   searchQuery.value = searchInput.value.trim()
 
   const params: Record<string, string | number> = {
-    per_page: POSTS_PER_PAGE,
+    per_page: pageSize.value,
     page: targetPage,
   }
   if (selectedCategory.value) params.category_id = selectedCategory.value
@@ -329,7 +415,7 @@ async function loadPosts(targetPage = 1): Promise<void> {
     pageCount.value = lastPage > 0
       ? lastPage
       : total > 0
-        ? Math.ceil(total / POSTS_PER_PAGE)
+        ? Math.ceil(total / pageSize.value)
         : response.meta?.has_more
           ? targetPage + 1
           : targetPage
@@ -356,23 +442,20 @@ function selectCategory(categoryId: number | string): void {
   void router.push({ path: '/tin-tuc', query })
 }
 
-const seoCardPosts = computed<ArticleSummary[]>(() => {
-  return (seoArticlesData || []).map((art: any) => ({
-    id: art.source_code,
-    slug: art.clean_slug,
-    title: art.meta_title.split('|')[0].replace(/- WE Construction/i, '').trim(),
-    excerpt: art.meta_description,
-    image: getDefaultPostImage(art.source_code),
-    date: '2026-03-01',
-    author: 'WE Construction',
-    category: art.market || 'TP.HCM',
-  }))
-})
+const pageTitle = computed(() => text(newsPageData.value?.seo?.title, t('blog_page.meta_title')))
+const pageDescription = computed(() => text(newsPageData.value?.seo?.description, t('blog_page.meta_desc')))
 
-const pageTitle = computed(() => t('blog_page.meta_title'))
-const pageDescription = computed(() => t('blog_page.meta_desc'))
-
-const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/tin-tuc`)
+const absoluteUrl = (value: string) => {
+  try {
+    return new URL(value, siteUrl).toString()
+  } catch {
+    return value
+  }
+}
+const canonicalUrl = computed(() => absoluteUrl(text(newsPageData.value?.seo?.canonical_url, '/tin-tuc')))
+const socialTitle = computed(() => text(newsPageData.value?.seo?.og_title, pageTitle.value))
+const socialDescription = computed(() => text(newsPageData.value?.seo?.og_description, pageDescription.value))
+const socialImage = computed(() => absoluteUrl(text(newsPageData.value?.seo?.og_image, '/images/logo.png')))
 
 const blogListSchema = computed(() => ({
   '@context': 'https://schema.org',
@@ -407,16 +490,19 @@ const breadcrumbSchema = computed(() => ({
 useSeoMeta({
   title: pageTitle,
   description: pageDescription,
-  robots: 'index,follow',
+  keywords: computed(() => text(newsPageData.value?.seo?.keywords, '')),
+  robots: computed(() => text(newsPageData.value?.seo?.robots, 'index,follow')),
   ogType: 'website',
-  ogTitle: pageTitle,
-  ogDescription: pageDescription,
+  ogTitle: socialTitle,
+  ogDescription: socialDescription,
   ogUrl: canonicalUrl,
-  ogImage: `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
-  twitterCard: 'summary_large_image',
-  twitterTitle: pageTitle,
-  twitterDescription: pageDescription,
-  twitterImage: `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
+  ogImage: socialImage,
+  twitterCard: computed(() => text(newsPageData.value?.seo?.twitter_card, 'summary_large_image')),
+  twitterTitle: computed(() => text(newsPageData.value?.seo?.twitter_title, socialTitle.value)),
+  twitterDescription: computed(() => text(newsPageData.value?.seo?.twitter_description, socialDescription.value)),
+  twitterImage: computed(() =>
+    absoluteUrl(text(newsPageData.value?.seo?.twitter_image, socialImage.value)),
+  ),
 })
 
 useHead({
@@ -442,10 +528,6 @@ watch(() => route.query.category_id, (categoryId) => {
   void loadPosts()
 })
 
-const cmsPage = await useCmsPageMeta('articles', {
-  title: pageTitle,
-  description: pageDescription,
-})
 </script>
 
 <style scoped>

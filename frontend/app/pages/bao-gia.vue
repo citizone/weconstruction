@@ -5,12 +5,13 @@
       compact
       :breadcrumb-home="t('nav.home')"
       :breadcrumb-label="t('quote_page.hero_breadcrumb')"
-      :eyebrow="t('quote_page.hero_eyebrow')"
-      :title="quotationConfig?.title || t('quote_page.hero_title')"
-      :description="quotationConfig?.subtitle || t('quote_page.hero_description')"
-      :image="cmsPage?.image || settings?.contact_banner || '/images/pg.webp'"
-      :image-mobile="cmsPage?.image || settings?.default_page_banner_mobile || '/images/pg-mobile.webp'"
-      :image-alt="t('quote_page.hero_image_alt')"
+      :eyebrow="heroContent.eyebrow || t('quote_page.hero_eyebrow')"
+      :title="heroContent.title || quotationConfig?.title || t('quote_page.hero_title')"
+      :title-accent="heroContent.title_accent || ''"
+      :description="heroContent.description || quotationConfig?.subtitle || t('quote_page.hero_description')"
+      :image="heroImage"
+      :image-mobile="heroImageMobile"
+      :image-alt="heroContent.image_alt || t('quote_page.hero_image_alt')"
     />
 
     <div class="quote-content">
@@ -18,8 +19,10 @@
       <section class="quote-section quote-calc-section" aria-labelledby="calc-section-title">
         <div class="section-title">
           <span class="section-number" aria-hidden="true">01</span>
-          <h2 id="calc-section-title">{{ quotationConfig?.title || 'Dự toán xây nhà trực tiếp' }}</h2>
+          <h2 id="calc-section-title">{{ estimatorIntro.title || quotationConfig?.title || 'Dự toán xây nhà trực tiếp' }}</h2>
         </div>
+        <p v-if="estimatorIntro.eyebrow" class="quote-intro-eyebrow">{{ estimatorIntro.eyebrow }}</p>
+        <p v-if="estimatorIntro.description" class="quote-intro-description">{{ estimatorIntro.description }}</p>
 
         <div class="quote-calc-panel">
           <div class="quote-calc-controls">
@@ -169,15 +172,26 @@
             </dl>
 
             <button type="button" class="quote-calc-cta" @click="scrollToConsultForm">
-              {{ quotationConfig?.cta_text || 'Nhận dự toán chi tiết miễn phí' }} <span aria-hidden="true">↗</span>
+              {{ estimatorContent.cta_label || quotationConfig?.cta_text || 'Nhận dự toán chi tiết miễn phí' }} <span aria-hidden="true">↗</span>
             </button>
           </aside>
         </div>
 
-        <p v-if="quotationConfig?.note" class="quote-section-note mt-3">
-          * {{ quotationConfig.note }}
+        <p v-if="estimatorNotice" class="quote-section-note mt-3">
+          * {{ estimatorNotice }}
         </p>
       </section>
+
+      <aside v-if="disclaimerContent.text || disclaimerContent.cta_label" class="quote-disclaimer">
+        <p v-if="disclaimerContent.text">{{ disclaimerContent.text }}</p>
+        <NuxtLink
+          v-if="disclaimerContent.cta_label"
+          :to="disclaimerContent.cta_url || '/lien-he'"
+          class="quote-disclaimer-link"
+        >
+          {{ disclaimerContent.cta_label }} <span aria-hidden="true">↗</span>
+        </NuxtLink>
+      </aside>
 
       <!-- SECTION 2: BẢNG BÁO GIÁ CHI TIẾT TỪNG HẠNG MỤC (ĐỘNG TỪ ADMIN) -->
       <section v-if="quoteItemsList.length > 0" class="quote-section" aria-labelledby="detail-items-title">
@@ -292,17 +306,86 @@ import { computed, ref } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import { useI18n } from '~/composables/useI18n'
 import { useRealEstate } from '~/composables/useRealEstate'
+import { useNavigation } from '~/composables/useNavigation'
+import { useApi } from '~/composables/useApi'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 import { submitConsultRequest } from '~/services/consultService'
 
 const { t } = useI18n()
+const { siteUrl } = useNavigation()
 const { settings } = useSiteSettings()
 const { getQuotationSettings } = useRealEstate()
+const { fetchApi } = useApi()
 
-// SSR fetch quotation settings from Backend
+interface PricingPageData {
+  seo?: Record<string, string | undefined>
+  sections: Array<{ key: string; content: Record<string, unknown> }>
+}
+
+const { data: pricingPageData } = await useAsyncData<PricingPageData | null>(
+  'frontend-page-pricing',
+  async () => {
+    const response = await fetchApi<PricingPageData>('frontend-pages/pricing')
+    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+      console.error('[Pricing page] Frontend page API request failed or returned invalid data:', response.message)
+      return null
+    }
+
+    return response.data
+  },
+  { default: () => null },
+)
+
+const getSectionContent = <TContent extends Record<string, unknown>>(key: string): TContent | undefined => {
+  const content = pricingPageData.value?.sections.find(section => section.key === key)?.content
+  if (!content || typeof content !== 'object' || Array.isArray(content)) return undefined
+  return content as TContent
+}
+const text = (value: unknown, fallback: string): string =>
+  typeof value === 'string' && value.trim() ? value.trim() : fallback
+const heroContent = computed(() => getSectionContent<{
+  eyebrow?: string
+  title?: string
+  title_accent?: string
+  description?: string
+  image?: string
+  image_mobile?: string
+  image_alt?: string
+}>('hero') || {})
+const estimatorIntro = computed(() => getSectionContent<{
+  eyebrow?: string
+  title?: string
+  description?: string
+  notice?: string
+}>('estimator_intro') || {})
+const estimatorContent = computed(() => getSectionContent<{
+  notice?: string
+  cta_label?: string
+  cta_url?: string
+}>('estimator') || {})
+const disclaimerContent = computed(() => getSectionContent<{
+  text?: string
+  cta_label?: string
+  cta_url?: string
+}>('disclaimer') || {})
+const heroImage = computed(() =>
+  normalizeImageUrl(heroContent.value.image || '')
+  || settings.value?.contact_banner
+  || '/images/pg.webp',
+)
+const heroImageMobile = computed(() =>
+  normalizeImageUrl(heroContent.value.image_mobile || '')
+  || settings.value?.default_page_banner_mobile
+  || '/images/pg-mobile.webp',
+)
+// Keep quotation settings as the live source for estimator options and calculations.
 const { data: quotationRes } = await useAsyncData('page-quotation-settings', () => getQuotationSettings(), {
   default: () => null,
 })
 const quotationConfig = computed(() => quotationRes.value?.data || null)
+const estimatorNotice = computed(() =>
+  estimatorContent.value.notice || estimatorIntro.value.notice || quotationConfig.value?.note || '',
+)
 
 // Options fallback & reactive lists
 const defaultPackages = [
@@ -476,22 +559,50 @@ async function submitInvestorForm() {
 }
 
 // SEO Head
-const pageTitle = computed(() => quotationConfig.value?.title || t('quote_page.meta_title') || 'Báo Giá & Dự Toán Xây Nhà')
-const pageDescription = computed(() => quotationConfig.value?.subtitle || t('quote_page.meta_description') || 'Công cụ tính chi phí xây dựng nhà trọn gói WE Construction.')
+const pageTitle = computed(() =>
+  text(pricingPageData.value?.seo?.title, quotationConfig.value?.title || t('quote_page.meta_title')),
+)
+const pageDescription = computed(() =>
+  text(pricingPageData.value?.seo?.description, quotationConfig.value?.subtitle || t('quote_page.meta_description')),
+)
+const absoluteUrl = (value: string) => {
+  try {
+    return new URL(value, siteUrl).toString()
+  } catch {
+    return value
+  }
+}
+const canonicalUrl = computed(() =>
+  absoluteUrl(text(pricingPageData.value?.seo?.canonical_url, '/bao-gia')),
+)
+const socialTitle = computed(() => text(pricingPageData.value?.seo?.og_title, pageTitle.value))
+const socialDescription = computed(() =>
+  text(pricingPageData.value?.seo?.og_description, pageDescription.value),
+)
+const socialImage = computed(() =>
+  absoluteUrl(text(pricingPageData.value?.seo?.og_image, '/images/logo.png')),
+)
 
-useHead(() => ({
-  title: pageTitle.value,
-  meta: [
-    { name: 'description', content: pageDescription.value },
-    { property: 'og:url', content: 'https://wecons.vn/bao-gia' },
-  ],
-  link: [{ rel: 'canonical', href: 'https://wecons.vn/bao-gia' }],
-}))
-
-const cmsPage = await useCmsPageMeta('pricing', {
+useSeoMeta({
   title: pageTitle,
   description: pageDescription,
+  keywords: computed(() => text(pricingPageData.value?.seo?.keywords, '')),
+  robots: computed(() => text(pricingPageData.value?.seo?.robots, 'index,follow')),
+  ogType: 'website',
+  ogTitle: socialTitle,
+  ogDescription: socialDescription,
+  ogUrl: canonicalUrl,
+  ogImage: socialImage,
+  twitterCard: computed(() => text(pricingPageData.value?.seo?.twitter_card, 'summary_large_image')),
+  twitterTitle: computed(() => text(pricingPageData.value?.seo?.twitter_title, socialTitle.value)),
+  twitterDescription: computed(() =>
+    text(pricingPageData.value?.seo?.twitter_description, socialDescription.value),
+  ),
+  twitterImage: computed(() =>
+    absoluteUrl(text(pricingPageData.value?.seo?.twitter_image, socialImage.value)),
+  ),
 })
+useHead(() => ({ link: [{ rel: 'canonical', href: canonicalUrl.value }] }))
 </script>
 
 <style scoped>
@@ -538,6 +649,50 @@ const cmsPage = await useCmsPageMeta('pricing', {
   font-size: clamp(22px, 2.2vw, 28px);
   font-weight: 600;
   margin: 0;
+}
+
+.quote-intro-eyebrow {
+  margin: -12px 0 8px 42px;
+  color: #d6b36a;
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.quote-intro-description {
+  max-width: 760px;
+  margin: -12px 0 26px 42px;
+  color: #b7bac2;
+  line-height: 1.65;
+}
+
+.quote-disclaimer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 24px;
+  padding: 18px 22px;
+  border-left: 2px solid #d6b36a;
+  background: #141518;
+  color: #b7bac2;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.quote-disclaimer p {
+  margin: 0;
+}
+
+.quote-disclaimer-link {
+  flex: 0 0 auto;
+  color: #d6b36a;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.quote-disclaimer-link:hover {
+  color: #e2c179;
 }
 
 /* ========================================================
@@ -754,6 +909,13 @@ const cmsPage = await useCmsPageMeta('pricing', {
   color: #8c909a;
   font-size: 13px;
   line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .quote-disclaimer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
 
 /* ========================================================

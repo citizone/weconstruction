@@ -1,6 +1,6 @@
 <template>
   <form id="consultation-form" class="consultation-lead-form" novalidate :aria-busy="submitting" @submit.prevent="handleSubmit">
-    <div class="consultation-field">
+    <div v-if="fields.includes('name')" class="consultation-field">
       <label for="lead-name">{{ t('consultation_form.name_label') }} <span aria-hidden="true">*</span></label>
       <input
         id="lead-name"
@@ -19,7 +19,7 @@
     </div>
 
     <div class="consultation-field-grid">
-      <div class="consultation-field">
+      <div v-if="fields.includes('email')" class="consultation-field">
         <label for="lead-email">{{ t('consultation_form.email_label') }} <span class="optional-label">{{ t('consultation_form.optional') }}</span></label>
         <input
           id="lead-email"
@@ -35,7 +35,7 @@
         >
         <p v-if="errors.email" id="lead-email-error" class="field-error" role="alert">{{ errors.email }}</p>
       </div>
-      <div class="consultation-field">
+      <div v-if="fields.includes('phone')" class="consultation-field">
         <label for="lead-phone">{{ t('consultation_form.phone_label') }} <span aria-hidden="true">*</span></label>
         <input
           id="lead-phone"
@@ -54,7 +54,7 @@
       </div>
     </div>
 
-    <div class="consultation-field">
+    <div v-if="fields.includes('note')" class="consultation-field">
       <label for="lead-note">{{ t('contact_page.message_label') }}</label>
       <textarea
         id="lead-note"
@@ -66,26 +66,41 @@
       ></textarea>
     </div>
 
+    <p v-if="privacyNote" class="privacy-note">{{ privacyNote }}</p>
+
     <p v-if="statusMessage" class="form-status" :class="{ 'is-success': submitted, 'is-error': !submitted }" :role="submitted ? 'status' : 'alert'" aria-live="polite">
       {{ statusMessage }}
     </p>
 
     <button class="consultation-submit" type="submit" :disabled="submitting">
-      <span>{{ submitting ? t('consultation_form.btn_submitting') : t('contact_page.form_submit') }}</span>
+      <span>{{ submitting ? t('consultation_form.btn_submitting') : submitLabel || t('contact_page.form_submit') }}</span>
       <span aria-hidden="true">{{ submitting ? '…' : '↗' }}</span>
     </button>
   </form>
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { submitConsultRequest } from '~/services/consultService'
 import { useI18n } from '~/composables/useI18n'
 import { validatePhone, validateEmail } from '~/utils/consultHelper'
 
 type LeadField = 'name' | 'phone' | 'email'
 
+const props = withDefaults(defineProps<{
+  fields?: string[]
+  privacyNote?: string
+  submitLabel?: string
+}>(), {
+  fields: () => ['name', 'phone', 'email', 'note'],
+  privacyNote: '',
+  submitLabel: '',
+})
+
 const { t } = useI18n()
+const fields = computed(() => props.fields)
+const privacyNote = computed(() => props.privacyNote)
+const submitLabel = computed(() => props.submitLabel)
 const form = reactive({ name: '', phone: '', email: '', note: '' })
 const errors = reactive<Partial<Record<LeadField, string>>>({})
 const submitting = ref(false)
@@ -233,6 +248,12 @@ async function handleSubmit(): Promise<void> {
   padding: 10px 12px;
   border-left: 2px solid currentColor;
   background: rgba(245, 242, 235, .05);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.privacy-note {
+  color: var(--color-subtle);
   font-size: 11px;
   line-height: 1.6;
 }
