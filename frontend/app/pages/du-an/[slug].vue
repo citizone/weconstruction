@@ -67,6 +67,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { setResponseStatus } from 'h3'
 import { useRoute } from 'vue-router'
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import homeData from '~/data/homeContent.json'
@@ -125,16 +126,23 @@ const fallbackProject = computed<ProjectDetail | null>(() => {
 })
 
 const project = computed<ProjectDetail | null>(() => {
-  if (response.value?.success && response.value.data) {
+  if (response.value?.success && response.value.data && !Array.isArray(response.value.data)) {
     return normalizeProject(response.value.data)
   }
   return fallbackProject.value
 })
 
-const notFound = computed(() => !loading.value && !project.value)
+const notFound = computed(() => !loading.value
+  && !project.value
+  && !error.value
+  && (!response.value || response.value.message?.toLowerCase().includes('not found')))
+if (import.meta.server && notFound.value) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, 404)
+}
 const errorMessage = computed(() => {
   if (error.value) return t('projects_page.error_load')
-  if (response.value && !response.value.success && response.value.message && !notFound.value) {
+  if (response.value && !response.value.success && response.value.message && !project.value) {
     return response.value.message
   }
   return ''

@@ -53,6 +53,12 @@ function rewriteStringUrl(v: string, storageBase: string): string {
     .replace(RELATIVE_STORAGE_RE, `${storageBase}/`)
 }
 
+function getErrorStatusCode(error: unknown): number | undefined {
+  if (!error || typeof error !== 'object') return undefined
+  const statusCode = Reflect.get(error, 'statusCode') ?? Reflect.get(error, 'status')
+  return typeof statusCode === 'number' ? statusCode : undefined
+}
+
 const PROXY_CACHE_TTL_MS = 300_000 // 5 minutes
 const proxyServerCache = new Map<string, { timestamp: number; data: any }>()
 
@@ -101,6 +107,7 @@ export default defineEventHandler(async (event) => {
   const storageBase = (config?.public?.storageBaseUrl || process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (config?.public?.adminUrl ? `${config.public.adminUrl}/storage` : 'https://admin.wecons.vn/storage')).replace(/\/$/, '')
 
   let lastError: unknown
+  let allNotFound = true
   for (const base of [...new Set([internalBase, publicBase])]) {
     try {
       const isInternal = base.includes('://backend')
@@ -121,13 +128,18 @@ export default defineEventHandler(async (event) => {
       return result
     } catch (error) {
       lastError = error
+      allNotFound &&= getErrorStatusCode(error) === 404
       console.warn(`[API proxy] Request to ${base}/${path} failed; trying next API endpoint.`, error)
     }
   }
 
   console.error(`[API proxy] All API endpoints failed for ${path}.`, lastError)
-  if (isGetOrHead) {
-    return { success: true, data: [] }
+  if (allNotFound) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: 'API resource not found',
+      cause: lastError,
+    })
   }
   throw createError({
     statusCode: 502,

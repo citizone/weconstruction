@@ -9,17 +9,41 @@ export interface SeoMetadataOptions {
   modifiedTime?: string
 }
 
+export function normalizeCanonicalUrl(rawUrl?: string) {
+  if (!rawUrl) return 'https://wecons.vn/'
+
+  const trimmed = rawUrl.trim()
+  if (!trimmed) return 'https://wecons.vn/'
+
+  const withoutHash = trimmed.split('#')[0].split('?')[0]
+  const withProtocol = /^https?:\/\//i.test(withoutHash)
+    ? withoutHash
+    : `https://wecons.vn${withoutHash.startsWith('/') ? withoutHash : `/${withoutHash}`}`
+
+  try {
+    const url = new URL(withProtocol)
+    if (url.pathname === '') url.pathname = '/'
+    if (url.pathname !== '/' && url.pathname.endsWith('/')) url.pathname = url.pathname.replace(/\/+$/, '')
+    return `${url.origin}${url.pathname}${url.search}`
+  } catch {
+    const normalizedPath = withoutHash.replace(/\/+$/, '') || '/'
+    return `https://wecons.vn${normalizedPath === '/' ? '/' : normalizedPath}`
+  }
+}
+
 export function buildSeoMeta(options: SeoMetadataOptions) {
   const {
     title,
     description,
-    image = '/images/logo.png',
-    url = '/',
+    image = 'https://wecons.vn/images/logo.png',
+    url = 'https://wecons.vn/',
     type = 'website',
     keywords = 'wecons, xây dựng, kiến trúc, nội thất, thiết kế thi công',
     publishedTime,
     modifiedTime,
   } = options
+
+  const canonicalUrl = normalizeCanonicalUrl(url)
 
   return {
     title,
@@ -30,7 +54,7 @@ export function buildSeoMeta(options: SeoMetadataOptions) {
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
       { property: 'og:type', content: type },
-      { property: 'og:url', content: url },
+      { property: 'og:url', content: canonicalUrl },
       { property: 'og:image', content: image },
       { property: 'og:site_name', content: 'WECONS' },
       // Twitter Card
@@ -42,7 +66,7 @@ export function buildSeoMeta(options: SeoMetadataOptions) {
       ...(modifiedTime ? [{ property: 'article:modified_time', content: modifiedTime }] : []),
     ],
     link: [
-      { rel: 'canonical', href: url },
+      { rel: 'canonical', href: canonicalUrl },
     ],
   }
 }
@@ -71,7 +95,6 @@ export function buildOrganizationJsonLd(settings?: {
       addressCountry: 'VN',
     },
     sameAs: [
-      'https://www.facebook.com/',
       'https://zalo.me/0903006985',
     ],
   }

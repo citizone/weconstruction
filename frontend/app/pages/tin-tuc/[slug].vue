@@ -117,6 +117,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { setResponseStatus } from 'h3'
 import { useRoute } from 'vue-router'
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import ArticleContent from '~/components/blog/ArticleContent.vue'
@@ -146,9 +147,11 @@ interface Article {
   image: string
   category: string
   date: string
+  modifiedDate?: string
   authorName: string
   authorExpertise: string
   authorAvatar: string
+  authorIsPerson: boolean
   isFeatured: boolean
   categories: Array<{ id?: number | string; name: string; slug: string }>
 }
@@ -191,10 +194,12 @@ function normalizeArticle(item: BlogPost): Article {
     image: getImageUrl(imagePath, '') || getDefaultPostImage(seed),
     category: Array.isArray(categories) ? categories[0]?.name || '' : '',
     categories: normalizedCategories,
-    date: item.created_at || item.published_at || '',
+    date: item.published_at || item.created_at || '',
+    modifiedDate: item.updated_at,
     authorName: typeof author === 'string' ? author : author?.name || '',
     authorExpertise: typeof author === 'object' && author ? author.expertise || '' : '',
     authorAvatar: typeof author === 'object' && author ? getImageUrl(author.avatar_url || '', '') : '',
+    authorIsPerson: typeof author === 'object' && author !== null,
     isFeatured: item.is_featured === true || item.is_featured === 1 || item.is_featured === '1',
   }
 }
@@ -238,7 +243,7 @@ const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await u
     if (!slug.value) return null
     try {
       const response = await getPost(slug.value)
-      if (response && response.success && response.data) {
+      if (response && response.success && response.data && !Array.isArray(response.data)) {
         return normalizeArticle(response.data)
       }
     } catch {
@@ -257,10 +262,11 @@ const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await u
         image: getDefaultPostImage(matched.source_code),
         category: matched.market || 'TP.HCM',
         categories: [{ name: matched.market || 'TP.HCM', slug: 'tin-tuc' }],
-        date: '2026-03-01',
+        date: '',
         authorName: 'WE Construction',
         authorExpertise: '',
         authorAvatar: '',
+        authorIsPerson: false,
         isFeatured: false,
       }
     }
@@ -271,6 +277,10 @@ const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await u
 
 const post = computed(() => asyncArticle.value)
 const notFound = computed(() => !loading.value && !post.value)
+if (import.meta.server && notFound.value) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, 404)
+}
 
 const { data: relatedData } = await useAsyncData(
   `article-related-${slug.value}`,
@@ -348,7 +358,9 @@ const keywords = computed(() => {
   return ''
 })
 
-const robots = computed(() => matchedSeo.value?.robots || 'index,follow')
+const robots = computed(() => notFound.value
+  ? 'noindex, nofollow'
+  : matchedSeo.value?.robots || 'index,follow')
 
 const relatedPosts = computed<RelatedArticle[]>(() => {
   const dynamicCandidates = (relatedData.value || [])
@@ -375,7 +387,7 @@ const relatedPosts = computed<RelatedArticle[]>(() => {
       slug: item.clean_slug,
       title: item.meta_title.split('|')[0].replace(/- WE Construction/i, '').trim(),
       image: getDefaultPostImage(item.source_code),
-      date: '2026-03-01',
+      date: '',
     }))
 
   return [...dynamicCandidates, ...seoCandidates].slice(0, 4)
@@ -418,13 +430,20 @@ const articleSchema = computed(() => ({
   headline: post.value?.title || pageTitle.value,
   description: description.value,
   image: [seoImage.value],
-  datePublished: post.value?.date || '2026-01-01',
-  dateModified: post.value?.date || '2026-01-01',
-  author: {
-    '@type': 'Organization',
-    name: post.value?.author || 'WE Construction',
-    url: siteUrl,
-  },
+  ...(post.value?.date ? { datePublished: post.value.date } : {}),
+  ...(post.value?.modifiedDate ? { dateModified: post.value.modifiedDate } : {}),
+  author: post.value?.authorIsPerson
+    ? {
+        '@type': 'Person',
+        name: post.value?.authorName || '',
+        ...(post.value.authorExpertise ? { jobTitle: post.value.authorExpertise } : {}),
+        ...(post.value.authorAvatar ? { image: post.value.authorAvatar } : {}),
+      }
+    : {
+        '@type': 'Organization',
+        name: post.value?.authorName || 'WE Construction',
+        url: siteUrl,
+      },
   publisher: {
     '@id': 'https://wecons.vn/#organization',
   },
@@ -475,9 +494,9 @@ useSeoMeta({
   twitterImage: seoImage,
 })
 
-useHead({
+useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl }],
-  script: [
+  script: post.value ? [
     {
       type: 'application/ld+json',
       textContent: () => JSON.stringify(articleSchema.value),
@@ -486,8 +505,8 @@ useHead({
       type: 'application/ld+json',
       textContent: () => JSON.stringify(breadcrumbSchema.value),
     },
-  ],
-})
+  ] : [],
+}))
 
 watch(contentBlocks, () => {
   void nextTick(updateTocObserver)

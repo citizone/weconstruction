@@ -149,7 +149,6 @@ export default defineEventHandler(async (event) => {
       const loc = `${siteUrl}/tin-tuc/${encodeURIComponent(cleanSlug)}`
       urls.set(loc, {
         loc,
-        lastmod: '2026-03-01',
         changefreq: 'weekly',
         priority: 0.8,
       })
@@ -197,7 +196,7 @@ export default defineEventHandler(async (event) => {
       const loc = `${siteUrl}${prefix}/${encodeURIComponent(slug)}`
       urls.set(loc, {
         loc,
-        lastmod: formatDate(item.updated_at || item.created_at),
+        lastmod: formatDate(item.updated_at),
         changefreq: 'weekly',
         priority,
       })
@@ -211,8 +210,6 @@ export default defineEventHandler(async (event) => {
       '  <url>',
       `    <loc>${escapeXml(item.loc)}</loc>`,
       ...(item.lastmod ? [`    <lastmod>${item.lastmod}</lastmod>`] : []),
-      `    <changefreq>${item.changefreq}</changefreq>`,
-      `    <priority>${item.priority.toFixed(1)}</priority>`,
       '  </url>',
     ]),
     '</urlset>',

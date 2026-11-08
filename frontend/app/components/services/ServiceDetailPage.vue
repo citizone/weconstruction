@@ -1,5 +1,5 @@
 <template>
-  <main class="service-detail-page">
+  <main v-if="serviceFound" class="service-detail-page">
     <EditorialPageHero
       class="service-detail-hero"
       title-id="service-detail-title"
@@ -137,10 +137,20 @@
       </div>
     </section>
   </main>
+  <main v-else class="service-detail-page">
+    <section class="service-section">
+      <div class="section-shell">
+        <h1>{{ t('article_detail.not_found_title') }}</h1>
+        <p>{{ t('article_detail.not_found_desc') }}</p>
+        <NuxtLink class="text-link" to="/dich-vu">{{ t('common.view_all') }}</NuxtLink>
+      </div>
+    </section>
+  </main>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { setResponseStatus } from 'h3'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import HomeCompletedProjects from '~/components/home/HomeCompletedProjects.vue'
 import HomeServiceCards from '~/components/home/HomeServiceCards.vue'
@@ -157,7 +167,6 @@ import { useI18n } from '~/composables/useI18n'
 import { useNavigation } from '~/composables/useNavigation'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
-import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
 const props = withDefaults(defineProps<{
   slug: string
@@ -171,11 +180,6 @@ const { siteUrl } = useNavigation()
 const { getPosts } = useBlog()
 const {
   serviceHighlights: siteServices,
-  footerCompanyName,
-  hotline,
-  address,
-  footerTaxId,
-  logo,
   servicesBanner,
   defaultPageBannerMobile,
 } = useSiteSettings()
@@ -192,9 +196,21 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-const allServices = computed<ServiceHighlight[]>(() =>
-  (siteServices.value?.length ? siteServices.value : pageData.serviceHighlights) as ServiceHighlight[],
-)
+const allServices = computed<ServiceHighlight[]>(() => {
+  const services = new Map(
+    (pageData.serviceHighlights as ServiceHighlight[]).map(service => [service.slug, service]),
+  )
+
+  for (const service of siteServices.value || []) {
+    services.set(service.slug, service)
+  }
+
+  return [...services.values()]
+})
+
+const serviceFound = computed(() => allServices.value.some(
+  item => item.slug === props.slug || slugify(item.title) === props.slug,
+))
 
 const currentService = computed<ServiceHighlight>(() => {
   const service = allServices.value.find(item => item.slug === props.slug || slugify(item.title) === props.slug)
@@ -274,7 +290,7 @@ function onImageError(event: Event): void {
   image.src = '/images/pg.webp'
 }
 
-const canonicalUrl = `${siteUrl.replace(/\/$/, '')}${props.parentTo}/${props.slug}`
+const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}${props.parentTo}/${props.slug}`)
 const pageTitle = computed(() => `${currentService.value.title} | WECONS`)
 const pageDescription = computed(() => currentService.value.description || t('services_page.meta_desc'))
 const breadcrumbSchema = computed(() => ({
@@ -297,35 +313,24 @@ const breadcrumbSchema = computed(() => ({
       '@type': 'ListItem',
       position: 3,
       name: currentService.value.title,
-      item: canonicalUrl,
+      item: canonicalUrl.value,
     },
   ],
 }))
 
-useHead({
-  title: pageTitle,
+useHead(() => ({
+  title: pageTitle.value,
   meta: [
-    { name: 'description', content: pageDescription },
-    { property: 'og:title', content: pageTitle },
-    { property: 'og:description', content: pageDescription },
-    { property: 'og:image', content: heroImage },
-    { property: 'og:type', content: 'article' },
+    { name: 'description', content: pageDescription.value },
+    { name: 'robots', content: serviceFound.value ? 'index, follow' : 'noindex, nofollow' },
+    { property: 'og:title', content: pageTitle.value },
+    { property: 'og:description', content: pageDescription.value },
+    { property: 'og:url', content: canonicalUrl.value },
+    { property: 'og:image', content: heroImage.value },
+    { property: 'og:type', content: 'website' },
   ],
-  link: [{ rel: 'canonical', href: canonicalUrl }],
-  script: [
-    {
-      type: 'application/ld+json',
-      textContent: JSON.stringify(
-        buildOrganizationJsonLd({
-          name: footerCompanyName.value,
-          url: canonicalUrl,
-          logo: logo.value,
-          hotline: hotline.value,
-          address: address.value,
-          taxId: footerTaxId.value,
-        }),
-      ),
-    },
+  link: serviceFound.value ? [{ rel: 'canonical', href: canonicalUrl.value }] : [],
+  script: serviceFound.value ? [
     {
       type: 'application/ld+json',
       textContent: JSON.stringify({
@@ -333,25 +338,29 @@ useHead({
         '@type': 'Service',
         name: currentService.value.title,
         description: currentService.value.description,
+        url: canonicalUrl.value,
         provider: {
-          '@type': 'Organization',
-          name: footerCompanyName.value || 'WE Construction',
-          url: siteUrl,
+          '@id': 'https://wecons.vn/#organization',
         },
         areaServed: 'VN',
       }),
     },
     {
       type: 'application/ld+json',
-      textContent: () => JSON.stringify(breadcrumbSchema.value),
+      textContent: JSON.stringify(breadcrumbSchema.value),
     },
-  ],
-})
+  ] : [],
+}))
 
 await useCmsPageMeta('serviceDetail', {
   title: pageTitle,
   description: pageDescription,
 })
+
+if (import.meta.server && !serviceFound.value) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, 404)
+}
 </script>
 
 <style scoped>

@@ -14,6 +14,7 @@ export interface BlogPost {
   categories?: Array<{ id?: number | string; name?: string; slug?: string; slugable?: { key?: string } }> | null
   created_at?: string
   published_at?: string
+  updated_at?: string
   author?: string | {
     name?: string
     first_name?: string

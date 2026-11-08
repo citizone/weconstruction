@@ -187,7 +187,6 @@ import { useApi } from '~/composables/useApi'
 import { useServiceHighlights } from '~/composables/useServiceHighlights'
 import type { SharedServiceItem } from '~/composables/useServiceHighlights'
 import { normalizeImageUrl } from '~/utils/imageHelper'
-import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
 definePageMeta({ alias: ['/services'] })
 
@@ -279,7 +278,7 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
   },
 )
 
-const { footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
+const { servicesBanner, defaultPageBannerMobile } = useSiteSettings()
 const sharedServiceHighlights = useServiceHighlights()
 const defaultServiceOverviewItems = defaultServiceOverview.items
 const defaultServiceImage = normalizeImageUrl(defaultServiceOverviewItems[0]?.image)
@@ -447,18 +446,6 @@ useHead({
   script: [{
     type: 'application/ld+json',
     textContent: () => JSON.stringify(breadcrumbSchema.value),
-  }, {
-    type: 'application/ld+json',
-    textContent: JSON.stringify(
-      buildOrganizationJsonLd({
-        name: footerCompanyName.value,
-        url: canonicalUrl,
-        logo: logo.value,
-        hotline: hotline.value,
-        address: address.value,
-        taxId: footerTaxId.value,
-      }),
-    ),
   }],
 })
 

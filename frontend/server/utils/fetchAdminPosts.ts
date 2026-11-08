@@ -92,11 +92,18 @@ function normalizePostDataImages(data: any, storageBase: string): any {
   return data
 }
 
+function getErrorStatusCode(error: unknown): number | undefined {
+  if (!error || typeof error !== 'object') return undefined
+  const statusCode = Reflect.get(error, 'statusCode') ?? Reflect.get(error, 'status')
+  return typeof statusCode === 'number' ? statusCode : undefined
+}
+
 async function fetchWithFallback(endpoints: string[], apiKey: string, config: any) {
   const backendHost = process.env.BACKEND_HOST || (config?.public?.adminUrl ? new URL(config.public.adminUrl).host : 'admin.wecons.vn')
   const storageBase = (config?.public?.storageBaseUrl || process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (config?.public?.adminUrl ? `${config.public.adminUrl}/storage` : 'https://admin.wecons.vn/storage')).replace(/\/$/, '')
 
   let lastError: any = null
+  let allNotFound = true
   for (const endpoint of endpoints) {
     try {
       const isInternal = endpoint.includes('://backend')
@@ -118,9 +125,14 @@ async function fetchWithFallback(endpoints: string[], apiKey: string, config: an
       return res
     } catch (err: any) {
       lastError = err
+      allNotFound &&= getErrorStatusCode(err) === 404
       console.warn(`[fetchAdminPosts] Endpoint ${endpoint} failed, trying next fallback...`, err?.message)
     }
   }
   console.error('[fetchAdminPosts] All candidate endpoints failed:', lastError?.message)
-  return { success: true, data: [] }
+  throw createError({
+    statusCode: allNotFound ? 404 : 502,
+    statusMessage: allNotFound ? 'Post not found' : 'Posts API request failed',
+    cause: lastError,
+  })
 }
