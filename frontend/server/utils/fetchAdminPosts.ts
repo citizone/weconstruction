@@ -1,6 +1,5 @@
 import type { H3Event } from 'h3'
 
-const DEFAULT_KEY_API = 'NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7'
 const allowedQueryParams = [
   'per_page',
   'page',
@@ -33,7 +32,13 @@ function getCandidateUrls(config: any, pathSuffix: string): string[] {
 
 export async function fetchAdminPosts(event: H3Event, postId?: string) {
   const config = useRuntimeConfig(event)
-  const apiKey = (config.blogApiKey || process.env.KEY_API || DEFAULT_KEY_API) as string
+  const apiKey = String(config.blogApiKey || process.env.KEY_API || '')
+  if (!apiKey) {
+    throw createError({
+      statusCode: 500,
+      statusMessage: 'Blog API key is not configured',
+    })
+  }
 
   const query = getQuery(event)
   const queryParams = new URLSearchParams()

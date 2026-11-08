@@ -1,5 +1,5 @@
 <template>
-  <ServiceDetailPage :slug="slug" parent-to="/dich-vu" />
+  <ServiceDetailPage :slug="slug" />
 </template>
 
 <script setup lang="ts">

@@ -89,6 +89,27 @@ const absoluteUrl = (value: string) => {
     return value
   }
 }
+const canonicalUrl = computed(() =>
+  absoluteUrl(toSafeText(modelsPageData.value?.seo?.canonical_url, '/danh-muc-san-pham')),
+)
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t('house_models_page.breadcrumb_home'),
+      item: `${siteUrl.replace(/\/$/, '')}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: t('house_models_page.breadcrumb_current'),
+      item: canonicalUrl.value,
+    },
+  ],
+}))
 
 useHead(() => {
   const seo = modelsPageData.value?.seo
@@ -100,8 +121,6 @@ useHead(() => {
   const twitterImage = typeof seo?.twitter_image === 'string'
     ? normalizeImageUrl(seo.twitter_image)
     : ogImage
-  const canonicalUrl = absoluteUrl(toSafeText(seo?.canonical_url, '/danh-muc-san-pham'))
-
   return {
     title: pageTitle.value,
     meta: [
@@ -111,7 +130,7 @@ useHead(() => {
       { property: 'og:title', content: ogTitle },
       { property: 'og:description', content: ogDescription },
       ...(ogImage ? [{ property: 'og:image', content: absoluteUrl(ogImage) }] : []),
-      { property: 'og:url', content: canonicalUrl },
+      { property: 'og:url', content: canonicalUrl.value },
       ...(typeof seo?.twitter_card === 'string' && seo.twitter_card.trim()
         ? [{ name: 'twitter:card', content: seo.twitter_card.trim() }]
         : []),
@@ -119,7 +138,11 @@ useHead(() => {
       { name: 'twitter:description', content: twitterDescription },
       ...(twitterImage ? [{ name: 'twitter:image', content: absoluteUrl(twitterImage) }] : []),
     ],
-    link: [{ rel: 'canonical', href: canonicalUrl }],
+    link: [{ rel: 'canonical', href: canonicalUrl.value }],
+    script: [{
+      type: 'application/ld+json',
+      textContent: JSON.stringify(breadcrumbSchema.value),
+    }],
   }
 })
 </script>

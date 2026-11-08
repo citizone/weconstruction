@@ -177,6 +177,13 @@ main.page-reveal-enabled .page-reveal-target {
   margin-bottom: 50px;
 }
 
+.featured-gallery .gallery-small-grid > a {
+  margin-bottom: 0;
+}
+.featured-gallery-mobile .gallery-mobile-grid > a {
+  margin-bottom: 0;
+}
+
 main.page-reveal-enabled .page-reveal-target.is-revealed {
   opacity: 1;
   transform: translate3d(0, 0, 0);

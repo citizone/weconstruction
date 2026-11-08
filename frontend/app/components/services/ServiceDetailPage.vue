@@ -5,7 +5,7 @@
       title-id="service-detail-title"
       compact
       :breadcrumb-home="t('nav.home')"
-      :breadcrumb-parent="{ label: t('services_page.banner_title'), to: parentTo }"
+      :breadcrumb-parent="{ label: t('services_page.banner_title'), to: '/dich-vu' }"
       :breadcrumb-label="currentService.title"
       :eyebrow="t('services_page.hero_eyebrow')"
       :title="currentService.title"
@@ -168,12 +168,9 @@ import { useNavigation } from '~/composables/useNavigation'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   slug: string
-  parentTo?: string
-}>(), {
-  parentTo: '/dich-vu',
-})
+}>()
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
@@ -290,7 +287,7 @@ function onImageError(event: Event): void {
   image.src = '/images/pg.webp'
 }
 
-const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}${props.parentTo}/${props.slug}`)
+const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/dich-vu/${props.slug}`)
 const pageTitle = computed(() => `${currentService.value.title} | WECONS`)
 const pageDescription = computed(() => currentService.value.description || t('services_page.meta_desc'))
 const breadcrumbSchema = computed(() => ({
@@ -307,7 +304,7 @@ const breadcrumbSchema = computed(() => ({
       '@type': 'ListItem',
       position: 2,
       name: t('services_page.banner_title'),
-      item: `${siteUrl.replace(/\/$/, '')}${props.parentTo}`,
+      item: `${siteUrl.replace(/\/$/, '')}/dich-vu`,
     },
     {
       '@type': 'ListItem',
