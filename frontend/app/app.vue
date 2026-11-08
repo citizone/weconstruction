@@ -16,6 +16,7 @@
 import { onMounted } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { normalizeCanonicalUrl } from '~/utils/seoHelper'
 import AppHeader from './components/AppHeader.vue'
 import AppFooter from './components/AppFooter.vue'
 import AppFloatingContacts from './components/AppFloatingContacts.vue'
@@ -27,11 +28,7 @@ const route = useRoute()
 const siteUrl = 'https://wecons.vn'
 const canonicalUrl = computed(() => {
   const rawPath = route.path || '/'
-  if (rawPath === '/' || rawPath === '') {
-    return `${siteUrl}/`
-  }
-  const cleanPath = rawPath.replace(/\/+$/, '')
-  return `${siteUrl}${cleanPath}`
+  return normalizeCanonicalUrl(`${siteUrl}${rawPath === '/' ? '/' : rawPath}`)
 })
 
 const {
@@ -109,7 +106,6 @@ useHead(() => {
       }
     ],
     sameAs: sameAsList.length ? sameAsList : [
-      'https://www.facebook.com/',
       'https://zalo.me/0903006985'
     ]
   }

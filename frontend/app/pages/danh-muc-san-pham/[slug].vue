@@ -60,6 +60,7 @@
 
 <script setup lang="ts">
 import { computed, watch } from 'vue'
+import { setResponseStatus } from 'h3'
 import { useRoute } from 'vue-router'
 import ModelHero from '~/components/catalog/ModelHero.vue'
 import ModelStory from '~/components/catalog/ModelStory.vue'
@@ -117,13 +118,14 @@ const { data: response, pending, error, refresh } = await useAsyncData<PropertyR
 const apiProperty = computed<ApiProperty | null>(() => {
   const result = response.value
   if (!result?.success || !result.data) return null
-  return result.data.data || result.data
+  const property = result.data.data || result.data
+  return Array.isArray(property) ? null : property
 })
 
 const mockModel = computed<DetailModel | null>(() => {
   const item = fallbackDesign.value
   const specific = specificDetailFallback.value
-  const defaults = detailFallback.value
+  const defaults = specific || (item ? defaultDetailFallback : null)
   if (!item && !defaults) return null
 
   const title = localized(specific?.title, specific?.title_en) || item?.title || localized(defaults?.title, defaults?.title_en) || slug.value
@@ -185,6 +187,11 @@ const model = computed<DetailModel | null>(() => {
     location: normalized.location || mock.location,
   }
 })
+
+if (import.meta.server && !pending.value && !model.value) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, 404)
+}
 
 const apiError = computed(() => Boolean(error.value || (response.value && !response.value.success && response.value.message)))
 
