@@ -7,11 +7,11 @@
       :breadcrumb-home="t('nav.home')"
       :breadcrumb-label="t('about_page.banner_title')"
       :eyebrow="t('about_page.hero_eyebrow')"
-      :title="t('about_page.banner_title')"
+      :title="heroContent.title || t('about_page.banner_title')"
       :description="t('about_page.hero_desc')"
-      :image="cmsPage?.image || settings?.about_banner || '/images/bg-3.webp'"
-      :image-mobile="cmsPage?.image || settings?.about_banner || '/images/bg-3.webp'"
-      :image-alt="t('about_page.hero_image_alt')"
+      :image="heroContent.image || settings?.about_banner || '/images/bg-3.webp'"
+      :image-mobile="heroContent.image_mobile || heroContent.image || settings?.about_banner || '/images/bg-3.webp'"
+      :image-alt="heroContent.image_alt || t('about_page.hero_image_alt')"
       :cta-label="t('about_page.hero_cta')"
       cta-to="/lien-he#consultation-form"
       :caption="t('about_page.hero_caption')"
@@ -19,20 +19,24 @@
 
     <AboutOverview :overview="aboutOverview" :metrics="metrics" />
 
-    <AboutStory />
+    <AboutStory :section="storyContent" />
 
-    <AboutServices />
+    <AboutServices :section="servicesContent" />
 
-    <AboutValues :values="companyValues" />
+    <AboutValues
+      :values="companyValues"
+      :title="valuesContent?.title"
+      :title-accent="valuesContent?.title_accent"
+    />
 
-    <AboutPortfolio :portfolio="aboutPortfolio" />
+    <AboutPortfolio :portfolio="portfolioContent" />
 
     <section class="about-events section" aria-labelledby="about-events-title">
       <SectionHeading
-        :title="t('about_page.events_title')"
+        :title="eventsContent?.title || t('about_page.events_title')"
         heading-id="about-events-title"
-        link-href="/tin-tuc"
-        :link-text="t('about_page.events_view_all')"
+        :link-href="eventsButtonUrl"
+        :link-text="eventsContent?.button_text || t('about_page.events_view_all')"
       />
       <div v-if="featuredEvents.length" class="about-event-grid">
         <BlogCard v-for="event in featuredEvents" :key="event.id" :post="event" />
@@ -53,19 +57,96 @@ import AboutStory from '~/components/about/AboutStory.vue'
 import AboutServices from '~/components/about/AboutServices.vue'
 import AboutValues from '~/components/about/AboutValues.vue'
 import AboutPortfolio from '~/components/about/AboutPortfolio.vue'
-import AboutCta from '~/components/about/AboutCta.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import SectionHeading from '~/components/common/SectionHeading.vue'
 import pageData from '~/data/pageContent.json'
 import type { CompanyValue } from '~/types/content'
 import { useBlog } from '~/composables/useBlog'
+import { useApi } from '~/composables/useApi'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
-import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
 definePageMeta({ alias: ['/about'] })
+
+interface AboutSection<TContent extends Record<string, unknown> = Record<string, unknown>> {
+  key: string
+  type?: string
+  content: TContent
+}
+
+interface AboutPageResponse {
+  slug?: string
+  name?: string
+  seo?: Record<string, unknown>
+  sections: AboutSection[]
+}
+
+interface AboutHeroContent extends Record<string, unknown> {
+  title?: string
+  image?: string
+  image_mobile?: string
+  image_alt?: string
+}
+
+interface AboutOverviewContent extends Record<string, unknown> {
+  title?: string
+  description?: string
+  image?: string
+  metrics?: Array<{ value?: string; label?: string; icon?: string }>
+}
+
+interface AboutStoryContent extends Record<string, unknown> {
+  vision?: {
+    eyebrow?: string
+    title?: string
+    description?: string
+    image?: string
+    image_alt?: string
+  }
+  mission?: {
+    eyebrow?: string
+    title?: string
+    description?: string
+    image?: string
+    image_alt?: string
+  }
+}
+
+interface AboutServicesContent extends Record<string, unknown> {
+  title?: string
+  items?: Array<{
+    title?: string
+    description?: string
+    image?: string
+    alt?: string
+    slug?: string
+  }>
+}
+
+interface AboutValuesContent extends Record<string, unknown> {
+  title?: string
+  title_accent?: string
+  items?: Array<{ title?: string; description?: string; icon?: string }>
+}
+
+interface AboutPortfolioContent extends Record<string, unknown> {
+  title?: string
+  description?: string
+  description_secondary?: string
+  image?: string
+  image_alt?: string
+  button_text?: string
+  button_url?: string
+}
+
+interface AboutEventsContent extends Record<string, unknown> {
+  title?: string
+  button_text?: string
+  button_url?: string
+  items?: Array<{ id?: number | string; slug?: string }>
+}
 
 const { t } = useI18n()
 const aboutPage = ref<HTMLElement | null>(null)
@@ -121,34 +202,139 @@ onBeforeUnmount(() => {
 })
 
 const { siteUrl } = useNavigation()
+const { fetchApi } = useApi()
 const {
   settings,
-  aboutOverview,
-  aboutPortfolio,
   companyValues: settingsCompanyValues,
   metrics: settingsMetrics,
-  footerCompanyName,
-  hotline,
-  address,
-  footerTaxId,
-  logo,
 } = useSiteSettings()
-const companyValues = computed(() => (settingsCompanyValues.value?.length ? settingsCompanyValues.value : pageData.companyValues as CompanyValue[]))
+const { data: aboutPageData } = await useAsyncData<AboutPageResponse | null>(
+  'frontend-page-about',
+  async () => {
+    const response = await fetchApi<AboutPageResponse>('frontend-pages/about')
+    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+      console.error('[About page] Frontend page API request failed or returned invalid data:', response.message)
+      return null
+    }
+
+    return response.data
+  },
+  { default: () => null },
+)
+
+const getSectionContent = <TContent extends Record<string, unknown>>(key: string): TContent | undefined => {
+  const content = aboutPageData.value?.sections.find(section => section.key === key)?.content
+  if (!content || typeof content !== 'object' || Array.isArray(content)) return undefined
+  return content as TContent
+}
+
+const heroContent = computed(() => getSectionContent<AboutHeroContent>('hero') || {})
+const overviewContent = computed(() => getSectionContent<AboutOverviewContent>('overview'))
+const storyContent = computed(() => getSectionContent<AboutStoryContent>('story'))
+const servicesContent = computed(() => getSectionContent<AboutServicesContent>('about-services'))
+const valuesContent = computed(() => getSectionContent<AboutValuesContent>('about-values'))
+const portfolioApiContent = computed(() => getSectionContent<AboutPortfolioContent>('about-portfolio'))
+const eventsContent = computed(() => getSectionContent<AboutEventsContent>('about-events'))
+
+const aboutOverview = computed(() => ({
+  ...settings.value.about_overview,
+  ...overviewContent.value,
+  title: overviewContent.value?.title || settings.value.about_overview?.title || '',
+  description: overviewContent.value?.description || settings.value.about_overview?.description || '',
+  image: overviewContent.value?.image || settings.value.about_overview?.image || '',
+}))
 const defaultMetrics = [
   { value: '10+', label: t('about_page.metric_experience'), icon: 'fa-solid fa-award' },
   { value: '98%', label: t('about_page.metric_satisfaction'), icon: 'fa-solid fa-face-smile' },
   { value: '300+', label: t('about_page.metric_construction'), icon: 'fa-solid fa-helmet-safety' },
   { value: '300+', label: t('about_page.metric_design'), icon: 'fa-solid fa-pen-ruler' },
 ]
-const metrics = computed(() => (settingsMetrics.value?.length ? settingsMetrics.value.map((m, idx) => ({ ...defaultMetrics[idx % defaultMetrics.length], ...m })) : defaultMetrics))
+const metrics = computed(() => {
+  const apiMetrics = overviewContent.value?.metrics
+  if (Array.isArray(apiMetrics) && apiMetrics.length) {
+    return apiMetrics.map((metric, index) => ({
+      ...defaultMetrics[index % defaultMetrics.length],
+      ...metric,
+    }))
+  }
+  return settingsMetrics.value?.length
+    ? settingsMetrics.value.map((metric, index) => ({ ...defaultMetrics[index % defaultMetrics.length], ...metric }))
+    : defaultMetrics
+})
+const companyValues = computed(() => {
+  const items = valuesContent.value?.items
+  if (Array.isArray(items) && items.length) {
+    return items.map((item, index) => ({
+      title: item.title || (pageData.companyValues as CompanyValue[])[index]?.title || '',
+      description: item.description || (pageData.companyValues as CompanyValue[])[index]?.description || '',
+      icon: item.icon || '',
+    }))
+  }
+  return settingsCompanyValues.value?.length
+    ? settingsCompanyValues.value
+    : pageData.companyValues as CompanyValue[]
+})
+const portfolioContent = computed(() => ({
+  ...settings.value.about_portfolio,
+  ...portfolioApiContent.value,
+}))
 
-const pageTitle = computed(() => t('about_page.meta_title'))
-const pageDescription = computed(() => t('about_page.meta_desc'))
+const nonEmptyString = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.trim() ? value.trim() : undefined
+const pageTitle = computed(() =>
+  nonEmptyString(aboutPageData.value?.seo?.title) || t('about_page.meta_title'),
+)
+const pageDescription = computed(() =>
+  nonEmptyString(aboutPageData.value?.seo?.description) || t('about_page.meta_desc'),
+)
 
-const { getPosts } = useBlog()
+const { getPost, getPosts } = useBlog()
+const eventsButtonUrl = computed(() => {
+  const value = eventsContent.value?.button_url?.trim()
+  if (!value) return '/tin-tuc'
+  if (/^https?:\/\//i.test(value)) return value
+  return value.startsWith('/') ? value : `/${value}`
+})
 const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
-  'about-featured-events-tag-75',
+  `about-featured-events-${(eventsContent.value?.items || []).map(item => item.id ?? item.slug ?? '').join('-') || 'tag-75'}`,
   async () => {
+    const configuredItems = eventsContent.value?.items
+    if (Array.isArray(configuredItems) && configuredItems.length) {
+      const fetchedEvents = await Promise.all(configuredItems.map(async (item, index) => {
+        const postId = item.id ?? item.slug
+        if (postId === undefined || postId === null || postId === '') {
+          console.error(`[About page] Event item ${index + 1} has no post ID or slug.`)
+          return null
+        }
+
+        try {
+          const response = await getPost(postId)
+          const post = response.data
+          const title = post?.name || post?.title || ''
+          if (!response.success || !title) {
+            console.error(`[About page] Event post API returned no valid data for ID ${postId}.`)
+            return null
+          }
+
+          return {
+            id: post.id || postId,
+            slug: item.slug || post.slug || post.slugable?.key || String(postId),
+            title,
+            excerpt: post.description || post.excerpt || '',
+            image: typeof post.image === 'string' ? post.image : '',
+            category: post.categories?.[0]?.name || '',
+            date: post.published_at || post.created_at || '',
+          }
+        } catch (error) {
+          console.error(`[About page] Failed to load event post ID ${postId}:`, error)
+          return null
+        }
+      }))
+      const validEvents = fetchedEvents.filter((event): event is NonNullable<typeof event> => event !== null)
+      if (validEvents.length) return validEvents
+      console.warn('[About page] No configured event could be loaded; falling back to tag 75.')
+    }
+
     try {
       const response = await getPosts({ per_page: 4, tag_id: 75 })
       if (!response.success || !Array.isArray(response.data)) {
@@ -172,33 +358,56 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
   },
 )
 
-const aboutCanonical = `${siteUrl.replace(/\/$/, '')}/gioi-thieu`
+const absoluteUrl = (value: string) => {
+  try {
+    return new URL(value, siteUrl).toString()
+  } catch {
+    return value
+  }
+}
+const aboutCanonical = computed(() =>
+  absoluteUrl(nonEmptyString(aboutPageData.value?.seo?.canonical_url) || '/gioi-thieu'),
+)
 
-useHead({
-  meta: [
-    { property: 'og:url', content: aboutCanonical },
-  ],
-  link: [{ rel: 'canonical', href: aboutCanonical }],
-  script: [
-    {
-      type: 'application/ld+json',
-      textContent: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'AboutPage',
-        name: pageTitle.value,
-        description: pageDescription.value,
-        url: aboutCanonical,
-        publisher: {
-          '@id': 'https://wecons.vn/#organization',
-        },
-      }),
-    },
-  ],
-})
+useHead(() => {
+  const seo = aboutPageData.value?.seo
+  const ogTitle = nonEmptyString(seo?.og_title) || pageTitle.value
+  const ogDescription = nonEmptyString(seo?.og_description) || pageDescription.value
+  const ogImage = nonEmptyString(seo?.og_image)
+  const twitterTitle = nonEmptyString(seo?.twitter_title) || ogTitle
+  const twitterDescription = nonEmptyString(seo?.twitter_description) || ogDescription
+  const twitterImage = nonEmptyString(seo?.twitter_image) || ogImage
 
-const cmsPage = await useCmsPageMeta('about', {
-  title: pageTitle,
-  description: pageDescription,
+  return {
+    title: pageTitle.value,
+    meta: [
+      { name: 'description', content: pageDescription.value },
+      ...(nonEmptyString(seo?.robots) ? [{ name: 'robots', content: nonEmptyString(seo?.robots)! }] : []),
+      ...(nonEmptyString(seo?.keywords) ? [{ name: 'keywords', content: nonEmptyString(seo?.keywords)! }] : []),
+      { property: 'og:title', content: ogTitle },
+      { property: 'og:description', content: ogDescription },
+      ...(ogImage ? [{ property: 'og:image', content: absoluteUrl(ogImage) }] : []),
+      { property: 'og:url', content: aboutCanonical.value },
+      ...(nonEmptyString(seo?.twitter_card) ? [{ name: 'twitter:card', content: nonEmptyString(seo?.twitter_card)! }] : []),
+      { name: 'twitter:title', content: twitterTitle },
+      { name: 'twitter:description', content: twitterDescription },
+      ...(twitterImage ? [{ name: 'twitter:image', content: absoluteUrl(twitterImage) }] : []),
+    ],
+    link: [{ rel: 'canonical', href: aboutCanonical.value }],
+    script: [
+      {
+        type: 'application/ld+json',
+        textContent: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'AboutPage',
+          name: pageTitle.value,
+          description: pageDescription.value,
+          url: aboutCanonical.value,
+          publisher: { '@id': 'https://wecons.vn/#organization' },
+        }),
+      },
+    ],
+  }
 })
 </script>
 

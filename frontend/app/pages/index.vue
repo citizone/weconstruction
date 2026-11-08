@@ -1,10 +1,22 @@
 <template>
   <div ref="homePage" class="home-page" :class="{ 'motion-reveal-enabled': revealEnabled }">
-    <HomeHero />
-    <HomeServicesProjects />
-    <div class="home-journal-estimate">
-      <LazyHomeGalleryJournal />
-      <LazyHomeEstimateCalculator />
+    <HomeHero
+      :video-url="heroContent.video_url"
+      :poster="heroContent.poster || heroContent.image"
+    />
+    <HomeHeroContent :content="heroContent" />
+    <div class="home-background" aria-hidden="true"></div>
+    <div class="home-content">
+      <HomeServicesProjects
+        :section="servicesContent"
+        :benefits-section="benefitsContent"
+        :completed-project-section="completedProjectsContent"
+        :projects-section="projectsContent"
+      />
+      <div class="home-journal-estimate">
+        <LazyHomeGalleryJournal :section="journalContent" />
+        <LazyHomeEstimateCalculator />
+      </div>
     </div>
   </div>
 </template>
@@ -14,11 +26,107 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useNavigation } from '~/composables/useNavigation'
-import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 import HomeHero from '~/components/home/HomeHero.vue'
+import HomeHeroContent from '~/components/home/HomeHeroContent.vue'
 import HomeServicesProjects from '~/components/home/HomeServicesProjects.vue'
 
+interface FrontendHomeSection<TContent = Record<string, unknown>> {
+  key: string
+  type?: string
+  content: TContent
+}
+
+interface FrontendHomePage {
+  slug?: string
+  name?: string
+  seo?: {
+    title?: string
+    robots?: string
+    keywords?: string
+    og_image?: string
+    og_title?: string
+    description?: string
+    twitter_card?: string
+    canonical_url?: string
+    twitter_image?: string
+    og_description?: string
+    twitter_title?: string
+    twitter_description?: string
+  }
+  sections: FrontendHomeSection[]
+}
+
+interface HeroContent extends Record<string, unknown> {
+  video_url?: string
+  poster?: string
+  image?: string
+  eyebrow?: string
+  title_1?: string
+  title_2?: string
+  description?: string
+  button_url?: string
+  button_text?: string
+}
+
+interface HomeServicesContent extends Record<string, unknown> {
+  eyebrow?: string
+  title?: string
+  intro?: string
+  button_text?: string
+  button_url?: string
+  items?: Array<{
+    title?: string
+    category?: string
+    image?: string
+    alt?: string
+    description?: string
+    slug?: string
+  }>
+}
+
+interface HomeBenefitsContent extends Record<string, unknown> {
+  eyebrow?: string
+  title?: string
+  items?: Array<{ title?: string; description?: string; icon?: string }>
+}
+
+interface CompletedProjectsContent extends Record<string, unknown> {
+  title?: string
+  slug?: string
+  items?: Array<{
+    title?: string
+    detail?: string
+    'image-bg'?: string
+    video_url?: string
+  }>
+}
+
+interface FeaturedProjectsContent extends Record<string, unknown> {
+  title?: string
+  slug?: string
+  items?: Array<{
+    slug?: string
+    image?: string
+    title?: string
+    detail?: string
+  }>
+}
+
+interface JournalContent extends Record<string, unknown> {
+  title?: string
+  eyebrow?: string
+  button?: {
+    url?: string
+    title?: string
+  }
+  items?: Array<{
+    id?: number | string
+    slug?: string
+  }>
+}
+
 const { t } = useI18n()
+const { fetchApi } = useApi()
 const homePage = ref<HTMLElement | null>(null)
 const revealEnabled = ref(false)
 let revealObserver: IntersectionObserver | undefined
@@ -173,6 +281,38 @@ onBeforeUnmount(() => {
 const { siteUrl } = useNavigation()
 const { footerCompanyName, hotline, address, footerTaxId, logo } = useSiteSettings()
 
+const { data: frontendHomePage } = await useAsyncData<FrontendHomePage | null>(
+  'frontend-page-home',
+  async () => {
+    const response = await fetchApi<FrontendHomePage>('frontend-pages/home')
+    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+      console.error('[Home page] Frontend page API request failed or returned invalid data:', response.message)
+      return null
+    }
+
+    return response.data
+  },
+  { default: () => null },
+)
+
+const getSectionContent = <TContent extends Record<string, unknown>>(key: string): TContent | undefined => {
+  const section = frontendHomePage.value?.sections.find(item => item.key === key)
+  const content = section?.content
+  if (!content || typeof content !== 'object' || Array.isArray(content)) return undefined
+  return content as TContent
+}
+
+const heroContent = computed(() => getSectionContent<HeroContent>('hero') || {})
+const servicesContent = computed(() => getSectionContent<HomeServicesContent>('services'))
+const benefitsContent = computed(() => getSectionContent<HomeBenefitsContent>('benefits'))
+const completedProjectsContent = computed(() =>
+  getSectionContent<CompletedProjectsContent>('completed-project-section'),
+)
+const projectsContent = computed(() =>
+  getSectionContent<FeaturedProjectsContent>('projects-section'),
+)
+const journalContent = computed(() => getSectionContent<JournalContent>('journal'))
+
 useHead({
   script: [
     {
@@ -190,8 +330,49 @@ useHead({
   ],
 })
 
-const cmsPage = await useCmsPageMeta('home', {
-  title: computed(() => t('home.meta_title')),
-  description: computed(() => t('home.meta_desc')),
+const nonEmptyString = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.trim() ? value.trim() : undefined
+
+useHead(() => {
+  const seo = frontendHomePage.value?.seo
+
+  const title = nonEmptyString(seo?.title) || t('home.meta_title')
+  const description = nonEmptyString(seo?.description) || t('home.meta_desc')
+  const ogTitle = nonEmptyString(seo?.og_title) || title
+  const ogDescription = nonEmptyString(seo?.og_description) || description
+  const twitterTitle = nonEmptyString(seo?.twitter_title) || ogTitle
+  const twitterDescription = nonEmptyString(seo?.twitter_description) || ogDescription
+  const image = nonEmptyString(seo?.og_image)
+  const twitterImage = nonEmptyString(seo?.twitter_image) || image
+  const robots = nonEmptyString(seo?.robots)
+  const keywords = nonEmptyString(seo?.keywords)
+  const twitterCard = nonEmptyString(seo?.twitter_card)
+  const canonicalUrl = nonEmptyString(seo?.canonical_url)
+  const absoluteUrl = (value: string) => {
+    try {
+      return new URL(value, siteUrl).toString()
+    } catch {
+      return value
+    }
+  }
+
+  return {
+    title,
+    meta: [
+      ...(robots ? [{ name: 'robots', content: robots }] : []),
+      ...(keywords ? [{ name: 'keywords', content: keywords }] : []),
+      ...(description ? [{ name: 'description', content: description }] : []),
+      ...(ogTitle ? [{ property: 'og:title', content: ogTitle }] : []),
+      ...(ogDescription ? [{ property: 'og:description', content: ogDescription }] : []),
+      ...(image ? [{ property: 'og:image', content: absoluteUrl(image) }] : []),
+      ...(twitterCard ? [{ name: 'twitter:card', content: twitterCard }] : []),
+      ...(twitterTitle ? [{ name: 'twitter:title', content: twitterTitle }] : []),
+      ...(twitterDescription ? [{ name: 'twitter:description', content: twitterDescription }] : []),
+      ...(twitterImage ? [{ name: 'twitter:image', content: absoluteUrl(twitterImage) }] : []),
+    ],
+    link: canonicalUrl
+      ? [{ rel: 'canonical', href: absoluteUrl(canonicalUrl) }]
+      : [],
+  }
 })
 </script>

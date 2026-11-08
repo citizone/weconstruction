@@ -1,5 +1,5 @@
 <template>
-  <aside class="contact-details" :aria-label="t('contact_page.section_title')">
+  <aside class="contact-details" :aria-label="sectionTitle || t('contact_page.section_title')">
     <ul class="contact-details-list">
       <li>
         <span class="contact-detail-icon" aria-hidden="true">
@@ -29,7 +29,7 @@
     <img
       class="contact-interior-image"
       :src="image || '/images/image-3.webp'"
-      :alt="t('contact_page.interior_image_alt')"
+      :alt="imageAlt || t('contact_page.interior_image_alt')"
       loading="lazy"
       width="1400"
       height="900"
@@ -43,6 +43,8 @@ import { useSiteSettings } from '~/composables/useSiteSettings'
 
 defineProps<{
   image?: string
+  imageAlt?: string
+  sectionTitle?: string
 }>()
 
 const { t } = useI18n()

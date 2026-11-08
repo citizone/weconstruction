@@ -5,38 +5,60 @@
       compact
       :breadcrumb-home="t('house_models_page.breadcrumb_home')"
       :breadcrumb-label="t('house_models_page.breadcrumb_current')"
-      :eyebrow="t('house_models_page.hero_eyebrow')"
-      :title="t('house_models_page.hero_title')"
-      :description="t('house_models_page.collection_desc')"
+      :eyebrow="heroContent.eyebrow || t('house_models_page.hero_eyebrow')"
+      :title="heroContent.title || t('house_models_page.hero_title')"
+      :description="heroContent.description || t('house_models_page.collection_desc')"
       :image="props.image"
       :image-mobile="props.imageMobile"
-      :image-alt="t('house_models_page.hero_image_alt')"
+      :image-alt="heroContent.image_alt || t('house_models_page.hero_image_alt')"
     />
 
-    <FeaturedProjectsSlider :projects="featuredProjects" />
+    <FeaturedProjectsSlider
+      :projects="featuredProjects"
+      :title="featuredProjectsContent.title"
+      :view-all-url="featuredProjectsContent.viewAllUrl"
+      :button-text="featuredProjectsContent.buttonText"
+    />
 
     <section class="collection-section" aria-labelledby="collection-title">
       <div class="collection-heading">
-        <p class="section-kicker">{{ t('house_models_page.collection_eyebrow') }}</p>
-        <h2 id="collection-title">{{ t('house_models_page.collection_title') }}</h2>
-        <p class="collection-description">{{ t('house_models_page.collection_desc') }}</p>
+        <p class="section-kicker">{{ collectionContent.eyebrow || t('house_models_page.collection_eyebrow') }}</p>
+        <h2 id="collection-title">{{ collectionContent.title || t('house_models_page.collection_title') }}</h2>
+        <p class="collection-description">
+          {{ collectionContent.description || t('house_models_page.collection_desc') }}
+        </p>
       </div>
 
-      <div class="category-tabs" role="tablist" :aria-label="t('house_models_page.category_filter')">
-        <button
-          v-for="category in categories"
-          :key="category.id"
-          class="category-tab"
-          :class="{ 'is-active': activeCategory === category.id }"
-          type="button"
-          role="tab"
-          :aria-selected="activeCategory === category.id"
-          @click="selectCategory(category.id)"
+      <div
+        v-if="categoryFilterEnabled"
+        class="category-tabs-wrap"
+        :class="{ 'has-more-categories': hasMoreCategories }"
+      >
+        <div
+          ref="categoryTabs"
+          class="category-tabs"
+          role="tablist"
+          :aria-label="t('house_models_page.category_filter')"
+          @scroll.passive="updateCategoryTabs"
         >
-          {{ category.label }}
-        </button>
+          <button
+            v-for="category in categories"
+            :key="category.id"
+            class="category-tab"
+            :class="{ 'is-active': activeCategory === category.id }"
+            type="button"
+            role="tab"
+            :aria-selected="activeCategory === category.id"
+            @click="selectCategory(category.id)"
+          >
+            {{ category.label }}
+          </button>
+        </div>
+        <span v-if="hasMoreCategories" class="category-tabs-scroll-hint" aria-hidden="true">
+          {{ t('house_models_page.swipe_categories') }} <span>→</span>
+        </span>
       </div>
-      <p v-if="categoriesError" class="category-load-error" role="alert">
+      <p v-if="categoryFilterEnabled && categoriesError" class="category-load-error" role="alert">
         {{ t('house_models_page.categories_error') }}
       </p>
 
@@ -45,12 +67,14 @@
           v-for="(model, index) in paginatedDesigns"
           :key="`${model.title}-${index}`"
           :model="model"
-          :index="(currentPage - 1) * pageSize + index"
+          :index="(currentPage - 1) * configuredPageSize + index"
         />
       </div>
-      <p v-else class="models-empty">{{ t('house_models_page.category_empty') }}</p>
+      <p v-else class="models-empty">
+        {{ catalogContent.empty_message || t('house_models_page.category_empty') }}
+      </p>
 
-      <nav v-if="pageCount > 1" class="pagination" :aria-label="t('house_models_page.pagination_label')">
+      <nav v-if="paginationEnabled && pageCount > 1" class="pagination" :aria-label="t('house_models_page.pagination_label')">
         <button
           class="page-control"
           type="button"
@@ -88,9 +112,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import ModelCard from '~/components/catalog/ModelCard.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
@@ -103,27 +126,138 @@ interface DesignItem extends HomeImageItem {
   categorySlug: string
 }
 
-const { t } = useI18n()
+interface ModelsPageData {
+  sections?: Array<{
+    key: string
+    content?: Record<string, unknown>
+  }>
+}
+
+const { t, locale } = useI18n()
 const route = useRoute()
-const breadcrumbItems = computed(() => [
-  { label: t('house_models_page.breadcrumb_home'), to: '/' },
-  { label: t('house_models_page.breadcrumb_current') },
-])
-const featuredProjects = homeData.projects as HomeImageItem[]
 const designs = homeData.designs as DesignItem[]
 const activeCategory = ref('all')
 const currentPage = ref(1)
-const pageSize = 12
+const categoryTabs = ref<HTMLElement | null>(null)
+const hasMoreCategories = ref(false)
+let categoryTabsResizeObserver: ResizeObserver | undefined
+let categoryTabsMutationObserver: MutationObserver | undefined
+let mobileCategoryQuery: MediaQueryList | undefined
 
 const props = withDefaults(defineProps<{
   image: string
   imageMobile?: string
+  pageData?: ModelsPageData | null
 }>(), {
   image: '/images/pg.webp',
   imageMobile: '/images/pg-mobile.webp',
+  pageData: null,
 })
 
 const { categories, error: categoriesError } = await useHouseModelCategories()
+const getSectionContent = (key: string): Record<string, unknown> => {
+  const content = props.pageData?.sections?.find(section => section.key === key)?.content
+  return content && typeof content === 'object' && !Array.isArray(content) ? content : {}
+}
+const toSafeText = (value: unknown, fallback = ''): string =>
+  typeof value === 'string' && value.trim() ? value.trim() : fallback
+const heroContent = computed(() => ({
+  eyebrow: toSafeText(getSectionContent('hero').eyebrow),
+  title: toSafeText(getSectionContent('hero').title),
+  description: toSafeText(getSectionContent('hero').description),
+  image_alt: toSafeText(getSectionContent('hero').image_alt),
+}))
+const featuredProjectsContent = computed(() => {
+  const content = getSectionContent('featured_projects_slider')
+  const slides = Array.isArray(content.slides) ? content.slides : []
+  const projects = slides
+    .filter((slide): slide is Record<string, unknown> => !!slide && typeof slide === 'object' && !Array.isArray(slide))
+    .map((slide): HomeImageItem => {
+      const title = toSafeText(slide.title)
+      const url = toSafeText(slide.url)
+      const detailRoute = url.match(/^\/du-an\/([^/?#]+)/)
+      return {
+        title,
+        category: toSafeText(slide.category),
+        detail: toSafeText(slide.detail),
+        image: toSafeText(slide.image),
+        alt: toSafeText(slide.alt, title),
+        slug: detailRoute?.[1],
+      }
+    })
+  const rawButtonUrl = toSafeText(content.button_url || content.view_all_url || content['button-plug'])
+  const viewAllUrl = !rawButtonUrl
+    ? '/du-an'
+    : rawButtonUrl.startsWith('/') || rawButtonUrl.startsWith('http')
+      ? rawButtonUrl
+      : `/${rawButtonUrl}`
+
+  return {
+    title: toSafeText(content.title),
+    buttonText: toSafeText(content.button_text || content.button),
+    viewAllUrl,
+    projects: projects.length ? projects : homeData.projects as HomeImageItem[],
+  }
+})
+const collectionContent = computed(() => {
+  const content = getSectionContent('collection_header')
+  return {
+    eyebrow: toSafeText(content.eyebrow),
+    title: toSafeText(content.title),
+    description: toSafeText(content.description),
+  }
+})
+const catalogContent = computed(() => getSectionContent('model_catalog'))
+const categoryFilterEnabled = computed(() => catalogContent.value.category_filter_enabled !== false)
+const paginationEnabled = computed(() => catalogContent.value.pagination_enabled !== false)
+const configuredPageSize = computed(() => {
+  const value = Number(catalogContent.value.page_size)
+  return Number.isInteger(value) && value > 0 ? value : 12
+})
+const featuredProjects = computed(() => featuredProjectsContent.value.projects)
+
+function updateCategoryTabs(): void {
+  const tabs = categoryTabs.value
+  hasMoreCategories.value = !!tabs
+    && (mobileCategoryQuery?.matches ?? false)
+    && tabs.scrollWidth > tabs.clientWidth + 1
+    && tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1
+}
+
+function refreshCategoryTabs(): void {
+  const tabs = categoryTabs.value
+  if (!tabs) return
+
+  categoryTabsResizeObserver?.observe(tabs)
+  tabs.querySelectorAll('button').forEach((button) => categoryTabsResizeObserver?.observe(button))
+  updateCategoryTabs()
+}
+
+watch([categories, locale], async () => {
+  await nextTick()
+  refreshCategoryTabs()
+})
+
+onMounted(() => {
+  mobileCategoryQuery = window.matchMedia('(max-width: 600px)')
+  mobileCategoryQuery.addEventListener('change', updateCategoryTabs)
+  categoryTabsResizeObserver = new ResizeObserver(updateCategoryTabs)
+  categoryTabsMutationObserver = new MutationObserver(refreshCategoryTabs)
+
+  if (categoryTabs.value) {
+    categoryTabsMutationObserver.observe(categoryTabs.value, { childList: true, subtree: true })
+  }
+
+  window.addEventListener('resize', updateCategoryTabs, { passive: true })
+  refreshCategoryTabs()
+})
+
+onBeforeUnmount(() => {
+  mobileCategoryQuery?.removeEventListener('change', updateCategoryTabs)
+  window.removeEventListener('resize', updateCategoryTabs)
+  categoryTabsResizeObserver?.disconnect()
+  categoryTabsMutationObserver?.disconnect()
+})
 
 watch(
   () => route.query.category,
@@ -136,7 +270,7 @@ watch(
 )
 
 const filteredDesigns = computed(() =>
-  activeCategory.value === 'all'
+  !categoryFilterEnabled.value || activeCategory.value === 'all'
     ? designs
     : designs.filter((design) => {
         const category = categories.value.find(item => item.id === activeCategory.value)
@@ -153,10 +287,13 @@ const filteredDesigns = computed(() =>
           || Boolean(normalizedCategoryName && normalizedDesignCategory.includes(normalizedCategoryName))
       }),
 )
-const pageCount = computed(() => Math.ceil(filteredDesigns.value.length / pageSize))
+const pageCount = computed(() => paginationEnabled.value
+  ? Math.ceil(filteredDesigns.value.length / configuredPageSize.value)
+  : 1)
 const paginatedDesigns = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredDesigns.value.slice(start, start + pageSize)
+  if (!paginationEnabled.value) return filteredDesigns.value
+  const start = (currentPage.value - 1) * configuredPageSize.value
+  return filteredDesigns.value.slice(start, start + configuredPageSize.value)
 })
 
 function selectCategory(categoryId: string): void {
@@ -211,6 +348,7 @@ function changePage(page: number): void {
 }
 
 .category-tabs {
+  position: relative;
   display: flex;
   justify-content: center;
   gap: 0;
@@ -218,6 +356,14 @@ function changePage(page: number): void {
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--color-gold) #222;
+}
+
+.category-tabs-wrap {
+  position: relative;
+}
+
+.category-tabs-scroll-hint {
+  display: none;
 }
 
 .category-tab {
@@ -298,9 +444,40 @@ function changePage(page: number): void {
 @media (max-width: 600px) {
   .collection-section { padding-top: 52px; }
   .models-grid { gap: 22px; }
-  .category-tabs { margin-right: calc(var(--page-gutter) * -1); margin-left: calc(var(--page-gutter) * -1); padding: 0 var(--page-gutter); }
+  .category-tabs-wrap {
+    margin-left: calc(var(--page-gutter) * -1);
+    margin-right: calc(var(--page-gutter) * -1);
+  }
+  .category-tabs { margin-right: 0; margin-left: 0; padding: 0 var(--page-gutter); }
   .category-tab { padding-right: 9px; padding-left: 9px; }
   .category-tab + .category-tab::before { margin-right: 9px; }
+
+  .category-tabs-wrap.has-more-categories::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 6px;
+    width: 94px;
+    background: linear-gradient(90deg, transparent, rgba(17, 17, 17, .94) 35%);
+    content: "";
+    pointer-events: none;
+  }
+
+  .category-tabs-scroll-hint {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    padding-left: 12px;
+    color: var(--color-gold);
+    font-size: 9px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
 <template>
   <section class="about-services" aria-labelledby="about-services-title">
     <SectionHeading
-      :title="t('about_page.services_title')"
+      :title="section?.title || t('about_page.services_title')"
       heading-id="about-services-title"
       custom-class="about-services-heading"
     />
@@ -9,7 +9,7 @@
     <div class="about-service-grid">
       <NuxtLink
         v-for="(service, index) in services"
-        :key="service.title"
+        :key="service.slug || service.title"
         class="about-service-card"
         to="/danh-muc-san-pham"
       >
@@ -39,6 +39,19 @@ import SectionHeading from '~/components/common/SectionHeading.vue'
 const { t } = useI18n()
 const sharedServices = useServiceHighlights()
 
+const props = defineProps<{
+  section?: {
+    title?: string
+    items?: Array<{
+      title?: string
+      description?: string
+      image?: string
+      alt?: string
+      slug?: string
+    }>
+  }
+}>()
+
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
   if (target && !target.dataset.fallbackApplied) {
@@ -46,7 +59,21 @@ function onImgError(e: Event) {
     target.src = '/images/pg.webp'
   }
 }
-const services = computed(() => sharedServices.value.slice(0, 4))
+const services = computed(() => {
+  const items = props.section?.items
+  if (!Array.isArray(items) || !items.length) return sharedServices.value.slice(0, 4)
+
+  return items.slice(0, 4).map((item, index) => {
+    const fallback = sharedServices.value[index] || sharedServices.value[0]
+    return {
+      title: item.title?.trim() || fallback?.title || '',
+      description: item.description?.trim() || fallback?.description || '',
+      image: item.image?.trim() || fallback?.image || '/images/pg.webp',
+      alt: item.alt?.trim() || fallback?.alt || item.title || '',
+      slug: item.slug?.trim() || fallback?.slug || '',
+    }
+  })
+})
 </script>
 
 <style scoped>

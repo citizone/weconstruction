@@ -183,7 +183,9 @@ import { useBlog } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useApi } from '~/composables/useApi'
 import { useServiceHighlights } from '~/composables/useServiceHighlights'
+import type { SharedServiceItem } from '~/composables/useServiceHighlights'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { buildOrganizationJsonLd } from '~/utils/seoHelper'
 
@@ -191,6 +193,46 @@ definePageMeta({ alias: ['/services'] })
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
+const { fetchApi } = useApi()
+
+interface ServicesPageData {
+  sections: Array<{
+    key: string
+    content: Record<string, unknown>
+  }>
+}
+
+interface ServicesOverviewContent extends Record<string, unknown> {
+  image?: string
+  items?: Array<{
+    title?: string
+    category?: string
+    description?: string
+    alt?: string
+    slug?: string
+    image?: string
+  }>
+}
+
+const { data: servicesPageData } = await useAsyncData<ServicesPageData | null>(
+  'frontend-page-services',
+  async () => {
+    const response = await fetchApi<ServicesPageData>('frontend-pages/services')
+    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+      console.error('[Services page] Frontend page API request failed or returned invalid data:', response.message)
+      return null
+    }
+
+    return response.data
+  },
+  { default: () => null },
+)
+
+const servicesOverviewContent = computed(() => {
+  const content = servicesPageData.value?.sections.find(section => section.key === 'services-overview')?.content
+  if (!content || typeof content !== 'object' || Array.isArray(content)) return undefined
+  return content as ServicesOverviewContent
+})
 
 const fallbackFeaturedProjects = Array.isArray(homeData.projects)
   ? (homeData.projects as HomeImageItem[])
@@ -238,11 +280,32 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
 )
 
 const { footerCompanyName, hotline, address, footerTaxId, logo, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
-const serviceHighlights = useServiceHighlights()
+const sharedServiceHighlights = useServiceHighlights()
 const defaultServiceOverviewItems = defaultServiceOverview.items
 const defaultServiceImage = normalizeImageUrl(defaultServiceOverviewItems[0]?.image)
 const defaultServiceAlt = defaultServiceOverviewItems[0]?.alt
 const defaultDesktopServiceImage = defaultServiceImage
+const serviceHighlights = computed<SharedServiceItem[]>(() => {
+  const items = servicesOverviewContent.value?.items
+  if (!Array.isArray(items) || items.length === 0) return sharedServiceHighlights.value
+
+  const sectionImage = normalizeImageUrl(servicesOverviewContent.value?.image)
+  return items.map((item, index) => {
+    const fallback = sharedServiceHighlights.value[index] || sharedServiceHighlights.value[0]
+    const title = toSafeText(item.title, fallback?.title || '')
+
+    return {
+      id: fallback?.id ?? index + 1,
+      title,
+      description: toSafeText(item.description, fallback?.description || ''),
+      image: normalizeImageUrl(item.image) || sectionImage || fallback?.image || defaultServiceImage,
+      alt: toSafeText(item.alt, fallback?.alt || title || defaultServiceAlt),
+      category: toSafeText(item.category, fallback?.category || String(index + 1).padStart(2, '0')),
+      slug: toSafeText(item.slug, fallback?.slug || ''),
+      href: fallback?.href || '',
+    }
+  })
+})
 const desktopServiceItems = serviceHighlights
 const openDesktopServiceIndex = ref(0)
 const activeDesktopService = computed(

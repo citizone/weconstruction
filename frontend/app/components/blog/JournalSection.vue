@@ -5,23 +5,36 @@
         :eyebrow="eyebrow"
         :title="title"
         :heading-id="headingId"
-        link-href="/tin-tuc"
+        :link-href="linkHref"
         :link-text="linkText"
         :link-text-mobile="linkTextMobile"
       />
 
-      <nav class="journal-category-nav" :aria-label="t('blog_page.filter_categories')">
-        <NuxtLink to="/tin-tuc">
-          {{ t('blog_page.all_articles') }}
-        </NuxtLink>
-        <NuxtLink
-          v-for="category in categories.slice(0, 4)"
-          :key="category.id"
-          :to="{ path: '/tin-tuc', query: { category_id: String(category.id) } }"
+      <div
+        class="journal-category-nav-wrap"
+        :class="{ 'has-more-categories': hasMoreCategories }"
+      >
+        <nav
+          ref="categoryNav"
+          class="journal-category-nav"
+          :aria-label="t('blog_page.filter_categories')"
+          @scroll.passive="updateCategoryNav"
         >
-          {{ category.name }}
-        </NuxtLink>
-      </nav>
+          <NuxtLink to="/tin-tuc">
+            {{ t('blog_page.all_articles') }}
+          </NuxtLink>
+          <NuxtLink
+            v-for="category in categories.slice(0, 4)"
+            :key="category.id"
+            :to="{ path: '/tin-tuc', query: { category_id: String(category.id) } }"
+          >
+            {{ category.name }}
+          </NuxtLink>
+        </nav>
+        <span v-if="hasMoreCategories" class="journal-category-scroll-hint" aria-hidden="true">
+          {{ t('blog_page.swipe_categories') }} <span>→</span>
+        </span>
+      </div>
 
       <div v-if="articles.length" class="journal-grid">
         <article v-for="article in articles" :key="article.id" class="journal-card">
@@ -67,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import { watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import SectionHeading from '~/components/common/SectionHeading.vue'
 import { useI18n } from '~/composables/useI18n'
@@ -79,6 +92,7 @@ withDefaults(defineProps<{
   title: string
   headingId: string
   eyebrow?: string
+  linkHref?: string
   linkText?: string
   linkTextMobile?: string
   sectionId?: string
@@ -87,13 +101,63 @@ withDefaults(defineProps<{
   emptyText?: string
 }>(), {
   sectionId: undefined,
+  linkHref: '/tin-tuc',
   sectionClass: 'section',
   contentClass: undefined,
   emptyText: undefined,
 })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { categories, error: categoriesError } = await usePostCategories()
+const categoryNav = ref<HTMLElement | null>(null)
+const hasMoreCategories = ref(false)
+let categoryNavResizeObserver: ResizeObserver | undefined
+let categoryNavMutationObserver: MutationObserver | undefined
+let mobileCategoryQuery: MediaQueryList | undefined
+
+function updateCategoryNav(): void {
+  const nav = categoryNav.value
+  const isMobile = mobileCategoryQuery?.matches ?? false
+  hasMoreCategories.value = !!nav
+    && isMobile
+    && nav.scrollWidth > nav.clientWidth + 1
+    && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1
+}
+
+function refreshCategoryNav(): void {
+  const nav = categoryNav.value
+  if (!nav) return
+
+  categoryNavResizeObserver?.observe(nav)
+  nav.querySelectorAll('a').forEach((link) => categoryNavResizeObserver?.observe(link))
+  updateCategoryNav()
+}
+
+watch([categories, locale], async () => {
+  await nextTick()
+  refreshCategoryNav()
+})
+
+onMounted(() => {
+  mobileCategoryQuery = window.matchMedia('(max-width: 600px)')
+  mobileCategoryQuery.addEventListener('change', updateCategoryNav)
+  categoryNavResizeObserver = new ResizeObserver(updateCategoryNav)
+  categoryNavMutationObserver = new MutationObserver(refreshCategoryNav)
+
+  if (categoryNav.value) {
+    categoryNavMutationObserver.observe(categoryNav.value, { childList: true, subtree: true })
+  }
+
+  window.addEventListener('resize', updateCategoryNav, { passive: true })
+  refreshCategoryNav()
+})
+
+onBeforeUnmount(() => {
+  mobileCategoryQuery?.removeEventListener('change', updateCategoryNav)
+  window.removeEventListener('resize', updateCategoryNav)
+  categoryNavResizeObserver?.disconnect()
+  categoryNavMutationObserver?.disconnect()
+})
 
 watch(categoriesError, (error) => {
   if (error) console.error('[Journal section] Failed to load post categories:', error)
@@ -116,12 +180,20 @@ function onImageError(event: Event): void {
 </script>
 
 <style scoped>
+.journal-category-nav-wrap {
+  position: relative;
+  max-width: 1515px;
+  margin: -22px auto 24px;
+}
+
 .journal-category-nav {
   display: flex;
   flex-wrap: wrap;
-  max-width: 1515px;
   gap: 0;
-  margin: -22px auto 24px;
+}
+
+.journal-category-scroll-hint {
+  display: none;
 }
 
 .journal-category-nav a {
@@ -182,11 +254,49 @@ function onImageError(event: Event): void {
     margin-top: 0;
   }
 
-  .journal-category-nav {
+  .journal-section.services-articles-mobile .journal-category-nav-wrap {
+    margin-top: 0;
+  }
+
+  .journal-category-nav-wrap {
     margin-top: -12px;
+    margin-left: calc(var(--page-gutter, 20px) * -1);
+    margin-right: calc(var(--page-gutter, 20px) * -1);
+  }
+
+  .journal-category-nav {
+    margin: 0;
+    padding: 0 var(--page-gutter, 20px);
     overflow-x: auto;
     flex-wrap: nowrap;
     scrollbar-width: none;
+  }
+
+  .journal-category-nav-wrap.has-more-categories::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 6px;
+    width: 94px;
+    background: linear-gradient(90deg, transparent, #292929 35%);
+    content: "";
+    pointer-events: none;
+  }
+
+  .journal-category-scroll-hint {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding-left: 12px;
+    color: var(--color-gold);
+    font-size: 9px;
+    white-space: nowrap;
+    pointer-events: none;
   }
 
   .journal-category-nav::-webkit-scrollbar {
