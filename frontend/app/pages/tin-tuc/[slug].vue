@@ -41,8 +41,24 @@
             <h1>{{ post.title }}</h1>
             <div class="article-byline">
               <time v-if="post.date" :datetime="post.date">{{ formatDate(post.date) }}</time>
-              <span v-if="post.author">{{ t('article_detail.author_label') }} {{ post.author }}</span>
+              <span v-if="post.isFeatured" class="article-featured-label">{{ t('blog_page.featured_label') }}</span>
+              <span v-if="post.authorName">{{ t('article_detail.author_label') }} {{ post.authorName }}</span>
             </div>
+            <section v-if="post.authorName || post.authorExpertise || post.authorAvatar" class="article-author" :aria-label="t('article_detail.author_profile')">
+              <img
+                v-if="post.authorAvatar"
+                :src="post.authorAvatar"
+                :alt="post.authorName"
+                class="article-author-avatar"
+                width="56"
+                height="56"
+                loading="lazy"
+              >
+              <div>
+                <p v-if="post.authorName" class="article-author-name">{{ post.authorName }}</p>
+                <p v-if="post.authorExpertise" class="article-author-expertise">{{ post.authorExpertise }}</p>
+              </div>
+            </section>
           </header>
 
           <aside class="article-toc article-toc-mobile" :aria-label="t('article_detail.toc_title')">
@@ -132,7 +148,11 @@ interface Article {
   category: string
   date: string
   modifiedDate?: string
-  author: string
+  authorName: string
+  authorExpertise: string
+  authorAvatar: string
+  authorIsPerson: boolean
+  isFeatured: boolean
   categories: Array<{ id?: number | string; name: string; slug: string }>
 }
 
@@ -176,7 +196,11 @@ function normalizeArticle(item: BlogPost): Article {
     categories: normalizedCategories,
     date: item.published_at || item.created_at || '',
     modifiedDate: item.updated_at,
-    author: typeof author === 'string' ? author : author?.name || '',
+    authorName: typeof author === 'string' ? author : author?.name || '',
+    authorExpertise: typeof author === 'object' && author ? author.expertise || '' : '',
+    authorAvatar: typeof author === 'object' && author ? getImageUrl(author.avatar_url || '', '') : '',
+    authorIsPerson: typeof author === 'object' && author !== null,
+    isFeatured: item.is_featured === true || item.is_featured === 1 || item.is_featured === '1',
   }
 }
 
@@ -239,7 +263,11 @@ const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await u
         category: matched.market || 'TP.HCM',
         categories: [{ name: matched.market || 'TP.HCM', slug: 'tin-tuc' }],
         date: '',
-        author: 'WE Construction',
+        authorName: 'WE Construction',
+        authorExpertise: '',
+        authorAvatar: '',
+        authorIsPerson: false,
+        isFeatured: false,
       }
     }
     return null
@@ -404,11 +432,18 @@ const articleSchema = computed(() => ({
   image: [seoImage.value],
   ...(post.value?.date ? { datePublished: post.value.date } : {}),
   ...(post.value?.modifiedDate ? { dateModified: post.value.modifiedDate } : {}),
-  author: {
-    '@type': 'Organization',
-    name: post.value?.author || 'WE Construction',
-    url: siteUrl,
-  },
+  author: post.value?.authorIsPerson
+    ? {
+        '@type': 'Person',
+        name: post.value?.authorName || '',
+        ...(post.value.authorExpertise ? { jobTitle: post.value.authorExpertise } : {}),
+        ...(post.value.authorAvatar ? { image: post.value.authorAvatar } : {}),
+      }
+    : {
+        '@type': 'Organization',
+        name: post.value?.authorName || 'WE Construction',
+        url: siteUrl,
+      },
   publisher: {
     '@id': 'https://wecons.vn/#organization',
   },
@@ -556,6 +591,44 @@ await useCmsPageMeta('articleDetail', {
 
 .article-byline time {
   color: var(--color-gold);
+}
+
+.article-featured-label {
+  color: var(--color-gold);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.article-author {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid rgba(245, 242, 235, .12);
+  background: rgba(255, 255, 255, .025);
+}
+
+.article-author-avatar {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.article-author-name {
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.article-author-expertise {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.6;
 }
 
 .article-main {

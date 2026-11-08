@@ -55,6 +55,10 @@ export interface ArticleSummary {
   category: string
   categorySlug?: string
   date: string
+  isFeatured?: boolean
+  authorName?: string
+  authorExpertise?: string
+  authorAvatar?: string
 }
 
 defineProps<{

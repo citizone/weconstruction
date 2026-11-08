@@ -50,10 +50,16 @@ class PostController extends BaseApiController
      */
     public function index(Request $request)
     {
+        $conditions = ['status' => BaseStatusEnum::PUBLISHED];
+
+        if ($request->boolean('is_featured')) {
+            $conditions['is_featured'] = true;
+        }
+
         $data = $this->postRepository
             ->advancedGet([
                 'with' => ['tags', 'categories', 'author', 'slugable'],
-                'condition' => ['status' => BaseStatusEnum::PUBLISHED],
+                'condition' => $conditions,
                 'paginate' => [
                     'per_page' => $request->integer('per_page', 10),
                     'current_paged' => $request->integer('page', 1),
@@ -169,6 +175,7 @@ class PostController extends BaseApiController
         }
 
         $post = Post::query()
+            ->with(['author', 'categories', 'tags'])
             ->where([
                 'id' => $slug->reference_id,
                 'status' => BaseStatusEnum::PUBLISHED,

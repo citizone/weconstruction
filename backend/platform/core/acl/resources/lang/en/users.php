@@ -16,6 +16,8 @@ return [
     'email' => 'Email',
     'phone' => 'Phone',
     'phone_placeholder' => 'Phone',
+    'blog_expertise' => 'Blog expertise / experience',
+    'blog_expertise_placeholder' => 'Describe this author\'s experience or area of expertise',
     'role' => 'Role',
     'username' => 'Username',
     'last_name' => 'Last Name',

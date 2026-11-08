@@ -79,10 +79,13 @@ function normalizePostDataImages(data: any, storageBase: string): any {
   }
   if (typeof data === 'object') {
     const copy = { ...data }
-    for (const key of ['image', 'thumbnail', 'feature_image']) {
+    for (const key of ['image', 'thumbnail', 'feature_image', 'avatar_url']) {
       if (copy[key] !== undefined && copy[key] !== null) {
         copy[key] = resolveImageField(copy[key], storageBase)
       }
+    }
+    if (copy.author && typeof copy.author === 'object') {
+      copy.author = normalizePostDataImages(copy.author, storageBase)
     }
     return copy
   }
