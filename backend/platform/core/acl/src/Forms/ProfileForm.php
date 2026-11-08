@@ -6,8 +6,10 @@ use Botble\ACL\Http\Requests\UpdateProfileRequest;
 use Botble\ACL\Models\User;
 use Botble\Base\Forms\FieldOptions\EmailFieldOption;
 use Botble\Base\Forms\FieldOptions\PhoneNumberFieldOption;
+use Botble\Base\Forms\FieldOptions\TextareaFieldOption;
 use Botble\Base\Forms\FieldOptions\TextFieldOption;
 use Botble\Base\Forms\Fields\PhoneNumberField;
+use Botble\Base\Forms\Fields\TextareaField;
 use Botble\Base\Forms\Fields\TextField;
 use Botble\Base\Forms\FormAbstract;
 
@@ -58,6 +60,15 @@ class ProfileForm extends FormAbstract
                     ->placeholder(trans('core/acl::users.phone_placeholder'))
                     ->maxLength(20)
                     ->withCountryCodeSelection()
+            )
+            ->add(
+                'blog_expertise',
+                TextareaField::class,
+                TextareaFieldOption::make()
+                    ->label(trans('core/acl::users.blog_expertise'))
+                    ->placeholder(trans('core/acl::users.blog_expertise_placeholder'))
+                    ->maxLength(500)
+                    ->colspan(2)
             )
             ->setActionButtons(view('core/acl::users.profile.actions')->render());
     }

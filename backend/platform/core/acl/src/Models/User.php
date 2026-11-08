@@ -59,6 +59,7 @@ class User extends BaseModel implements
         'last_name',
         'password',
         'avatar_id',
+        'blog_expertise',
         'permissions',
     ];
 

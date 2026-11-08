@@ -332,12 +332,29 @@ function normalizePost(item: any): ArticleSummary {
     image: resolvedImage || getDefaultPostImage(seed),
     category: categoryName,
     date: item.created_at || item.published_at || '',
+    isFeatured: item.is_featured === true || item.is_featured === 1 || item.is_featured === '1',
+    authorName: typeof item.author === 'string' ? item.author : item.author?.name || '',
+    authorExpertise: typeof item.author === 'object' && item.author ? item.author.expertise || '' : '',
+    authorAvatar: typeof item.author === 'object' && item.author ? item.author.avatar_url || '' : '',
   }
 }
 
 const { data: configuredFeaturedPosts } = await useAsyncData<ArticleSummary[]>(
   'frontend-page-news-featured',
   async () => {
+    try {
+      const response = await getPosts({ per_page: 4, is_featured: 1 })
+      if (response.success && Array.isArray(response.data)) {
+        const flaggedPosts = response.data
+          .map(normalizePost)
+          .filter((post: ArticleSummary) => !!post.id && !!post.title && post.isFeatured)
+
+        if (flaggedPosts.length) return flaggedPosts
+      }
+    } catch (error) {
+      console.error('[News page] Failed to load featured articles:', error)
+    }
+
     const items = featuredContent.value.items
     if (!Array.isArray(items) || !items.length) return []
 

@@ -24,6 +24,7 @@ class UpdateProfileRequest extends Request
             'last_name' => ['required', 'string', 'max:60', 'min:2'],
             'email' => ['required', 'max:120', 'min:6', new EmailRule()],
             'phone' => ['nullable', ...BaseHelper::getPhoneValidationRule(true)],
+            'blog_expertise' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

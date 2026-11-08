@@ -14,7 +14,14 @@ export interface BlogPost {
   categories?: Array<{ id?: number | string; name?: string; slug?: string; slugable?: { key?: string } }> | null
   created_at?: string
   published_at?: string
-  author?: string | { name?: string; first_name?: string; last_name?: string } | null
+  author?: string | {
+    name?: string
+    first_name?: string
+    last_name?: string
+    expertise?: string | null
+    avatar_url?: string | null
+  } | null
+  is_featured?: boolean | 0 | 1 | '1'
   views?: number
 }
 
