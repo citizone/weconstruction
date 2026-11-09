@@ -56,7 +56,13 @@ interface ServicesSection {
 interface BenefitsSection {
   eyebrow?: string
   title?: string
-  items?: Array<{ title?: string; description?: string; icon?: string }>
+  items?: Array<{
+    title?: string
+    description?: string
+    icon?: string
+    image?: string | { url?: string; thumb?: string } | null
+    alt?: string
+  }>
 }
 
 interface CompletedProjectsSection {

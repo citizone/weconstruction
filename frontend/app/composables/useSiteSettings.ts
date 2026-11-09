@@ -143,7 +143,7 @@ export const useSiteSettings = () => {
   const logoDark = computed(() => settingsState.value.logo_dark || defaultSettings.logo_dark!)
   const headerCtaText = computed(() => settingsState.value.header_cta_text || defaultSettings.header_cta_text!)
   const headerCtaLink = computed(() => settingsState.value.header_cta_link || defaultSettings.header_cta_link!)
-  const headerNav = computed(() => settingsState.value.header_nav || defaultSettings.header_nav!)
+  const headerNav = computed(() => settingsState.value.header_nav || defaultSettings.header_nav!  )
   const footerCompanyName = computed(() => settingsState.value.footer_company_name || defaultSettings.footer_company_name!)
   const footerTaxId = computed(() => settingsState.value.footer_tax_id || defaultSettings.footer_tax_id!)
   const footerAboutText = computed(() => settingsState.value.footer_about_text || defaultSettings.footer_about_text!)

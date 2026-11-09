@@ -87,7 +87,13 @@ interface HomeServicesContent extends Record<string, unknown> {
 interface HomeBenefitsContent extends Record<string, unknown> {
   eyebrow?: string
   title?: string
-  items?: Array<{ title?: string; description?: string; icon?: string }>
+  items?: Array<{
+    title?: string
+    description?: string
+    icon?: string
+    image?: string | { url?: string; thumb?: string } | null
+    alt?: string
+  }>
 }
 
 interface CompletedProjectsContent extends Record<string, unknown> {

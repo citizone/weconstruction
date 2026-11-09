@@ -220,6 +220,7 @@ useHead({
 
 <style scoped>
 .project-detail-page {
+  margin-top: 70px;
   --page-gutter: clamp(22px, 5.4vw, 78px);
   min-height: 70vh;
   overflow: clip;
@@ -227,22 +228,19 @@ useHead({
   background: var(--color-bg);
   color: var(--color-text);
 }
-.project-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.project-detail-page :deep(.app-breadcrumb) {
   width: min(1280px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
   padding: 27px 0;
   color: var(--color-subtle);
   font-size: 10px;
 }
-.project-breadcrumb a {
+.project-detail-page :deep(.app-breadcrumb a) {
   color: var(--color-muted);
   text-decoration: none;
 }
-.project-breadcrumb a:hover,
-.project-breadcrumb a:focus-visible {
+.project-detail-page :deep(.app-breadcrumb a:hover),
+.project-detail-page :deep(.app-breadcrumb a:focus-visible) {
   color: var(--color-champagne);
 }
 .project-content {
@@ -251,7 +249,7 @@ useHead({
 }
 .project-header {
   max-width: 850px;
-  padding: clamp(38px, 6vw, 78px) 0 34px;
+  padding: clamp(18px, 6vw, 24px) 0 34px;
 }
 .eyebrow {
   display: flex;

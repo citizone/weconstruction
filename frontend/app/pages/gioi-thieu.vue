@@ -1,7 +1,8 @@
 <template>
   <main ref="aboutPage" class="editorial-page" :class="{ 'motion-reveal-enabled': revealEnabled }">
     <EditorialPageHero
-      class="about-hero"
+      id="about-section-hero"
+      class="about-hero about-nav-section"
       title-id="about-title"
       compact
       :breadcrumb-home="t('nav.home')"
@@ -17,21 +18,28 @@
       :caption="t('about_page.hero_caption')"
     />
 
-    <AboutOverview :overview="aboutOverview" :metrics="metrics" />
+    <AboutOverview
+      id="about-section-overview"
+      class="about-nav-section"
+      :overview="aboutOverview"
+      :metrics="metrics"
+    />
 
-    <AboutStory :section="storyContent" />
+    <AboutStory id="about-section-story" class="about-nav-section" :section="storyContent" />
 
-    <AboutServices :section="servicesContent" />
+    <AboutServices id="about-section-about-services" class="about-nav-section" :section="servicesContent" />
 
     <AboutValues
+      id="about-section-about-values"
+      class="about-nav-section"
       :values="companyValues"
       :title="valuesContent?.title"
       :title-accent="valuesContent?.title_accent"
     />
 
-    <AboutPortfolio :portfolio="portfolioContent" />
+    <AboutPortfolio id="about-section-about-portfolio" class="about-nav-section" :portfolio="portfolioContent" />
 
-    <section class="about-events section" aria-labelledby="about-events-title">
+    <section id="about-section-about-events" class="about-events section about-nav-section" aria-labelledby="about-events-title">
       <SectionHeading
         :title="eventsContent?.title || t('about_page.events_title')"
         heading-id="about-events-title"
@@ -410,6 +418,12 @@ useHead(() => {
   }
 })
 </script>
+
+<style scoped>
+.about-nav-section {
+  scroll-margin-top: 96px;
+}
+</style>
 
 <style scoped>
 .editorial-page {

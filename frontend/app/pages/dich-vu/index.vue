@@ -34,15 +34,19 @@
             :key="`${service.id}-${index}`"
             class="desktop-service-accordion-item"
             :class="{ 'is-open': openDesktopServiceIndex === index }"
+            @mouseenter="openDesktopService(index)"
           >
             <div class="desktop-service-accordion-heading">
-              <NuxtLink
+              <button
                 class="desktop-service-accordion-trigger"
-                :to="serviceDetailPath(service)"
+                type="button"
+                :aria-expanded="openDesktopServiceIndex === index"
+                :aria-controls="`desktop-service-description-${index}`"
+                @click="toggleDesktopService(index)"
               >
                 <span class="desktop-service-accordion-number">{{ String(index + 1).padStart(2, '0') }}</span>
                 <span class="desktop-service-accordion-title">{{ service.title }}</span>
-              </NuxtLink>
+              </button>
               <button
                 class="desktop-service-accordion-toggle"
                 type="button"
@@ -73,12 +77,18 @@
         </ol>
 
         <div v-if="activeDesktopService" class="desktop-service-feature-image">
-          <Transition name="desktop-service-image-fade">
+          <Transition
+            v-for="(service, index) in desktopServiceItems"
+            :key="`${service.id}-${index}-${service.image}`"
+            name="desktop-service-image-slide"
+          >
             <img
-              :key="activeDesktopService.image"
-              :src="getDesktopServiceImage(activeDesktopService.image)"
-              :alt="activeDesktopService.title"
-              loading="lazy"
+              v-if="loadedDesktopServiceImages.has(getDesktopServiceImage(service.image))"
+              v-show="index === displayedDesktopServiceIndex"
+              :src="getDesktopServiceImage(service.image)"
+              :alt="service.title"
+              loading="eager"
+              :fetchpriority="index === displayedDesktopServiceIndex ? 'high' : 'low'"
               width="1100"
               height="825"
               @error="onDesktopServiceImageError"
@@ -128,17 +138,21 @@
         </ol>
 
         <div v-if="activeService" class="mobile-service-feature-image">
-          <Transition name="service-image-fade" mode="out-in">
+          <template
+            v-for="(service, index) in serviceHighlights"
+            :key="`${service.id}-${index}-${service.image}`"
+          >
             <img
-              :key="activeService?.image || defaultServiceImage"
-              :src="getDesktopServiceImage(activeService?.image || '')"
-              :alt="activeService?.alt || defaultServiceAlt"
+              v-if="loadedMobileServiceImages.has(getDesktopServiceImage(service.image))"
+              v-show="index === (openServiceIndex ?? 0)"
+              :src="getDesktopServiceImage(service.image)"
+              :alt="service.alt || defaultServiceAlt"
               loading="lazy"
               width="1100"
               height="740"
               @error="onServiceImageError"
             >
-          </Transition>
+          </template>
         </div>
       </div>
     </section>
@@ -168,7 +182,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceOverviewCard from '~/components/services/ServiceOverviewCard.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
@@ -306,16 +320,99 @@ const serviceHighlights = computed<SharedServiceItem[]>(() => {
   })
 })
 const desktopServiceItems = serviceHighlights
-const openDesktopServiceIndex = ref(0)
+const clickedDesktopServiceIndex = ref<number | null>(null)
+const hoveredDesktopServiceIndex = ref<number | null>(null)
+const suppressedDesktopHoverIndex = ref<number | null>(null)
+const hasInteractedWithDesktopServices = ref(false)
+const displayedDesktopServiceIndex = ref(0)
+const desktopServiceImagePreloads = new Map<string, HTMLImageElement>()
+const loadedDesktopServiceImages = ref(new Set<string>())
+let desktopServiceImageDebounce: ReturnType<typeof setTimeout> | undefined
+const openDesktopServiceIndex = computed(() => {
+  if (
+    suppressedDesktopHoverIndex.value !== null
+    && suppressedDesktopHoverIndex.value === hoveredDesktopServiceIndex.value
+  ) return -1
+  if (hoveredDesktopServiceIndex.value !== null) return hoveredDesktopServiceIndex.value
+  if (clickedDesktopServiceIndex.value !== null) return clickedDesktopServiceIndex.value
+  return hasInteractedWithDesktopServices.value ? -1 : (desktopServiceItems.value.length ? 0 : -1)
+})
 const activeDesktopService = computed(
-  () => desktopServiceItems.value[openDesktopServiceIndex.value] ?? desktopServiceItems.value[0],
+  () => desktopServiceItems.value[displayedDesktopServiceIndex.value] ?? desktopServiceItems.value[0],
 )
 watch(desktopServiceItems, (items) => {
-  if (!items[openDesktopServiceIndex.value]) openDesktopServiceIndex.value = 0
+  if (clickedDesktopServiceIndex.value !== null && !items[clickedDesktopServiceIndex.value]) {
+    clickedDesktopServiceIndex.value = null
+  }
+  if (hoveredDesktopServiceIndex.value !== null && !items[hoveredDesktopServiceIndex.value]) {
+    hoveredDesktopServiceIndex.value = null
+  }
+  if (!items.length) {
+    if (desktopServiceImageDebounce) clearTimeout(desktopServiceImageDebounce)
+    desktopServiceImageDebounce = undefined
+    hasInteractedWithDesktopServices.value = false
+    displayedDesktopServiceIndex.value = 0
+    return
+  }
+
+  if (!items[displayedDesktopServiceIndex.value]) displayedDesktopServiceIndex.value = 0
+  loadedDesktopServiceImages.value.add(getDesktopServiceImage(items[displayedDesktopServiceIndex.value].image))
+  if (import.meta.client) {
+    const activeIndex = openDesktopServiceIndex.value >= 0 ? openDesktopServiceIndex.value : 0
+    items.forEach((item, index) => {
+      void preloadDesktopServiceImage(
+        getDesktopServiceImage(item.image),
+        index === activeIndex ? 'high' : 'low',
+      )
+    })
+  }
 }, { immediate: true })
+watch(openDesktopServiceIndex, () => {
+  scheduleDesktopServiceImageUpdate()
+})
+onBeforeUnmount(() => {
+  if (desktopServiceImageDebounce) clearTimeout(desktopServiceImageDebounce)
+})
+
+function scheduleDesktopServiceImageUpdate(): void {
+  if (desktopServiceImageDebounce) clearTimeout(desktopServiceImageDebounce)
+  desktopServiceImageDebounce = setTimeout(() => {
+    const activeIndex = openDesktopServiceIndex.value
+    const nextIndex = activeIndex >= 0 && desktopServiceItems.value[activeIndex] ? activeIndex : 0
+    const nextService = desktopServiceItems.value[nextIndex] ?? desktopServiceItems.value[0]
+    displayedDesktopServiceIndex.value = nextIndex
+
+    if (nextService) {
+      const nextImage = getDesktopServiceImage(nextService.image)
+      loadedDesktopServiceImages.value.add(nextImage)
+      preloadDesktopServiceImage(nextImage, 'high')
+      desktopServiceImagePreloads.forEach((image, imageUrl) => {
+        if (imageUrl !== nextImage) image.fetchPriority = 'low'
+      })
+    }
+
+    desktopServiceImageDebounce = undefined
+  }, 1000)
+}
 
 function toggleDesktopService(index: number): void {
-  openDesktopServiceIndex.value = openDesktopServiceIndex.value === index ? -1 : index
+  hasInteractedWithDesktopServices.value = true
+  if (clickedDesktopServiceIndex.value === index) {
+    clickedDesktopServiceIndex.value = null
+    suppressedDesktopHoverIndex.value = hoveredDesktopServiceIndex.value === index ? index : null
+  } else {
+    clickedDesktopServiceIndex.value = index
+    suppressedDesktopHoverIndex.value = null
+  }
+
+  hoveredDesktopServiceIndex.value = index
+  scheduleDesktopServiceImageUpdate()
+}
+
+function openDesktopService(index: number): void {
+  hasInteractedWithDesktopServices.value = true
+  hoveredDesktopServiceIndex.value = index
+  suppressedDesktopHoverIndex.value = null
 }
 
 function serviceDetailPath(service: { slug?: string; title: string }): string {
@@ -327,6 +424,25 @@ function serviceDetailPath(service: { slug?: string; title: string }): string {
     .replace(/^-+|-+$/g, '')
 
   return `/dich-vu/${encodeURIComponent(slug)}`
+}
+
+function preloadDesktopServiceImage(
+  src: string,
+  priority: 'high' | 'low',
+): void {
+  if (!src || !import.meta.client) return
+
+  const existing = desktopServiceImagePreloads.get(src)
+  if (existing) {
+    existing.fetchPriority = priority
+    return
+  }
+
+  const image = new Image()
+  image.fetchPriority = priority
+  image.decoding = 'async'
+  image.src = src
+  desktopServiceImagePreloads.set(src, image)
 }
 
 function getDesktopServiceImage(image: string): string {
@@ -343,6 +459,10 @@ function onDesktopServiceImageError(event: Event): void {
 
 const openServiceIndex = ref<number | null>(0)
 const activeService = computed(() => serviceHighlights.value[openServiceIndex.value ?? 0] || serviceHighlights.value[0])
+const loadedMobileServiceImages = ref(new Set<string>())
+watch(activeService, (service) => {
+  if (service) loadedMobileServiceImages.value.add(getDesktopServiceImage(service.image))
+}, { immediate: true })
 const featuredProjects = computed<HomeImageItem[]>(() => fallbackFeaturedProjects)
 
 function toggleService(index: number): void {
@@ -563,9 +683,12 @@ const heroImageMobile = computed(() => {
     align-items: center;
     gap: 12px;
     padding: 12px 0;
+    border: 0;
+    background: transparent;
     color: #fff;
+    font: inherit;
     text-align: left;
-    text-decoration: none;
+    cursor: pointer;
   }
 
   .desktop-service-accordion-trigger:focus-visible,
@@ -675,9 +798,10 @@ const heroImageMobile = computed(() => {
 
   .desktop-service-feature-image {
     position: relative;
-    min-height: clamp(450px, 42vw, 680px);
+    height: clamp(450px, 42vw, 680px);
     overflow: hidden;
-    aspect-ratio: 4 / 3;
+    /* aspect-ratio: 4 / 3; */
+    align-self: center;
     background: var(--color-surface);
   }
 
@@ -690,14 +814,17 @@ const heroImageMobile = computed(() => {
     object-fit: cover;
   }
 
-  .desktop-service-image-fade-enter-active,
-  .desktop-service-image-fade-leave-active {
-    transition: opacity .35s ease;
+  .desktop-service-image-slide-enter-active,
+  .desktop-service-image-slide-leave-active {
+    transition: transform .35s ease;
   }
 
-  .desktop-service-image-fade-enter-from,
-  .desktop-service-image-fade-leave-to {
-    opacity: 0;
+  .desktop-service-image-slide-enter-from {
+    transform: translateY(-100%);
+  }
+
+  .desktop-service-image-slide-leave-to {
+    transform: translateY(100%);
   }
 }
 
@@ -890,16 +1017,6 @@ const heroImageMobile = computed(() => {
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  .service-image-fade-enter-active,
-  .service-image-fade-leave-active {
-    transition: opacity .2s ease;
-  }
-
-  .service-image-fade-enter-from,
-  .service-image-fade-leave-to {
-    opacity: 0;
   }
 
   :deep(.projects-section) {
