@@ -84,6 +84,17 @@
                 Hiển thị tất cả
               </NuxtLink>
             </template>
+            <template v-else-if="getSubmenuType(item) === 'about'">
+              <NuxtLink
+                v-for="section in aboutSubmenuItems"
+                :key="section.key"
+                :to="{ path: '/gioi-thieu', hash: `#${getAboutSectionAnchorId(section.key)}` }"
+                class="submenu-item"
+                @click="closeMobileMenu"
+              >
+                {{ section.title }}
+              </NuxtLink>
+            </template>
             <template v-else-if="getSubmenuType(item) === 'houseModels'">
               <NuxtLink
                 v-for="category in houseModelCategories.filter(category => category.id !== 'all')"
@@ -126,15 +137,54 @@ import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useServiceHighlights } from '~/composables/useServiceHighlights'
 import { useHouseModelCategories } from '~/composables/useHouseModelCategories'
 import { usePostCategories } from '~/composables/usePostCategories'
+import { useApi } from '~/composables/useApi'
 
 const { t } = useI18n()
 const { logo, settings, headerNav } = useSiteSettings()
+const { fetchApi } = useApi()
 const serviceHighlights = useServiceHighlights()
 const { categories: houseModelCategories } = await useHouseModelCategories()
 const { categories: postCategories } = await usePostCategories()
+interface AboutPageSection {
+  key: string
+  content?: {
+    title?: unknown
+    show_sub_menu?: unknown
+  }
+}
+
+interface AboutPageResponse {
+  sections?: AboutPageSection[]
+}
+
+const { data: aboutPage } = await useAsyncData<AboutPageResponse | null>(
+  'header-about-page-submenu',
+  async () => {
+    const response = await fetchApi<AboutPageResponse>('frontend-pages/about')
+    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+      return null
+    }
+
+    return response.data
+  },
+  { default: () => null },
+)
+const aboutSubmenuItems = computed(() => (aboutPage.value?.sections || [])
+  .flatMap((section) => {
+    const title = section.content?.title
+    if (
+      typeof title !== 'string'
+      || title.trim() === ''
+      || section.content?.show_sub_menu !== 'true'
+    ) {
+      return []
+    }
+
+    return [{ key: section.key, title: title.trim() }]
+  }))
 const brandName = computed(() => settings.siteName || 'WE Construction')
 const isMobileMenuOpen = ref(false)
-const activeSubmenu = ref<'services' | 'houseModels' | 'articles' | null>(null)
+const activeSubmenu = ref<'about' | 'services' | 'houseModels' | 'articles' | null>(null)
 const route = useRoute()
 const isHome = computed(() => route.path === '/')
 
@@ -152,11 +202,15 @@ const navItems = computed(() => {
   ]
 })
 
-type SubmenuType = 'services' | 'houseModels' | 'articles'
+type SubmenuType = 'about' | 'services' | 'houseModels' | 'articles'
 
 const getSubmenuType = (item: { label: string; pageHref: string }): SubmenuType | null => {
   const label = item.label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   const href = item.pageHref.replace(/\/+$/, '')
+  if (
+    aboutSubmenuItems.value.length > 0
+    && (href === '/gioi-thieu' || href === '/about' || label.includes('gioi thieu') || label.includes('about'))
+  ) return 'about'
   if (href === '/dich-vu' || href === '/services' || label.includes('dich vu')) return 'services'
   if (
     href === '/tin-tuc'
@@ -169,6 +223,8 @@ const getSubmenuType = (item: { label: string; pageHref: string }): SubmenuType 
   // if (href === '/danh-muc-san-pham' || label.includes('mau nha dep')) return 'houseModels'
   return null
 }
+
+const getAboutSectionAnchorId = (key: string) => `about-section-${key}`
 
 const isActivePage = (href: string) => route.path === href || route.path.startsWith(`${href}/`)
 
@@ -279,7 +335,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 .nav-submenu { position: absolute; top: 100%; left: 0; z-index: 31; display: none; min-width: 240px; border: 1px solid rgba(214, 179, 106, 0.25); background: rgba(20, 20, 20, 0.98); }
 .nav-entry.submenu-open > .nav-submenu { display: grid; }
 .mobile-submenu-trigger { display: none; }
-.submenu-item { padding: 11px 16px; color: rgba(245, 242, 235, 0.82); font-size: var(--type-nav); line-height: 1.4; text-decoration: none; }
+.submenu-item { display: -webkit-box; overflow: hidden; padding: 15px; color: rgba(245, 242, 235, 0.82); font-size: var(--type-nav); line-height: 1.4; text-decoration: none; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .submenu-item:hover, .submenu-item:focus-visible { background: rgba(214, 179, 106, 0.1); color: #e8d6ae; }
 .submenu-all { border-top: 1px solid rgba(245, 242, 235, 0.12); color: #e8d6ae; }
 .mobile-toggle { display: none; }
@@ -310,7 +366,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   .nav-item { flex: 1; padding: 13px 4px; font-size: var(--type-nav-mobile); border-bottom: 1px solid rgba(245, 242, 235, 0.08); }
   .nav-item::after, .nav-entry + .nav-entry .nav-item::before { display: none; }
   .nav-submenu { position: static; flex-basis: 100%; min-width: 0; padding: 4px 0 8px 12px; border: 0; border-bottom: 1px solid rgba(245, 242, 235, 0.08); background: transparent; }
-  .submenu-item { display: block; padding: 10px 8px; font-size: var(--type-nav-mobile); }
+  .submenu-item { padding: 15px; font-size: var(--type-nav-mobile); }
 }
 
 @media (max-width: 380px) {
