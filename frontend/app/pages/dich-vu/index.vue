@@ -800,7 +800,7 @@ const heroImageMobile = computed(() => {
     position: relative;
     height: clamp(450px, 42vw, 680px);
     overflow: hidden;
-    aspect-ratio: 4 / 3;
+    /* aspect-ratio: 4 / 3; */
     align-self: center;
     background: var(--color-surface);
   }
