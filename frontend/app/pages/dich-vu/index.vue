@@ -34,15 +34,20 @@
             :key="`${service.id}-${index}`"
             class="desktop-service-accordion-item"
             :class="{ 'is-open': openDesktopServiceIndex === index }"
+            @mouseenter="openDesktopService(index)"
+            @mouseleave="closeHoveredDesktopService(index)"
           >
             <div class="desktop-service-accordion-heading">
-              <NuxtLink
+              <button
                 class="desktop-service-accordion-trigger"
-                :to="serviceDetailPath(service)"
+                type="button"
+                :aria-expanded="openDesktopServiceIndex === index"
+                :aria-controls="`desktop-service-description-${index}`"
+                @click="toggleDesktopService(index)"
               >
                 <span class="desktop-service-accordion-number">{{ String(index + 1).padStart(2, '0') }}</span>
                 <span class="desktop-service-accordion-title">{{ service.title }}</span>
-              </NuxtLink>
+              </button>
               <button
                 class="desktop-service-accordion-toggle"
                 type="button"
@@ -306,16 +311,54 @@ const serviceHighlights = computed<SharedServiceItem[]>(() => {
   })
 })
 const desktopServiceItems = serviceHighlights
-const openDesktopServiceIndex = ref(0)
+const clickedDesktopServiceIndex = ref<number | null>(null)
+const hoveredDesktopServiceIndex = ref<number | null>(null)
+const suppressedDesktopHoverIndex = ref<number | null>(null)
+const hasInteractedWithDesktopServices = ref(false)
+const openDesktopServiceIndex = computed(() => {
+  if (
+    suppressedDesktopHoverIndex.value !== null
+    && suppressedDesktopHoverIndex.value === hoveredDesktopServiceIndex.value
+  ) return -1
+  if (hoveredDesktopServiceIndex.value !== null) return hoveredDesktopServiceIndex.value
+  if (clickedDesktopServiceIndex.value !== null) return clickedDesktopServiceIndex.value
+  return hasInteractedWithDesktopServices.value ? -1 : (desktopServiceItems.value.length ? 0 : -1)
+})
 const activeDesktopService = computed(
   () => desktopServiceItems.value[openDesktopServiceIndex.value] ?? desktopServiceItems.value[0],
 )
 watch(desktopServiceItems, (items) => {
-  if (!items[openDesktopServiceIndex.value]) openDesktopServiceIndex.value = 0
+  if (clickedDesktopServiceIndex.value !== null && !items[clickedDesktopServiceIndex.value]) {
+    clickedDesktopServiceIndex.value = null
+  }
+  if (hoveredDesktopServiceIndex.value !== null && !items[hoveredDesktopServiceIndex.value]) {
+    hoveredDesktopServiceIndex.value = null
+  }
+  if (!items.length) hasInteractedWithDesktopServices.value = false
 }, { immediate: true })
 
 function toggleDesktopService(index: number): void {
-  openDesktopServiceIndex.value = openDesktopServiceIndex.value === index ? -1 : index
+  hasInteractedWithDesktopServices.value = true
+  if (clickedDesktopServiceIndex.value === index) {
+    clickedDesktopServiceIndex.value = null
+    suppressedDesktopHoverIndex.value = hoveredDesktopServiceIndex.value === index ? index : null
+    return
+  }
+
+  clickedDesktopServiceIndex.value = index
+  suppressedDesktopHoverIndex.value = null
+}
+
+function openDesktopService(index: number): void {
+  hasInteractedWithDesktopServices.value = true
+  hoveredDesktopServiceIndex.value = index
+}
+
+function closeHoveredDesktopService(index: number): void {
+  if (hoveredDesktopServiceIndex.value !== index) return
+
+  hoveredDesktopServiceIndex.value = null
+  suppressedDesktopHoverIndex.value = null
 }
 
 function serviceDetailPath(service: { slug?: string; title: string }): string {
@@ -563,9 +606,12 @@ const heroImageMobile = computed(() => {
     align-items: center;
     gap: 12px;
     padding: 12px 0;
+    border: 0;
+    background: transparent;
     color: #fff;
+    font: inherit;
     text-align: left;
-    text-decoration: none;
+    cursor: pointer;
   }
 
   .desktop-service-accordion-trigger:focus-visible,
@@ -675,9 +721,10 @@ const heroImageMobile = computed(() => {
 
   .desktop-service-feature-image {
     position: relative;
-    min-height: clamp(450px, 42vw, 680px);
+    height: clamp(450px, 42vw, 680px);
     overflow: hidden;
     aspect-ratio: 4 / 3;
+    align-self: center;
     background: var(--color-surface);
   }
 
