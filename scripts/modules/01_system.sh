@@ -358,6 +358,9 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
 
     location / {
+        if (\$host ~* ^www\.(.+)$) {
+            return 301 https://\$1\$request_uri;
+        }
         proxy_pass http://127.0.0.1:8080;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;

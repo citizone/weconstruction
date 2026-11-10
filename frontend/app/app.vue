@@ -164,6 +164,10 @@ useHead(() => {
 })
 
 onMounted(() => {
+  if (typeof window !== 'undefined' && window.location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(window.location.hostname) && !window.location.hostname.endsWith('.test')) {
+    window.location.replace(window.location.href.replace(/^http:/, 'https:'))
+    return
+  }
   initLocale()
 })
 </script>

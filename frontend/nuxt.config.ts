@@ -41,6 +41,7 @@ export default defineNuxtConfig({
       viewport: 'width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=1',
       meta: [
         { 'http-equiv': 'Content-Type', content: 'text/html; charset=utf-8' },
+        { 'http-equiv': 'Content-Security-Policy', content: 'upgrade-insecure-requests' },
         { 'http-equiv': 'Cache-control', content: 'public' },
         { name: 'robots', content: 'index,follow' },
         { name: 'googlebot', content: 'index,follow' },
