@@ -69,9 +69,16 @@ export function useCmsPageMeta(
     const content = page?.content || ''
     const fallbackTitle = toValue(fallback.title) || ''
     const fallbackDescription = toValue(fallback.description) || ''
-    const pageTitle = page?.description || fallbackTitle
+    const pageTitle = page?.name || page?.title || fallbackTitle
     const plainContent = stripHtml(content)
-    const pageDescription = getMetaContent(content, 'description') || plainContent || fallbackDescription
+    const rawDescription = getMetaContent(content, 'description') || plainContent || fallbackDescription
+    let pageDescription = rawDescription.trim()
+    if (pageDescription.length < 120 && fallbackDescription && fallbackDescription.length >= 120) {
+      pageDescription = fallbackDescription
+    }
+    if (pageDescription.length > 155) {
+      pageDescription = `${pageDescription.slice(0, 152).replace(/[\s,.-]+[^\s]*$/, '')}...`
+    }
     const ogTitle = getMetaContent(content, 'og:title') || pageTitle
     const ogDescription = getMetaContent(content, 'og:description') || pageDescription || fallbackDescription
 

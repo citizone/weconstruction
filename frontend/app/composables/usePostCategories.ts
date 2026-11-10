@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 import { useBlog } from '~/composables/useBlog'
+import { getCanonicalCategorySlug } from '~/utils/categoryHelper'
 
 function slugifyCategory(value: string): string {
   return value
@@ -28,7 +29,8 @@ export async function usePostCategories() {
     .filter(category => typeof category.name === 'string' && category.name.trim())
     .map((category) => {
       const fallbackSlug = slugifyCategory(category.name!) || String(category.id)
-      const slug = (category.slugable?.key?.trim()) || fallbackSlug
+      const rawSlug = (category.slugable?.key?.trim()) || fallbackSlug
+      const slug = getCanonicalCategorySlug(rawSlug) || fallbackSlug
       return {
         id: category.id,
         name: category.name!.trim(),

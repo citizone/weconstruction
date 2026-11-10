@@ -307,42 +307,42 @@
   "articles": [
     {
       "id": "sample-home-budget",
-      "slug": "kinh-nghiem-chuan-bi-ngan-sach-xay-nha",
-      "title": "Kinh nghiệm chuẩn bị ngân sách xây nhà",
-      "category": "LẬP KẾ HOẠCH",
+      "slug": "chi-phi-xay-nha-tron-goi-tphcm",
+      "title": "Kinh nghiệm chuẩn bị ngân sách và dự toán xây nhà",
+      "category": "DỰ TOÁN CHI PHÍ",
       "image": "/images/image-1.webp",
       "alt": "Bản vẽ kiến trúc và vật liệu trong quá trình chuẩn bị thiết kế",
-      "detail": "Những khoản mục cần trao đổi sớm để dự trù ngân sách sát với nhu cầu.",
+      "detail": "Những khoản mục cần trao đổi sớm để dự trù ngân sách sát với nhu cầu thực tế.",
       "date": "2026-10-31"
     },
     {
       "id": "sample-construction-costs",
-      "slug": "cac-yeu-to-anh-huong-den-chi-phi-thi-cong",
-      "title": "Các yếu tố ảnh hưởng đến chi phí thi công",
-      "category": "CHI PHÍ & VẬT LIỆU",
+      "slug": "xay-nha-tron-goi-tphcm",
+      "title": "Các yếu tố ảnh hưởng trực tiếp đến chi phí thi công",
+      "category": "XÂY NHÀ TRỌN GÓI",
       "image": "/images/image-2.webp",
       "alt": "Chi tiết công trình xây dựng trong quá trình thi công",
-      "detail": "Quy mô, hiện trạng khu đất và lựa chọn hoàn thiện đều tác động đến dự toán.",
+      "detail": "Quy mô, hiện trạng khu đất và lựa chọn hoàn thiện đều tác động đến dự toán chi phí.",
       "date": "2026-10-31"
     },
     {
       "id": "sample-architecture-style",
-      "slug": "cach-lua-chon-phong-cach-kien-truc",
-      "title": "Cách lựa chọn phong cách kiến trúc",
+      "slug": "xay-biet-thu-tron-goi-tphcm-thiet-ke-vat-tu-ngan-sach",
+      "title": "Cách lựa chọn phong cách kiến trúc và vật tư biệt thự",
       "category": "CẢM HỨNG THIẾT KẾ",
       "image": "/images/image-3.webp",
       "alt": "Nội thất nhà ở đương đại với tông màu tự nhiên",
-      "detail": "Bắt đầu từ lối sống và nhu cầu sử dụng để tìm ngôn ngữ kiến trúc phù hợp.",
+      "detail": "Bắt đầu từ lối sống và nhu cầu sử dụng để tìm ngôn ngữ kiến trúc và vật tư phù hợp.",
       "date": "2026-10-31"
     },
     {
       "id": "sample-finishing-materials",
-      "slug": "nhung-luu-y-khi-chon-vat-lieu-hoan-thien",
-      "title": "Những lưu ý khi chọn vật liệu hoàn thiện",
+      "slug": "bang-vat-tu-hoan-thien-nha-tho",
+      "title": "Những lưu ý khi chọn bảng vật tư hoàn thiện nhà thô",
       "category": "VẬT LIỆU & HOÀN THIỆN",
       "image": "/images/image-4.webp",
       "alt": "Chi tiết hoàn thiện nội thất với vật liệu gỗ và ánh sáng tự nhiên",
-      "detail": "Cân nhắc công năng, độ bền và ngân sách để lựa chọn vật liệu phù hợp cho ngôi nhà.",
+      "detail": "Cân nhắc công năng, độ bền và ngân sách để nghiệm thu vật tư hoàn thiện chuẩn mực.",
       "date": "2026-10-31"
     }
   ]

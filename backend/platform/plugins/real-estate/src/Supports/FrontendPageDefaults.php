@@ -193,7 +193,7 @@ class FrontendPageDefaults
                     'title' => 'Kiến thức & kinh nghiệm',
                     'items' => [
                         [
-                            'slug' => 'kinh-nghiem-chuan-bi-ngan-sach-xay-nha',
+                            'slug' => 'chi-phi-xay-nha-tron-goi-tphcm',
                             'title' => 'Kinh nghiệm chuẩn bị ngân sách xây nhà',
                             'category' => 'LẬP KẾ HOẠCH',
                             'image' => '/images/image-1.webp',
@@ -202,7 +202,7 @@ class FrontendPageDefaults
                             'date' => '2026-10-31',
                         ],
                         [
-                            'slug' => 'cac-yeu-to-anh-huong-den-chi-phi-thi-cong',
+                            'slug' => 'xay-nha-tron-goi-tphcm',
                             'title' => 'Các yếu tố ảnh hưởng đến chi phí thi công',
                             'category' => 'CHI PHÍ & VẬT LIỆU',
                             'image' => '/images/image-2.webp',
@@ -211,7 +211,7 @@ class FrontendPageDefaults
                             'date' => '2026-10-31',
                         ],
                         [
-                            'slug' => 'cach-lua-chon-phong-cach-kien-truc',
+                            'slug' => 'xay-biet-thu-tron-goi-tphcm-thiet-ke-vat-tu-ngan-sach',
                             'title' => 'Cách lựa chọn phong cách kiến trúc',
                             'category' => 'CẢM HỨNG THIẾT KẾ',
                             'image' => '/images/image-3.webp',

@@ -48,39 +48,39 @@ const viewAllText = computed(() => props.section?.button?.title?.trim() || t('ho
 
 const FIGMA_SAMPLE_POSTS = [
   {
-    title: '8 Nguyên Tắc Thiết Kế Kiến Trúc Nhà Ở Đúng Tiêu Chuẩn',
-    category: 'LẬP KẾ HOẠCH',
+    title: 'Thiết Kế Nhà Phố TPHCM: Công Năng, Bản Vẽ & Chi Phí',
+    category: 'THIẾT KẾ KIẾN TRÚC',
     image: '/images/image-3.webp',
-    alt: '8 Nguyên Tắc Thiết Kế Kiến Trúc Nhà Ở Đúng Tiêu Chuẩn',
+    alt: 'Thiết Kế Nhà Phố TPHCM: Công Năng, Bản Vẽ & Chi Phí',
     detail: 'Những nguyên tắc cốt lõi giúp tối ưu hóa không gian, ánh sáng và công năng sinh hoạt chuẩn kỹ thuật.',
-    slug: '8-nguyen-tac-thiet-ke-kien-truc-nha-o-dung-tieu-chuan',
+    slug: 'thiet-ke-nha-pho-tphcm',
     date: '27/07/2026'
   },
   {
-    title: 'Kỹ Thuật Tô Tường Chuẩn Trong Xây Dựng Giúp Tường Bền, Không Nứt',
+    title: 'Đơn Giá Xây Dựng Phần Thô TPHCM: Báo Giá & Kỹ Thuật',
     category: 'KỸ THUẬT XÂY DỰNG',
     image: '/images/imae-home-1.webp',
-    alt: 'Kỹ Thuật Tô Tường Chuẩn Trong Xây Dựng Giúp Tường Bền, Không Nứt',
-    detail: 'Quy trình thi công, tỷ lệ phối trộn và các bước bảo dưỡng bề mặt vữa xây tường không co ngót.',
-    slug: 'ky-thuat-to-tuong-chuan-trong-xay-dung-giup-tuong-ben-khong-nut',
+    alt: 'Đơn Giá Xây Dựng Phần Thô TPHCM: Báo Giá & Kỹ Thuật',
+    detail: 'Quy trình thi công, tỷ lệ phối trộn và các bước bảo dưỡng kết cấu bê tông, xây tô tường chuẩn mực.',
+    slug: 'don-gia-xay-dung-phan-tho-tphcm',
     date: '27/07/2026'
   },
   {
-    title: 'Hiểu Dịch Vụ Thi Công Nội Thất Là Gì Qua Góc Nhìn Tổng Thầu Wecons',
-    category: 'THI CÔNG NỘI THẤT',
+    title: 'Thi Công Tòa Nhà Văn Phòng 5–20 Tầng TPHCM Tổng Thầu BOQ',
+    category: 'TỔNG THẦU XÂY DỰNG',
     image: '/images/image-2.webp',
-    alt: 'Hiểu Dịch Vụ Thi Công Nội Thất Là Gì Qua Góc Nhìn Tổng Thầu Wecons',
-    detail: 'Giải pháp hoàn thiện chìa khóa trao tay, kiểm soát chất lượng vật liệu gỗ và nghiệm thu chuẩn mực.',
-    slug: 'hieu-dich-vu-thi-cong-noi-that-la-gi-qua-goc-nhin-tong-thau-wecons',
+    alt: 'Thi Công Tòa Nhà Văn Phòng 5–20 Tầng TPHCM Tổng Thầu BOQ',
+    detail: 'Giải pháp thi công trọn gói tòa nhà văn phòng, kiểm soát chất lượng vật liệu và tiến độ nghiệm thu.',
+    slug: 'thi-cong-toa-nha-van-phong-5-20-tang-tong-thau-boq',
     date: '27/07/2026'
   },
   {
-    title: 'Phong Cách Hiện Đại Trong Thiết Kế Nội Thất Căn Hộ',
-    category: 'XU HƯỚNG THIẾT KẾ',
+    title: 'Cải Tạo Thẩm Mỹ Viện Nhiều Tầng TPHCM Chi Phí & Quy Trình',
+    category: 'CẢI TẠO NỘI THẤT',
     image: '/images/image-7.webp',
-    alt: 'Phong Cách Hiện Đại Trong Thiết Kế Nội Thất Căn Hộ',
-    detail: 'Đường nét tối giản, màu sắc trang nhã và tận dụng tối đa ánh sáng tự nhiên cho không gian sống.',
-    slug: 'phong-cach-hien-dai-trong-thiet-ke-noi-that-can-ho',
+    alt: 'Cải Tạo Thẩm Mỹ Viện Nhiều Tầng TPHCM Chi Phí & Quy Trình',
+    detail: 'Quy trình cải tạo không gian dịch vụ nhiều tầng, hệ thống MEP và tối ưu thẩm mỹ cao cấp.',
+    slug: 'cai-tao-tham-my-vien-nhieu-tang-tphcm-khao-sat-thi-cong',
     date: '27/07/2026'
   }
 ]

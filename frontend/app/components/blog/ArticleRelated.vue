@@ -23,11 +23,7 @@
       <NuxtLink
         v-for="category in categories"
         :key="category.id ?? category.slug"
-        :to="category.slug
-          ? `/tin-tuc/danh-muc/${category.slug}`
-          : category.id
-            ? `/tin-tuc/danh-muc/${category.id}`
-            : '/tin-tuc'"
+        :to="getCategoryPath(category.slug || category.id)"
       >
         {{ category.name }}
       </NuxtLink>
@@ -41,6 +37,7 @@ import { useI18n } from '~/composables/useI18n'
 import { formatDate } from '~/utils/formatters'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { getDefaultPostImage } from '~/composables/useBlog'
+import { getCategoryPath } from '~/utils/categoryHelper'
 
 export interface RelatedArticle {
   id: number | string

@@ -129,6 +129,7 @@ import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { articleContentToBlocks } from '~/utils/articleContent'
 import { formatDate, getImageUrl, truncateText } from '~/utils/formatters'
+import { getCanonicalCategorySlug } from '~/utils/categoryHelper'
 
 import seoArticlesData from '~/data/seoArticles.json'
 
@@ -137,6 +138,17 @@ definePageMeta({
     '/blog/:slug'
   ]
 })
+
+const LEGACY_ARTICLE_REDIRECTS: Record<string, string> = {
+  '8-nguyen-tac-thiet-ke-kien-truc-nha-o-dung-tieu-chuan': 'thiet-ke-nha-pho-tphcm',
+  'ky-thuat-to-tuong-chuan-trong-xay-dung-giup-tuong-ben-khong-nut': 'don-gia-xay-dung-phan-tho-tphcm',
+  'hieu-dich-vu-thi-cong-noi-that-la-gi-qua-goc-nhin-tong-thau-wecons': 'thi-cong-toa-nha-van-phong-5-20-tang-tong-thau-boq',
+  'phong-cach-hien-dai-trong-thiet-ke-noi-that-can-ho': 'cai-tao-tham-my-vien-nhieu-tang-tphcm-khao-sat-thi-cong',
+  'kinh-nghiem-chuan-bi-ngan-sach-xay-nha': 'chi-phi-xay-nha-tron-goi-tphcm',
+  'cac-yeu-to-anh-huong-den-chi-phi-thi-cong': 'xay-nha-tron-goi-tphcm',
+  'cach-lua-chon-phong-cach-kien-truc': 'xay-biet-thu-tron-goi-tphcm-thiet-ke-vat-tu-ngan-sach',
+  'nhung-luu-y-khi-chon-vat-lieu-hoan-thien': 'bang-vat-tu-hoan-thien-nha-tho',
+}
 
 interface Article {
   id: number | string
@@ -164,6 +176,11 @@ const { getPost, getPosts } = useBlog()
 const { siteUrl } = useNavigation()
 
 const slug = computed(() => String(route.params.slug || ''))
+const cleanSlug = computed(() => slug.value.replace(/^\/|\/$/g, ''))
+const legacyRedirect = computed(() => LEGACY_ARTICLE_REDIRECTS[cleanSlug.value])
+if (legacyRedirect.value) {
+  await navigateTo(`/tin-tuc/${encodeURIComponent(legacyRedirect.value)}`, { redirectCode: 301, replace: true })
+}
 const activeTocId = ref('')
 const isTocCollapsed = ref(false)
 let tocObserver: IntersectionObserver | undefined
@@ -184,8 +201,9 @@ function normalizeArticle(item: BlogPost): Article {
   const normalizedCategories = Array.isArray(categories)
     ? categories.flatMap((category) => {
       const name = category?.name || ''
-      const categorySlug = category?.slugable?.key || category?.slug || (name ? slugifyHeading(name) : '')
-      return name && categorySlug
+      const rawCategorySlug = category?.slugable?.key || category?.slug || (name ? slugifyHeading(name) : '')
+      const categorySlug = getCanonicalCategorySlug(rawCategorySlug) || rawCategorySlug
+      return name && categorySlug && categorySlug !== 'tin-tuc'
         ? [{ id: category.id, name, slug: categorySlug }]
         : []
     })
@@ -272,8 +290,8 @@ const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await u
         content: `<h2>${matched.focus_keyword}</h2><p>${matched.meta_description}</p>`,
         image: getDefaultPostImage(matched.source_code),
         schemaImage: '',
-        category: matched.market || 'TP.HCM',
-        categories: [{ name: matched.market || 'TP.HCM', slug: 'tin-tuc' }],
+        category: matched.market || 'Kiến Thức Xây Dựng',
+        categories: [{ name: matched.market || 'Kiến Thức Xây Dựng', slug: 'kinh-nghiem-xay-dung' }],
         date: '',
         authorName: 'WE Construction',
         authorExpertise: '',
@@ -401,7 +419,7 @@ const relatedPosts = computed<RelatedArticle[]>(() => {
       date: '',
     }))
 
-  return [...dynamicCandidates, ...seoCandidates].slice(0, 4)
+  return [...dynamicCandidates, ...seoCandidates].slice(0, 8)
 })
 
 const postCategories = computed<Array<{ id?: number | string; name: string; slug: string }>>(() => {
@@ -409,13 +427,20 @@ const postCategories = computed<Array<{ id?: number | string; name: string; slug
   for (const item of (relatedData.value || [])) {
     for (const category of item.categories || []) {
       const name = category?.name || ''
-      const categorySlug = category?.slug || category?.slugable?.key || (name ? slugifyHeading(name) : '')
+      const rawSlug = category?.slug || category?.slugable?.key || (name ? slugifyHeading(name) : '')
+      const categorySlug = getCanonicalCategorySlug(rawSlug) || rawSlug
       const key = String(category?.id ?? categorySlug)
-      if (name && categorySlug) categoryMap.set(key, { id: category.id, name, slug: categorySlug })
+      if (name && categorySlug && categorySlug !== 'tin-tuc') {
+        categoryMap.set(key, { id: category.id, name, slug: categorySlug })
+      }
     }
   }
   for (const category of post.value?.categories || []) {
-    categoryMap.set(String(category.id ?? category.slug), category)
+    const rawSlug = category.slug || ''
+    const canonicalSlug = getCanonicalCategorySlug(rawSlug) || rawSlug
+    if (canonicalSlug && canonicalSlug !== 'tin-tuc') {
+      categoryMap.set(String(category.id ?? canonicalSlug), { ...category, slug: canonicalSlug })
+    }
   }
   return [...categoryMap.values()]
 })

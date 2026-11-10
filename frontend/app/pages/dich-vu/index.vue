@@ -268,7 +268,7 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
   'services-featured-journal-tag-75',
   async () => {
     try {
-      const response = await getPosts({ per_page: 4, tag_id: 75 })
+      const response = await getPosts({ per_page: 4 })
       if (!response.success || !Array.isArray(response.data)) {
         console.error('[Services page] Featured journal API returned an invalid response.')
         return []
