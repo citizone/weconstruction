@@ -116,7 +116,7 @@ do_cache_warmup() {
         "/cms-page-api/pages/6"
     )
 
-    echo -e "${CYAN}→ [1/3] Bắt đầu nạp trước các trang cốt lõi & RESTful API...${NC}"
+    echo -e "${CYAN}→ [1/4] Bắt đầu nạp trước các trang cốt lõi & RESTful API...${NC}"
     printf "%-40s | %-10s | %-15s\n" "Đường dẫn (Route)" "Mã HTTP" "Thời gian phản hồi"
     echo "------------------------------------------------------------------------"
 
@@ -138,7 +138,7 @@ do_cache_warmup() {
 
     # 2. Tự động lấy danh sách dự án nổi bật để warm up trang chi tiết
     echo ""
-    echo -e "${CYAN}→ [2/3] Quét và nạp trước trang chi tiết Dự án tiêu biểu (/du-an/[slug])...${NC}"
+    echo -e "${CYAN}→ [2/4] Quét và nạp trước trang chi tiết Dự án tiêu biểu (/du-an/[slug])...${NC}"
     local project_slugs
     project_slugs=$(curl -s -k "$base_url/api-proxy/properties?per_page=6" "$base_url/api-proxy/projects?per_page=6" 2>/dev/null | grep -oE '"(key|slug)":"[^"]+' | cut -d'"' -f4 | grep -v '^[0-9]\+$' | sort -u | head -n 4 || true)
     if [ -z "$project_slugs" ]; then
@@ -159,11 +159,25 @@ do_cache_warmup() {
 
     # 3. Tự động lấy bài viết tiêu biểu để warm up trang chi tiết bài viết
     echo ""
-    echo -e "${CYAN}→ [3/3] Quét và nạp trước trang chi tiết Bài viết & Tin tức tiêu biểu (/tin-tuc/[slug])...${NC}"
+    echo -e "${CYAN}→ [3/4] Quét và nạp trước trang chi tiết Bài viết & Tin tức tiêu biểu (/tin-tuc/[slug])...${NC}"
     local post_slugs
-    post_slugs=$(curl -s -k "$base_url/blog-api/posts?per_page=6" 2>/dev/null | grep -oE '"(key|slug)":"[^"]+' | cut -d'"' -f4 | grep -v '^[0-9]\+$' | sort -u | head -n 6 || true)
+    if command -v node >/dev/null 2>&1; then
+        post_slugs=$(curl -s -k "$base_url/blog-api/posts?per_page=6" 2>/dev/null | node -e '
+            let d = "";
+            process.stdin.on("data", c => d += c);
+            process.stdin.on("end", () => {
+                try {
+                    const j = JSON.parse(d);
+                    const list = (j.data || []).map(p => p.slug || p.slugable?.key).filter(Boolean);
+                    console.log(list.slice(0, 6).join(" "));
+                } catch(e) {}
+            });
+        ' 2>/dev/null)
+    elif command -v jq >/dev/null 2>&1; then
+        post_slugs=$(curl -s -k "$base_url/blog-api/posts?per_page=6" 2>/dev/null | jq -r '.data[]?.slug // empty' 2>/dev/null | head -n 6)
+    fi
     if [ -z "$post_slugs" ]; then
-        post_slugs="thi-cong-toa-nha-van-phong-5-20-tang-tong-thau-boq xay-nha-tron-goi bao-gia-xay-nha-tron-goi-tphcm-2026 chi-phi-xay-nha-2-tang-nong-thon-2026"
+        post_slugs="thi-cong-toa-nha-van-phong-5-20-tang-tong-thau-boq cach-danh-gia-chon-nha-thau-xay-dung-tphcm-uy-tin cai-tao-tham-my-vien-nhieu-tang-tphcm-khao-sat-thi-cong hoan-thien-nha-lien-ke-moi-ban-giao-tphcm-checklist-du-toan"
     fi
 
     for slug in $post_slugs; do
@@ -176,6 +190,41 @@ do_cache_warmup() {
         local time_ms
         time_ms=$(awk "BEGIN {printf \"%.0f\", $time_s * 1000}" 2>/dev/null || echo "0")
         printf "${GREEN}%-40s${NC} | ${GREEN}%-10s${NC} | ${CYAN}%5sms${NC}\n" "/tin-tuc/$slug" "$code OK" "$time_ms"
+    done
+
+    # 4. Tự động lấy chuyên mục bài viết để warm up danh mục blog (/tin-tuc/danh-muc/[slug])
+    echo ""
+    echo -e "${CYAN}→ [4/4] Quét và nạp trước Chuyên mục Bài viết tiêu biểu (/tin-tuc/danh-muc/[slug])...${NC}"
+    local cat_slugs
+    if command -v node >/dev/null 2>&1; then
+        cat_slugs=$(curl -s -k "$base_url/blog-api/categories" 2>/dev/null | node -e '
+            let d = "";
+            process.stdin.on("data", c => d += c);
+            process.stdin.on("end", () => {
+                try {
+                    const j = JSON.parse(d);
+                    const list = (j.data || []).map(c => c.slug || c.slugable?.key).filter(s => s && s !== "tin-tuc");
+                    console.log(list.slice(0, 6).join(" "));
+                } catch(e) {}
+            });
+        ' 2>/dev/null)
+    elif command -v jq >/dev/null 2>&1; then
+        cat_slugs=$(curl -s -k "$base_url/blog-api/categories" 2>/dev/null | jq -r '.data[]?.slug // empty' 2>/dev/null | grep -v '^tin-tuc$' | head -n 6)
+    fi
+    if [ -z "$cat_slugs" ]; then
+        cat_slugs="biet-thu nha-pho van-phong-va-tham-my-vien kinh-nghiem-xay-dung"
+    fi
+
+    for c_slug in $cat_slugs; do
+        [ -z "$c_slug" ] && continue
+        local c_url="${base_url}/tin-tuc/danh-muc/${c_slug}"
+        local res
+        res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$c_url" 2>/dev/null || echo "000|0")
+        local code="${res%%|*}"
+        local time_s="${res##*|}"
+        local time_ms
+        time_ms=$(awk "BEGIN {printf \"%.0f\", $time_s * 1000}" 2>/dev/null || echo "0")
+        printf "${GREEN}%-40s${NC} | ${GREEN}%-10s${NC} | ${CYAN}%5sms${NC}\n" "/tin-tuc/danh-muc/$c_slug" "$code OK" "$time_ms"
     done
 
     # 4. Tự động gửi thông báo IndexNow tới Search Engines (Bing, Yandex)

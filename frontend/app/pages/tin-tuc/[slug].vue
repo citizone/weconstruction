@@ -125,6 +125,7 @@ import ArticleRelated from '~/components/blog/ArticleRelated.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import type { RelatedArticle } from '~/components/blog/ArticleRelated.vue'
 import { useBlog, getDefaultPostImage, type BlogPost } from '~/composables/useBlog'
+import { usePostCategories } from '~/composables/usePostCategories'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { articleContentToBlocks } from '~/utils/articleContent'
@@ -309,7 +310,19 @@ const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await u
 )
 
 const post = computed(() => asyncArticle.value)
-const notFound = computed(() => !loading.value && !post.value)
+const isCategoryRedirect = ref(false)
+const { categories: blogCategories } = await usePostCategories()
+if (!post.value) {
+  const matchedCategory = (blogCategories.value || []).find(
+    c => c.slug === cleanSlug.value || String(c.id) === cleanSlug.value,
+  )
+  if (matchedCategory) {
+    isCategoryRedirect.value = true
+    const targetSlug = matchedCategory.slug || cleanSlug.value
+    await navigateTo(`/tin-tuc/danh-muc/${encodeURIComponent(targetSlug)}`, { redirectCode: 301, replace: true })
+  }
+}
+const notFound = computed(() => !loading.value && !post.value && !isCategoryRedirect.value)
 if (import.meta.server && notFound.value) {
   const event = useRequestEvent()
   if (event) setResponseStatus(event, 404)
