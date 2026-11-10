@@ -588,7 +588,7 @@ const heroImageMobile = computed(() => {
 .services-page {
   --page-gutter: clamp(22px, 5.4vw, 78px);
   overflow: clip;
-  background: var(--color-bg);
+  background: #292929;
   color: var(--color-text);
 }
 
