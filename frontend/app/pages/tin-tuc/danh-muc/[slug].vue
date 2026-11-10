@@ -1,0 +1,556 @@
+<template>
+  <main class="blog-page category-page">
+    <EditorialPageHero
+      class="blog-hero"
+      title-id="category-title"
+      :eyebrow="t('blog_page.category_eyebrow', 'CHUYÊN MỤC BÀI VIẾT')"
+      :title="currentCategory?.name || t('blog_page.category_fallback_title', 'Chuyên mục')"
+      :title-accent="''"
+      :description="currentCategory?.description || t('blog_page.hero_desc')"
+      :image="heroImage"
+      :image-mobile="heroImageMobile"
+      :image-alt="currentCategory?.name || t('blog_page.hero_image_alt')"
+      :compact="true"
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-parent="{ label: t('blog_page.banner_title', 'Bài viết'), to: '/tin-tuc' }"
+      :breadcrumb-label="currentCategory?.name || slug"
+    />
+
+    <div class="blog-content">
+      <div v-if="notFound" class="blog-state" role="alert">
+        <p>{{ t('blog_page.category_not_found', 'Chuyên mục không tồn tại hoặc đã được chuyển hướng.') }}</p>
+        <NuxtLink to="/tin-tuc" class="text-link">
+          {{ t('blog_page.back_to_blog', 'Quay lại danh sách bài viết') }} <span aria-hidden="true">↗</span>
+        </NuxtLink>
+      </div>
+
+      <BlogLoadingState v-else-if="loading" :label="t('blog_page.loading')" />
+      <div v-else-if="errorMessage" class="blog-state" role="alert">
+        <p>{{ errorMessage }}</p>
+        <button type="button" @click="loadPosts(1)">
+          {{ t('blog_page.retry') }} <span aria-hidden="true">↻</span>
+        </button>
+      </div>
+
+      <section v-else class="blog-section all-articles-section" aria-labelledby="category-articles-heading">
+        <div class="category-header">
+          <h2 id="category-articles-heading" class="visually-hidden">
+            {{ currentCategory?.name }}
+          </h2>
+          <p v-if="currentCategory?.description" class="category-description">
+            {{ currentCategory.description }}
+          </p>
+        </div>
+
+        <div class="article-toolbar">
+          <div class="category-tabs-wrap">
+            <div
+              ref="categoryTabs"
+              class="category-tabs"
+              role="group"
+              :aria-label="t('blog_page.filter_categories')"
+            >
+              <NuxtLink to="/tin-tuc">
+                {{ t('blog_page.all_categories') }}
+              </NuxtLink>
+              <NuxtLink
+                v-for="cat in categories"
+                :key="cat.id"
+                :to="cat.slug ? `/tin-tuc/danh-muc/${cat.slug}` : '/tin-tuc'"
+                :class="{ 'is-active': cat.slug === slug || String(cat.id) === slug }"
+              >
+                {{ cat.name }}
+              </NuxtLink>
+            </div>
+          </div>
+
+          <form class="article-search" role="search" @submit.prevent="loadPosts(1)">
+            <label class="visually-hidden" for="category-article-search">{{ t('blog_page.search_label') }}</label>
+            <input
+              id="category-article-search"
+              v-model="searchInput"
+              type="search"
+              :placeholder="t('blog_page.search_placeholder')"
+            >
+            <button type="submit" :aria-label="t('blog_page.search_label')">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.3" />
+                <path d="m15.5 15.5 4.2 4.2" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <div v-if="visiblePosts.length" class="article-grid all-articles-grid">
+          <BlogCard
+            v-for="post in visiblePosts"
+            :key="post.id"
+            :post="post"
+          />
+        </div>
+        <p v-else class="no-results">
+          {{ t('blog_page.category_empty', 'Chưa có bài viết nào trong chuyên mục này.') }}
+        </p>
+
+        <AppPagination
+          v-if="pageCount > 1"
+          :current-page="page"
+          :page-count="pageCount"
+          :loading="loading"
+          :aria-label="t('blog_page.pagination_label')"
+          @change="loadPosts"
+        />
+      </section>
+    </div>
+  </main>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { setResponseStatus } from 'h3'
+import EditorialPageHero from '~/components/EditorialPageHero.vue'
+import BlogCard from '~/components/blog/BlogCard.vue'
+import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
+import AppPagination from '~/components/common/AppPagination.vue'
+import { useBlog, getDefaultPostImage } from '~/composables/useBlog'
+import type { BlogPost } from '~/composables/useBlog'
+import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
+import { usePostCategories } from '~/composables/usePostCategories'
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useNavigation } from '~/composables/useNavigation'
+import { useI18n } from '~/composables/useI18n'
+import { normalizeImageUrl } from '~/utils/imageHelper'
+
+const route = useRoute()
+const { t, locale } = useI18n()
+const { siteUrl } = useNavigation()
+const { settings } = useSiteSettings()
+const { getPosts } = useBlog()
+const { categories: allCategories } = await usePostCategories()
+
+const slug = computed(() => String(route.params.slug || ''))
+
+const categories = computed(() => allCategories.value || [])
+const currentCategory = computed(() =>
+  categories.value.find(c => c.slug === slug.value || String(c.id) === slug.value) || null,
+)
+
+const notFound = computed(() => !currentCategory.value)
+if (import.meta.server && notFound.value) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, 404)
+}
+
+const heroImage = computed(() => settings.value?.news_banner || '/images/pg.webp')
+const heroImageMobile = computed(() => settings.value?.default_page_banner_mobile || '/images/pg-mobile.webp')
+
+const posts = ref<ArticleSummary[]>([])
+const loading = ref(true)
+const errorMessage = ref('')
+const page = ref(1)
+const pageCount = ref(1)
+const pageSize = 16
+const searchInput = ref('')
+const searchQuery = ref('')
+
+function truncateText(value: string, maxLength: number): string {
+  const clean = value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  if (clean.length <= maxLength) return clean
+  return `${clean.slice(0, maxLength - 1).replace(/[,\s]+[^\s]*$/, '')}...`
+}
+
+function normalizePost(item: BlogPost): ArticleSummary {
+  const seed = item.id ?? item.slug ?? item.slugable?.key ?? item.name ?? ''
+  const resolvedImage = typeof item.image === 'string'
+    ? normalizeImageUrl(item.image)
+    : typeof item.image === 'object' && item.image
+      ? normalizeImageUrl(item.image.url || item.image.thumb)
+      : ''
+
+  const categoryName = Array.isArray(item.categories) && item.categories.length
+    ? item.categories.map(category => category.name).filter(Boolean).join(', ')
+    : currentCategory.value?.name || t('article_detail.breadcrumb_fallback')
+
+  return {
+    id: item.id,
+    slug: item.slugable?.key || item.slug || String(item.id),
+    title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
+    excerpt: truncateText(item.description || item.excerpt || '', 180),
+    image: resolvedImage || getDefaultPostImage(seed),
+    category: categoryName,
+    date: item.created_at || item.published_at || '',
+    isFeatured: item.is_featured === true || item.is_featured === 1 || item.is_featured === '1',
+    authorName: typeof item.author === 'string' ? item.author : item.author?.name || '',
+    authorExpertise: typeof item.author === 'object' && item.author ? item.author.expertise || '' : '',
+    authorAvatar: typeof item.author === 'object' && item.author ? item.author.avatar_url || '' : '',
+  }
+}
+
+async function loadPosts(targetPage = 1): Promise<void> {
+  if (!currentCategory.value) {
+    loading.value = false
+    return
+  }
+
+  loading.value = true
+  errorMessage.value = ''
+
+  const params: Record<string, string | number> = {
+    category_id: currentCategory.value.id,
+    per_page: pageSize,
+    page: targetPage,
+  }
+  if (searchQuery.value) params.keyword = searchQuery.value
+
+  try {
+    const response = await getPosts(params)
+    if (!response.success || !Array.isArray(response.data)) {
+      posts.value = []
+      errorMessage.value = response.message || t('blog_page.empty_desc')
+      return
+    }
+
+    posts.value = response.data
+      .map(normalizePost)
+      .filter((post: ArticleSummary) => post.id && post.title)
+
+    page.value = targetPage
+    const lastPage = Number(response.meta?.last_page)
+    const total = Number(response.meta?.total)
+    pageCount.value = lastPage > 0
+      ? lastPage
+      : total > 0
+        ? Math.ceil(total / pageSize)
+        : response.meta?.has_more
+          ? targetPage + 1
+          : targetPage
+  } catch (error) {
+    console.error('[Category Page] Failed to fetch articles:', error)
+    errorMessage.value = t('blog_page.empty_desc')
+  } finally {
+    loading.value = false
+  }
+}
+
+// Initial SSR load
+if (currentCategory.value) {
+  const { data: initialData } = await useAsyncData(
+    `category-posts-${currentCategory.value.id}-${locale.value}`,
+    async () => {
+      const response = await getPosts({
+        category_id: currentCategory.value!.id,
+        per_page: pageSize,
+        page: 1,
+      })
+      if (!response.success || !Array.isArray(response.data)) {
+        return { posts: [], pageCount: 1, error: response.message || '' }
+      }
+      const loaded = response.data.map(normalizePost).filter(p => p.id && p.title)
+      const last = Number(response.meta?.last_page)
+      const tot = Number(response.meta?.total)
+      return {
+        posts: loaded,
+        pageCount: last > 0 ? last : (tot > 0 ? Math.ceil(tot / pageSize) : 1),
+        error: '',
+      }
+    },
+    { default: () => ({ posts: [], pageCount: 1, error: '' }) },
+  )
+
+  posts.value = initialData.value.posts
+  pageCount.value = initialData.value.pageCount
+  errorMessage.value = initialData.value.error
+  loading.value = false
+} else {
+  loading.value = false
+}
+
+const visiblePosts = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase()
+  if (!query) return posts.value
+  return posts.value.filter(p =>
+    p.title.toLowerCase().includes(query) || p.excerpt.toLowerCase().includes(query),
+  )
+})
+
+watch(searchInput, (val) => {
+  if (!val.trim() && searchQuery.value) {
+    searchQuery.value = ''
+    void loadPosts(1)
+  }
+})
+
+// SEO
+const canonicalUrl = computed(() =>
+  `${siteUrl.replace(/\/$/, '')}/tin-tuc/danh-muc/${encodeURIComponent(currentCategory.value?.slug || slug.value)}`,
+)
+
+const pageTitle = computed(() => {
+  if (!currentCategory.value) return `Chuyên mục bài viết | WE Construction`
+  const base = `${currentCategory.value.name} | WE Construction`
+  return base.length <= 60 ? base : currentCategory.value.name
+})
+
+const pageDescription = computed(() => {
+  if (currentCategory.value?.description) {
+    return truncateText(currentCategory.value.description, 155)
+  }
+  return `Tổng hợp bài viết, cẩm nang và kinh nghiệm trong chuyên mục ${currentCategory.value?.name || ''} từ WE Construction.`
+})
+
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: t('nav.home'),
+      item: `${siteUrl.replace(/\/$/, '')}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: t('blog_page.banner_title', 'Bài viết'),
+      item: `${siteUrl.replace(/\/$/, '')}/tin-tuc`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: currentCategory.value?.name || slug.value,
+      item: canonicalUrl.value,
+    },
+  ],
+}))
+
+const collectionSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: pageTitle.value,
+  description: pageDescription.value,
+  url: canonicalUrl.value,
+  publisher: {
+    '@id': 'https://wecons.vn/#organization',
+  },
+}))
+
+useSeoMeta({
+  title: pageTitle,
+  description: pageDescription,
+  robots: () => notFound.value ? 'noindex, nofollow' : 'index, follow',
+  ogType: 'website',
+  ogTitle: pageTitle,
+  ogDescription: pageDescription,
+  ogUrl: canonicalUrl,
+  ogImage: () => `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
+  twitterCard: 'summary_large_image',
+  twitterTitle: pageTitle,
+  twitterDescription: pageDescription,
+  twitterImage: () => `${siteUrl.replace(/\/$/, '')}/images/logo.png`,
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+  script: [
+    {
+      type: 'application/ld+json',
+      textContent: () => JSON.stringify(breadcrumbSchema.value),
+    },
+    {
+      type: 'application/ld+json',
+      textContent: () => JSON.stringify(collectionSchema.value),
+    },
+  ],
+})
+</script>
+
+<style scoped>
+.blog-page {
+  --page-gutter: clamp(22px, 5.4vw, 78px);
+  --blog-surface: #141414;
+  --blog-line: rgba(214, 179, 106, .24);
+  overflow: clip;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.blog-page :deep(.editorial-hero-shade) {
+  background: linear-gradient(0deg, rgba(7, 7, 8, .64), rgba(7, 7, 8, .44));
+}
+
+.blog-page :deep(.editorial-hero--compact .editorial-hero-copy) {
+  width: min(1720px, 100%);
+  padding-right: var(--page-gutter);
+  padding-left: var(--page-gutter);
+}
+
+.blog-page :deep(.editorial-hero--compact h1) {
+  font-size: clamp(38px, 5.5vw, 68px);
+}
+
+.blog-content {
+  width: min(1515px, calc(100% - var(--page-gutter) * 2));
+  margin: 0 auto;
+  padding: 60px 0 110px;
+}
+
+.category-description {
+  max-width: 860px;
+  margin-bottom: 32px;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.blog-state {
+  display: grid;
+  min-height: 300px;
+  place-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.text-link {
+  color: var(--color-champagne);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.article-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 40px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.category-tabs-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 21px;
+}
+
+.category-tabs a {
+  position: relative;
+  padding: 4px 0 8px;
+  border: 0;
+  background: transparent;
+  color: rgba(245, 242, 235, .65);
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.category-tabs a::after {
+  position: absolute;
+  right: 100%;
+  bottom: 1px;
+  left: 0;
+  height: 1px;
+  background: var(--color-champagne);
+  content: '';
+  transition: right .2s ease;
+}
+
+.category-tabs a:hover,
+.category-tabs a.is-active {
+  color: var(--color-champagne);
+}
+
+.category-tabs a:hover::after,
+.category-tabs a.is-active::after {
+  right: 0;
+}
+
+.article-search {
+  display: flex;
+  width: min(245px, 100%);
+  flex: 0 0 245px;
+  align-items: center;
+  border-bottom: 1px solid rgba(245, 242, 235, .35);
+}
+
+.article-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 0 8px 10px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f5f2eb;
+  font-size: 14px;
+}
+
+.article-search input::placeholder {
+  color: rgba(245, 242, 235, .62);
+}
+
+.article-search button {
+  display: grid;
+  width: 25px;
+  height: 28px;
+  flex: 0 0 25px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: rgba(245, 242, 235, .7);
+  cursor: pointer;
+}
+
+.article-search svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.3;
+}
+
+.article-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+
+.no-results {
+  padding: 48px 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+@media (max-width: 1200px) {
+  .article-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .article-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .article-grid {
+    grid-template-columns: 1fr;
+  }
+  .category-tabs {
+    gap: 7px 14px;
+  }
+  .category-tabs a {
+    font-size: 11px;
+  }
+}
+</style>

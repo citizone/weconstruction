@@ -86,24 +86,20 @@
                 :aria-label="t('blog_page.filter_categories')"
                 @scroll.passive="updateCategoryTabs"
               >
-                <button
-                  type="button"
+                <NuxtLink
+                  to="/tin-tuc"
                   :class="{ 'is-active': selectedCategory === '' }"
-                  :aria-pressed="selectedCategory === ''"
-                  @click="selectCategory('')"
                 >
                   {{ t('blog_page.all_categories') }}
-                </button>
-                <button
+                </NuxtLink>
+                <NuxtLink
                   v-for="category in categories"
                   :key="category.id"
-                  type="button"
+                  :to="category.slug ? `/tin-tuc/danh-muc/${category.slug}` : '/tin-tuc'"
                   :class="{ 'is-active': selectedCategory === String(category.id) }"
-                  :aria-pressed="selectedCategory === String(category.id)"
-                  @click="selectCategory(category.id)"
                 >
                   {{ category.name }}
-                </button>
+                </NuxtLink>
               </div>
               <span v-if="hasMoreCategories" class="category-tabs-scroll-hint" aria-hidden="true">
                 {{ t('blog_page.swipe_categories') }} <span>→</span>
@@ -171,6 +167,7 @@ definePageMeta({ alias: ['/blog'] })
 interface ArticleCategory {
   id: number | string
   name: string
+  slug?: string
 }
 
 interface NewsPageData {
@@ -253,10 +250,22 @@ const showFeaturedWhenFiltered = computed(() => featuredContent.value.show_when_
 const isCategoriesVisible = ref(true)
 const posts = ref<ArticleSummary[]>([])
 
+const incomingCategoryParam = route.query.category || route.query.category_id
+if (incomingCategoryParam) {
+  const targetCategory = rootCategories.value.find(c =>
+    (route.query.category && c.slug === route.query.category)
+    || (route.query.category_id && String(c.id) === String(route.query.category_id)),
+  )
+  if (targetCategory?.slug) {
+    await navigateTo(`/tin-tuc/danh-muc/${encodeURIComponent(targetCategory.slug)}`, { redirectCode: 301, replace: true })
+  }
+}
+
 const featuredPosts = ref<ArticleSummary[]>([])
 const categories = computed<ArticleCategory[]>(() => rootCategories.value.map(category => ({
   id: category.id,
   name: category.name,
+  slug: category.slug,
 })))
 const loading = ref(true)
 const errorMessage = ref('')
@@ -772,7 +781,8 @@ watch(() => route.query.category_id, (categoryId) => {
   display: none;
 }
 
-.category-tabs button {
+.category-tabs button,
+.category-tabs a {
   position: relative;
   padding: 4px 0 8px;
   border: 0;
@@ -780,11 +790,13 @@ watch(() => route.query.category_id, (categoryId) => {
   color: rgba(245, 242, 235, .65);
   font-size: 16px;
   line-height: 1.4;
+  text-decoration: none;
   cursor: pointer;
   transition: color .2s ease;
 }
 
-.category-tabs button::after {
+.category-tabs button::after,
+.category-tabs a::after {
   position: absolute;
   right: 100%;
   bottom: 1px;
@@ -796,12 +808,16 @@ watch(() => route.query.category_id, (categoryId) => {
 }
 
 .category-tabs button:hover,
-.category-tabs button.is-active {
+.category-tabs button.is-active,
+.category-tabs a:hover,
+.category-tabs a.is-active {
   color: var(--color-champagne);
 }
 
 .category-tabs button:hover::after,
-.category-tabs button.is-active::after {
+.category-tabs button.is-active::after,
+.category-tabs a:hover::after,
+.category-tabs a.is-active::after {
   right: 0;
 }
 

@@ -179,16 +179,18 @@ export default defineEventHandler(async (event) => {
   }
 
   // 4. Tải thêm từ RESTful API nếu có
-  const [posts, projects, properties] = await Promise.all([
+  const [posts, projects, properties, categories] = await Promise.all([
     fetchAllPages<ApiItem>(`${apiBase}/posts`, apiKey),
     fetchAllPages<ApiItem>(`${apiBase}/projects`, apiKey),
     fetchAllPages<ApiItem>(`${apiBase}/properties`, apiKey),
+    fetchAllPages<ApiItem>(`${apiBase}/post-categories`, apiKey),
   ])
 
   for (const [content, prefix, priority] of [
     [posts, '/tin-tuc', 0.8],
     [projects, '/du-an', 0.8],
     [properties, '/danh-muc-san-pham', 0.7],
+    [categories, '/tin-tuc/danh-muc', 0.8],
   ] as const) {
     for (const item of content) {
       const slug = getSlug(item)

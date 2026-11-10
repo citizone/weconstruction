@@ -74,7 +74,7 @@
               <NuxtLink
                 v-for="category in postCategories"
                 :key="category.id"
-                :to="{ path: '/tin-tuc', query: { category_id: String(category.id) } }"
+                :to="category.slug ? `/tin-tuc/danh-muc/${category.slug}` : '/tin-tuc'"
                 class="submenu-item"
                 @click="closeMobileMenu"
               >

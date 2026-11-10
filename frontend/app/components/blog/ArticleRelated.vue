@@ -23,9 +23,11 @@
       <NuxtLink
         v-for="category in categories"
         :key="category.id ?? category.slug"
-        :to="category.id
-          ? { path: '/tin-tuc', query: { category_id: String(category.id) } }
-          : '/tin-tuc'"
+        :to="category.slug
+          ? `/tin-tuc/danh-muc/${category.slug}`
+          : category.id
+            ? `/tin-tuc/danh-muc/${category.id}`
+            : '/tin-tuc'"
       >
         {{ category.name }}
       </NuxtLink>
