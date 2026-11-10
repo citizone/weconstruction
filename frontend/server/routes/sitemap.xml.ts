@@ -208,13 +208,15 @@ export default defineEventHandler(async (event) => {
     [categories, '/tin-tuc/danh-muc', 0.8],
   ] as const) {
     for (const item of content) {
-      let slug = getSlug(item)
+      const slug = getSlug(item)
       if (!slug) continue
+      let finalSlug = slug
       if (prefix === '/tin-tuc/danh-muc') {
-        if (slug === 'tin-tuc') continue
-        if (categorySlugMap[slug]) slug = categorySlugMap[slug]
+        if (finalSlug === 'tin-tuc') continue
+        const mapped = categorySlugMap[finalSlug]
+        if (mapped) finalSlug = mapped
       }
-      const loc = `${siteUrl}${prefix}/${encodeURIComponent(slug)}`
+      const loc = `${siteUrl}${prefix}/${encodeURIComponent(finalSlug)}`
       urls.set(loc, {
         loc,
         lastmod: formatDate(item.updated_at),
