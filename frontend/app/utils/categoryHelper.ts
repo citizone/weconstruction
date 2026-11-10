@@ -17,3 +17,4 @@ export function getCategoryPath(rawSlug?: string | number | null): string {
   if (!canonical) return '/tin-tuc'
   return `/tin-tuc/danh-muc/${encodeURIComponent(canonical)}`
 }
+

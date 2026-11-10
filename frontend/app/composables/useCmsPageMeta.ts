@@ -10,6 +10,8 @@ interface CmsPageMetaFallback {
 }
 
 interface CmsPage {
+  name?: string | null
+  title?: string | null
   description?: string | null
   content?: string | null
   image?: string | null

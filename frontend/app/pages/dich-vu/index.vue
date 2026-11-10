@@ -518,7 +518,7 @@ const serviceArticles = computed<ArticleSummary[]>(() => {
 
   if (!apiArticles.length) return fallbackArticlesList.slice(0, 4)
 
-  const articles = apiArticles.slice(0, 4).map((article, index) => {
+  const articles: ArticleSummary[] = apiArticles.slice(0, 4).map((article, index) => {
     const sample = getArticleFallback(index)
     return {
       ...article,

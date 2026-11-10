@@ -154,6 +154,7 @@ interface Article {
   id: number | string
   slug: string
   title: string
+  description?: string
   excerpt: string
   content: string
   image: string
@@ -177,9 +178,9 @@ const { siteUrl } = useNavigation()
 
 const slug = computed(() => String(route.params.slug || ''))
 const cleanSlug = computed(() => slug.value.replace(/^\/|\/$/g, ''))
-const legacyRedirect = computed(() => LEGACY_ARTICLE_REDIRECTS[cleanSlug.value])
-if (legacyRedirect.value) {
-  await navigateTo(`/tin-tuc/${encodeURIComponent(legacyRedirect.value)}`, { redirectCode: 301, replace: true })
+const legacyTarget = LEGACY_ARTICLE_REDIRECTS[cleanSlug.value]
+if (legacyTarget) {
+  await navigateTo(`/tin-tuc/${encodeURIComponent(legacyTarget)}`, { redirectCode: 301, replace: true })
 }
 const activeTocId = ref('')
 const isTocCollapsed = ref(false)
@@ -213,6 +214,7 @@ function normalizeArticle(item: BlogPost): Article {
     id: item.id,
     slug: item.slugable?.key || item.slug || slug.value,
     title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
+    description: item.description || item.excerpt || '',
     excerpt: truncateText(item.description || item.excerpt || '', 220),
     content: item.content || item.body || '',
     image: resolvedImage || getDefaultPostImage(seed),
