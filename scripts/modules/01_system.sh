@@ -331,8 +331,8 @@ server {
     }
 
     location / {
-        if (\$host = 'www.${p_dom}') {
-            return 301 https://${p_dom}\$request_uri;
+        if (\$host ~* ^www\.(.+)$) {
+            return 301 https://\$1\$request_uri;
         }
         return 301 https://\$host\$request_uri;
     }
