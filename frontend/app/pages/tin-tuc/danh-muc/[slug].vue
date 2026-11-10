@@ -138,8 +138,9 @@ const slugAliases: Record<string, string> = {
   'tham-my-vien-nhieu-tang': 'cai-tao-tham-my-vien-nhieu-tang-tphcm-chi-phi-quy-trinh-we-construction',
 }
 
-if (slugAliases[slug.value]) {
-  await navigateTo(`/tin-tuc/danh-muc/${encodeURIComponent(slugAliases[slug.value])}`, { redirectCode: 301, replace: true })
+const aliasTarget = slugAliases[slug.value]
+if (aliasTarget) {
+  await navigateTo(`/tin-tuc/danh-muc/${encodeURIComponent(aliasTarget)}`, { redirectCode: 301, replace: true })
 }
 if (slug.value === 'tin-tuc') {
   await navigateTo('/tin-tuc', { redirectCode: 301, replace: true })
@@ -154,7 +155,7 @@ const currentCategory = computed(() => {
   const found = categories.value.find(c =>
     c.slug === slug.value
     || String(c.id) === slug.value
-    || (slugAliases[slug.value] && c.slug === slugAliases[slug.value]),
+    || (aliasTarget && c.slug === aliasTarget),
   )
   if (found) return found
 
