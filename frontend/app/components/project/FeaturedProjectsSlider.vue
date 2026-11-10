@@ -1,10 +1,10 @@
 <template>
   <section
-    id="projects"
+    :id="sectionId"
     class="projects-section"
-    aria-labelledby="featured-projects-title"
+    :aria-labelledby="`${sectionId}-title`"
   >
-    <h2 id="featured-projects-title">{{ title || t("home.projects.title") }}</h2>
+    <h2 :id="`${sectionId}-title`">{{ title || t("home.projects.title") }}</h2>
 
     <div
       ref="projectSlider"
@@ -91,9 +91,11 @@ const props = withDefaults(
     title?: string
     viewAllUrl?: string
     buttonText?: string
+    sectionId?: string
   }>(),
   {
     projects: () => [],
+    sectionId: 'projects',
   },
 )
 const { t } = useI18n()

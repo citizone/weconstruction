@@ -134,6 +134,7 @@ export default defineEventHandler(async (event) => {
     { loc: `${siteUrl}/dich-vu`, changefreq: 'weekly', priority: 0.9 },
     { loc: `${siteUrl}/du-an`, changefreq: 'daily', priority: 0.9 },
     { loc: `${siteUrl}/danh-muc-san-pham`, changefreq: 'weekly', priority: 0.8 },
+    { loc: `${siteUrl}/mau-nha-dep`, changefreq: 'weekly', priority: 0.8 },
     { loc: `${siteUrl}/bao-gia`, changefreq: 'weekly', priority: 0.8 },
     { loc: `${siteUrl}/process`, changefreq: 'monthly', priority: 0.7 },
     { loc: `${siteUrl}/tin-tuc`, changefreq: 'daily', priority: 0.9 },
