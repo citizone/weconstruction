@@ -1,4 +1,5 @@
 import { defineEventHandler, setResponseHeaders } from 'h3'
+import { useRuntimeConfig } from '#imports'
 import homeData from '../../app/data/homeContent.json'
 import pageData from '../../app/data/pageContent.json'
 import seoArticles from '../../app/data/seoArticles.json'
@@ -120,7 +121,7 @@ export default defineEventHandler(async (event) => {
     return sitemapCache.xml
   }
 
-  const config = useRuntimeConfig()
+  const config = useRuntimeConfig(event)
   const siteUrl = (config.public.siteUrl || 'https://wecons.vn').replace(/\/+$/, '')
   const rawApiBase = process.env.BACKEND_API_INTERNAL_URL || (config.public.apiBase as string) || 'http://backend:80/api'
   const apiBase = rawApiBase.replace(/(?:\/v1)+\/?$/i, '').replace(/\/$/, '') + '/v1'
