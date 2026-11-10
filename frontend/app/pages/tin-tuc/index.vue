@@ -141,6 +141,23 @@
           />
         </section>
 
+        <section v-if="seoGuides.length && !selectedCategory" class="blog-section guides-section" aria-labelledby="guides-heading">
+          <header class="section-heading">
+            <div>
+              <p class="eyebrow"><span></span>{{ t('blog_page.guides_eyebrow', 'CẨM NANG THI CÔNG') }}</p>
+              <h2 id="guides-heading">{{ t('blog_page.guides_title', 'Hướng dẫn kỹ thuật & Dự toán xây dựng') }}</h2>
+            </div>
+            <p class="section-lead">{{ t('blog_page.guides_desc', 'Tổng hợp hướng dẫn bóc tách BOQ, kiểm soát tiến độ và quy chuẩn thi công trọn gói tại TPHCM.') }}</p>
+          </header>
+          <div class="article-grid guides-grid">
+            <BlogCard
+              v-for="guide in seoGuides"
+              :key="guide.id"
+              :post="guide"
+            />
+          </div>
+        </section>
+
       </template>
     </div>
   </main>
@@ -161,6 +178,7 @@ import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useApi } from '~/composables/useApi'
 import { getImageUrl, truncateText } from '~/utils/formatters'
+import seoArticlesData from '~/data/seoArticles.json'
 
 definePageMeta({ alias: ['/blog'] })
 
@@ -185,7 +203,7 @@ const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const { getPosts, getPost } = useBlog()
-const { categories: rootCategories, error: categoriesError } = await usePostCategories()
+const { categories: allPostCategories, rootCategories, error: categoriesError } = await usePostCategories()
 const { siteUrl } = useNavigation()
 const { settings } = useSiteSettings()
 const { fetchApi } = useApi()
@@ -252,7 +270,7 @@ const posts = ref<ArticleSummary[]>([])
 
 const incomingCategoryParam = route.query.category || route.query.category_id
 if (incomingCategoryParam) {
-  const targetCategory = rootCategories.value.find(c =>
+  const targetCategory = allPostCategories.value.find(c =>
     (route.query.category && c.slug === route.query.category)
     || (route.query.category_id && String(c.id) === String(route.query.category_id)),
   )
@@ -262,6 +280,25 @@ if (incomingCategoryParam) {
 }
 
 const featuredPosts = ref<ArticleSummary[]>([])
+
+const seoGuides = computed<ArticleSummary[]>(() => {
+  return (seoArticlesData || []).map((item) => {
+    const cleanSlug = item.clean_slug || item.slug.replace(/^\/|\/$/g, '')
+    return {
+      id: item.source_code,
+      slug: cleanSlug,
+      title: item.meta_title.split('|')[0].trim(),
+      excerpt: item.meta_description,
+      image: getDefaultPostImage(item.source_code),
+      category: item.market || 'TP.HCM',
+      date: '2026-11-10',
+      isFeatured: false,
+      authorName: 'WE Construction',
+      authorExpertise: 'Tổng thầu & Quản lý thi công',
+      authorAvatar: '',
+    }
+  })
+})
 const categories = computed<ArticleCategory[]>(() => rootCategories.value.map(category => ({
   id: category.id,
   name: category.name,
@@ -536,7 +573,17 @@ function selectCategory(categoryId: number | string): void {
 }
 
 const pageTitle = computed(() => text(newsPageData.value?.seo?.title, t('blog_page.meta_title')))
-const pageDescription = computed(() => text(newsPageData.value?.seo?.description, t('blog_page.meta_desc')))
+const pageDescription = computed(() => {
+  const raw = text(newsPageData.value?.seo?.description, t('blog_page.meta_desc'))
+  let clean = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  if (clean.length < 120) {
+    clean = `${clean} - Cẩm nang tư vấn và kinh nghiệm thi công xây dựng trọn gói uy tín từ WECONS.`
+  }
+  if (clean.length > 155) {
+    clean = `${clean.slice(0, 152).replace(/[\s,.-]+[^\s]*$/, '')}...`
+  }
+  return clean
+})
 const breadcrumbLabel = computed(() =>
   `${heroContent.value.title || t('blog_page.banner_title')} ${heroContent.value.title_accent || ''}`.trim(),
 )

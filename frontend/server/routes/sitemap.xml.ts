@@ -156,10 +156,18 @@ export default defineEventHandler(async (event) => {
   }
 
   // 2. Thêm dịch vụ và mẫu thiết kế nội bộ
-  for (const service of pageData.serviceHighlights) {
-    if (!service.slug) continue
-    const loc = `${siteUrl}/dich-vu/${encodeURIComponent(service.slug)}`
-    urls.set(loc, { loc, changefreq: 'monthly', priority: 0.7 })
+  const allServiceSlugs = [
+    'thiet-ke-noi-that',
+    'thi-cong-noi-that',
+    'thiet-ke-kien-truc',
+    'xay-nha-tron-goi',
+    'quan-ly-du-an',
+    'thi-cong-xay-dung',
+    'cai-tao-nha',
+  ]
+  for (const slug of allServiceSlugs) {
+    const loc = `${siteUrl}/dich-vu/${encodeURIComponent(slug)}`
+    urls.set(loc, { loc, changefreq: 'monthly', priority: 0.8 })
   }
 
   for (const design of homeData.designs) {
@@ -186,6 +194,13 @@ export default defineEventHandler(async (event) => {
     fetchAllPages<ApiItem>(`${apiBase}/post-categories`, apiKey),
   ])
 
+  const categorySlugMap: Record<string, string> = {
+    '5': 'kinh-nghiem-xay-dung',
+    'quan-ly-thi-cong-anh-gia-nha-thau': 'quan-ly-thi-cong-danh-gia-nha-thau',
+    'van-phong': 'van-phong-va-tham-my-vien',
+    'tham-my-vien-nhieu-tang': 'cai-tao-tham-my-vien-nhieu-tang-tphcm-chi-phi-quy-trinh-we-construction',
+  }
+
   for (const [content, prefix, priority] of [
     [posts, '/tin-tuc', 0.8],
     [projects, '/du-an', 0.8],
@@ -193,8 +208,12 @@ export default defineEventHandler(async (event) => {
     [categories, '/tin-tuc/danh-muc', 0.8],
   ] as const) {
     for (const item of content) {
-      const slug = getSlug(item)
+      let slug = getSlug(item)
       if (!slug) continue
+      if (prefix === '/tin-tuc/danh-muc') {
+        if (slug === 'tin-tuc') continue
+        if (categorySlugMap[slug]) slug = categorySlugMap[slug]
+      }
       const loc = `${siteUrl}${prefix}/${encodeURIComponent(slug)}`
       urls.set(loc, {
         loc,

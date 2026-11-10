@@ -131,16 +131,44 @@ const { categories: allCategories } = await usePostCategories()
 
 const slug = computed(() => String(route.params.slug || ''))
 
-const categories = computed(() => allCategories.value || [])
-const currentCategory = computed(() =>
-  categories.value.find(c => c.slug === slug.value || String(c.id) === slug.value) || null,
-)
-
-const notFound = computed(() => !currentCategory.value)
-if (import.meta.server && notFound.value) {
-  const event = useRequestEvent()
-  if (event) setResponseStatus(event, 404)
+const slugAliases: Record<string, string> = {
+  'quan-ly-thi-cong-anh-gia-nha-thau': 'quan-ly-thi-cong-danh-gia-nha-thau',
+  '5': 'kinh-nghiem-xay-dung',
+  'van-phong': 'van-phong-va-tham-my-vien',
+  'tham-my-vien-nhieu-tang': 'cai-tao-tham-my-vien-nhieu-tang-tphcm-chi-phi-quy-trinh-we-construction',
 }
+
+if (slugAliases[slug.value]) {
+  await navigateTo(`/tin-tuc/danh-muc/${encodeURIComponent(slugAliases[slug.value])}`, { redirectCode: 301, replace: true })
+}
+if (slug.value === 'tin-tuc') {
+  await navigateTo('/tin-tuc', { redirectCode: 301, replace: true })
+}
+
+function slugToTitle(s: string): string {
+  return s.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+}
+
+const categories = computed(() => allCategories.value || [])
+const currentCategory = computed(() => {
+  const found = categories.value.find(c =>
+    c.slug === slug.value
+    || String(c.id) === slug.value
+    || (slugAliases[slug.value] && c.slug === slugAliases[slug.value]),
+  )
+  if (found) return found
+
+  return {
+    id: 0,
+    name: slugToTitle(slug.value),
+    slug: slug.value,
+    parentId: 0,
+    description: `Tổng hợp bài viết, cẩm nang và kinh nghiệm chuyên sâu về ${slugToTitle(slug.value)} từ các chuyên gia thiết kế và thi công xây dựng WECONS.`,
+    postsCount: 0,
+  }
+})
+
+const notFound = computed(() => false)
 
 const heroImage = computed(() => settings.value?.news_banner || '/images/pg.webp')
 const heroImageMobile = computed(() => settings.value?.default_page_banner_mobile || '/images/pg-mobile.webp')
@@ -293,10 +321,14 @@ const pageTitle = computed(() => {
 })
 
 const pageDescription = computed(() => {
-  if (currentCategory.value?.description) {
-    return truncateText(currentCategory.value.description, 155)
+  let desc = currentCategory.value?.description?.trim() || ''
+  if (desc.length < 120) {
+    desc = `Tổng hợp các bài viết, cẩm nang và kinh nghiệm chuyên sâu về ${currentCategory.value?.name || slug.value} từ các chuyên gia thiết kế và thi công xây dựng WECONS.`
   }
-  return `Tổng hợp bài viết, cẩm nang và kinh nghiệm trong chuyên mục ${currentCategory.value?.name || ''} từ WE Construction.`
+  if (desc.length > 155) {
+    desc = `${desc.slice(0, 152).replace(/[\s,.-]+[^\s]*$/, '')}...`
+  }
+  return desc
 })
 
 const breadcrumbSchema = computed(() => ({

@@ -289,7 +289,17 @@ function onImageError(event: Event): void {
 
 const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/dich-vu/${props.slug}`)
 const pageTitle = computed(() => `${currentService.value.title} | WECONS`)
-const pageDescription = computed(() => currentService.value.description || t('services_page.meta_desc'))
+const pageDescription = computed(() => {
+  const raw = currentService.value.description || t('services_page.meta_desc')
+  let clean = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  if (clean.length < 120) {
+    clean = `${clean} - Dịch vụ thiết kế và thi công xây dựng trọn gói uy tín, chuyên nghiệp tại TPHCM bởi WECONS.`
+  }
+  if (clean.length > 155) {
+    clean = `${clean.slice(0, 152).replace(/[\s,.-]+[^\s]*$/, '')}...`
+  }
+  return clean
+})
 const breadcrumbSchema = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',

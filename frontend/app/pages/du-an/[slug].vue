@@ -164,11 +164,11 @@ const description = computed(() => {
   const fallback = t('project_detail.meta_desc_default')
   const raw = project.value?.description || fallback
   let clean = String(raw).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  if (clean.length < 110 && fallback) {
+  if (clean.length < 120 && fallback) {
     clean = `${clean} - ${fallback}`
   }
-  if (clean.length > 150) {
-    return clean.slice(0, 147).replace(/[,\s]+[^\s]*$/, '') + '...'
+  if (clean.length > 155) {
+    return clean.slice(0, 152).replace(/[,\s]+[^\s]*$/, '') + '...'
   }
   return clean
 })

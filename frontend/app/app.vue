@@ -69,7 +69,7 @@ useHead(() => {
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@id': 'https://wecons.vn/#organization',
-    '@type': ['Corporation', 'GeneralContractor'],
+    '@type': ['Organization', 'Corporation', 'GeneralContractor'],
     name: companyName,
     legalName: legalName,
     alternateName: altNames.length ? altNames : undefined,

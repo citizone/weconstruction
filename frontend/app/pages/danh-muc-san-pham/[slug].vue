@@ -329,7 +329,16 @@ const consultationLink = computed(() => ({
 const pageTitle = computed(() => model.value
   ? `${model.value.title} | ${t('product_detail.meta_title_suffix')}`
   : t('product_detail.not_found_title'))
-const pageDescription = computed(() => truncateText(storyText.value, 148))
+const pageDescription = computed(() => {
+  let clean = truncateText(storyText.value, 155)
+  if (clean.length < 120) {
+    clean = `${clean} - Khám phá mẫu thiết kế và phối cảnh kiến trúc cao cấp từ WE Construction.`
+  }
+  if (clean.length > 155) {
+    clean = `${clean.slice(0, 152).replace(/[\s,.-]+[^\s]*$/, '')}...`
+  }
+  return clean
+})
 const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/danh-muc-san-pham/${encodeURIComponent(slug.value)}`)
 
 function retryLoad(): void {

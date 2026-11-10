@@ -184,7 +184,7 @@ function normalizeArticle(item: BlogPost): Article {
   const normalizedCategories = Array.isArray(categories)
     ? categories.flatMap((category) => {
       const name = category?.name || ''
-      const categorySlug = category?.slug || (name ? slugifyHeading(name) : '')
+      const categorySlug = category?.slugable?.key || category?.slug || (name ? slugifyHeading(name) : '')
       return name && categorySlug
         ? [{ id: category.id, name, slug: categorySlug }]
         : []
@@ -214,9 +214,11 @@ function normalizeArticle(item: BlogPost): Article {
 }
 
 function slugifyHeading(value: string): string {
-  return value.normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+  return value
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
@@ -351,13 +353,11 @@ const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/tin-tuc/${enc
 const description = computed(() => {
   const raw = matchedSeo.value?.meta_description || post.value?.excerpt || post.value?.description || t('article_detail.meta_desc_default')
   let clean = String(raw).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  if (clean.length > 150) {
-    clean = clean.slice(0, 147).replace(/[,\s]+[^\s]*$/, '') + '...'
-  } else if (clean.length < 110) {
+  if (clean.length < 120) {
     clean = `${clean} - WECONS cam kết chất lượng, tiến độ và minh bạch vật tư xây dựng.`
-    if (clean.length > 150) {
-      clean = clean.slice(0, 147).replace(/[,\s]+[^\s]*$/, '') + '...'
-    }
+  }
+  if (clean.length > 155) {
+    clean = clean.slice(0, 152).replace(/[,\s]+[^\s]*$/, '') + '...'
   }
   return clean
 })
