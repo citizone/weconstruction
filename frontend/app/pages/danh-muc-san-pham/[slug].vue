@@ -324,7 +324,6 @@ const breadcrumbSchema = computed(() => ({
 const consultationLink = computed(() => ({
   path: '/lien-he',
   hash: '#consultation-form',
-  query: { model: slug.value },
 }))
 
 const pageTitle = computed(() => model.value
