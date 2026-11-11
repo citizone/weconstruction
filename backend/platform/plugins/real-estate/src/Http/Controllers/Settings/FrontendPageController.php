@@ -5,11 +5,11 @@ namespace Botble\RealEstate\Http\Controllers\Settings;
 use Botble\Base\Http\Controllers\BaseController;
 use Botble\RealEstate\Models\FrontendPage;
 use Botble\RealEstate\Models\FrontendPageSection;
+use Botble\RealEstate\Supports\FrontendPageHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use JsonException;
 
 class FrontendPageController extends BaseController
 {
@@ -89,13 +89,16 @@ class FrontendPageController extends BaseController
             ],
             'section_type' => ['required', 'string', 'max:80', 'regex:/^[a-z0-9_-]+$/'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:10000'],
-            'content' => ['required', 'string', 'max:50000'],
+            'content' => ['nullable', 'string', 'max:50000'],
+            'fields' => ['nullable', 'array'],
         ]);
 
-        $content = $this->decodeContent($validated['content']);
+        $content = FrontendPageHelper::normalizeContentInput($request, []);
 
         $page->sections()->create([
-            ...$validated,
+            'section_key' => $validated['section_key'],
+            'section_type' => $validated['section_type'],
+            'sort_order' => $validated['sort_order'],
             'content' => $content,
             'status' => 'published',
         ]);
@@ -122,12 +125,18 @@ class FrontendPageController extends BaseController
             'section_type' => ['required', 'string', 'max:80', 'regex:/^[a-z0-9_-]+$/'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:10000'],
             'status' => ['required', Rule::in(['draft', 'published'])],
-            'content' => ['required', 'string', 'max:50000'],
+            'content' => ['nullable', 'string', 'max:50000'],
+            'fields' => ['nullable', 'array'],
         ]);
 
+        $content = FrontendPageHelper::normalizeContentInput($request, $sectionRecord->content ?? []);
+
         $sectionRecord->update([
-            ...$validated,
-            'content' => $this->decodeContent($validated['content']),
+            'section_key' => $validated['section_key'],
+            'section_type' => $validated['section_type'],
+            'sort_order' => $validated['sort_order'],
+            'status' => $validated['status'],
+            'content' => $content,
         ]);
 
         return redirect()
@@ -178,27 +187,6 @@ class FrontendPageController extends BaseController
 
     private function decodeContent(string $content): array
     {
-        $trimmedContent = trim($content);
-        if (! str_starts_with($trimmedContent, '{')) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'content' => trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object'),
-            ]);
-        }
-
-        try {
-            $decoded = json_decode($trimmedContent, true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'content' => trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object'),
-            ]);
-        }
-
-        if (! is_array($decoded)) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'content' => trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object'),
-            ]);
-        }
-
-        return $decoded;
+        return FrontendPageHelper::decodeJsonString($content);
     }
 }

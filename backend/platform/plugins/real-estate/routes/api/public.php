@@ -124,9 +124,11 @@ Route::post('consults/custom-fields', 'ConsultController@storeCustomField');
 Route::put('consults/custom-fields/{id}', 'ConsultController@updateCustomField')->where('id', '[0-9]+');
 Route::delete('consults/custom-fields/{id}', 'ConsultController@destroyCustomField')->where('id', '[0-9]+');
 
-// 14. Home feed
+// 14. Home feed & Frontend Pages CMS APIs
 Route::get('home', 'HomeController@index');
+Route::get('frontend-pages', 'FrontendPageApiController@index');
 Route::get('frontend-pages/{slug}', 'FrontendPageApiController@show')->where('slug', '[a-z0-9-]+');
+Route::get('frontend-pages/{slug}/sections/{key}', 'FrontendPageApiController@getSection')->where('slug', '[a-z0-9-]+');
 
 // 15. Dedicated RESTful APIs for Frontend Pages
 Route::prefix('pages')->group(function (): void {

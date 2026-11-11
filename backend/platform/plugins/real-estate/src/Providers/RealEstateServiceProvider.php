@@ -351,12 +351,22 @@ class RealEstateServiceProvider extends ServiceProvider
                     'permissions' => ['reports.index'],
                 ])
 
+                // ── FRONTEND PAGES (Single Unified Top-level Menu) ──
                 ->registerItem([
                     'id' => 'cms-plugins-re-frontend-pages-cms',
                     'priority' => 6,
                     'parent_id' => null,
                     'name' => 'plugins/real-estate::real-estate.frontend_pages.title',
-                    'icon' => 'ti ti-files',
+                    'icon' => 'ti ti-layout-grid',
+                    'url' => fn () => route('real-estate.settings.frontend-pages'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-re-frontend-pages-all',
+                    'priority' => 1,
+                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
+                    'name' => 'plugins/real-estate::real-estate.frontend_pages.all_pages',
+                    'icon' => 'ti ti-list',
                     'url' => fn () => route('real-estate.settings.frontend-pages'),
                     'permissions' => ['real-estate.settings'],
                 ])
@@ -376,96 +386,40 @@ class RealEstateServiceProvider extends ServiceProvider
                             ]);
                         });
                 })
-
-                // ── GROUP 2: FRONTEND PAGES (Top-level, sub-menu cấp 1 bên phải) ──
                 ->registerItem([
-                    'id' => 'cms-plugins-re-frontend-pages',
-                    'priority' => 5,
-                    'parent_id' => null,
-                    'name' => 'plugins/real-estate::real-estate.menu.pages_settings',
-                    'icon' => 'ti ti-layout-grid',
-                    'url' => fn () => route('real-estate.settings.pages', ['page' => 'home']),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->registerItem([
-                    'id' => 'cms-plugins-re-page-home',
-                    'priority' => 10,
-                    'parent_id' => 'cms-plugins-re-frontend-pages',
-                    'name' => 'plugins/real-estate::real-estate.menu.page_home',
-                    'icon' => 'ti ti-home',
-                    'url' => fn () => route('real-estate.settings.pages', ['page' => 'home']),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->registerItem([
-                    'id' => 'cms-plugins-re-page-about',
-                    'priority' => 20,
-                    'parent_id' => 'cms-plugins-re-frontend-pages',
-                    'name' => 'plugins/real-estate::real-estate.menu.page_about',
-                    'icon' => 'ti ti-info-circle',
-                    'url' => fn () => route('real-estate.settings.pages', ['page' => 'about']),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->registerItem([
-                    'id' => 'cms-plugins-re-page-services',
-                    'priority' => 30,
-                    'parent_id' => 'cms-plugins-re-frontend-pages',
-                    'name' => 'plugins/real-estate::real-estate.menu.page_services',
-                    'icon' => 'ti ti-briefcase',
-                    'url' => fn () => route('real-estate.settings.pages', ['page' => 'services']),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->registerItem([
-                    'id' => 'cms-plugins-re-page-models',
-                    'priority' => 40,
-                    'parent_id' => 'cms-plugins-re-frontend-pages',
-                    'name' => 'plugins/real-estate::real-estate.menu.page_models',
-                    'icon' => 'ti ti-building',
-                    'url' => fn () => route('real-estate.settings.pages', ['page' => 'models']),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->registerItem([
-                    'id' => 'cms-plugins-re-page-pricing',
-                    'priority' => 50,
-                    'parent_id' => 'cms-plugins-re-frontend-pages',
-                    'name' => 'plugins/real-estate::real-estate.menu.page_pricing',
-                    'icon' => 'ti ti-calculator',
-                    'url' => fn () => route('real-estate.settings.quotation'),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->registerItem([
-                    'id' => 'cms-plugins-re-page-blogs',
-                    'priority' => 60,
-                    'parent_id' => 'cms-plugins-re-frontend-pages',
-                    'name' => 'plugins/real-estate::real-estate.menu.page_blogs',
-                    'icon' => 'ti ti-news',
-                    'url' => fn () => route('real-estate.settings.pages', ['page' => 'blogs']),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->registerItem([
-                    'id' => 'cms-plugins-re-page-contact',
-                    'priority' => 70,
-                    'parent_id' => 'cms-plugins-re-frontend-pages',
-                    'name' => 'plugins/real-estate::real-estate.menu.page_contact',
-                    'icon' => 'ti ti-phone-call',
-                    'url' => fn () => route('real-estate.settings.pages', ['page' => 'contact']),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->registerItem([
-                    'id' => 'cms-plugins-re-page-general',
-                    'priority' => 80,
-                    'parent_id' => 'cms-plugins-re-frontend-pages',
+                    'id' => 'cms-plugins-re-page-general-sub',
+                    'priority' => 900,
+                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
                     'name' => 'plugins/real-estate::real-estate.menu.page_general',
                     'icon' => 'ti ti-palette',
                     'url' => fn () => route('real-estate.settings.pages', ['page' => 'general']),
                     'permissions' => ['real-estate.settings'],
                 ])
                 ->registerItem([
-                    'id' => 'cms-plugins-re-page-analytics',
-                    'priority' => 90,
-                    'parent_id' => 'cms-plugins-re-frontend-pages',
+                    'id' => 'cms-plugins-re-page-pricing-sub',
+                    'priority' => 910,
+                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
+                    'name' => 'plugins/real-estate::real-estate.menu.page_pricing',
+                    'icon' => 'ti ti-calculator',
+                    'url' => fn () => route('real-estate.settings.quotation'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-re-page-analytics-sub',
+                    'priority' => 920,
+                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
                     'name' => 'plugins/real-estate::real-estate.menu.page_analytics',
                     'icon' => 'ti ti-chart-dots',
                     'url' => fn () => route('real-estate.settings.pages', ['page' => 'analytics']),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-re-page-sync-media-sub',
+                    'priority' => 930,
+                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
+                    'name' => 'plugins/real-estate::real-estate.frontend_settings',
+                    'icon' => 'ti ti-refresh',
+                    'url' => fn () => route('real-estate.settings.frontend'),
                     'permissions' => ['real-estate.settings'],
                 ])
 

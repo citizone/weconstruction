@@ -1,0 +1,274 @@
+<?php
+
+namespace Botble\RealEstate\Supports;
+
+use Botble\Media\Facades\RvMedia;
+use Botble\RealEstate\Models\FrontendPage;
+use Botble\RealEstate\Models\FrontendPageSection;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use JsonException;
+
+class FrontendPageHelper
+{
+    /**
+     * Recursively resolve media paths into full URLs.
+     */
+    public static function resolveMedia(mixed $content): mixed
+    {
+        if (! is_array($content)) {
+            return $content;
+        }
+
+        foreach ($content as $key => $value) {
+            if (is_array($value)) {
+                $content[$key] = self::resolveMedia($value);
+                continue;
+            }
+
+            if (! is_string($value) || str_starts_with($value, '/') || preg_match('#^(?:https?:)?//#i', $value)) {
+                continue;
+            }
+
+            if (self::isImageKey((string) $key)) {
+                $content[$key] = RvMedia::getImageUrl($value, null, false);
+            } elseif (self::isVideoKey((string) $key)) {
+                $content[$key] = RvMedia::url($value);
+            }
+        }
+
+        return $content;
+    }
+
+    /**
+     * Check if a field key represents an image.
+     */
+    public static function isImageKey(string $key): bool
+    {
+        return (bool) preg_match('/(?:^|_)(?:image|poster|thumbnail|thumb|banner|background|cover|photo|logo)(?:_url|_src|_path)?$/i', $key);
+    }
+
+    /**
+     * Check if a field key represents a video.
+     */
+    public static function isVideoKey(string $key): bool
+    {
+        return (bool) preg_match('/(?:^|_)video(?:_url|_src|_path)?$/i', $key);
+    }
+
+    /**
+     * Check if a field key represents a multiline text area.
+     */
+    public static function isTextareaKey(string $key, mixed $value = null): bool
+    {
+        if (preg_match('/(?:^|_)(?:description|intro|text|quote|note|content|summary|body|address|keywords|license_note|map_iframe)(?:_.*)?$/i', $key)) {
+            return true;
+        }
+
+        if (is_string($value) && (strlen($value) > 80 || str_contains($value, "\n"))) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Get human-readable field label via localization.
+     */
+    public static function getFieldLabel(string $key): string
+    {
+        $langKey = 'plugins/real-estate::real-estate.fields.' . $key;
+        $translated = trans($langKey);
+
+        if ($translated !== $langKey && ! empty($translated)) {
+            return $translated;
+        }
+
+        return ucwords(str_replace(['_', '-'], ' ', $key));
+    }
+
+    /**
+     * Categorize section content fields into structured types for UI form generation.
+     */
+    public static function categorizeContentFields(array $content): array
+    {
+        $scalars = [];
+        $stringArrays = [];
+        $objectArrays = [];
+        $otherArrays = [];
+
+        foreach ($content as $key => $value) {
+            $strKey = (string) $key;
+            $label = self::getFieldLabel($strKey);
+
+            if (is_array($value)) {
+                if (empty($value)) {
+                    $stringArrays[$strKey] = [
+                        'key' => $strKey,
+                        'label' => $label,
+                        'items' => [],
+                    ];
+                    continue;
+                }
+
+                $isObjectArray = false;
+                foreach ($value as $item) {
+                    if (is_array($item)) {
+                        $isObjectArray = true;
+                        break;
+                    }
+                }
+
+                if ($isObjectArray) {
+                    $objectArrays[$strKey] = [
+                        'key' => $strKey,
+                        'label' => $label,
+                        'items' => $value,
+                    ];
+                } else {
+                    $stringArrays[$strKey] = [
+                        'key' => $strKey,
+                        'label' => $label,
+                        'items' => array_values($value),
+                    ];
+                }
+            } else {
+                $type = 'text';
+                if (self::isImageKey($strKey)) {
+                    $type = 'image';
+                } elseif (self::isVideoKey($strKey)) {
+                    $type = 'video';
+                } elseif (self::isTextareaKey($strKey, $value)) {
+                    $type = 'textarea';
+                }
+
+                $scalars[$strKey] = [
+                    'key' => $strKey,
+                    'label' => $label,
+                    'type' => $type,
+                    'value' => $value ?? '',
+                ];
+            }
+        }
+
+        return [
+            'scalars' => $scalars,
+            'string_arrays' => $stringArrays,
+            'object_arrays' => $objectArrays,
+        ];
+    }
+
+    /**
+     * Normalize content input from either visual form fields or raw JSON string.
+     */
+    public static function normalizeContentInput(Request $request, array $originalContent = []): array
+    {
+        $rawJson = $request->input('content');
+        if (is_string($rawJson) && trim($rawJson) !== '') {
+            return self::decodeJsonString($rawJson);
+        }
+
+        if ($request->has('fields') && is_array($request->input('fields'))) {
+            return self::sanitizeFields($request->input('fields'), $originalContent);
+        }
+
+        return $originalContent;
+    }
+
+    /**
+     * Safely decode JSON string or throw friendly validation exception.
+     */
+    public static function decodeJsonString(string $content): array
+    {
+        $trimmed = trim($content);
+        if (! str_starts_with($trimmed, '{') && ! str_starts_with($trimmed, '[')) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'content' => trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object'),
+            ]);
+        }
+
+        try {
+            $decoded = json_decode($trimmed, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'content' => trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object'),
+            ]);
+        }
+
+        if (! is_array($decoded)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'content' => trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object'),
+            ]);
+        }
+
+        return $decoded;
+    }
+
+    /**
+     * Format page data for RESTful API responses.
+     */
+    public static function formatPageForApi(FrontendPage $page): array
+    {
+        return [
+            'id' => $page->id,
+            'slug' => $page->slug,
+            'name' => $page->name,
+            'status' => $page->status,
+            'seo' => $page->seo ?? [],
+            'sections_count' => $page->sections->count(),
+            'sections' => $page->sections->map(fn ($section) => self::formatSectionForApi($section))->values()->all(),
+            'updated_at' => $page->updated_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Format section data for RESTful API responses.
+     */
+    public static function formatSectionForApi(FrontendPageSection $section): array
+    {
+        return [
+            'id' => $section->id,
+            'key' => $section->section_key,
+            'type' => $section->section_type,
+            'sort_order' => $section->sort_order,
+            'status' => $section->status,
+            'content' => self::resolveMedia($section->content ?? []),
+            'updated_at' => $section->updated_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Format collection of pages for RESTful API index endpoint.
+     */
+    public static function formatPagesListForApi(Collection $pages): array
+    {
+        return $pages->map(fn (FrontendPage $page) => [
+            'id' => $page->id,
+            'slug' => $page->slug,
+            'name' => $page->name,
+            'status' => $page->status,
+            'seo_title' => $page->seo['title'] ?? $page->name,
+            'seo_description' => $page->seo['description'] ?? '',
+            'sections_count' => $page->sections_count ?? 0,
+            'updated_at' => $page->updated_at?->toIso8601String(),
+        ])->values()->all();
+    }
+
+    /**
+     * Clean and merge structured fields.
+     */
+    protected static function sanitizeFields(array $fields, array $original = []): array
+    {
+        $result = $original;
+
+        foreach ($fields as $key => $value) {
+            if (is_array($value)) {
+                $result[$key] = self::sanitizeFields($value, $original[$key] ?? []);
+            } else {
+                $result[$key] = is_string($value) ? trim($value) : $value;
+            }
+        }
+
+        return $result;
+    }
+}

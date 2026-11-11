@@ -185,7 +185,7 @@
                 </span>
             </div>
             <div class="card-body">
-                {!! Form::open(['route' => ['real-estate.settings.frontend-pages.sections.update', $page->slug, $section->id], 'method' => 'PUT']) !!}
+                {!! Form::open(['route' => ['real-estate.settings.frontend-pages.sections.update', $page->slug, $section->id], 'method' => 'PUT', 'data-section-form' => 'true']) !!}
                     <input type="hidden" name="_section_id" value="{{ $section->id }}">
                     <div class="row g-3 mb-3">
                         <div class="col-12 col-md-4">
@@ -208,49 +208,123 @@
                             </select>
                         </div>
                     </div>
-                    <label class="form-label">{{ trans('plugins/real-estate::real-estate.frontend_pages.section_json') }}</label>
-                    <textarea class="form-control font-monospace mb-3" name="content" data-section-json rows="12" required maxlength="50000">{{ $sectionContent }}</textarea>
-                    <div class="mb-3" data-section-media-manager data-collection="{{ $section->section_type === 'slider' ? 'slides' : 'images' }}">
-                        <h3 class="h6">{{ trans('plugins/real-estate::real-estate.frontend_pages.section_media') }}</h3>
-                        <p class="text-muted small">{{ trans('plugins/real-estate::real-estate.frontend_pages.section_media_helper') }}</p>
-                        <div class="row g-3 mb-3" data-section-media-list>
-                            @foreach ($mediaFields as $mediaFieldIndex => $mediaField)
-                                @php
-                                    $mediaInputName = 'section_media_' . $section->id . '_' . $mediaFieldIndex;
-                                    $mediaPathLabel = implode(' → ', $mediaField['path']);
-                                    $mediaValue = $mediaField['type'] === 'video' && filter_var($mediaField['value'], FILTER_VALIDATE_URL)
-                                        ? null
-                                        : $mediaField['value'];
-                                @endphp
-                                <div class="col-12 col-md-6">
-                                    <div
-                                        class="border rounded p-3 h-100"
-                                        data-section-media
-                                        data-content-path="{{ json_encode($mediaField['path'], JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT) }}"
-                                        data-initial-value="{{ $mediaValue }}"
-                                    >
-                                        <label class="form-label">{{ $mediaPathLabel }}</label>
-                                        @if ($mediaField['type'] === 'image')
-                                            {!! Form::mediaImage($mediaInputName, $mediaValue) !!}
-                                        @else
-                                            {!! Form::mediaFile($mediaInputName, $mediaValue) !!}
-                                            <small class="form-text text-muted">{{ trans('plugins/real-estate::real-estate.frontend_pages.video_picker_helper') }}</small>
-                                        @endif
+                    @php
+                        $categorized = \Botble\RealEstate\Supports\FrontendPageHelper::categorizeContentFields($sectionContentData);
+                    @endphp
+
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active" type="button" data-bs-toggle="tab" data-bs-target="#visual-tab-{{ $section->id }}">
+                                <i class="ti ti-forms me-1"></i> {{ trans('plugins/real-estate::real-estate.frontend_pages.form_tab_visual') }}
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#json-tab-{{ $section->id }}">
+                                <i class="ti ti-code me-1"></i> {{ trans('plugins/real-estate::real-estate.frontend_pages.form_tab_json') }}
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content mb-3">
+                        <div class="tab-pane fade show active" id="visual-tab-{{ $section->id }}" data-visual-tab>
+                            <p class="text-muted small mb-3">{{ trans('plugins/real-estate::real-estate.frontend_pages.visual_editor_desc') }}</p>
+
+                            @if (!empty($categorized['scalars']))
+                                <div class="row g-3 mb-3">
+                                    @foreach ($categorized['scalars'] as $field)
+                                        <div class="{{ $field['type'] === 'textarea' ? 'col-12' : 'col-12 col-md-6' }}">
+                                            <label class="form-label fw-medium">{{ $field['label'] }} <code class="text-muted small">({{ $field['key'] }})</code></label>
+                                            @if ($field['type'] === 'image')
+                                                <div data-visual-field data-field-type="image" data-field-key="{{ $field['key'] }}">
+                                                    {!! Form::mediaImage('visual_media_' . $section->id . '_' . $field['key'], $field['value']) !!}
+                                                </div>
+                                            @elseif ($field['type'] === 'video')
+                                                <div data-visual-field data-field-type="video" data-field-key="{{ $field['key'] }}">
+                                                    <input class="form-control mb-1" type="text" data-visual-video-url value="{{ $field['value'] }}" placeholder="https://...mp4">
+                                                    {!! Form::mediaFile('visual_media_' . $section->id . '_' . $field['key'], $field['value']) !!}
+                                                    <small class="text-muted">{{ trans('plugins/real-estate::real-estate.frontend_pages.video_picker_helper') }}</small>
+                                                </div>
+                                            @elseif ($field['type'] === 'textarea')
+                                                <textarea class="form-control" data-visual-field data-field-type="text" data-field-key="{{ $field['key'] }}" rows="3">{{ $field['value'] }}</textarea>
+                                            @else
+                                                <input class="form-control" type="text" data-visual-field data-field-type="text" data-field-key="{{ $field['key'] }}" value="{{ $field['value'] }}">
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            @foreach ($categorized['string_arrays'] as $strArray)
+                                <div class="border rounded p-3 mb-3 bg-light-subtle" data-visual-string-array data-field-key="{{ $strArray['key'] }}">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label class="form-label fw-bold mb-0">{{ $strArray['label'] }} <code class="text-muted small">({{ $strArray['key'] }})</code></label>
+                                        <button class="btn btn-sm btn-outline-primary" type="button" data-add-string-item>
+                                            <i class="ti ti-plus"></i> {{ trans('plugins/real-estate::real-estate.frontend_pages.add_item') }}
+                                        </button>
+                                    </div>
+                                    <div class="vstack gap-2" data-string-items-container>
+                                        @forelse ($strArray['items'] as $itemIndex => $itemVal)
+                                            <div class="input-group" data-string-item-row>
+                                                <span class="input-group-text text-muted small">#{{ $loop->iteration }}</span>
+                                                <input class="form-control" type="text" data-string-item-input value="{{ $itemVal }}">
+                                                <button class="btn btn-outline-danger" type="button" data-remove-string-item title="{{ trans('plugins/real-estate::real-estate.frontend_pages.remove_item') }}">
+                                                    <i class="ti ti-trash"></i>
+                                                </button>
+                                            </div>
+                                        @empty
+                                            <p class="text-muted small mb-0 empty-text">{{ trans('plugins/real-estate::real-estate.frontend_pages.empty_items') }}</p>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endforeach
+
+                            @foreach ($categorized['object_arrays'] as $objArray)
+                                <div class="border rounded p-3 mb-3 bg-light-subtle" data-visual-object-array data-field-key="{{ $objArray['key'] }}">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <label class="form-label fw-bold mb-0">{{ $objArray['label'] }} <code class="text-muted small">({{ $objArray['key'] }})</code></label>
+                                        <button class="btn btn-sm btn-outline-primary" type="button" data-add-object-row>
+                                            <i class="ti ti-plus"></i> {{ trans('plugins/real-estate::real-estate.frontend_pages.add_item') }}
+                                        </button>
+                                    </div>
+                                    <div class="vstack gap-3" data-object-rows-container>
+                                        @foreach ($objArray['items'] as $itemIdx => $itemObj)
+                                            <div class="card p-3 shadow-none border bg-white" data-object-row data-row-index="{{ $itemIdx }}">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <span class="badge bg-secondary">{{ trans('plugins/real-estate::real-estate.frontend_pages.item_number', ['number' => $loop->iteration]) }}</span>
+                                                    <button class="btn btn-sm btn-link text-danger p-0" type="button" data-remove-object-row>
+                                                        <i class="ti ti-trash"></i> {{ trans('plugins/real-estate::real-estate.frontend_pages.remove_item') }}
+                                                    </button>
+                                                </div>
+                                                <div class="row g-2">
+                                                    @foreach ((array) $itemObj as $subKey => $subVal)
+                                                        @php
+                                                            $subStrKey = (string) $subKey;
+                                                            $subLabel = \Botble\RealEstate\Supports\FrontendPageHelper::getFieldLabel($subStrKey);
+                                                            $isSubImg = \Botble\RealEstate\Supports\FrontendPageHelper::isImageKey($subStrKey);
+                                                        @endphp
+                                                        <div class="{{ $isSubImg ? 'col-12 col-md-6' : 'col-12 col-md-6' }}">
+                                                            <label class="form-label small text-muted mb-1">{{ $subLabel }} <code>({{ $subStrKey }})</code></label>
+                                                            @if ($isSubImg)
+                                                                <div data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="image">
+                                                                    {!! Form::mediaImage('obj_media_' . $section->id . '_' . $objArray['key'] . '_' . $itemIdx . '_' . $subStrKey, is_string($subVal) ? $subVal : '') !!}
+                                                                </div>
+                                                            @else
+                                                                <input class="form-control form-control-sm" type="text" data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="text" value="{{ is_scalar($subVal) ? $subVal : '' }}">
+                                                            @endif
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @endforeach
                                     </div>
                                 </div>
                             @endforeach
                         </div>
-                        <template data-section-image-template data-image-label="{{ trans('plugins/real-estate::real-estate.frontend_pages.new_image') }}">
-                            <div class="col-12 col-md-6">
-                                <div class="border rounded p-3 h-100" data-section-media data-new-section-image data-content-path="[]" data-initial-value="">
-                                    <label class="form-label">{{ trans('plugins/real-estate::real-estate.frontend_pages.new_image') }}</label>
-                                    {!! Form::mediaImage('section_new_image_' . $section->id, null) !!}
-                                </div>
-                            </div>
-                        </template>
-                        <button class="btn btn-outline-primary" type="button" data-add-section-image>
-                            {{ trans('plugins/real-estate::real-estate.frontend_pages.add_image') }}
-                        </button>
+
+                        <div class="tab-pane fade" id="json-tab-{{ $section->id }}">
+                            <p class="text-muted small mb-2">{{ trans('plugins/real-estate::real-estate.frontend_pages.advanced_json_desc') }}</p>
+                            <textarea class="form-control font-monospace mb-3" name="content" data-section-json rows="14" required maxlength="50000">{{ $sectionContent }}</textarea>
+                        </div>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
                         <button class="btn btn-primary" type="submit">{{ trans('plugins/real-estate::real-estate.frontend_pages.save_section') }}</button>
@@ -307,152 +381,184 @@
 
 @push('footer')
     <script>
-        document.querySelectorAll('form').forEach((form) => {
+        document.querySelectorAll('form[data-section-form]').forEach((form) => {
             const contentField = form.querySelector('[data-section-json]');
+            const visualTab = form.querySelector('[data-visual-tab]');
 
-            if (!contentField) {
+            if (!contentField || !visualTab) {
                 return;
             }
 
-            const mediaManager = form.querySelector('[data-section-media-manager]');
-            const mediaList = mediaManager?.querySelector('[data-section-media-list]');
-            const imageTemplate = mediaManager?.querySelector('[data-section-image-template]');
-
-            mediaManager?.querySelector('[data-add-section-image]')?.addEventListener('click', () => {
-                let content;
-
+            const syncVisualToJson = () => {
+                let content = {};
                 try {
-                    content = JSON.parse(contentField.value);
+                    const parsed = JSON.parse(contentField.value);
+                    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                        content = parsed;
+                    }
                 } catch {
-                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object')));
-                    contentField.focus();
-                    return;
+                    content = {};
                 }
 
-                if (!content || typeof content !== 'object' || Array.isArray(content)) {
-                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object')));
-                    contentField.focus();
-                    return;
-                }
+                // 1. Process scalars (text, textarea, image, video)
+                visualTab.querySelectorAll('[data-visual-field]').forEach((wrapper) => {
+                    const key = wrapper.dataset.fieldKey;
+                    const type = wrapper.dataset.fieldType;
 
-                const collection = mediaManager.dataset.collection;
-                const images = content[collection];
-
-                if (images !== undefined && !Array.isArray(images)) {
-                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.image_collection_must_be_array')));
-                    contentField.focus();
-                    return;
-                }
-
-                const existingIndexes = [...mediaList.querySelectorAll('[data-content-path]')]
-                    .map((field) => JSON.parse(field.dataset.contentPath))
-                    .filter((path) => path[0] === collection && Number.isInteger(Number(path[1])))
-                    .map((path) => Number(path[1]) + 1);
-                const imageIndex = Math.max(images?.length ?? 0, ...existingIndexes);
-                const path = [collection, imageIndex, 'image'];
-                const item = imageTemplate.content.firstElementChild.cloneNode(true);
-                const mediaField = item.querySelector('[data-section-media]');
-                const inputName = `section_new_image_${Date.now()}_${imageIndex}`;
-
-                mediaField.querySelector('label').textContent = `${imageTemplate.dataset.imageLabel} ${imageIndex + 1}`;
-                mediaField.dataset.contentPath = JSON.stringify(path);
-                mediaField.querySelector('.image-data').name = inputName;
-                mediaField.querySelectorAll('[data-result]').forEach((element) => {
-                    element.dataset.result = inputName;
-                });
-                mediaField.querySelectorAll('[data-bb-target]').forEach((element) => {
-                    element.dataset.bbTarget = `.image-box-${inputName}`;
-                });
-
-                const imageBox = mediaField.querySelector('.image-box');
-                imageBox.classList.forEach((className) => {
-                    if (className.startsWith('image-box-section_new_image_')) {
-                        imageBox.classList.remove(className);
+                    if (type === 'image') {
+                        const imgVal = wrapper.querySelector('.image-data')?.value;
+                        if (imgVal !== undefined) {
+                            content[key] = imgVal;
+                        }
+                    } else if (type === 'video') {
+                        const videoUrlInput = wrapper.querySelector('[data-visual-video-url]');
+                        const videoMediaInput = wrapper.querySelector('.image-data, .attachment-url');
+                        const val = videoUrlInput?.value || videoMediaInput?.value || '';
+                        content[key] = val;
+                    } else {
+                        content[key] = wrapper.value;
                     }
                 });
-                imageBox.classList.add(`image-box-${inputName}`);
-                mediaList.append(item);
 
-                mediaField.querySelectorAll('[data-bb-toggle="image-picker-choose"][data-target="popup"]').forEach((chooseImage) => {
-                    $(chooseImage).rvMedia({
-                        multiple: false,
-                        filter: 'image',
-                        view_in: 'all_media',
-                        onSelectFiles: (files, element) => {
-                            if (!files.length) {
-                                return;
+                // 2. Process string arrays (values, features...)
+                visualTab.querySelectorAll('[data-visual-string-array]').forEach((container) => {
+                    const key = container.dataset.fieldKey;
+                    const items = [...container.querySelectorAll('[data-string-item-input]')]
+                        .map((input) => input.value)
+                        .filter((val) => val.trim() !== '');
+                    content[key] = items;
+                });
+
+                // 3. Process object arrays (items, slides, faqs, steps...)
+                visualTab.querySelectorAll('[data-visual-object-array]').forEach((container) => {
+                    const key = container.dataset.fieldKey;
+                    const rows = [];
+
+                    container.querySelectorAll('[data-object-row]').forEach((row) => {
+                        const rowData = {};
+                        row.querySelectorAll('[data-object-subfield]').forEach((subField) => {
+                            const subKey = subField.dataset.subfieldKey;
+                            const subType = subField.dataset.subfieldType;
+
+                            if (subType === 'image') {
+                                rowData[subKey] = subField.querySelector('.image-data')?.value || '';
+                            } else {
+                                rowData[subKey] = subField.value;
                             }
-
-                            const selected = files[0];
-                            const box = element.closest('.image-box');
-                            const allowThumb = element.data('allow-thumb');
-                            box.find('.image-data').val(selected.url).trigger('change');
-                            box.find('.preview-image').attr('src', allowThumb && selected.thumb ? selected.thumb : selected.full_url);
-                            box.find('[data-bb-toggle="image-picker-remove"]').show();
-                            box.find('.preview-image').removeClass('default-image');
-                        },
+                        });
+                        rows.push(rowData);
                     });
-                });
-            });
 
-            form.addEventListener('submit', (event) => {
-                let content;
-
-                try {
-                    content = JSON.parse(contentField.value);
-                } catch {
-                    event.preventDefault();
-                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object')));
-                    contentField.focus();
-                    return;
-                }
-
-                if (!content || typeof content !== 'object' || Array.isArray(content)) {
-                    event.preventDefault();
-                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object')));
-                    contentField.focus();
-                    return;
-                }
-
-                const setContentPath = (path, value) => {
-                    let target = content;
-
-                    for (const [index, key] of path.entries()) {
-                        if (index === path.length - 1) {
-                            target[key] = value;
-                            break;
-                        }
-
-                        if (!target[key] || typeof target[key] !== 'object') {
-                            target[key] = /^\d+$/.test(path[index + 1]) ? [] : {};
-                        }
-
-                        target = target[key];
-                    }
-                };
-                const collection = mediaManager.dataset.collection;
-                let nextImageIndex = Array.isArray(content[collection]) ? content[collection].length : 0;
-
-                form.querySelectorAll('[data-section-media]').forEach((mediaField) => {
-                    const mediaInput = mediaField.querySelector('.image-data, .attachment-url');
-                    const path = JSON.parse(mediaField.dataset.contentPath);
-
-                    if (mediaField.hasAttribute('data-new-section-image')) {
-                        if (mediaInput?.value) {
-                            setContentPath([collection, nextImageIndex++, 'image'], mediaInput.value);
-                        }
-
-                        return;
-                    }
-
-                    if (!mediaInput || path.length === 0 || (!mediaInput.value && !mediaField.dataset.initialValue)) {
-                        return;
-                    }
-
-                    setContentPath(path, mediaInput.value);
+                    content[key] = rows;
                 });
 
                 contentField.value = JSON.stringify(content, null, 2);
+            };
+
+            // Input and change events
+            visualTab.addEventListener('input', syncVisualToJson);
+            visualTab.addEventListener('change', syncVisualToJson);
+
+            // Add string item button
+            visualTab.querySelectorAll('[data-add-string-item]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const container = btn.closest('[data-visual-string-array]');
+                    const listContainer = container.querySelector('[data-string-items-container]');
+                    const emptyText = listContainer.querySelector('.empty-text');
+                    if (emptyText) emptyText.remove();
+
+                    const count = listContainer.querySelectorAll('[data-string-item-row]').length + 1;
+                    const row = document.createElement('div');
+                    row.className = 'input-group';
+                    row.setAttribute('data-string-item-row', '');
+                    row.innerHTML = `
+                        <span class="input-group-text text-muted small">#${count}</span>
+                        <input class="form-control" type="text" data-string-item-input value="">
+                        <button class="btn btn-outline-danger" type="button" data-remove-string-item title="${@json(trans('plugins/real-estate::real-estate.frontend_pages.remove_item'))}">
+                            <i class="ti ti-trash"></i>
+                        </button>
+                    `;
+                    listContainer.appendChild(row);
+                    row.querySelector('input').focus();
+                    syncVisualToJson();
+                });
+            });
+
+            // Delegate remove string item button
+            visualTab.addEventListener('click', (e) => {
+                const removeBtn = e.target.closest('[data-remove-string-item]');
+                if (removeBtn) {
+                    const row = removeBtn.closest('[data-string-item-row]');
+                    row?.remove();
+                    syncVisualToJson();
+                }
+            });
+
+            // Add object row button
+            visualTab.querySelectorAll('[data-add-object-row]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const container = btn.closest('[data-visual-object-array]');
+                    const rowsContainer = container.querySelector('[data-object-rows-container]');
+                    const existingRow = rowsContainer.querySelector('[data-object-row]');
+
+                    if (existingRow) {
+                        const newRow = existingRow.cloneNode(true);
+                        const count = rowsContainer.querySelectorAll('[data-object-row]').length + 1;
+                        const badge = newRow.querySelector('.badge');
+                        if (badge) badge.textContent = `${@json(trans('plugins/real-estate::real-estate.frontend_pages.item_number', ['number' => '']))} ${count}`;
+
+                        newRow.querySelectorAll('input, textarea').forEach((input) => {
+                            if (input.classList.contains('image-data')) {
+                                input.value = '';
+                            } else {
+                                input.value = '';
+                            }
+                        });
+
+                        newRow.querySelectorAll('.preview-image').forEach((img) => {
+                            img.src = img.dataset.defaultImage || '/vendor/core/core/base/images/placeholder.png';
+                        });
+
+                        rowsContainer.appendChild(newRow);
+                        syncVisualToJson();
+                    }
+                });
+            });
+
+            // Delegate remove object row button
+            visualTab.addEventListener('click', (e) => {
+                const removeBtn = e.target.closest('[data-remove-object-row]');
+                if (removeBtn) {
+                    const row = removeBtn.closest('[data-object-row]');
+                    row?.remove();
+                    syncVisualToJson();
+                }
+            });
+
+            // Submit handler
+            form.addEventListener('submit', (event) => {
+                const activeTab = form.querySelector('.nav-link.active');
+                const isVisual = activeTab && activeTab.getAttribute('data-bs-target')?.includes('visual-tab');
+
+                if (isVisual) {
+                    syncVisualToJson();
+                }
+
+                let content;
+                try {
+                    content = JSON.parse(contentField.value);
+                } catch {
+                    event.preventDefault();
+                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object')));
+                    contentField.focus();
+                    return;
+                }
+
+                if (!content || typeof content !== 'object' || Array.isArray(content)) {
+                    event.preventDefault();
+                    window.alert(@json(trans('plugins/real-estate::real-estate.frontend_pages.content_must_be_object')));
+                    contentField.focus();
+                }
             });
         });
     </script>

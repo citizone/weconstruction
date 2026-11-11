@@ -3,12 +3,34 @@
 namespace Botble\RealEstate\Http\Controllers\API;
 
 use Botble\Base\Http\Controllers\BaseController;
-use Botble\Media\Facades\RvMedia;
 use Botble\RealEstate\Models\FrontendPage;
+use Botble\RealEstate\Supports\FrontendPageHelper;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class FrontendPageApiController extends BaseController
 {
+    /**
+     * Get list of published frontend pages
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $pages = FrontendPage::query()
+            ->where('status', 'published')
+            ->withCount(['sections' => fn ($query) => $query->where('status', 'published')])
+            ->orderBy('name')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => FrontendPageHelper::formatPagesListForApi($pages),
+            'message' => trans('plugins/real-estate::real-estate.frontend_pages.pages_retrieved_successfully'),
+        ]);
+    }
+
+    /**
+     * Get detail of a published frontend page with its sections
+     */
     public function show(string $slug): JsonResponse
     {
         $page = FrontendPage::query()
@@ -21,7 +43,7 @@ class FrontendPageApiController extends BaseController
             return response()->json([
                 'success' => false,
                 'data' => null,
-                'message' => 'Frontend page not found.',
+                'message' => trans('plugins/real-estate::real-estate.frontend_pages.page_not_found'),
             ], 404);
         }
 
@@ -34,32 +56,52 @@ class FrontendPageApiController extends BaseController
                 'sections' => $page->sections->map(fn ($section) => [
                     'key' => $section->section_key,
                     'type' => $section->section_type,
-                    'content' => $this->resolveMedia($section->content ?? []),
+                    'content' => FrontendPageHelper::resolveMedia($section->content ?? []),
                 ])->values(),
             ],
-            'message' => 'Frontend page retrieved successfully.',
+            'message' => trans('plugins/real-estate::real-estate.frontend_pages.page_retrieved_successfully'),
         ]);
     }
 
-    private function resolveMedia(array $content): array
+    /**
+     * Get a specific section of a frontend page
+     */
+    public function getSection(string $slug, string $key): JsonResponse
     {
-        foreach ($content as $key => $value) {
-            if (is_array($value)) {
-                $content[$key] = $this->resolveMedia($value);
-                continue;
-            }
+        $page = FrontendPage::query()
+            ->where('slug', $slug)
+            ->where('status', 'published')
+            ->first();
 
-            if (! is_string($value) || str_starts_with($value, '/') || preg_match('#^(?:https?:)?//#i', $value)) {
-                continue;
-            }
-
-            if (preg_match('/(?:^|_)(?:image|poster|thumbnail)(?:_url|_src|_path)?$/i', (string) $key)) {
-                $content[$key] = RvMedia::getImageUrl($value, null, false);
-            } elseif (preg_match('/(?:^|_)video(?:_url|_src|_path)?$/i', (string) $key)) {
-                $content[$key] = RvMedia::url($value);
-            }
+        if (! $page) {
+            return response()->json([
+                'success' => false,
+                'data' => null,
+                'message' => trans('plugins/real-estate::real-estate.frontend_pages.page_not_found'),
+            ], 404);
         }
 
-        return $content;
+        $section = $page->sections()
+            ->where('section_key', $key)
+            ->where('status', 'published')
+            ->first();
+
+        if (! $section) {
+            return response()->json([
+                'success' => false,
+                'data' => null,
+                'message' => trans('plugins/real-estate::real-estate.frontend_pages.section_not_found'),
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'key' => $section->section_key,
+                'type' => $section->section_type,
+                'content' => FrontendPageHelper::resolveMedia($section->content ?? []),
+            ],
+            'message' => trans('plugins/real-estate::real-estate.frontend_pages.section_retrieved_successfully'),
+        ]);
     }
 }

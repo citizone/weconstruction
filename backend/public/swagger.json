@@ -3875,6 +3875,77 @@
         }
       }
     },
+    "/frontend-pages": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Lấy danh sách tất cả các trang Frontend đã xuất bản",
+        "description": "Trả về danh sách tóm tắt toàn bộ các trang Frontend đã xuất bản kèm metadata SEO và số lượng section.",
+        "responses": {
+          "200": {
+            "description": "Lấy danh sách trang thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "example": 1
+                          },
+                          "slug": {
+                            "type": "string",
+                            "example": "home"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "Trang chủ"
+                          },
+                          "status": {
+                            "type": "string",
+                            "example": "published"
+                          },
+                          "seo_title": {
+                            "type": "string",
+                            "example": "WE Construction"
+                          },
+                          "seo_description": {
+                            "type": "string",
+                            "example": "Thiết kế & thi công xây dựng"
+                          },
+                          "sections_count": {
+                            "type": "integer",
+                            "example": 8
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "example": "2026-11-11T00:00:00Z"
+                          }
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lấy danh sách trang thành công."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/frontend-pages/{slug}": {
       "get": {
         "tags": [
@@ -4081,7 +4152,88 @@
                 "example": {
                   "success": false,
                   "data": null,
-                  "message": "Frontend page not found."
+                  "message": "Không tìm thấy trang yêu cầu."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/frontend-pages/{slug}/sections/{key}": {
+      "get": {
+        "tags": [
+          "Trang Chuyên Biệt Frontend (Dedicated Page APIs)"
+        ],
+        "summary": "Lấy chi tiết một section cụ thể của trang Frontend",
+        "description": "Trả về thông tin và nội dung JSON đã giải quyết URL media của một section cụ thể theo slug trang và section key.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Slug của trang (ví dụ: home, about, services)",
+            "schema": {
+              "type": "string",
+              "example": "home"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "Mã định danh duy nhất của section (ví dụ: hero, trust_intro, metrics)",
+            "schema": {
+              "type": "string",
+              "example": "hero"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lấy thông tin section thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "example": "hero"
+                        },
+                        "type": {
+                          "type": "string",
+                          "example": "hero"
+                        },
+                        "content": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Lấy thông tin section thành công."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy trang hoặc section yêu cầu",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "Không tìm thấy section yêu cầu."
                 }
               }
             }
