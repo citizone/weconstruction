@@ -1,7 +1,7 @@
 <template>
   <section id="investor-form-section" class="quote-section investor-section" aria-labelledby="investor-section-title">
     <div class="section-title">
-      <span class="section-number" aria-hidden="true">03</span>
+      <span class="section-number" aria-hidden="true">05</span>
       <h2 id="investor-section-title">{{ t('quote_page.investor_section') }}</h2>
     </div>
 
@@ -52,9 +52,11 @@
         </div>
       </div>
 
-      <button class="button-gold investor-submit" type="submit" :disabled="isSubmitting">
-        {{ isSubmitting ? t('quote_page.submit_loading') : 'Gửi yêu cầu nhận dự toán miễn phí' }}
-      </button>
+      <div class="investor-submit-wrap">
+        <button class="button-gold investor-submit" type="submit" :disabled="isSubmitting">
+          {{ isSubmitting ? t('quote_page.submit_loading') : props.disclaimer?.cta_label || 'Liên hệ tư vấn & Nhận báo giá' }}
+        </button>
+      </div>
       <p v-if="formStatus" class="form-status" :class="{ 'is-error': formIsError }" role="status">
         {{ formStatus }}
       </p>
@@ -70,6 +72,11 @@ import { submitConsultRequest } from '~/services/consultService'
 const props = defineProps<{
   initialNote?: string
   quoteDetails?: string
+  disclaimer?: {
+    text?: string
+    cta_label?: string
+    cta_url?: string
+  }
 }>()
 
 const { t } = useI18n()
@@ -140,32 +147,31 @@ async function submitInvestorForm() {
 
 <style scoped>
 .quote-section {
-  margin-top: 36px;
-  padding: clamp(28px, 4vw, 48px);
-  border: 1px solid #2b2e35;
-  background: #141518;
-  border-radius: 8px;
+  margin-top: 16px;
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid rgba(214, 179, 106, 0.4);
+  background: #121212;
 }
 
 .section-title {
   display: flex;
   align-items: baseline;
-  gap: 16px;
-  margin-bottom: 28px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .section-number {
   flex: 0 0 auto;
   color: #d6b36a;
   font-family: var(--font-serif, serif);
-  font-size: 26px;
+  font-size: 22px;
   font-style: italic;
   font-weight: 700;
 }
 
 .section-title h2 {
   color: #ffffff;
-  font-size: clamp(22px, 2.2vw, 28px);
+  font-size: clamp(18px, 2vw, 24px);
   font-weight: 600;
   margin: 0;
 }
@@ -173,13 +179,13 @@ async function submitInvestorForm() {
 .investor-fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 14px;
 }
 
 .quote-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .quote-field--full {
@@ -187,45 +193,59 @@ async function submitInvestorForm() {
 }
 
 .quote-field label {
-  color: #cfd2d8;
-  font-size: 14px;
+  color: #f0ede6;
+  font-size: 13px;
   font-weight: 500;
 }
 
 .quote-field input,
 .quote-field textarea {
   width: 100%;
-  background: #101114;
-  border: 1px solid #32363f;
-  border-radius: 4px;
+  background: #141414;
+  border: 1px solid #393939;
+  border-radius: 0;
   color: #ffffff;
-  padding: 12px 14px;
-  font-size: 15px;
+  padding: 9px 12px;
+  font-size: 13px;
   outline: none;
   transition: border-color 0.2s;
 }
 
 .quote-field input:focus,
 .quote-field textarea:focus {
-  border-color: #d6b36a;
+  border-color: #d5a91f;
 }
 
 .button-gold {
   margin-top: 24px;
-  min-height: 50px;
-  background: #d6b36a;
+  min-height: 40px;
+  background: #d5a91f;
   color: #101114;
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 600;
+  font-size: 13px;
   border: none;
-  border-radius: 4px;
-  padding: 0 32px;
+  border-radius: 0;
+  padding: 0 24px;
   cursor: pointer;
   transition: background 0.2s;
 }
 
+.investor-submit {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+}
+
+.investor-submit-wrap {
+  position: relative;
+  height: 64px;
+  margin-top: 24px;
+}
+
 .button-gold:hover:not(:disabled) {
-  background: #e2c179;
+  background: #e2b629;
 }
 
 .button-gold:disabled {
@@ -263,6 +283,10 @@ async function submitInvestorForm() {
   .button-gold {
     width: 100%;
   }
+
+  .investor-submit {
+    left: 0;
+    transform: none;
+  }
 }
 </style>
-
