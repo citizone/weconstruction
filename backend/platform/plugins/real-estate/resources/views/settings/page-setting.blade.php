@@ -142,7 +142,7 @@
             </div>
 
             {{-- Metrics Repeater --}}
-            <div class="card mb-4 border p-3 bg-light">
+            <div class="card mb-4 border p-3" style="background-color: var(--bb-body-bg, #111a28) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.1)) !important;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="mb-0 text-primary d-flex align-items-center gap-2">
                         <i class="ti ti-numbers"></i>
@@ -154,7 +154,7 @@
                 </div>
                 <div id="metrics-rows">
                     @foreach ($metrics as $idx => $m)
-                        <div class="metric-row row g-2 mb-2 align-items-center bg-white p-2 border rounded" data-index="{{ $idx }}">
+                        <div class="metric-row row g-2 mb-2 align-items-center p-2 border rounded" style="background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;" data-index="{{ $idx }}">
                             <div class="col-12 col-md-4">
                                 <input type="text" class="form-control metric-val" value="{{ $m['value'] ?? '' }}" placeholder="{{ trans('plugins/real-estate::real-estate.metrics.placeholder_value') }}">
                             </div>
@@ -173,7 +173,7 @@
             </div>
 
             {{-- Home Values Repeater --}}
-            <div class="card mb-3 border p-3 bg-light">
+            <div class="card mb-3 border p-3" style="background-color: var(--bb-body-bg, #111a28) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.1)) !important;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="mb-0 text-primary d-flex align-items-center gap-2">
                         <i class="ti ti-shield-check"></i>
@@ -185,7 +185,7 @@
                 </div>
                 <div id="home-val-rows">
                     @foreach ($homeValues as $idx => $hv)
-                        <div class="home-val-row bg-white p-3 border rounded mb-3" data-index="{{ $idx }}">
+                        <div class="home-val-row p-3 border rounded mb-3" style="background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;" data-index="{{ $idx }}">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="badge bg-primary">{{ trans('plugins/real-estate::real-estate.home_values.badge', ['number' => $idx + 1]) }}</span>
                                 <button type="button" class="btn btn-outline-danger btn-sm remove-home-val-btn">
@@ -243,7 +243,7 @@
             </div>
 
             {{-- 6 Company Values Repeater --}}
-            <div class="card mb-3 border p-3 bg-light">
+            <div class="card mb-3 border p-3" style="background-color: var(--bb-body-bg, #111a28) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.1)) !important;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="mb-0 text-success d-flex align-items-center gap-2">
                         <i class="ti ti-award"></i>
@@ -255,7 +255,7 @@
                 </div>
                 <div id="comp-val-rows">
                     @foreach ($companyValues as $idx => $cv)
-                        <div class="comp-val-row bg-white p-3 border rounded mb-3" data-index="{{ $idx }}">
+                        <div class="comp-val-row p-3 border rounded mb-3" style="background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;" data-index="{{ $idx }}">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="badge bg-success">{{ trans('plugins/real-estate::real-estate.company_values.badge', ['number' => $idx + 1]) }}</span>
                                 <button type="button" class="btn btn-outline-danger btn-sm remove-comp-val-btn">
@@ -293,7 +293,7 @@
             </div>
 
             {{-- Service Highlights Repeater --}}
-            <div class="card mb-4 border p-3 bg-light">
+            <div class="card mb-4 border p-3" style="background-color: var(--bb-body-bg, #111a28) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.1)) !important;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="mb-0 text-success d-flex align-items-center gap-2">
                         <i class="ti ti-briefcase"></i>
@@ -305,7 +305,7 @@
                 </div>
                 <div id="srv-rows">
                     @foreach ($services as $idx => $s)
-                        <div class="srv-row bg-white p-3 border rounded mb-3" data-index="{{ $idx }}">
+                        <div class="srv-row p-3 border rounded mb-3" style="background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;" data-index="{{ $idx }}">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="badge bg-success">{{ trans('plugins/real-estate::real-estate.services.badge', ['number' => $idx + 1]) }}</span>
                                 <button type="button" class="btn btn-outline-danger btn-sm remove-srv-btn">
@@ -331,7 +331,7 @@
             </div>
 
             {{-- Process Steps Repeater --}}
-            <div class="card mb-3 border p-3 bg-light">
+            <div class="card mb-3 border p-3" style="background-color: var(--bb-body-bg, #111a28) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.1)) !important;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="mb-0 text-info d-flex align-items-center gap-2">
                         <i class="ti ti-list-check"></i>
@@ -343,7 +343,7 @@
                 </div>
                 <div id="prc-rows">
                     @foreach ($processSteps as $idx => $ps)
-                        <div class="prc-row bg-white p-3 border rounded mb-3" data-index="{{ $idx }}">
+                        <div class="prc-row p-3 border rounded mb-3" style="background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;" data-index="{{ $idx }}">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="badge bg-info">{{ trans('plugins/real-estate::real-estate.process.badge', ['step' => $ps['step'] ?? ($idx + 1)]) }}</span>
                                 <button type="button" class="btn btn-outline-danger btn-sm remove-prc-btn">
@@ -948,7 +948,8 @@
             if (addMetricBtn && metricsBox) {
                 addMetricBtn.addEventListener('click', function () {
                     const div = document.createElement('div');
-                    div.className = 'metric-row row g-2 mb-2 align-items-center bg-white p-2 border rounded';
+                    div.className = 'metric-row row g-2 mb-2 align-items-center p-2 border rounded';
+                    div.setAttribute('style', 'background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;');
                     div.innerHTML = `
                         <div class="col-12 col-md-4">
                             <input type="text" class="form-control metric-val" placeholder="{{ trans('plugins/real-estate::real-estate.metrics.placeholder_value') }}">
@@ -1001,7 +1002,8 @@
                 addHvBtn.addEventListener('click', function () {
                     const count = hvBox.querySelectorAll('.home-val-row').length + 1;
                     const div = document.createElement('div');
-                    div.className = 'home-val-row bg-white p-3 border rounded mb-3';
+                    div.className = 'home-val-row p-3 border rounded mb-3';
+                    div.setAttribute('style', 'background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;');
                     div.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="badge bg-primary">{{ trans('plugins/real-estate::real-estate.home_values.badge', ['number' => '']) }}${count}</span>
@@ -1059,7 +1061,8 @@
                 addSrvBtn.addEventListener('click', function () {
                     const count = srvBox.querySelectorAll('.srv-row').length + 1;
                     const div = document.createElement('div');
-                    div.className = 'srv-row bg-white p-3 border rounded mb-3';
+                    div.className = 'srv-row p-3 border rounded mb-3';
+                    div.setAttribute('style', 'background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;');
                     div.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="badge bg-success">{{ trans('plugins/real-estate::real-estate.services.badge', ['number' => '']) }}${count}</span>
@@ -1121,7 +1124,8 @@
                     const count = prcBox.querySelectorAll('.prc-row').length + 1;
                     const stepNum = count < 10 ? '0' + count : count;
                     const div = document.createElement('div');
-                    div.className = 'prc-row bg-white p-3 border rounded mb-3';
+                    div.className = 'prc-row p-3 border rounded mb-3';
+                    div.setAttribute('style', 'background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;');
                     div.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="badge bg-info">{{ trans('plugins/real-estate::real-estate.process.badge', ['step' => '']) }}${stepNum}</span>
@@ -1181,7 +1185,8 @@
                 addCvBtn.addEventListener('click', function () {
                     const count = cvBox.querySelectorAll('.comp-val-row').length + 1;
                     const div = document.createElement('div');
-                    div.className = 'comp-val-row bg-white p-3 border rounded mb-3';
+                    div.className = 'comp-val-row p-3 border rounded mb-3';
+                    div.setAttribute('style', 'background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;');
                     div.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="badge bg-success">{{ trans('plugins/real-estate::real-estate.company_values.badge', ['number' => '']) }}${count}</span>

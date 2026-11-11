@@ -255,7 +255,7 @@
                             @endif
 
                             @foreach ($categorized['string_arrays'] as $strArray)
-                                <div class="border rounded p-3 mb-3 bg-light-subtle" data-visual-string-array data-field-key="{{ $strArray['key'] }}">
+                                <div class="border rounded p-3 mb-3" style="background-color: var(--bb-body-bg, #111a28); border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.1)) !important;" data-visual-string-array data-field-key="{{ $strArray['key'] }}">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <label class="form-label fw-bold mb-0">{{ $strArray['label'] }} <code class="text-muted small">({{ $strArray['key'] }})</code></label>
                                         <button class="btn btn-sm btn-outline-primary" type="button" data-add-string-item>
@@ -265,7 +265,7 @@
                                     <div class="vstack gap-2" data-string-items-container>
                                         @forelse ($strArray['items'] as $itemIndex => $itemVal)
                                             <div class="input-group" data-string-item-row>
-                                                <span class="input-group-text text-muted small">#{{ $loop->iteration }}</span>
+                                                <span class="input-group-text text-muted small" style="background-color: var(--bb-card-bg, #182433); border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.12));">#{{ $loop->iteration }}</span>
                                                 <input class="form-control" type="text" data-string-item-input value="{{ $itemVal }}">
                                                 <button class="btn btn-outline-danger" type="button" data-remove-string-item title="{{ trans('plugins/real-estate::real-estate.frontend_pages.remove_item') }}">
                                                     <i class="ti ti-trash"></i>
@@ -279,7 +279,7 @@
                             @endforeach
 
                             @foreach ($categorized['object_arrays'] as $objArray)
-                                <div class="border rounded p-3 mb-3 bg-light-subtle" data-visual-object-array data-field-key="{{ $objArray['key'] }}">
+                                <div class="border rounded p-3 mb-3" style="background-color: var(--bb-body-bg, #111a28); border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.1)) !important;" data-visual-object-array data-field-key="{{ $objArray['key'] }}">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
                                         <label class="form-label fw-bold mb-0">{{ $objArray['label'] }} <code class="text-muted small">({{ $objArray['key'] }})</code></label>
                                         <button class="btn btn-sm btn-outline-primary" type="button" data-add-object-row>
@@ -288,7 +288,7 @@
                                     </div>
                                     <div class="vstack gap-3" data-object-rows-container>
                                         @foreach ($objArray['items'] as $itemIdx => $itemObj)
-                                            <div class="card p-3 shadow-none border bg-white" data-object-row data-row-index="{{ $itemIdx }}">
+                                            <div class="card p-3 border" style="background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;" data-object-row data-row-index="{{ $itemIdx }}">
                                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                                     <span class="badge bg-secondary">{{ trans('plugins/real-estate::real-estate.frontend_pages.item_number', ['number' => $loop->iteration]) }}</span>
                                                     <button class="btn btn-sm btn-link text-danger p-0" type="button" data-remove-object-row>
@@ -472,7 +472,7 @@
                     row.className = 'input-group';
                     row.setAttribute('data-string-item-row', '');
                     row.innerHTML = `
-                        <span class="input-group-text text-muted small">#${count}</span>
+                        <span class="input-group-text text-muted small" style="background-color: var(--bb-card-bg, #182433); border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.12));">#${count}</span>
                         <input class="form-control" type="text" data-string-item-input value="">
                         <button class="btn btn-outline-danger" type="button" data-remove-string-item title="${@json(trans('plugins/real-estate::real-estate.frontend_pages.remove_item'))}">
                             <i class="ti ti-trash"></i>

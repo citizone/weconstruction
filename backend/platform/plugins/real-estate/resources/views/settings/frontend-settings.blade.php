@@ -290,7 +290,7 @@
                     <div class="border rounded p-3 mb-2 bg-body-tertiary">
                         <div id="home-values-rows">
                             @foreach ($homeValues as $index => $item)
-                                <div class="home-value-row border rounded p-3 mb-3 bg-white" data-index="{{ $index }}">
+                                <div class="home-value-row border rounded p-3 mb-3" style="background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;" data-index="{{ $index }}">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <h6 class="mb-0 text-primary">{{ trans('plugins/real-estate::real-estate.home_values.badge', ['number' => $index + 1]) }}</h6>
                                         <button type="button" class="btn btn-outline-danger btn-sm remove-home-value-btn">
@@ -327,7 +327,7 @@
                     <div class="border rounded p-3 mb-2 bg-body-tertiary">
                         <div id="service-rows">
                             @foreach ($services as $index => $item)
-                                <div class="service-row border rounded p-3 mb-3 bg-white" data-index="{{ $index }}">
+                                <div class="service-row border rounded p-3 mb-3" style="background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;" data-index="{{ $index }}">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <h6 class="mb-0 text-success">{{ trans('plugins/real-estate::real-estate.services.badge', ['number' => $index + 1]) }}</h6>
                                         <button type="button" class="btn btn-outline-danger btn-sm remove-service-btn">
@@ -364,7 +364,7 @@
                     <div class="border rounded p-3 mb-2 bg-body-tertiary">
                         <div id="process-rows">
                             @foreach ($processSteps as $index => $item)
-                                <div class="process-row border rounded p-3 mb-3 bg-white" data-index="{{ $index }}">
+                                <div class="process-row border rounded p-3 mb-3" style="background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;" data-index="{{ $index }}">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <h6 class="mb-0 text-info">{{ trans('plugins/real-estate::real-estate.process.badge', ['step' => $item['step'] ?? ($index + 1)]) }}</h6>
                                         <button type="button" class="btn btn-outline-danger btn-sm remove-process-btn">
@@ -593,7 +593,8 @@
                 addServiceBtn.addEventListener('click', function () {
                     const count = servicesContainer.querySelectorAll('.service-row').length + 1;
                     const newRow = document.createElement('div');
-                    newRow.className = 'service-row border rounded p-3 mb-3 bg-white';
+                    newRow.className = 'service-row border rounded p-3 mb-3';
+                    newRow.setAttribute('style', 'background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;');
                     newRow.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="mb-0 text-success">{{ trans('plugins/real-estate::real-estate.services.badge', ['number' => '${count}']) }}</h6>
@@ -657,7 +658,8 @@
                     const count = processContainer.querySelectorAll('.process-row').length + 1;
                     const stepNum = count < 10 ? '0' + count : count;
                     const newRow = document.createElement('div');
-                    newRow.className = 'process-row border rounded p-3 mb-3 bg-white';
+                    newRow.className = 'process-row border rounded p-3 mb-3';
+                    newRow.setAttribute('style', 'background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;');
                     newRow.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="mb-0 text-info">{{ trans('plugins/real-estate::real-estate.process.badge', ['step' => '${stepNum}']) }}</h6>
@@ -719,7 +721,8 @@
                 addValueBtn.addEventListener('click', function () {
                     const count = valuesContainer.querySelectorAll('.home-value-row').length + 1;
                     const newRow = document.createElement('div');
-                    newRow.className = 'home-value-row border rounded p-3 mb-3 bg-white';
+                    newRow.className = 'home-value-row border rounded p-3 mb-3';
+                    newRow.setAttribute('style', 'background-color: var(--bb-card-bg, #182433) !important; border-color: var(--bb-card-border-color, rgba(255, 255, 255, 0.15)) !important;');
                     newRow.innerHTML = `
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="mb-0 text-primary">{{ trans('plugins/real-estate::real-estate.home_values.badge', ['number' => '${count}']) }}</h6>
