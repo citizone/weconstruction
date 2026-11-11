@@ -97,11 +97,12 @@ class ConsultController extends BaseController
                 $data['custom_fields'] = collect($data['consult_custom_fields'])
                     ->mapWithKeys(function ($item, $id) use ($customFields) {
                         $field = $customFields->firstWhere('id', $id);
-                        $option = $field->options->firstWhere('value', $item);
 
                         if (! $field) {
                             return [];
                         }
+
+                        $option = $field->options->firstWhere('value', $item);
 
                         $value = match ($field->type->getValue()) {
                             ConsultCustomFieldTypeEnum::CHECKBOX => $item ? trans('plugins/real-estate::real-estate.yes') : trans('plugins/real-estate::real-estate.no'),

@@ -135,7 +135,14 @@ class ImportProjectService implements ChunkImportableContract
             $facilities = explode(',', Arr::get($row, 'facilities', ''));
             foreach ($facilities as $facility) {
                 $facilityExplode = explode(':', $facility);
-                $dataFacilities[Arr::first($this->getIdsFromString($facilityExplode[0], $this->facilityRepository))] = $facilityExplode[1];
+                $facilityKey = trim($facilityExplode[0] ?? '');
+                $facilityVal = $facilityExplode[1] ?? '0';
+                if ($facilityKey !== '') {
+                    $matchedId = Arr::first($this->getIdsFromString($facilityKey, $this->facilityRepository));
+                    if ($matchedId) {
+                        $dataFacilities[$matchedId] = $facilityVal;
+                    }
+                }
             }
         }
 

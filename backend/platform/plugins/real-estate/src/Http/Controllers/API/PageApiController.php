@@ -10,12 +10,15 @@ use Botble\Media\Facades\RvMedia;
 use Botble\RealEstate\Http\Controllers\Settings\CostEstimationSettingController;
 use Botble\RealEstate\Models\Category as PropertyCategory;
 use Botble\RealEstate\Models\Consult;
+use Botble\RealEstate\Models\FrontendPage;
 use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Models\WeconstructionGeneralSetting;
+use Botble\RealEstate\Supports\FrontendPageHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class PageApiController extends BaseController
 {
@@ -187,7 +190,8 @@ class PageApiController extends BaseController
         $services = $this->services()->getData(true)['data']['services'] ?? [];
         $found = null;
         foreach ($services as $srv) {
-            if (($srv['slug'] ?? '') === $slug) {
+            $srvSlug = $srv['slug'] ?? Str::slug($srv['title'] ?? '');
+            if ($srvSlug === $slug || ($srv['title'] ?? '') === $slug) {
                 $found = $srv;
                 break;
             }
@@ -674,7 +678,120 @@ class PageApiController extends BaseController
     }
 
     /**
-     * 14. Update Specific Page Settings RESTful API
+     * 13. Get list of all available pages (Predefined endpoints + Published CMS pages)
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $predefinedPages = [
+            ['slug' => 'home', 'name' => 'Trang chủ', 'endpoint' => '/api/v1/pages/home'],
+            ['slug' => 'about', 'name' => 'Giới thiệu', 'endpoint' => '/api/v1/pages/about'],
+            ['slug' => 'services', 'name' => 'Dịch vụ', 'endpoint' => '/api/v1/pages/services'],
+            ['slug' => 'models', 'name' => 'Mẫu nhà', 'endpoint' => '/api/v1/pages/models'],
+            ['slug' => 'pricing', 'name' => 'Báo giá & Dự toán', 'endpoint' => '/api/v1/pages/pricing'],
+            ['slug' => 'process', 'name' => 'Quy trình thi công', 'endpoint' => '/api/v1/pages/process'],
+            ['slug' => 'blogs', 'name' => 'Tin tức & Bài viết', 'endpoint' => '/api/v1/pages/blogs'],
+            ['slug' => 'contact', 'name' => 'Liên hệ', 'endpoint' => '/api/v1/pages/contact'],
+            ['slug' => 'general', 'name' => 'Cài đặt giao diện & Menu', 'endpoint' => '/api/v1/pages/general'],
+            ['slug' => 'analytics', 'name' => 'Cấu hình Analytics', 'endpoint' => '/api/v1/pages/analytics'],
+        ];
+
+        $cmsPages = [];
+        if (class_exists(FrontendPage::class)) {
+            $cmsPages = FrontendPage::query()
+                ->where('status', 'published')
+                ->withCount(['sections' => fn ($q) => $q->where('status', 'published')])
+                ->get()
+                ->map(fn ($page) => [
+                    'id' => $page->id,
+                    'slug' => $page->slug,
+                    'name' => $page->name,
+                    'endpoint' => "/api/v1/frontend-pages/{$page->slug}",
+                    'sections_count' => $page->sections_count ?? 0,
+                    'seo_title' => $page->seo['title'] ?? $page->name,
+                    'is_cms_page' => true,
+                ])
+                ->all();
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'predefined_pages' => $predefinedPages,
+                'cms_pages' => $cmsPages,
+                'total' => count($predefinedPages) + count($cmsPages),
+            ],
+            'message' => 'Pages list retrieved successfully',
+        ]);
+    }
+
+    /**
+     * 14. Get detail of any page by slug (resolves predefined endpoints or CMS frontend pages)
+     */
+    public function show(string $slug): JsonResponse
+    {
+        switch ($slug) {
+            case 'home':
+                return $this->home();
+            case 'about':
+                return $this->about();
+            case 'services':
+                return $this->services();
+            case 'models':
+                return $this->models(request());
+            case 'pricing':
+                return $this->pricing();
+            case 'process':
+                return $this->process();
+            case 'blogs':
+                return $this->blogs(request());
+            case 'contact':
+                return $this->contact();
+            case 'general':
+                return $this->general();
+            case 'analytics':
+                return $this->analytics();
+        }
+
+        if (class_exists(FrontendPage::class)) {
+            $cmsPage = FrontendPage::query()
+                ->where('slug', $slug)
+                ->where('status', 'published')
+                ->with(['sections' => fn ($q) => $q->where('status', 'published')->orderBy('sort_order')])
+                ->first();
+
+            if ($cmsPage) {
+                return response()->json([
+                    'success' => true,
+                    'data' => FrontendPageHelper::formatPageForApi($cmsPage),
+                    'message' => 'Frontend page retrieved successfully',
+                ]);
+            }
+        }
+
+        if (class_exists(\Botble\Page\Models\Page::class)) {
+            $botblePage = \Botble\Page\Models\Page::query()
+                ->where('status', 'published')
+                ->whereHas('slugable', fn ($q) => $q->where('key', $slug))
+                ->first();
+
+            if ($botblePage) {
+                return response()->json([
+                    'success' => true,
+                    'data' => $botblePage,
+                    'message' => 'Page retrieved successfully',
+                ]);
+            }
+        }
+
+        return response()->json([
+            'success' => false,
+            'data' => null,
+            'message' => trans('plugins/real-estate::real-estate.frontend_pages.page_not_found'),
+        ], 404);
+    }
+
+    /**
+     * 15. Update Specific Page Settings RESTful API
      */
     public function update(Request $request, string $page): JsonResponse
     {

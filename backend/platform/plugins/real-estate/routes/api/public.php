@@ -131,6 +131,7 @@ Route::get('frontend-pages/{slug}', 'FrontendPageApiController@show')->where('sl
 Route::get('frontend-pages/{slug}/sections/{key}', 'FrontendPageApiController@getSection')->where('slug', '[a-z0-9-]+');
 
 // 15. Dedicated RESTful APIs for Frontend Pages
+Route::get('pages', 'PageApiController@index');
 Route::prefix('pages')->group(function (): void {
     Route::get('home', 'PageApiController@home');
     Route::get('about', 'PageApiController@about');
@@ -149,6 +150,7 @@ Route::prefix('pages')->group(function (): void {
     Route::post('contact', 'PageApiController@submitContact');
     Route::get('general', 'PageApiController@general');
     Route::get('analytics', 'PageApiController@analytics');
+    Route::get('{slug}', 'PageApiController@show')->where('slug', '[a-z0-9-]+');
     Route::put('{page}', 'PageApiController@update');
     Route::post('{page}', 'PageApiController@update');
 });

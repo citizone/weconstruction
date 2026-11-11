@@ -23,6 +23,24 @@ class ContentApiController extends BaseApiController
             ->with(['slugable'])
             ->get();
 
+        if (class_exists(\Botble\RealEstate\Models\FrontendPage::class)) {
+            $cmsPages = \Botble\RealEstate\Models\FrontendPage::query()
+                ->where('status', 'published')
+                ->get()
+                ->map(fn ($cp) => [
+                    'id' => $cp->id,
+                    'name' => $cp->name,
+                    'slug' => $cp->slug,
+                    'is_cms_frontend' => true,
+                    'description' => $cp->seo['description'] ?? '',
+                ]);
+
+            return $this->respondSuccess([
+                'pages' => $pages,
+                'frontend_pages' => $cmsPages,
+            ], 'Pages retrieved successfully');
+        }
+
         return $this->respondSuccess($pages, 'Pages retrieved successfully');
     }
 
@@ -42,6 +60,22 @@ class ContentApiController extends BaseApiController
             ->first();
 
         if (! $page) {
+            if (class_exists(\Botble\RealEstate\Models\FrontendPage::class)) {
+                $cmsPage = \Botble\RealEstate\Models\FrontendPage::query()
+                    ->where('slug', $slugOrId)
+                    ->where('status', 'published')
+                    ->with(['sections' => fn ($q) => $q->where('status', 'published')->orderBy('sort_order')])
+                    ->first();
+
+                if ($cmsPage) {
+                    $data = class_exists(\Botble\RealEstate\Supports\FrontendPageHelper::class)
+                        ? \Botble\RealEstate\Supports\FrontendPageHelper::formatPageForApi($cmsPage)
+                        : $cmsPage->toArray();
+
+                    return $this->respondSuccess($data, 'Frontend page details retrieved successfully');
+                }
+            }
+
             return $this->respondNotFound('Page not found');
         }
 
