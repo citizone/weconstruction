@@ -45,7 +45,7 @@
         >
           <NuxtLink
             class="project-image"
-            :to="project.slug ? `/du-an/${project.slug.replace(/^(\/|du-an\/)+/, '')}` : '/du-an'"
+            :to="getProjectLink(project.slug)"
             :tabindex="Math.abs(index - activeProjectCard) <= 1 ? 0 : -1"
             :aria-label="t('home.projects.view_project', { name: project.title })"
           >
@@ -55,7 +55,6 @@
               sizes="(max-width: 767px) 78vw, (max-width: 1023px) min(40.6vw, 350px), min(48.52vw, 786px)"
               :alt="project.alt"
               :loading="Math.abs(index - safeProjects.length) <= 1 ? 'eager' : 'lazy'"
-              :fetchpriority="index === safeProjects.length ? 'high' : 'auto'"
               width="1200"
               height="900"
               @error="onImgError"
@@ -108,7 +107,13 @@ const projectTrack = ref<HTMLElement | null>(null)
 const safeProjects = computed(() => props.projects ?? [])
 const loopedProjects = computed(() => safeProjects.value.length ? [...safeProjects.value, ...safeProjects.value, ...safeProjects.value] : [])
 
-function onImgError(e: Event) {
+function getProjectLink(slug?: string): string {
+  if (!slug) return '/du-an'
+  const clean = slug.replace(/^(\/|du-an\/)+/, '').replace(/^\/+/, '')
+  return `/du-an/${clean}`
+}
+
+function onImgError(e: Event): void {
   const target = e.target as HTMLImageElement
   if (!target) return
   if (target.src.includes('-640xauto.webp')) {
@@ -145,7 +150,7 @@ function scheduleAutoSlide(): void {
     !isProjectSliderVisible
     || isUserInteracting
     || prefersReducedMotion
-    || document.hidden
+    || (typeof document !== 'undefined' && document.hidden)
     || safeProjects.value.length < 2
   ) return
 
@@ -166,8 +171,10 @@ function resumeAutoSlide(): void {
 }
 
 function getProjectScrollPosition(track: HTMLElement, card: HTMLElement): number {
-  const cardCenter = card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2
-  const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2
+  const cardBounds = card.getBoundingClientRect()
+  const trackBounds = track.getBoundingClientRect()
+  const cardCenter = cardBounds.left + cardBounds.width / 2
+  const trackCenter = trackBounds.left + track.clientWidth / 2
   return track.scrollLeft + cardCenter - trackCenter
 }
 
@@ -256,12 +263,14 @@ function interruptProgrammaticScroll(): void {
 
 function updateActiveProject(track: HTMLElement): number {
   const cards = track.querySelectorAll<HTMLElement>('.project-card')
-  const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2
+  const trackBounds = track.getBoundingClientRect()
+  const trackCenter = trackBounds.left + track.clientWidth / 2
   let closestIndex = activeProjectCard.value
   let closestDistance = Number.POSITIVE_INFINITY
 
   cards.forEach((card, index) => {
-    const cardCenter = card.getBoundingClientRect().left + card.getBoundingClientRect().width / 2
+    const cardBounds = card.getBoundingClientRect()
+    const cardCenter = cardBounds.left + cardBounds.width / 2
     const distance = Math.abs(trackCenter - cardCenter)
     if (distance < closestDistance) {
       closestDistance = distance
@@ -274,21 +283,28 @@ function updateActiveProject(track: HTMLElement): number {
 }
 
 function updateProjectCardScales(track: HTMLElement): void {
-  const cards = track.querySelectorAll<HTMLElement>('.project-card')
+  const cards = Array.from(track.querySelectorAll<HTMLElement>('.project-card'))
   if (!cards.length) return
 
-  const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2
-  const cardCenters = Array.from(cards, (card) => {
+  const firstCard = cards[0]
+  if (!firstCard) return
+
+  const trackBounds = track.getBoundingClientRect()
+  const trackCenter = trackBounds.left + track.clientWidth / 2
+  const cardCenters: number[] = cards.map((card) => {
     const bounds = card.getBoundingClientRect()
     return bounds.left + bounds.width / 2
   })
-  const cardStep = cardCenters.length > 1
-    ? Math.abs(cardCenters[1] - cardCenters[0])
-    : cards[0].getBoundingClientRect().width
+  const firstCenter = cardCenters[0] ?? 0
+  const secondCenter = cardCenters[1]
+  const cardStep = secondCenter !== undefined
+    ? Math.abs(secondCenter - firstCenter)
+    : firstCard.getBoundingClientRect().width
   if (!cardStep) return
 
   cards.forEach((card, index) => {
-    const progress = Math.min(Math.abs(cardCenters[index] - trackCenter) / cardStep, 1)
+    const center = cardCenters[index] ?? 0
+    const progress = Math.min(Math.abs(center - trackCenter) / cardStep, 1)
     card.style.setProperty('--project-card-scale', String(1 - progress * 0.14))
     card.style.setProperty('--project-card-dim', String(progress * 0.56))
   })
@@ -351,8 +367,9 @@ function onProjectScrollEnd(): void {
   void finishProjectScroll()
 }
 
-function onMotionPreferenceChange(event: MediaQueryListEvent): void {
-  prefersReducedMotion = event.matches
+function onMotionPreferenceChange(event: Event): void {
+  const mqlEvent = event as MediaQueryListEvent
+  prefersReducedMotion = typeof mqlEvent.matches === 'boolean' ? mqlEvent.matches : Boolean(motionPreference?.matches)
   if (prefersReducedMotion) {
     clearAutoSlideTimer()
     interruptProgrammaticScroll()
@@ -362,7 +379,7 @@ function onMotionPreferenceChange(event: MediaQueryListEvent): void {
 }
 
 function onDocumentVisibilityChange(): void {
-  if (document.hidden) clearAutoSlideTimer()
+  if (typeof document !== 'undefined' && document.hidden) clearAutoSlideTimer()
   else scheduleAutoSlide()
 }
 
@@ -411,7 +428,9 @@ onMounted(async () => {
   }
 
   if (projectSlider.value && 'IntersectionObserver' in window) {
-    projectSliderObserver = new IntersectionObserver(([entry]) => {
+    projectSliderObserver = new IntersectionObserver((entries) => {
+      const entry = entries[0]
+      if (!entry) return
       isProjectSliderVisible = entry.isIntersecting
       if (isProjectSliderVisible) scheduleAutoSlide()
       else clearAutoSlideTimer()
