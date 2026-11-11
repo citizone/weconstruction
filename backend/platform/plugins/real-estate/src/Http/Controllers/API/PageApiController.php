@@ -109,7 +109,7 @@ class PageApiController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'Home page data retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.home_retrieved'),
         ]);
     }
 
@@ -155,7 +155,7 @@ class PageApiController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'About page data retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.about_retrieved'),
         ]);
     }
 
@@ -178,7 +178,7 @@ class PageApiController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'Services page data retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.services_retrieved'),
         ]);
     }
 
@@ -217,7 +217,7 @@ class PageApiController extends BaseController
                 'banner' => $this->resolveMediaUrl(setting('weconstruction_services_banner'), $this->resolveMediaUrl('banners/pg.webp')),
                 'related_projects' => $relatedProjects,
             ],
-            'message' => 'Service detail retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.service_detail_retrieved'),
         ]);
     }
 
@@ -256,7 +256,7 @@ class PageApiController extends BaseController
                 'categories' => $categories,
                 'projects' => $projects,
             ],
-            'message' => 'Projects retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.projects_retrieved'),
         ]);
     }
 
@@ -303,7 +303,7 @@ class PageApiController extends BaseController
                 'properties' => $properties,
                 'related_projects' => $relatedProjects,
             ],
-            'message' => 'Project detail retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.project_detail_retrieved'),
         ]);
     }
 
@@ -342,7 +342,7 @@ class PageApiController extends BaseController
                 'categories' => $categories,
                 'models' => $models,
             ],
-            'message' => 'House models retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.models_retrieved'),
         ]);
     }
 
@@ -382,7 +382,7 @@ class PageApiController extends BaseController
                 'model' => $model,
                 'related_models' => $relatedModels,
             ],
-            'message' => 'Model detail retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.model_detail_retrieved'),
         ]);
     }
 
@@ -403,7 +403,7 @@ class PageApiController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'Pricing page data retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.pricing_retrieved'),
         ]);
     }
 
@@ -431,7 +431,7 @@ class PageApiController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'Process page data retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.process_retrieved'),
         ]);
     }
 
@@ -441,7 +441,7 @@ class PageApiController extends BaseController
     public function blogs(Request $request): JsonResponse
     {
         if (! class_exists(Post::class)) {
-            return response()->json(['success' => false, 'message' => 'Blog plugin not installed'], 404);
+            return response()->json(['success' => false, 'message' => trans('plugins/real-estate::real-estate.api_messages.blog_plugin_not_installed')], 404);
         }
 
         $query = Post::query()->where('status', 'published');
@@ -477,7 +477,7 @@ class PageApiController extends BaseController
                 'categories' => $categories,
                 'posts' => $posts,
             ],
-            'message' => 'Blogs retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.blogs_retrieved'),
         ]);
     }
 
@@ -487,7 +487,7 @@ class PageApiController extends BaseController
     public function blogDetail(string $slugOrId): JsonResponse
     {
         if (! class_exists(Post::class)) {
-            return response()->json(['success' => false, 'message' => 'Blog plugin not installed'], 404);
+            return response()->json(['success' => false, 'message' => trans('plugins/real-estate::real-estate.api_messages.blog_plugin_not_installed')], 404);
         }
 
         $post = Post::query()
@@ -521,7 +521,7 @@ class PageApiController extends BaseController
                 'post' => $post,
                 'related_posts' => $relatedPosts,
             ],
-            'message' => 'Post detail retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.post_detail_retrieved'),
         ]);
     }
 
@@ -552,7 +552,7 @@ class PageApiController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'Contact page data retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.contact_retrieved'),
         ]);
     }
 
@@ -584,7 +584,7 @@ class PageApiController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'General branding and layout settings retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.general_retrieved'),
         ]);
     }
 
@@ -608,7 +608,7 @@ class PageApiController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'Analytics tracking configuration retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.analytics_retrieved'),
         ]);
     }
 
@@ -683,16 +683,16 @@ class PageApiController extends BaseController
     public function index(Request $request): JsonResponse
     {
         $predefinedPages = [
-            ['slug' => 'home', 'name' => 'Trang chủ', 'endpoint' => '/api/v1/pages/home'],
-            ['slug' => 'about', 'name' => 'Giới thiệu', 'endpoint' => '/api/v1/pages/about'],
-            ['slug' => 'services', 'name' => 'Dịch vụ', 'endpoint' => '/api/v1/pages/services'],
-            ['slug' => 'models', 'name' => 'Mẫu nhà', 'endpoint' => '/api/v1/pages/models'],
-            ['slug' => 'pricing', 'name' => 'Báo giá & Dự toán', 'endpoint' => '/api/v1/pages/pricing'],
-            ['slug' => 'process', 'name' => 'Quy trình thi công', 'endpoint' => '/api/v1/pages/process'],
-            ['slug' => 'blogs', 'name' => 'Tin tức & Bài viết', 'endpoint' => '/api/v1/pages/blogs'],
-            ['slug' => 'contact', 'name' => 'Liên hệ', 'endpoint' => '/api/v1/pages/contact'],
-            ['slug' => 'general', 'name' => 'Cài đặt giao diện & Menu', 'endpoint' => '/api/v1/pages/general'],
-            ['slug' => 'analytics', 'name' => 'Cấu hình Analytics', 'endpoint' => '/api/v1/pages/analytics'],
+            ['slug' => 'home', 'name' => trans('plugins/real-estate::real-estate.frontend_pages.predefined.home'), 'endpoint' => '/api/v1/pages/home'],
+            ['slug' => 'about', 'name' => trans('plugins/real-estate::real-estate.frontend_pages.predefined.about'), 'endpoint' => '/api/v1/pages/about'],
+            ['slug' => 'services', 'name' => trans('plugins/real-estate::real-estate.frontend_pages.predefined.services'), 'endpoint' => '/api/v1/pages/services'],
+            ['slug' => 'models', 'name' => trans('plugins/real-estate::real-estate.frontend_pages.predefined.models'), 'endpoint' => '/api/v1/pages/models'],
+            ['slug' => 'pricing', 'name' => trans('plugins/real-estate::real-estate.frontend_pages.predefined.pricing'), 'endpoint' => '/api/v1/pages/pricing'],
+            ['slug' => 'process', 'name' => trans('plugins/real-estate::real-estate.frontend_pages.predefined.process'), 'endpoint' => '/api/v1/pages/process'],
+            ['slug' => 'blogs', 'name' => trans('plugins/real-estate::real-estate.frontend_pages.predefined.blogs'), 'endpoint' => '/api/v1/pages/blogs'],
+            ['slug' => 'contact', 'name' => trans('plugins/real-estate::real-estate.frontend_pages.predefined.contact'), 'endpoint' => '/api/v1/pages/contact'],
+            ['slug' => 'general', 'name' => trans('plugins/real-estate::real-estate.frontend_pages.predefined.general'), 'endpoint' => '/api/v1/pages/general'],
+            ['slug' => 'analytics', 'name' => trans('plugins/real-estate::real-estate.frontend_pages.predefined.analytics'), 'endpoint' => '/api/v1/pages/analytics'],
         ];
 
         $cmsPages = [];
@@ -720,7 +720,7 @@ class PageApiController extends BaseController
                 'cms_pages' => $cmsPages,
                 'total' => count($predefinedPages) + count($cmsPages),
             ],
-            'message' => 'Pages list retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.pages_list_retrieved'),
         ]);
     }
 
@@ -763,7 +763,7 @@ class PageApiController extends BaseController
                 return response()->json([
                     'success' => true,
                     'data' => FrontendPageHelper::formatPageForApi($cmsPage),
-                    'message' => 'Frontend page retrieved successfully',
+                    'message' => trans('plugins/real-estate::real-estate.frontend_pages.page_retrieved_successfully'),
                 ]);
             }
         }
@@ -778,7 +778,7 @@ class PageApiController extends BaseController
                 return response()->json([
                     'success' => true,
                     'data' => $botblePage,
-                    'message' => 'Page retrieved successfully',
+                    'message' => trans('plugins/real-estate::real-estate.frontend_pages.page_retrieved_successfully'),
                 ]);
             }
         }
@@ -800,7 +800,7 @@ class PageApiController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => "Page '{$page}' settings updated successfully",
+            'message' => trans('plugins/real-estate::real-estate.api_messages.page_settings_updated', ['page' => $page]),
             'data' => [
                 'page' => $page,
                 'updated' => true,

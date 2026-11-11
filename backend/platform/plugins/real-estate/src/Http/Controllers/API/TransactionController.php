@@ -26,7 +26,7 @@ class TransactionController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $transactions,
-            'message' => 'Transactions retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.transactions_retrieved'),
         ]);
     }
 }

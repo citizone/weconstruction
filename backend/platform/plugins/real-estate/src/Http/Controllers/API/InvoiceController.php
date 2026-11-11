@@ -31,7 +31,7 @@ class InvoiceController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $invoices,
-            'message' => 'Invoices retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.invoices_retrieved'),
         ]);
     }
 
@@ -45,7 +45,7 @@ class InvoiceController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $invoice,
-            'message' => 'Invoice retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.invoice_retrieved'),
         ]);
     }
 

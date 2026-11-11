@@ -78,7 +78,7 @@ class ReportController extends BaseController
                 'recent_transactions' => $recentTransactions,
                 'monthly_trends' => $monthlyStats,
             ],
-            'message' => 'Reports overview data retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.reports_overview_retrieved'),
         ]);
     }
 }

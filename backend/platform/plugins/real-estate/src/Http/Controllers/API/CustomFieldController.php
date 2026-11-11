@@ -34,7 +34,7 @@ class CustomFieldController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $fields,
-            'message' => 'Custom fields retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.custom_fields_retrieved'),
         ]);
     }
 
@@ -49,7 +49,7 @@ class CustomFieldController extends BaseController
             return response()->json([
                 'success' => true,
                 'data' => new CustomFieldResource($field),
-                'message' => 'Custom field info retrieved successfully',
+                'message' => trans('plugins/real-estate::real-estate.api_messages.custom_field_info_retrieved'),
             ]);
         }
 
@@ -68,7 +68,7 @@ class CustomFieldController extends BaseController
             'data' => [
                 'types' => $types,
             ],
-            'message' => 'Available custom field types retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.custom_field_types_retrieved'),
         ]);
     }
 
@@ -82,7 +82,7 @@ class CustomFieldController extends BaseController
         return response()->json([
             'success' => true,
             'data' => new CustomFieldResource($field),
-            'message' => 'Custom field retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.custom_field_retrieved'),
         ]);
     }
 
@@ -114,7 +114,7 @@ class CustomFieldController extends BaseController
         return response()->json([
             'success' => true,
             'data' => new CustomFieldResource($customField),
-            'message' => 'Custom field created successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.custom_field_created'),
         ], 201);
     }
 
@@ -145,7 +145,7 @@ class CustomFieldController extends BaseController
         return response()->json([
             'success' => true,
             'data' => new CustomFieldResource($customField),
-            'message' => 'Custom field updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.custom_field_updated'),
         ]);
     }
 
@@ -159,7 +159,7 @@ class CustomFieldController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Custom field deleted successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.custom_field_deleted'),
         ]);
     }
 }

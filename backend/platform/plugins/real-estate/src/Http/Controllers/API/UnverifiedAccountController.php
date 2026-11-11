@@ -36,7 +36,7 @@ class UnverifiedAccountController extends BaseController
                 'per_page' => $accounts->perPage(),
                 'total' => $accounts->total(),
             ],
-            'message' => 'Unverified accounts retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.unverified_accounts_retrieved'),
         ]);
     }
 
@@ -50,7 +50,7 @@ class UnverifiedAccountController extends BaseController
         return response()->json([
             'success' => true,
             'data' => new AccountResource($account),
-            'message' => 'Account detail retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.account_detail_retrieved'),
         ]);
     }
 

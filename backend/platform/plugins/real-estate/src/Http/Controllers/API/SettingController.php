@@ -632,7 +632,7 @@ class SettingController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $keys,
-            'message' => 'General settings retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.general_settings_retrieved'),
         ]);
     }
 
@@ -647,7 +647,7 @@ class SettingController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'General settings updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.general_settings_updated'),
         ]);
     }
 
@@ -671,7 +671,7 @@ class SettingController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'Analytics tracking settings retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.analytics_settings_retrieved'),
         ]);
     }
 
@@ -700,7 +700,7 @@ class SettingController extends BaseController
         return response()->json([
             'success' => true,
             'data' => \Botble\RealEstate\Models\WeconstructionGeneralSetting::getSettings(),
-            'message' => 'Analytics tracking settings updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.analytics_settings_updated'),
         ]);
     }
 
@@ -714,7 +714,7 @@ class SettingController extends BaseController
         return response()->json([
             'success' => true,
             'data' => CurrencyResource::collection($currencies),
-            'message' => 'Currency settings retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.currency_settings_retrieved'),
         ]);
     }
 
@@ -728,7 +728,7 @@ class SettingController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Currency settings updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.currency_settings_updated'),
         ]);
     }
 
@@ -749,7 +749,7 @@ class SettingController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $settings,
-            'message' => 'Account settings retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.account_settings_retrieved'),
         ]);
     }
 
@@ -763,7 +763,7 @@ class SettingController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Account settings updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.account_settings_updated'),
         ]);
     }
 
@@ -783,7 +783,7 @@ class SettingController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $settings,
-            'message' => 'Invoice settings retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.invoice_settings_retrieved'),
         ]);
     }
 
@@ -797,7 +797,7 @@ class SettingController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Invoice settings updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.invoice_settings_updated'),
         ]);
     }
 
@@ -813,7 +813,7 @@ class SettingController extends BaseController
             'data' => [
                 'content' => $content,
             ],
-            'message' => 'Invoice template retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.invoice_template_retrieved'),
         ]);
     }
 
@@ -827,7 +827,7 @@ class SettingController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Invoice template updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.invoice_template_updated'),
         ]);
     }
 
@@ -840,7 +840,7 @@ class SettingController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Invoice template reset to default successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.invoice_template_reset'),
         ]);
     }
 
@@ -854,7 +854,7 @@ class SettingController extends BaseController
             'data' => [
                 'preview_url' => url('admin/interior-design/settings/invoice-template/preview'),
             ],
-            'message' => 'Preview URL generated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.preview_url_generated'),
         ]);
     }
 
@@ -871,7 +871,7 @@ class SettingController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $settings,
-            'message' => 'Webhook settings retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.webhook_settings_retrieved'),
         ]);
     }
 
@@ -885,7 +885,7 @@ class SettingController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Webhook settings updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.webhook_settings_updated'),
         ]);
     }
 
@@ -896,7 +896,7 @@ class SettingController extends BaseController
     {
         return response()->json([
             'success' => true,
-            'message' => 'Webhook ping test sent successfully!',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.webhook_test_sent'),
         ]);
     }
 
@@ -942,7 +942,7 @@ class SettingController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $settings,
-            'message' => 'SEO settings retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.seo_settings_retrieved'),
         ]);
     }
 
@@ -964,7 +964,7 @@ class SettingController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $data,
-            'message' => 'SEO settings updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.seo_settings_updated'),
         ]);
     }
 
@@ -983,7 +983,7 @@ class SettingController extends BaseController
             'data' => [
                 'header_nav' => $nav,
             ],
-            'message' => 'Navigation settings retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.navigation_settings_retrieved'),
         ]);
     }
 
@@ -1000,7 +1000,7 @@ class SettingController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Navigation settings updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.navigation_settings_updated'),
         ]);
     }
 }

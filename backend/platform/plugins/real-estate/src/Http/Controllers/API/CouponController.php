@@ -29,7 +29,7 @@ class CouponController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $coupons,
-            'message' => 'Coupons retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.coupons_retrieved'),
         ]);
     }
 
@@ -43,7 +43,7 @@ class CouponController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $coupon,
-            'message' => 'Coupon retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.coupon_retrieved'),
         ]);
     }
 
@@ -72,7 +72,7 @@ class CouponController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $coupon,
-            'message' => 'Coupon created successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.coupon_created'),
         ], 201);
     }
 
@@ -102,7 +102,7 @@ class CouponController extends BaseController
         return response()->json([
             'success' => true,
             'data' => $coupon,
-            'message' => 'Coupon updated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.coupon_updated'),
         ]);
     }
 
@@ -116,7 +116,7 @@ class CouponController extends BaseController
 
         return response()->json([
             'success' => true,
-            'message' => 'Coupon deleted successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.coupon_deleted'),
         ]);
     }
 
@@ -134,7 +134,7 @@ class CouponController extends BaseController
             'data' => [
                 'code' => $code,
             ],
-            'message' => 'Unique coupon code generated successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.coupon_code_generated'),
         ]);
     }
 

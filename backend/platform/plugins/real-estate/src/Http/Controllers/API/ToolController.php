@@ -31,7 +31,7 @@ class ToolController extends BaseController
                 'total_exported' => $properties->count(),
                 'properties' => $properties,
             ],
-            'message' => 'Properties exported successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.properties_exported'),
         ]);
     }
 
@@ -54,7 +54,7 @@ class ToolController extends BaseController
                 'total_exported' => $projects->count(),
                 'projects' => $projects,
             ],
-            'message' => 'Projects exported successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.projects_exported'),
         ]);
     }
 
@@ -82,7 +82,7 @@ class ToolController extends BaseController
                 'format' => 'csv/xlsx/json',
                 'example_row' => $sampleColumns,
             ],
-            'message' => 'Property import example schema retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.property_import_example_retrieved'),
         ]);
     }
 
@@ -163,7 +163,7 @@ class ToolController extends BaseController
                 'format' => 'csv/xlsx/json',
                 'example_row' => $sampleColumns,
             ],
-            'message' => 'Project import example schema retrieved successfully',
+            'message' => trans('plugins/real-estate::real-estate.api_messages.project_import_example_retrieved'),
         ]);
     }
 
