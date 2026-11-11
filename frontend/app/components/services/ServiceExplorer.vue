@@ -10,7 +10,7 @@
 
     <!-- Desktop Explorer (Accordion + Dynamic Feature Image) -->
     <div class="desktop-service-explorer">
-      <ol class="desktop-service-accordion">
+      <ol class="desktop-service-accordion" @mouseleave="handleDesktopAccordionLeave">
         <li
           v-for="(service, index) in desktopServiceItems"
           :key="`${service.id}-${index}`"
@@ -32,9 +32,8 @@
             <button
               class="desktop-service-accordion-toggle"
               type="button"
-              :aria-label="`${t(openDesktopServiceIndex === index ? 'services_page.collapse_description' : 'services_page.expand_description')}: ${service.title}`"
-              :aria-expanded="openDesktopServiceIndex === index"
-              :aria-controls="`desktop-service-description-${index}`"
+              tabindex="-1"
+              aria-hidden="true"
               @click="toggleDesktopService(index)"
             >
               <svg class="desktop-service-accordion-chevron" viewBox="0 0 20 20" aria-hidden="true">
@@ -65,7 +64,6 @@
           name="desktop-service-image-slide"
         >
           <img
-            v-if="loadedDesktopServiceImages.has(getDesktopServiceImage(service.image))"
             v-show="index === displayedDesktopServiceIndex"
             :src="getDesktopServiceImage(service.image)"
             :alt="service.title"
@@ -111,7 +109,7 @@
               <p>{{ service.description }}</p>
               <NuxtLink
                 class="service-accordion-link"
-                :to="`/dich-vu/${service.slug || slugify(service.title)}`"
+                :to="serviceDetailPath(service)"
               >
                 {{ t('services_page.view_details') }} <span aria-hidden="true">›</span>
               </NuxtLink>
@@ -121,21 +119,17 @@
       </ol>
 
       <div v-if="activeService" class="mobile-service-feature-image">
-        <template
-          v-for="(service, index) in serviceHighlights"
-          :key="`${service.id}-${index}-${service.image}`"
-        >
+        <Transition name="mobile-service-image-fade" mode="out-in">
           <img
-            v-if="loadedMobileServiceImages.has(getDesktopServiceImage(service.image))"
-            v-show="index === (openServiceIndex ?? 0)"
-            :src="getDesktopServiceImage(service.image)"
-            :alt="service.alt || defaultServiceAlt"
+            :key="`${activeService.id}-${openServiceIndex}`"
+            :src="getDesktopServiceImage(activeService.image)"
+            :alt="activeService.alt || defaultServiceAlt"
             loading="lazy"
             width="1100"
             height="740"
             @error="onServiceImageError"
           >
-        </template>
+        </Transition>
       </div>
     </div>
   </section>
@@ -184,8 +178,8 @@ const activeDesktopService = computed(
   () => desktopServiceItems.value[displayedDesktopServiceIndex.value] ?? desktopServiceItems.value[0],
 )
 
-function getDesktopServiceImage(image: string): string {
-  return normalizeImageUrl(image) || props.defaultServiceImage
+function getDesktopServiceImage(image?: string): string {
+  return normalizeImageUrl(image || '') || props.defaultServiceImage
 }
 
 function preloadDesktopServiceImage(src: string, priority: 'high' | 'low'): void {
@@ -201,17 +195,41 @@ function preloadDesktopServiceImage(src: string, priority: 'high' | 'low'): void
   image.fetchPriority = priority
   image.decoding = 'async'
   image.src = src
+  if (image.complete) {
+    loadedDesktopServiceImages.value.add(src)
+  } else {
+    image.onload = () => {
+      loadedDesktopServiceImages.value.add(src)
+    }
+  }
   desktopServiceImagePreloads.set(src, image)
 }
 
-function scheduleDesktopServiceImageUpdate(): void {
-  if (desktopServiceImageDebounce) clearTimeout(desktopServiceImageDebounce)
-  desktopServiceImageDebounce = setTimeout(() => {
-    const activeIndex = openDesktopServiceIndex.value
-    const nextIndex = activeIndex >= 0 && desktopServiceItems.value[activeIndex] ? activeIndex : 0
-    const nextService = desktopServiceItems.value[nextIndex] ?? desktopServiceItems.value[0]
-    displayedDesktopServiceIndex.value = nextIndex
+function scheduleDesktopServiceImageUpdate(immediate = false): void {
+  if (desktopServiceImageDebounce) {
+    clearTimeout(desktopServiceImageDebounce)
+    desktopServiceImageDebounce = undefined
+  }
 
+  const activeIndex = openDesktopServiceIndex.value
+  const nextIndex = activeIndex >= 0 && desktopServiceItems.value[activeIndex]
+    ? activeIndex
+    : displayedDesktopServiceIndex.value
+
+  if (immediate) {
+    displayedDesktopServiceIndex.value = nextIndex
+    const nextService = desktopServiceItems.value[nextIndex]
+    if (nextService) {
+      const nextImage = getDesktopServiceImage(nextService.image)
+      loadedDesktopServiceImages.value.add(nextImage)
+      preloadDesktopServiceImage(nextImage, 'high')
+    }
+    return
+  }
+
+  desktopServiceImageDebounce = setTimeout(() => {
+    displayedDesktopServiceIndex.value = nextIndex
+    const nextService = desktopServiceItems.value[nextIndex]
     if (nextService) {
       const nextImage = getDesktopServiceImage(nextService.image)
       loadedDesktopServiceImages.value.add(nextImage)
@@ -220,28 +238,34 @@ function scheduleDesktopServiceImageUpdate(): void {
         if (imageUrl !== nextImage) image.fetchPriority = 'low'
       })
     }
-
     desktopServiceImageDebounce = undefined
-  }, 1000)
+  }, 150)
 }
 
 function toggleDesktopService(index: number): void {
   hasInteractedWithDesktopServices.value = true
-  if (clickedDesktopServiceIndex.value === index) {
+  if (openDesktopServiceIndex.value === index) {
     clickedDesktopServiceIndex.value = null
-    suppressedDesktopHoverIndex.value = hoveredDesktopServiceIndex.value === index ? index : null
+    hoveredDesktopServiceIndex.value = null
+    suppressedDesktopHoverIndex.value = index
   } else {
     clickedDesktopServiceIndex.value = index
+    hoveredDesktopServiceIndex.value = index
     suppressedDesktopHoverIndex.value = null
   }
 
-  hoveredDesktopServiceIndex.value = index
-  scheduleDesktopServiceImageUpdate()
+  scheduleDesktopServiceImageUpdate(true)
 }
 
 function openDesktopService(index: number): void {
+  if (suppressedDesktopHoverIndex.value === index) return
   hasInteractedWithDesktopServices.value = true
   hoveredDesktopServiceIndex.value = index
+  suppressedDesktopHoverIndex.value = null
+}
+
+function handleDesktopAccordionLeave(): void {
+  hoveredDesktopServiceIndex.value = null
   suppressedDesktopHoverIndex.value = null
 }
 
@@ -255,6 +279,7 @@ function onDesktopServiceImageError(event: Event): void {
   if (!image.dataset.fallbackApplied) {
     image.dataset.fallbackApplied = 'true'
     image.src = props.defaultServiceImage
+    loadedDesktopServiceImages.value.add(props.defaultServiceImage)
   }
 }
 
@@ -274,7 +299,8 @@ watch(desktopServiceItems, (items) => {
   }
 
   if (!items[displayedDesktopServiceIndex.value]) displayedDesktopServiceIndex.value = 0
-  loadedDesktopServiceImages.value.add(getDesktopServiceImage(items[displayedDesktopServiceIndex.value].image))
+  loadedDesktopServiceImages.value.add(getDesktopServiceImage(items[displayedDesktopServiceIndex.value]?.image))
+
   if (import.meta.client) {
     const activeIndex = openDesktopServiceIndex.value >= 0 ? openDesktopServiceIndex.value : 0
     items.forEach((item, index) => {
@@ -287,7 +313,7 @@ watch(desktopServiceItems, (items) => {
 }, { immediate: true })
 
 watch(openDesktopServiceIndex, () => {
-  scheduleDesktopServiceImageUpdate()
+  scheduleDesktopServiceImageUpdate(false)
 })
 
 onBeforeUnmount(() => {
@@ -679,6 +705,16 @@ function onServiceImageError(event: Event): void {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .mobile-service-image-fade-enter-active,
+  .mobile-service-image-fade-leave-active {
+    transition: opacity .25s ease;
+  }
+
+  .mobile-service-image-fade-enter-from,
+  .mobile-service-image-fade-leave-to {
+    opacity: 0;
   }
 }
 </style>
