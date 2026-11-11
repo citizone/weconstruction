@@ -177,7 +177,9 @@ import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useApi } from '~/composables/useApi'
-import { getImageUrl, truncateText } from '~/utils/formatters'
+import { getImageUrl, truncateText, toSafeText } from '~/utils/formatters'
+import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
+import { useScrollableTabs } from '~/composables/useScrollableTabs'
 import seoArticlesData from '~/data/seoArticles.json'
 
 definePageMeta({ alias: ['/blog'] })
@@ -223,12 +225,9 @@ const { data: newsPageData } = await useAsyncData<NewsPageData | null>(
 )
 
 const getSectionContent = <TContent extends Record<string, unknown>>(key: string): TContent | undefined => {
-  const content = newsPageData.value?.sections.find(section => section.key === key)?.content
-  if (!content || typeof content !== 'object' || Array.isArray(content)) return undefined
-  return content as TContent
+  return getCmsSectionContent<TContent>(newsPageData.value?.sections, key)
 }
-const text = (value: unknown, fallback: string): string =>
-  typeof value === 'string' && value.trim() ? value.trim() : fallback
+const text = toSafeText
 const heroContent = computed(() => getSectionContent<{
   eyebrow?: string
   title?: string
@@ -309,30 +308,14 @@ const errorMessage = ref('')
 const page = ref(1)
 const pageCount = ref(1)
 const selectedCategory = ref(typeof route.query.category_id === 'string' ? route.query.category_id : '')
-const categoryTabs = ref<HTMLElement | null>(null)
-const hasMoreCategories = ref(false)
 const searchInput = ref('')
 const searchQuery = ref('')
-let categoryTabsResizeObserver: ResizeObserver | undefined
-let categoryTabsMutationObserver: MutationObserver | undefined
-let mobileCategoryQuery: MediaQueryList | undefined
-
-function updateCategoryTabs(): void {
-  const tabs = categoryTabs.value
-  hasMoreCategories.value = !!tabs
-    && (mobileCategoryQuery?.matches ?? false)
-    && tabs.scrollWidth > tabs.clientWidth + 1
-    && tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1
-}
-
-function refreshCategoryTabs(): void {
-  const tabs = categoryTabs.value
-  if (!tabs) return
-
-  categoryTabsResizeObserver?.observe(tabs)
-  tabs.querySelectorAll('button').forEach((button) => categoryTabsResizeObserver?.observe(button))
-  updateCategoryTabs()
-}
+const {
+  containerRef: categoryTabs,
+  hasMore: hasMoreCategories,
+  updateTabs: updateCategoryTabs,
+  refreshTabs: refreshCategoryTabs,
+} = useScrollableTabs()
 
 watch([categories, locale, loading], async () => {
   await nextTick()
@@ -343,25 +326,6 @@ onMounted(() => {
   if (errorMessage.value && !posts.value.length) {
     void loadPosts()
   }
-
-  mobileCategoryQuery = window.matchMedia('(max-width: 600px)')
-  mobileCategoryQuery.addEventListener('change', updateCategoryTabs)
-  categoryTabsResizeObserver = new ResizeObserver(updateCategoryTabs)
-  categoryTabsMutationObserver = new MutationObserver(refreshCategoryTabs)
-
-  if (categoryTabs.value) {
-    categoryTabsMutationObserver.observe(categoryTabs.value, { childList: true, subtree: true })
-  }
-
-  window.addEventListener('resize', updateCategoryTabs, { passive: true })
-  refreshCategoryTabs()
-})
-
-onBeforeUnmount(() => {
-  mobileCategoryQuery?.removeEventListener('change', updateCategoryTabs)
-  window.removeEventListener('resize', updateCategoryTabs)
-  categoryTabsResizeObserver?.disconnect()
-  categoryTabsMutationObserver?.disconnect()
 })
 
 watch(categoriesError, (error) => {

@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import defaultServiceOverview from '~/data/services-overview.default.json'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
+import { toSafeText } from '~/utils/formatters'
 
 export interface SharedServiceItem {
   id: number
@@ -15,10 +16,6 @@ export interface SharedServiceItem {
 }
 
 const defaultItems = defaultServiceOverview.items as SharedServiceItem[]
-
-function toSafeText(value: unknown, fallback: string): string {
-  return typeof value === 'string' && value.trim() ? value.trim() : fallback
-}
 
 export function normalizeServices(apiData: unknown, defaults: SharedServiceItem[] = defaultItems): SharedServiceItem[] {
   if (!Array.isArray(apiData) || apiData.length === 0) return defaults

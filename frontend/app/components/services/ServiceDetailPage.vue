@@ -39,81 +39,17 @@
       </div>
     </section>
 
-    <section class="service-section gallery-section">
-      <div class="section-shell">
-        <header class="section-heading">
-          <div>
-            <p class="section-kicker">{{ detailContent.gallery.eyebrow }}</p>
-            <h2>{{ detailContent.gallery.title }}</h2>
-          </div>
-          <p class="section-lead">{{ detailContent.gallery.description }}</p>
-        </header>
-        <div class="featured-gallery">
-          <NuxtLink class="gallery-featured" :to="projectLink(featuredProjects[0])">
-            <img :src="featuredProjects[0]?.image || '/images/pg.webp'" :alt="featuredProjects[0]?.alt || 'Dự án nổi bật của WECONS'" loading="lazy" width="1200" height="900" @error="onImageError">
-            <span class="gallery-overlay">
-              <span class="gallery-label">{{ featuredProjects[0]?.category || detailContent.gallery.fallbackCategory }}</span>
-              <strong>{{ featuredProjects[0]?.title || detailContent.gallery.fallbackTitle }}</strong>
-            </span>
-          </NuxtLink>
-          <div class="gallery-small-grid">
-            <NuxtLink v-for="project in featuredProjects.slice(1, 5)" :key="project.idProject || project.title" class="gallery-tile" :to="projectLink(project)">
-              <img :src="project.image" :alt="project.alt" loading="lazy" width="720" height="520" @error="onImageError">
-              <span>{{ project.title }}</span>
-            </NuxtLink>
-          </div>
-        </div>
-        <div class="featured-gallery-mobile">
-          <NuxtLink
-            v-if="featuredProjects[0]"
-            class="gallery-mobile-feature"
-            :to="projectLink(featuredProjects[0])"
-          >
-            <img :src="featuredProjects[0].image" :alt="featuredProjects[0].alt" loading="lazy" width="1200" height="900">
-          </NuxtLink>
-          <div class="gallery-mobile-grid">
-            <NuxtLink
-              v-for="(project, index) in featuredProjects.slice(1, 5)"
-              :key="project.idProject || project.title"
-              class="gallery-mobile-tile"
-              :class="{ 'is-all-projects': index === 3 }"
-              :to="index === 3 ? '/du-an' : projectLink(project)"
-            >
-              <img :src="project.image" :alt="project.alt" loading="lazy" width="720" height="520">
-              <span v-if="index === 3" class="gallery-mobile-all-link">
-                {{ t('common.view_all') }} <span aria-hidden="true">↗</span>
-              </span>
-            </NuxtLink>
-          </div>
-        </div>
-      </div>
-    </section>
+    <ServiceDetailGallery
+      :projects="featuredProjects"
+      :gallery="detailContent.gallery"
+    />
 
-    <section class="service-section reasons-section">
-      <div class="section-shell">
-        <header class="center-heading">
-          <p class="section-kicker">{{ detailContent.reasons.eyebrow }}</p>
-          <h2>{{ detailContent.reasons.title }}</h2>
-        </header>
-        <div class="reasons-list">
-          <article v-for="(reason, index) in reasons" :key="reason.title" class="reason-card">
-            <span class="reason-icon" aria-hidden="true"><i :class="reason.icon"></i></span>
-            <div>
-              <!-- <span class="reason-number">{{ formatIndex(index) }}</span> -->
-              <h3>{{ reason.title }}</h3>
-              <p>{{ reason.description }}</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="service-section mobile-reasons-section" aria-labelledby="mobile-reasons-title">
-      <header class="center-heading">
-        <h2 id="mobile-reasons-title">{{ detailContent.reasons.title }}</h2>
-      </header>
-      <AboutValues :values="mobileReasons" />
-    </section>
+    <ServiceDetailReasons
+      :title="detailContent.reasons.title"
+      :eyebrow="detailContent.reasons.eyebrow"
+      :reasons="reasons"
+      :mobile-reasons="mobileReasons"
+    />
 
     <HomeCompletedProjects :projects="featuredProjects" />
 
@@ -156,7 +92,8 @@ import HomeCompletedProjects from '~/components/home/HomeCompletedProjects.vue'
 import HomeServiceCards from '~/components/home/HomeServiceCards.vue'
 import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
-import AboutValues from '~/components/about/AboutValues.vue'
+import ServiceDetailGallery from '~/components/services/ServiceDetailGallery.vue'
+import ServiceDetailReasons from '~/components/services/ServiceDetailReasons.vue'
 import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import homeData from '~/data/homeContent.json'
@@ -167,6 +104,7 @@ import { useI18n } from '~/composables/useI18n'
 import { useNavigation } from '~/composables/useNavigation'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
+import { slugify } from '~/utils/formatters'
 
 const props = defineProps<{
   slug: string
@@ -183,15 +121,6 @@ const {
 const fallbackProjects = homeData.projects as Array<HomeImageItem & { idProject: string }>
 const homeServices = homeData.services as HomeImageItem[]
 const detailContent = pageData.serviceDetailPage
-
-function slugify(text: string): string {
-  return text.toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[đĐ]/g, 'd')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
 
 const allServices = computed<ServiceHighlight[]>(() => {
   const services = new Map(
@@ -232,10 +161,6 @@ const reasons = detailContent.reasons.items
 const mobileReasons = detailContent.reasons.items as CompanyValue[]
 
 const featuredProjects = computed(() => fallbackProjects.slice(0, 8))
-
-function projectLink(project: HomeImageItem | undefined): string {
-  return project?.slug ? `/du-an/${project.slug}` : '/du-an'
-}
 
 const fallbackArticles: ArticleSummary[] = detailContent.articles.map(article => ({
   id: article.id,
@@ -279,13 +204,6 @@ const { data: articleData } = await useAsyncData<ArticleSummary[]>(
 )
 
 const visiblePosts = computed<ArticleSummary[]>(() => articleData.value?.length ? articleData.value : fallbackArticles)
-
-function onImageError(event: Event): void {
-  const image = event.target as HTMLImageElement
-  if (image.dataset.fallbackApplied) return
-  image.dataset.fallbackApplied = 'true'
-  image.src = '/images/pg.webp'
-}
 
 const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/dich-vu/${props.slug}`)
 const pageTitle = computed(() => `${currentService.value.title} | WECONS`)
@@ -499,152 +417,6 @@ if (import.meta.server && !serviceFound.value) {
 .section-heading .section-lead {
   max-width: 430px;
   margin: 0;
-}
-
-.featured-gallery {
-  display: flex;
-  gap: 8px;
-  min-height: 400px;
-}
-
-.gallery-featured,
-.gallery-tile {
-  position: relative;
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  color: #fff;
-  text-decoration: none;
-}
-
-.gallery-featured {
-  flex: 1 1 50%;
-}
-
-.gallery-featured img,
-.gallery-tile img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .5s ease;
-}
-
-.gallery-featured:hover img,
-.gallery-tile:hover img {
-  transform: scale(1.04);
-}
-
-.gallery-overlay {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 48px 24px 24px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, .8));
-}
-
-.gallery-label,
-.player-caption > div > span {
-  color: var(--color-gold);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-
-.gallery-overlay strong {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 400;
-}
-
-.gallery-small-grid {
-  display: flex;
-  flex: 1 1 50%;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.gallery-tile {
-  flex: 1 1 calc(50% - 8px);
-  height: calc(50% - 4px);
-}
-
-.gallery-tile > span {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
-  font-family: var(--font-serif);
-  font-size: 16px;
-  text-shadow: 0 1px 5px #000;
-}
-
-.reasons-section {
-  background: #111;
-}
-
-.center-heading {
-  margin: 0 auto 34px;
-  text-align: center;
-}
-
-.center-heading .section-kicker {
-  margin-bottom: 10px;
-}
-
-.reasons-list {
-  display: flex;
-  flex-wrap: wrap;
-  border-top: 1px solid rgba(197, 160, 89, .32);
-  border-left: 1px solid rgba(197, 160, 89, .32);
-}
-
-.reason-card {
-  display: flex;
-  min-height: 170px;
-  flex: 1 1 33.333%;
-  gap: 16px;
-  padding: 24px;
-  border-right: 1px solid rgba(197, 160, 89, .32);
-  border-bottom: 1px solid rgba(197, 160, 89, .32);
-  background: #151515;
-  flex-direction: column;
-}
-
-.reason-icon {
-  display: flex;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(197, 160, 89, .55);
-  border-radius: 50%;
-  color: var(--color-gold);
-  font-size: 16px;
-}
-
-.reason-number {
-  color: var(--color-gold);
-  font-family: var(--font-serif);
-  font-size: 12px;
-}
-
-.reason-card h3 {
-  margin: 7px 0;
-  color: var(--color-text);
-  font-family: var(--font-heading);
-  font-size: var(--type-h3);
-  font-weight: 600;
-}
-
-.reason-card p {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--type-service-body);
-  font-weight: 400;
-  line-height: 1.7;
 }
 
 .knowledge-section {
@@ -984,121 +756,6 @@ if (import.meta.server && !serviceFound.value) {
     font-size: var(--type-service-body);
     font-weight: 400;
     line-height: 1.7;
-  }
-
-  .gallery-section {
-    background: #292929;
-  }
-
-  .gallery-section .section-kicker {
-    display: none;
-  }
-
-  .gallery-section .section-heading {
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-
-  .gallery-section .section-heading .section-lead {
-    max-width: none;
-    margin: 0;
-  }
-
-  .featured-gallery {
-    display: none;
-  }
-
-  .featured-gallery-mobile {
-    display: grid;
-    gap: 4px;
-  }
-
-  .gallery-mobile-feature,
-  .gallery-mobile-tile {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    background: #161616;
-  }
-
-  .gallery-mobile-feature {
-    aspect-ratio: 1.4;
-  }
-
-  .gallery-mobile-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-  }
-
-  .gallery-mobile-tile {
-    aspect-ratio: 1.2;
-  }
-
-  .gallery-mobile-feature img,
-  .gallery-mobile-tile img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .gallery-mobile-tile.is-all-projects::after {
-    position: absolute;
-    inset: 0;
-    background: rgba(9, 9, 9, .56);
-    content: '';
-  }
-
-  .gallery-mobile-all-link {
-    position: absolute;
-    z-index: 1;
-    top: 50%;
-    left: 50%;
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    gap: 8px;
-    padding: 0 12px;
-    border: 1px solid var(--color-gold);
-    color: var(--color-gold);
-    font-size: 11px;
-    white-space: nowrap;
-    transform: translate(-50%, -50%);
-  }
-
-  .reasons-section {
-    display: none;
-  }
-
-  .mobile-reasons-section {
-    display: block;
-    padding: 42px 16px;
-    background: #111;
-  }
-
-  .mobile-reasons-section .center-heading {
-    margin-bottom: 18px;
-  }
-
-  .mobile-reasons-section :deep(.about-values) {
-    padding: 0;
-    background: transparent;
-  }
-
-  .mobile-reasons-section :deep(.about-values > .section-heading) {
-    display: none;
-  }
-
-  .mobile-reasons-section :deep(.about-value-list) {
-    width: 100%;
-    border-color: rgba(214, 179, 106, .22);
-    background: #161616;
-  }
-
-  .mobile-reasons-section :deep(.about-value-list li) {
-    border-bottom-color: rgba(214, 179, 106, .18);
-    background: #161616;
   }
 
   .service-detail-page :deep(.completed-project-section) {

@@ -121,6 +121,8 @@ import homeData from '~/data/homeContent.json'
 import type { HomeImageItem } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
 import { useHouseModelCategories } from '~/composables/useHouseModelCategories'
+import { toSafeText } from '~/utils/formatters'
+import { useScrollableTabs } from '~/composables/useScrollableTabs'
 
 interface DesignItem extends HomeImageItem {
   categorySlug: string
@@ -138,11 +140,12 @@ const route = useRoute()
 const designs = homeData.designs as DesignItem[]
 const activeCategory = ref('all')
 const currentPage = ref(1)
-const categoryTabs = ref<HTMLElement | null>(null)
-const hasMoreCategories = ref(false)
-let categoryTabsResizeObserver: ResizeObserver | undefined
-let categoryTabsMutationObserver: MutationObserver | undefined
-let mobileCategoryQuery: MediaQueryList | undefined
+const {
+  containerRef: categoryTabs,
+  hasMore: hasMoreCategories,
+  updateTabs: updateCategoryTabs,
+  refreshTabs: refreshCategoryTabs,
+} = useScrollableTabs()
 
 const props = withDefaults(defineProps<{
   image: string
@@ -159,8 +162,6 @@ const getSectionContent = (key: string): Record<string, unknown> => {
   const content = props.pageData?.sections?.find(section => section.key === key)?.content
   return content && typeof content === 'object' && !Array.isArray(content) ? content : {}
 }
-const toSafeText = (value: unknown, fallback = ''): string =>
-  typeof value === 'string' && value.trim() ? value.trim() : fallback
 const heroContent = computed(() => ({
   eyebrow: toSafeText(getSectionContent('hero').eyebrow),
   title: toSafeText(getSectionContent('hero').title),
@@ -216,47 +217,9 @@ const configuredPageSize = computed(() => {
 })
 const featuredProjects = computed(() => featuredProjectsContent.value.projects)
 
-function updateCategoryTabs(): void {
-  const tabs = categoryTabs.value
-  hasMoreCategories.value = !!tabs
-    && (mobileCategoryQuery?.matches ?? false)
-    && tabs.scrollWidth > tabs.clientWidth + 1
-    && tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1
-}
-
-function refreshCategoryTabs(): void {
-  const tabs = categoryTabs.value
-  if (!tabs) return
-
-  categoryTabsResizeObserver?.observe(tabs)
-  tabs.querySelectorAll('button').forEach((button) => categoryTabsResizeObserver?.observe(button))
-  updateCategoryTabs()
-}
-
 watch([categories, locale], async () => {
   await nextTick()
   refreshCategoryTabs()
-})
-
-onMounted(() => {
-  mobileCategoryQuery = window.matchMedia('(max-width: 600px)')
-  mobileCategoryQuery.addEventListener('change', updateCategoryTabs)
-  categoryTabsResizeObserver = new ResizeObserver(updateCategoryTabs)
-  categoryTabsMutationObserver = new MutationObserver(refreshCategoryTabs)
-
-  if (categoryTabs.value) {
-    categoryTabsMutationObserver.observe(categoryTabs.value, { childList: true, subtree: true })
-  }
-
-  window.addEventListener('resize', updateCategoryTabs, { passive: true })
-  refreshCategoryTabs()
-})
-
-onBeforeUnmount(() => {
-  mobileCategoryQuery?.removeEventListener('change', updateCategoryTabs)
-  window.removeEventListener('resize', updateCategoryTabs)
-  categoryTabsResizeObserver?.disconnect()
-  categoryTabsMutationObserver?.disconnect()
 })
 
 watch(

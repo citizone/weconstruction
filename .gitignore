@@ -69,3 +69,9 @@ docker/certbot/conf/.orphaned*
 # Local AI instructions
 /AGENTS.md
 /frontend/.github/copilot-instructions.md
+
+.agents
+.agents/*
+
+graphify-out
+graphify-out/*
