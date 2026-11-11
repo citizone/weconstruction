@@ -3,7 +3,9 @@
     <select
       :id="id"
       class="custom-select-control"
+      :class="{ 'custom-select-control--compact': size === 'compact' }"
       :value="modelValue"
+      :disabled="disabled"
       @change="updateValue"
     >
       <option v-for="option in options" :key="option.value" :value="option.value">
@@ -24,6 +26,8 @@ defineProps<{
   id: string
   modelValue: string
   options: readonly CustomSelectOption[]
+  disabled?: boolean
+  size?: 'default' | 'compact'
 }>()
 
 const emit = defineEmits<{
@@ -42,11 +46,41 @@ function updateValue(event: Event): void {
 }
 
 .custom-select-control {
+  display: block;
   width: 100%;
-  min-height: 54px;
-  padding-right: 42px !important;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 40px 0 12px;
+  border: 1px solid #393939;
+  border-radius: 0;
+  outline: none;
+  background: #141414;
+  color: #f5f2eb;
+  font: inherit;
+  font-size: 13px;
   appearance: none;
   cursor: pointer;
+}
+
+.custom-select-control--compact {
+  height: 36px;
+  min-height: 36px;
+}
+
+.custom-select-control:focus-visible {
+  border-color: #d5a91f;
+}
+
+.custom-select-control:disabled {
+  background: #1b1b1b;
+  color: #858585;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.custom-select-control option {
+  background: #141414;
+  color: #f5f2eb;
 }
 
 .custom-select-indicator {
@@ -57,7 +91,7 @@ function updateValue(event: Event): void {
   height: 9px;
   border-right: 1px solid currentColor;
   border-bottom: 1px solid currentColor;
-  color: var(--color-muted);
+  color: #a9a9a9;
   pointer-events: none;
   transform: translateY(-70%) rotate(45deg);
 }

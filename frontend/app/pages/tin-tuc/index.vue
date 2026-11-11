@@ -750,6 +750,10 @@ watch(() => route.query.category_id, (categoryId) => {
   color: var(--color-muted);
 }
 
+.blog-section.guides-section > .section-heading {
+  align-items: center;
+}
+
 .blog-section + .blog-section {
   margin-top: 70px;
   padding-top: 53px;
