@@ -77,7 +77,7 @@
           <div class="home-package-options">
             <label v-for="option in materialPackages" :key="option.value" class="home-package-option" :class="{ 'is-selected': packageType === option.value }">
               <input v-model="packageType" type="radio" name="homeConstructionPackage" :value="option.value">
-              <span>{{ packageLabel(option.value) }}</span>
+              <span>{{ option.label || packageLabel(option.value) }}</span>
             </label>
           </div>
         </fieldset>
@@ -145,7 +145,8 @@ const {
 
 const roofLabel = (value: string) => {
   if (value === 'reinforced') return t('home.estimate.roof_reinforced')
-  return roofOptions.find(option => option.value === value)?.label || value
+  const list = (roofOptions as any)?.value || roofOptions
+  return list?.find((option: any) => option.value === value)?.label || value
 }
 
 const yardLabel = (value: string, ratio: number) => {

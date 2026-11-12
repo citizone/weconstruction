@@ -1,5 +1,6 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import pricingData from '~/data/pricingEstimate.json'
+import { useRealEstate } from '~/composables/useRealEstate'
 import type {
   ConstructionPackage,
   FoundationOption,
@@ -20,24 +21,106 @@ export const useEstimateCalculator = () => {
   const packageType = ref<ConstructionPackage>('luxury')
 
   const { getCostEstimation } = useRealEstate()
-  const dynamicConfig = ref<any>(null)
 
-  if (import.meta.client) {
-    getCostEstimation().then(res => {
-      if (res?.data) {
-        dynamicConfig.value = res.data
-      }
-    }).catch(() => {})
-  }
+  const { data: costEstimationRes } = useAsyncData(
+    'home-cost-estimation-settings',
+    () => getCostEstimation(),
+    { default: () => null }
+  )
 
-  const packages = pricingData.constructionPackages as ConstructionPackageOption[]
-  const materialPackages = packages.filter(option => option.value !== 'structural')
-  const foundationOptions = pricingData.foundationOptions as FoundationOption[]
-  const roofOptions = pricingData.roofOptions as RoofOption[]
-  const yardOptions = pricingData.yardOptions as YardOption[]
-  const floorOptions = pricingData.floorCountOptions as number[]
+  const dynamicConfig = computed(() => {
+    return costEstimationRes.value?.success ? costEstimationRes.value.data : null
+  })
+
+  const packages = computed<ConstructionPackageOption[]>(() => {
+    if (dynamicConfig.value?.packages?.length) {
+      return dynamicConfig.value.packages.map((pkg: any) => ({
+        value: String(pkg.id || pkg.name) as ConstructionPackage,
+        label: pkg.name,
+        description: pkg.description || '',
+        ratePerSqm: Number(pkg.price) || 0,
+      }))
+    }
+    return pricingData.constructionPackages as ConstructionPackageOption[]
+  })
+
+  const materialPackages = computed<ConstructionPackageOption[]>(() => {
+    return packages.value.filter(option => option.value !== 'structural')
+  })
+
+  const foundationOptions = computed<FoundationOption[]>(() => {
+    if (dynamicConfig.value?.foundations?.length) {
+      return dynamicConfig.value.foundations.map((f: any) => ({
+        value: String(f.id || f.name),
+        label: f.name,
+        ratio: (Number(f.percent) || 0) / 100,
+      }))
+    }
+    return pricingData.foundationOptions as FoundationOption[]
+  })
+
+  const roofOptions = computed<RoofOption[]>(() => {
+    if (dynamicConfig.value?.roofs?.length) {
+      return dynamicConfig.value.roofs.map((r: any) => ({
+        value: String(r.id || r.name),
+        label: r.name,
+        ratio: (Number(r.percent) || 0) / 100,
+      }))
+    }
+    return pricingData.roofOptions as RoofOption[]
+  })
+
+  const yardOptions = computed<YardOption[]>(() => {
+    if (dynamicConfig.value?.yards?.length) {
+      return dynamicConfig.value.yards.map((y: any) => ({
+        value: String(y.id || y.name),
+        label: y.name,
+        ratio: (Number(y.percent) || 0) / 100,
+      }))
+    }
+    return pricingData.yardOptions as YardOption[]
+  })
+
+  const floorOptions = computed<number[]>(() => {
+    if (dynamicConfig.value?.floors?.length) {
+      return dynamicConfig.value.floors.map((fl: any) => Number(fl.value) || 1)
+    }
+    return pricingData.floorCountOptions as number[]
+  })
+
   const basementOptions = [0, 1, 2, 3]
   const groundFloorHeightOptions = [3.3, 3.6, 4, 4.5]
+
+  // Auto-sync selection with dynamic options
+  watch(foundationOptions, (options) => {
+    if (options.length && !options.some(opt => opt.value === foundation.value)) {
+      foundation.value = options[0].value
+    }
+  }, { immediate: true })
+
+  watch(roofOptions, (options) => {
+    if (options.length && !options.some(opt => opt.value === roof.value)) {
+      roof.value = options[0].value
+    }
+  }, { immediate: true })
+
+  watch(yardOptions, (options) => {
+    if (options.length && !options.some(opt => opt.value === yard.value)) {
+      yard.value = options[0].value
+    }
+  }, { immediate: true })
+
+  watch(materialPackages, (pkgs) => {
+    if (pkgs.length && !pkgs.some(pkg => pkg.value === packageType.value)) {
+      packageType.value = pkgs[0].value as ConstructionPackage
+    }
+  }, { immediate: true })
+
+  watch(floorOptions, (floors) => {
+    if (floors.length && !floors.includes(floorCount.value)) {
+      floorCount.value = floors[0]
+    }
+  }, { immediate: true })
 
   const validatedLandArea = computed(() => Math.max(0, Number(landArea.value) || 0))
 
@@ -46,30 +129,19 @@ export const useEstimateCalculator = () => {
   })
 
   const selectedFoundation = computed(() => {
-    return foundationOptions.find(opt => opt.value === foundation.value) || foundationOptions[1]
+    return foundationOptions.value.find(opt => opt.value === foundation.value) || foundationOptions.value[0]
   })
 
   const selectedRoof = computed(() => {
-    return roofOptions.find(opt => opt.value === roof.value) || roofOptions[1]
+    return roofOptions.value.find(opt => opt.value === roof.value) || roofOptions.value[0]
   })
 
   const selectedYard = computed(() => {
-    return yardOptions.find(opt => opt.value === yard.value) || yardOptions[0]
+    return yardOptions.value.find(opt => opt.value === yard.value) || yardOptions.value[0]
   })
 
   const selectedPackage = computed(() => {
-    if (dynamicConfig.value?.packages?.length) {
-      const match = dynamicConfig.value.packages.find((p: any) => p.id === packageType.value || p.name?.toLowerCase().includes(packageType.value))
-      if (match) {
-        return {
-          value: packageType.value,
-          label: match.name,
-          ratePerSqm: match.price,
-          description: match.description,
-        }
-      }
-    }
-    return packages.find(opt => opt.value === packageType.value) || packages[1]
+    return materialPackages.value.find(pkg => pkg.value === packageType.value) || materialPackages.value[0]
   })
 
   const equivalentArea = computed(() => {
