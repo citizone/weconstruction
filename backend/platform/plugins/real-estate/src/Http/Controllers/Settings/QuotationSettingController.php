@@ -16,7 +16,7 @@ class QuotationSettingController extends BaseSettingController
             'title' => trans('plugins/real-estate::real-estate.quotation.title'),
             'subtitle' => trans('plugins/real-estate::real-estate.quotation.subtitle'),
             'note' => trans('plugins/real-estate::real-estate.quotation.note'),
-            'cta_text' => trans('plugins/real-estate::real-estate.quotation.cta_text'),
+            'cta_text' => 'Liên hệ tư vấn & Nhận báo giá',
             'cta_link' => '/lien-he#consultation-form',
             'default_land_area' => 80,
             'default_basement_area' => 20,
@@ -47,11 +47,16 @@ class QuotationSettingController extends BaseSettingController
         if (Schema::hasTable('quotation_construction_settings')) {
             $record = QuotationConstructionSetting::query()->first();
             if ($record) {
+                $ctaText = $record->cta_text;
+                if (empty($ctaText) || in_array(strtoupper(trim((string) $ctaText)), ['CTA BUTTON TEXT', 'CTA_TEXT', 'CTA_BUTTON_TEXT'])) {
+                    $ctaText = 'Liên hệ tư vấn & Nhận báo giá';
+                }
+
                 return array_merge(self::getDefaultSettings(), array_filter([
                     'title' => $record->title,
                     'subtitle' => $record->subtitle,
                     'note' => $record->note,
-                    'cta_text' => $record->cta_text,
+                    'cta_text' => $ctaText,
                     'cta_link' => $record->cta_link,
                     'default_land_area' => $record->default_land_area,
                     'default_basement_area' => $record->default_basement_area,
@@ -77,6 +82,10 @@ class QuotationSettingController extends BaseSettingController
         $decoded = is_string($raw) ? json_decode($raw, true) : $raw;
         if (! is_array($decoded) || empty($decoded)) {
             return self::getDefaultSettings();
+        }
+
+        if (isset($decoded['cta_text']) && (empty($decoded['cta_text']) || in_array(strtoupper(trim((string) $decoded['cta_text'])), ['CTA BUTTON TEXT', 'CTA_TEXT', 'CTA_BUTTON_TEXT']))) {
+            $decoded['cta_text'] = 'Liên hệ tư vấn & Nhận báo giá';
         }
 
         return array_merge(self::getDefaultSettings(), $decoded);

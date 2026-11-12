@@ -523,7 +523,7 @@ return [
         'title' => 'Dự toán xây nhà & Báo giá chi tiết',
         'subtitle' => 'Ước tính chi phí xây dựng chính xác theo nhu cầu thực tế của quý khách',
         'note' => 'Đơn giá trên mang tính chất tham khảo, đã bao gồm chi phí vật tư và nhân công hoàn thiện theo tiêu chuẩn WE Construction.',
-        'cta_text' => 'Nhận dự toán chi tiết miễn phí',
+        'cta_text' => 'Liên hệ tư vấn & Nhận báo giá',
         'tabs' => [
             'packages' => '1. Gói vật tư & Đơn giá',
             'foundations' => '2. Loại móng',

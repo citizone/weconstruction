@@ -54,7 +54,7 @@
 
       <div class="investor-submit-wrap">
         <button class="button-gold investor-submit" type="submit" :disabled="isSubmitting">
-          {{ isSubmitting ? t('quote_page.submit_loading') : props.disclaimer?.cta_label || 'Liên hệ tư vấn & Nhận báo giá' }}
+          {{ submitButtonLabel }}
         </button>
       </div>
       <p v-if="formStatus" class="form-status" :class="{ 'is-error': formIsError }" role="status">
@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import { submitConsultRequest } from '~/services/consultService'
 
@@ -80,6 +80,15 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+
+const submitButtonLabel = computed(() => {
+  if (isSubmitting.value) return t('quote_page.submit_loading')
+  const custom = props.disclaimer?.cta_label
+  if (!custom || /^(cta\s*button\s*text|cta_text|cta_button_text)$/i.test(custom.trim())) {
+    return 'Liên hệ tư vấn & Nhận báo giá'
+  }
+  return custom
+})
 
 const investor = ref({
   name: '',

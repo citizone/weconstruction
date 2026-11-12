@@ -710,7 +710,7 @@ class FrontendPageDefaults
                         'content' => [
                             'source' => 'quotation_settings',
                             'inputs' => ['building_type', 'floor_area', 'floor_count', 'construction_package', 'optional_items'],
-                            'cta_label' => 'TRAO ĐỔI VỀ CẤU HÌNH',
+                            'cta_label' => 'Liên hệ tư vấn & Nhận báo giá',
                             'cta_url' => '/lien-he#consultation-form',
                             'notice' => 'Các con số tham khảo chỉ minh họa cách calculator hoạt động, không dùng làm căn cứ dự toán hoặc quyết định xây dựng.',
                         ],
@@ -737,7 +737,7 @@ class FrontendPageDefaults
                         'sort_order' => 5,
                         'content' => [
                             'text' => 'Kết quả chỉ là minh họa theo dữ liệu tham khảo, không phải báo giá ràng buộc. Phạm vi và chi phí thực tế cần được WE Construction xác nhận theo hồ sơ công trình.',
-                            'cta_label' => 'Nhận tư vấn',
+                            'cta_label' => 'Liên hệ tư vấn & Nhận báo giá',
                             'cta_url' => '/lien-he#consultation-form',
                         ],
                     ],

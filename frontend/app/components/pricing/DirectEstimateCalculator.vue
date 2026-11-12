@@ -181,7 +181,7 @@
 
     <div class="quote-cta-wrapper">
       <button type="button" class="quote-calc-cta" @click="handleCtaClick">
-        {{ content?.cta_label || quotationConfig?.cta_text || 'Nhận dự toán chi tiết & tư vấn miễn phí' }} <span aria-hidden="true">↗</span>
+        {{ ctaButtonText }}
       </button>
     </div>
   </section>
@@ -511,6 +511,14 @@ const totalEstimatedCost = computed(() => {
   return Math.round(totalConvertedArea.value * effectiveUnitPrice.value)
 })
 
+const ctaButtonText = computed(() => {
+  const custom = props.content?.cta_label || props.quotationConfig?.cta_text
+  if (!custom || /^(cta\s*button\s*text|cta_text|cta_button_text)$/i.test(custom.trim())) {
+    return 'Liên hệ tư vấn & Nhận báo giá'
+  }
+  return custom
+})
+
 function handleCtaClick() {
   const selectedPkg = props.packageList?.find(p => p.price === calcSelectedPrice.value)
   const selectedFound = props.foundationList?.find(f => f.percent === calcFoundation.value)
@@ -817,7 +825,7 @@ function handleCtaClick() {
   font-weight: 700;
   font-size: 14px;
   letter-spacing: .04em;
-  text-transform: uppercase;
+  text-transform: none;
   border: none;
   cursor: pointer;
   display: inline-flex;
