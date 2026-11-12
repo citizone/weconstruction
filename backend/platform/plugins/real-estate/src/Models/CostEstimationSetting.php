@@ -19,3 +19,4 @@ class CostEstimationSetting extends BaseModel
         'extra_config' => 'array',
     ];
 }
+

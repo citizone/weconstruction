@@ -19,11 +19,11 @@ export const useEstimateCalculator = () => {
   const yard = ref('none')
   const packageType = ref<ConstructionPackage>('luxury')
 
-  const { getQuotationSettings } = useRealEstate()
+  const { getCostEstimation } = useRealEstate()
   const dynamicConfig = ref<any>(null)
 
   if (import.meta.client) {
-    getQuotationSettings().then(res => {
+    getCostEstimation().then(res => {
       if (res?.data) {
         dynamicConfig.value = res.data
       }

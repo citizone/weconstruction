@@ -26,3 +26,4 @@ class QuotationConstructionSetting extends BaseModel
         'extra_config' => 'array',
     ];
 }
+

@@ -414,6 +414,15 @@ class RealEstateServiceProvider extends ServiceProvider
                     'permissions' => ['real-estate.settings'],
                 ])
                 ->registerItem([
+                    'id' => 'cms-plugins-re-page-cost-estimation-sub',
+                    'priority' => 918,
+                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
+                    'name' => 'plugins/real-estate::real-estate.cost_estimation_settings',
+                    'icon' => 'ti ti-calculator',
+                    'url' => fn () => route('real-estate.settings.cost-estimation'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
                     'id' => 'cms-plugins-re-page-analytics-sub',
                     'priority' => 920,
                     'parent_id' => 'cms-plugins-re-frontend-pages-cms',
