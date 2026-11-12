@@ -97,7 +97,7 @@
           <!-- <div><dt>{{ t('home.estimate.basement_area') }}</dt><dd>{{ formatArea(basementArea) }}</dd></div> -->
           <!-- <div><dt>{{ t('home.estimate.ground_floor_height') }}</dt><dd>{{ groundFloorHeight }} m</dd></div> -->
           <div><dt>{{ t('home.estimate.equivalent_area') }}</dt><dd>{{ formatArea(equivalentArea) }}</dd></div>
-          <div><dt>{{ t('home.estimate.applied_rate') }}</dt><dd>{{ formatNumber(selectedPackage?.ratePerSqm ?? 6800000) }} {{ t('common.unit_rate') }}</dd></div>
+          <div><dt>{{ t('home.estimate.applied_rate') }}</dt><dd>{{ formatNumber(effectiveUnitPrice) }} {{ t('common.unit_rate') }}</dd></div>
         </dl>
         <!-- <p class="home-estimate-disclaimer">{{ t('home.estimate.disclaimer') }}</p> -->
         <NuxtLink class="home-estimate-cta" :to="ctaLink || '/lien-he#consultation-form'">{{ ctaText || t('home.estimate.cta') }} <span aria-hidden="true">↗</span></NuxtLink>
@@ -137,6 +137,7 @@ const {
   groundFloorHeightOptions,
   floorArea,
   equivalentArea,
+  effectiveUnitPrice,
   selectedPackage,
   estimatedTotal,
   formatNumber,
@@ -158,8 +159,12 @@ const yardLabel = (value: string, ratio: number) => {
 
 const packageLabel = (value: string) => {
   const labels: Record<string, string> = {
+    structural: 'Thi công phần thô',
+    goi_tho: 'Thi công phần thô',
     standard: t('home.estimate.package_standard'),
+    goi_tieu_chuan: 'Trọn gói tiêu chuẩn',
     premium: t('home.estimate.package_premium'),
+    goi_nang_cao: 'Trọn gói cao cấp',
     luxury: t('home.estimate.package_luxury'),
   }
   return labels[value] || value
