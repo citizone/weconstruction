@@ -29,7 +29,14 @@ export const useEstimateCalculator = () => {
   )
 
   const dynamicConfig = computed(() => {
-    return costEstimationRes.value?.success ? costEstimationRes.value.data : null
+    const res = costEstimationRes?.value as any
+    if (res?.success && res.data) {
+      return res.data
+    }
+    if (res?.data && typeof res.data === 'object') {
+      return res.data
+    }
+    return null
   })
 
   const packages = computed<ConstructionPackageOption[]>(() => {
@@ -94,25 +101,29 @@ export const useEstimateCalculator = () => {
   // Auto-sync selection with dynamic options
   watch(foundationOptions, (options) => {
     if (options.length && !options.some(opt => opt.value === foundation.value)) {
-      foundation.value = options[0].value
+      const match = options.find(opt => opt.value.includes(foundation.value) || opt.value.includes('bang') || opt.value.includes('tape'))
+      foundation.value = match ? match.value : options[0].value
     }
   }, { immediate: true })
 
   watch(roofOptions, (options) => {
     if (options.length && !options.some(opt => opt.value === roof.value)) {
-      roof.value = options[0].value
+      const match = options.find(opt => opt.value.includes(roof.value) || opt.value.includes('btct') || opt.value.includes('reinforced'))
+      roof.value = match ? match.value : options[0].value
     }
   }, { immediate: true })
 
   watch(yardOptions, (options) => {
     if (options.length && !options.some(opt => opt.value === yard.value)) {
-      yard.value = options[0].value
+      const match = options.find(opt => opt.value.includes(yard.value) || opt.ratio === 0)
+      yard.value = match ? match.value : options[0].value
     }
   }, { immediate: true })
 
   watch(materialPackages, (pkgs) => {
     if (pkgs.length && !pkgs.some(pkg => pkg.value === packageType.value)) {
-      packageType.value = pkgs[0].value as ConstructionPackage
+      const match = pkgs.find(pkg => pkg.value.includes(packageType.value) || pkg.value.includes('tieu_chuan') || pkg.value.includes('standard'))
+      packageType.value = (match ? match.value : pkgs[0].value) as ConstructionPackage
     }
   }, { immediate: true })
 
@@ -148,7 +159,7 @@ export const useEstimateCalculator = () => {
     const base = validatedLandArea.value
     const fRatio = selectedFoundation.value?.ratio ?? 0.5
     const rRatio = selectedRoof.value?.ratio ?? 0.5
-    const yRatio = selectedYard.value?.ratio ?? 0.5
+    const yRatio = selectedYard.value?.ratio ?? 0
     const floors = Number(floorCount.value) || 1
 
     const foundationSqm = base * fRatio
@@ -167,12 +178,17 @@ export const useEstimateCalculator = () => {
   })
 
   const formatNumber = (val: number): string => {
-    return new Intl.NumberFormat('vi-VN').format(val)
+    const num = isNaN(val) ? 0 : Number(val)
+    return new Intl.NumberFormat('vi-VN').format(num)
   }
 
   const formatArea = (val: number): string => {
-    return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(val)} m²`
+    const num = isNaN(val) ? 0 : Number(val)
+    return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(num)} m²`
   }
+
+  const ctaText = computed(() => dynamicConfig.value?.cta_text || '')
+  const ctaLink = computed(() => dynamicConfig.value?.cta_link || '/lien-he#consultation-form')
 
   return {
     landArea,
@@ -197,6 +213,9 @@ export const useEstimateCalculator = () => {
     selectedPackage,
     estimatedTotal,
     formatNumber,
-    formatArea
+    formatArea,
+    ctaText,
+    ctaLink,
+    dynamicConfig,
   }
 }

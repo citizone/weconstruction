@@ -58,7 +58,7 @@
           <label for="home-roof">{{ t('home.estimate.roof') }}</label>
           <select id="home-roof" v-model="roof">
             <option v-for="option in roofOptions" :key="option.value" :value="option.value">
-              {{ roofLabel(option.value) }} ({{ Math.round(option.ratio * 100) }}%)
+              {{ option.label || roofLabel(option.value) }} ({{ Math.round(option.ratio * 100) }}%)
             </option>
           </select>
         </div>
@@ -67,7 +67,7 @@
           <label for="home-yard">{{ t('home.estimate.yard') }}</label>
           <select id="home-yard" v-model="yard">
             <option v-for="option in yardOptions" :key="option.value" :value="option.value">
-              {{ yardLabel(option.value, option.ratio) }}
+              {{ option.label || yardLabel(option.value, option.ratio) }}<template v-if="option.ratio > 0"> ({{ Math.round(option.ratio * 100) }}%)</template>
             </option>
           </select>
         </div>
@@ -100,7 +100,7 @@
           <div><dt>{{ t('home.estimate.applied_rate') }}</dt><dd>{{ formatNumber(selectedPackage?.ratePerSqm ?? 6800000) }} {{ t('common.unit_rate') }}</dd></div>
         </dl>
         <!-- <p class="home-estimate-disclaimer">{{ t('home.estimate.disclaimer') }}</p> -->
-        <NuxtLink class="home-estimate-cta" to="/lien-he#consultation-form">{{ t('home.estimate.cta') }} <span aria-hidden="true">↗</span></NuxtLink>
+        <NuxtLink class="home-estimate-cta" :to="ctaLink || '/lien-he#consultation-form'">{{ ctaText || t('home.estimate.cta') }} <span aria-hidden="true">↗</span></NuxtLink>
         <!-- <p class="home-estimate-mock-note">{{ t('home.estimate.mock_note') }}</p> -->
       </aside>
     </div>
@@ -140,7 +140,9 @@ const {
   selectedPackage,
   estimatedTotal,
   formatNumber,
-  formatArea
+  formatArea,
+  ctaText,
+  ctaLink
 } = useEstimateCalculator()
 
 const roofLabel = (value: string) => {

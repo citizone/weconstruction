@@ -37,8 +37,8 @@ export interface ProcessDetail {
   description: string
 }
 
-export type BuildingType = 'townhouse' | 'villa' | 'garden-house' | 'renovation'
-export type ConstructionPackage = 'structural' | 'standard' | 'premium' | 'luxury'
+export type BuildingType = 'townhouse' | 'villa' | 'garden-house' | 'renovation' | string
+export type ConstructionPackage = 'structural' | 'standard' | 'premium' | 'luxury' | string
 
 export interface FoundationOption {
   value: string
