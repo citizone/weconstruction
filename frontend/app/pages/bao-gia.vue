@@ -23,6 +23,7 @@
         <DirectEstimateCalculator
           v-model:land-area="calcLandArea"
           v-model:floors="calcFloors"
+          v-model:total-cost="calcConstructionCost"
           :quotation-config="quotationConfig"
           :intro="estimatorIntro"
           :content="estimatorContent"
@@ -42,6 +43,10 @@
           :items="quoteItemsList"
           :land-area="calcLandArea"
           :building-floor-area="buildingFloorArea"
+          :construction-cost="calcConstructionCost"
+          :vat-percent="interiorConfig?.vat_percent ?? 10"
+          :vat-enabled-default="Boolean(interiorConfig?.vat_enabled_default)"
+          :vat-note="interiorConfig?.vat_note || 'Thuế giá trị gia tăng (VAT 10%)'"
           @update:quote-details="updateTableQuoteDetails"
         />
 
@@ -73,7 +78,7 @@ import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 const { settings } = useSiteSettings()
-const { getQuotationSettings } = useRealEstate()
+const { getQuotationSettings, getQuotationInteriorSettings } = useRealEstate()
 const { fetchApi } = useApi()
 
 interface PricingPageData {
@@ -105,7 +110,23 @@ interface QuotationConfig {
     group?: string
     unit_price: number
     unit?: string
+    default_checked?: boolean
   }>
+}
+
+interface QuotationInteriorConfig extends QuotationConfig {
+  other_items?: Array<{
+    id?: string | number
+    name: string
+    description?: string
+    group?: string
+    unit_price: number
+    unit?: string
+    default_checked?: boolean
+  }>
+  vat_percent?: number
+  vat_enabled_default?: boolean
+  vat_note?: string
 }
 
 interface ApiResponse<T> {
@@ -173,8 +194,16 @@ const { data: quotationRes } = await useAsyncData<ApiResponse<QuotationConfig> |
   () => getQuotationSettings(),
   { default: () => null },
 )
+const { data: interiorRes } = await useAsyncData<ApiResponse<QuotationInteriorConfig> | null>(
+  'page-quotation-interior-settings',
+  () => getQuotationInteriorSettings(),
+  { default: () => null },
+)
 const quotationConfig = computed(() =>
   quotationRes.value?.success ? quotationRes.value.data : null,
+)
+const interiorConfig = computed(() =>
+  interiorRes.value?.success ? interiorRes.value.data : null,
 )
 const quotationError = computed(() =>
   quotationConfig.value
@@ -197,11 +226,23 @@ const mezzanineList = computed(() => quotationConfig.value?.mezzanines || [])
 const heightList = computed(() => quotationConfig.value?.ground_floor_heights || [])
 const roofList = computed(() => quotationConfig.value?.roofs || [])
 const yardList = computed(() => quotationConfig.value?.yards || [])
-const quoteItemsList = computed(() => quotationConfig.value?.quotation_items || [])
+const quoteItemsList = computed(() => {
+  const baseItems = (interiorConfig.value?.quotation_items && interiorConfig.value.quotation_items.length > 0)
+    ? interiorConfig.value.quotation_items
+    : (quotationConfig.value?.quotation_items || [])
+
+  const otherItems = (interiorConfig.value?.other_items || []).map(item => ({
+    ...item,
+    group: item.group || 'other',
+  }))
+
+  return [...baseItems, ...otherItems]
+})
 
 // State passed between Calculator and Table / Form
 const calcLandArea = ref(Number(quotationConfig.value?.default_land_area) || 80)
 const calcFloors = ref(0)
+const calcConstructionCost = ref(0)
 const buildingFloorArea = computed(() => {
   return Math.round(calcLandArea.value * calcFloors.value * 10) / 10
 })

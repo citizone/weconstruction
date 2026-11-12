@@ -15,11 +15,14 @@ class QuotationInteriorSettingController extends BaseSettingController
         return [
             'title' => 'Báo giá Thiết kế Nội thất & Ngoại thất',
             'subtitle' => 'Dự toán kinh phí thiết kế phối cảnh 3D và hồ sơ kỹ thuật thi công nội - ngoại thất chi tiết.',
-            'note' => 'Đơn giá thiết kế tính theo m² diện tích sàn sử dụng. Chi phí thiết kế sẽ được hoàn lại 50% - 100% khi ký hợp đồng thi công trọn gói.',
-            'cta_text' => 'Tư vấn thiết kế nội thất',
+            'note' => 'Bảng giá dự toán dành cho Thiết kế & Hoàn thiện Nội - Ngoại thất (Tùy chọn). Quý khách có thể lựa chọn các hạng mục cần thiết; nếu không chọn hạng mục nào, chi phí phần này là 0 đ và không tính vào dự toán.',
+            'cta_text' => 'Liên hệ tư vấn & Nhận báo giá',
             'cta_link' => '/lien-he#consultation-form',
             'default_land_area' => 80,
             'default_basement_area' => 0,
+            'vat_percent' => 10,
+            'vat_enabled_default' => false,
+            'vat_note' => 'Thuế giá trị gia tăng (VAT 10%)',
             'building_types' => [
                 ['id' => 'nha_pho', 'name' => 'Thiết kế nội thất Nhà phố', 'unit_price' => 250000, 'description' => 'Bản vẽ 3D và hồ sơ kỹ thuật thi công nội thất'],
                 ['id' => 'biet_thu', 'name' => 'Thiết kế nội thất Biệt thự', 'unit_price' => 350000, 'description' => 'Thiết kế cao cấp không gian biệt thự'],
@@ -32,31 +35,100 @@ class QuotationInteriorSettingController extends BaseSettingController
                 ['id' => 'goi_neoclassic', 'name' => 'Gói Tân cổ điển (Neo Classic)', 'price' => 80000, 'description' => 'Phào chỉ tinh tế, vật liệu sang trọng'],
                 ['id' => 'goi_luxury', 'name' => 'Gói Đẳng cấp (Luxury / Indochine)', 'price' => 150000, 'description' => 'Vật liệu độc bản, gia công tỉ mỉ từng chi tiết'],
             ],
-            'floors' => [
-                ['id' => 'tang_1', 'name' => '1 Tầng', 'value' => 1, 'percent' => 100],
-                ['id' => 'tang_2', 'name' => '2 Tầng', 'value' => 2, 'percent' => 100],
-                ['id' => 'tang_3', 'name' => '3 Tầng', 'value' => 3, 'percent' => 100],
-                ['id' => 'tang_4', 'name' => '4 Tầng', 'value' => 4, 'percent' => 100],
-            ],
-            'mezzanines' => [
-                ['id' => 'khong_lung', 'name' => 'Không có gác lửng', 'percent' => 0, 'description' => 'Không có gác lửng'],
-                ['id' => 'co_lung', 'name' => 'Có gác lửng', 'percent' => 50, 'description' => 'Thiết kế nội thất khu vực gác lửng'],
-            ],
+            'floors' => [],
+            'mezzanines' => [],
             'foundations' => [],
             'ground_floor_heights' => [],
             'basements' => [],
             'roofs' => [],
             'yards' => [],
-            'quotation_items' => [],
+            'quotation_items' => [
+                [
+                    'id' => 'tk_kien_truc',
+                    'name' => 'Thiết kế kiến trúc',
+                    'group' => 'design',
+                    'unit_price' => 160000,
+                    'unit' => 'm²',
+                    'description' => 'Bản vẽ phương án thiết kế cơ sở mặt bằng',
+                    'default_checked' => true,
+                ],
+                [
+                    'id' => 'tk_dien_nuoc',
+                    'name' => 'Thiết kế hệ thống điện, nước',
+                    'group' => 'design',
+                    'unit_price' => 90000,
+                    'unit' => 'm²',
+                    'description' => 'Bản vẽ sơ đồ nguyên lý và mặt bằng bố trí điện nước',
+                    'default_checked' => true,
+                ],
+                [
+                    'id' => 'tk_3d_noi_that',
+                    'name' => 'Thiết kế 3D nội thất',
+                    'group' => 'design',
+                    'unit_price' => 60000,
+                    'unit' => 'm²',
+                    'description' => 'Bản vẽ phối cảnh 3D phòng khách, ngủ',
+                    'default_checked' => true,
+                ],
+                [
+                    'id' => 'trien_khai_2d',
+                    'name' => 'Triển khai 2D chi tiết kỹ thuật thi công',
+                    'group' => 'design',
+                    'unit_price' => 260000,
+                    'unit' => 'm²',
+                    'description' => 'Chi tiết trần, đèn, công tắc, ổ cắm',
+                    'default_checked' => true,
+                ],
+                [
+                    'id' => 'tk_san_vuon',
+                    'name' => 'Thiết kế cảnh quan sân vườn',
+                    'group' => 'design',
+                    'unit_price' => 110000,
+                    'unit' => 'm²',
+                    'description' => 'Thiết kế 3D & 2D chi tiết sân vườn',
+                    'default_checked' => false,
+                ],
+                [
+                    'id' => 'tk_ho_boi',
+                    'name' => 'Thiết kế hồ bơi',
+                    'group' => 'design',
+                    'unit_price' => 240000,
+                    'unit' => 'm²',
+                    'description' => 'Bản vẽ kỹ thuật & kết cấu hồ bơi',
+                    'default_checked' => false,
+                ],
+                [
+                    'id' => 'du_tru_tho',
+                    'name' => 'Dự trù chi phí thi công phần thô',
+                    'group' => 'construction',
+                    'unit_price' => 1000000,
+                    'unit' => 'm²',
+                    'description' => 'Bao gồm chi phí xây thô các tầng + chi phí điện nước âm',
+                    'default_checked' => false,
+                ],
+                [
+                    'id' => 'du_tru_hoan_thien',
+                    'name' => 'Dự trù chi phí công nhân hoàn thiện',
+                    'group' => 'construction',
+                    'unit_price' => 1000000,
+                    'unit' => 'm²',
+                    'description' => 'Trát ngoài, ốp lát, sơn bả, lắp thiết bị',
+                    'default_checked' => false,
+                ],
+            ],
+            'other_items' => [],
         ];
     }
 
     public static function getSettings(): array
     {
+        $defaults = self::getDefaultSettings();
+
         if (Schema::hasTable('quotation_interior_settings')) {
             $record = QuotationInteriorSetting::query()->first();
             if ($record) {
-                return array_merge(self::getDefaultSettings(), array_filter([
+                $extra = (array) ($record->extra_config ?? []);
+                return array_merge($defaults, array_filter([
                     'title' => $record->title,
                     'subtitle' => $record->subtitle,
                     'note' => $record->note,
@@ -73,12 +145,16 @@ class QuotationInteriorSettingController extends BaseSettingController
                     'basements' => $record->basements,
                     'roofs' => $record->roofs,
                     'yards' => $record->yards,
-                    'quotation_items' => $record->quotation_items,
+                    'quotation_items' => ! empty($record->quotation_items) ? $record->quotation_items : $defaults['quotation_items'],
+                    'other_items' => $extra['other_items'] ?? $defaults['other_items'],
+                    'vat_percent' => isset($extra['vat_percent']) ? (float) $extra['vat_percent'] : $defaults['vat_percent'],
+                    'vat_enabled_default' => isset($extra['vat_enabled_default']) ? (bool) $extra['vat_enabled_default'] : $defaults['vat_enabled_default'],
+                    'vat_note' => $extra['vat_note'] ?? $defaults['vat_note'],
                 ], fn ($val) => $val !== null));
             }
         }
 
-        return self::getDefaultSettings();
+        return $defaults;
     }
 
     protected function breadcrumb(): Breadcrumb
@@ -119,28 +195,48 @@ class QuotationInteriorSettingController extends BaseSettingController
                 'title' => (string) ($payload['title'] ?? 'Báo giá Thiết kế Nội thất & Ngoại thất'),
                 'subtitle' => (string) ($payload['subtitle'] ?? ''),
                 'note' => (string) ($payload['note'] ?? ''),
-                'cta_text' => (string) ($payload['cta_text'] ?? 'Tư vấn thiết kế nội thất'),
+                'cta_text' => (string) ($payload['cta_text'] ?? 'Liên hệ tư vấn & Nhận báo giá'),
                 'cta_link' => (string) ($payload['cta_link'] ?? '/lien-he#consultation-form'),
                 'default_land_area' => (float) ($payload['default_land_area'] ?? 80),
                 'default_basement_area' => (float) ($payload['default_basement_area'] ?? 0),
+                'vat_percent' => isset($payload['vat_percent']) ? (float) $payload['vat_percent'] : 10,
+                'vat_enabled_default' => ! empty($payload['vat_enabled_default']),
+                'vat_note' => (string) ($payload['vat_note'] ?? 'Thuế giá trị gia tăng (VAT 10%)'),
                 'building_types' => array_values(array_filter((array) ($payload['building_types'] ?? []), fn ($i) => ! empty($i['name']))),
                 'packages' => array_values(array_filter((array) ($payload['packages'] ?? []), fn ($i) => ! empty($i['name']))),
-                'foundations' => array_values(array_filter((array) ($payload['foundations'] ?? []), fn ($i) => ! empty($i['name']))),
-                'floors' => array_values(array_filter((array) ($payload['floors'] ?? []), fn ($i) => ! empty($i['name']))),
-                'mezzanines' => array_values(array_filter((array) ($payload['mezzanines'] ?? []), fn ($i) => ! empty($i['name']))),
-                'basements' => array_values(array_filter((array) ($payload['basements'] ?? []), fn ($i) => ! empty($i['name']))),
-                'ground_floor_heights' => array_values(array_filter((array) ($payload['ground_floor_heights'] ?? []), fn ($i) => ! empty($i['name']))),
-                'roofs' => array_values(array_filter((array) ($payload['roofs'] ?? []), fn ($i) => ! empty($i['name']))),
-                'yards' => array_values(array_filter((array) ($payload['yards'] ?? []), fn ($i) => ! empty($i['name']))),
                 'quotation_items' => array_values(array_filter((array) ($payload['quotation_items'] ?? []), fn ($i) => ! empty($i['name']))),
+                'other_items' => array_values(array_filter((array) ($payload['other_items'] ?? []), fn ($i) => ! empty($i['name']))),
             ];
         }
+
+        $otherItems = array_values(array_filter((array) ($cleaned['other_items'] ?? $payload['other_items'] ?? []), fn ($i) => ! empty($i['name'])));
+        $vatPercent = isset($cleaned['vat_percent']) ? (float) $cleaned['vat_percent'] : (float) ($payload['vat_percent'] ?? 10);
+        $vatEnabledDefault = ! empty($cleaned['vat_enabled_default'] ?? $payload['vat_enabled_default']);
+        $vatNote = (string) ($cleaned['vat_note'] ?? $payload['vat_note'] ?? 'Thuế giá trị gia tăng (VAT 10%)');
+
+        $cleaned['other_items'] = $otherItems;
+        $cleaned['vat_percent'] = $vatPercent;
+        $cleaned['vat_enabled_default'] = $vatEnabledDefault;
+        $cleaned['vat_note'] = $vatNote;
+        $cleaned['floors'] = [];
+        $cleaned['mezzanines'] = [];
+        $cleaned['foundations'] = [];
+        $cleaned['ground_floor_heights'] = [];
+        $cleaned['basements'] = [];
+        $cleaned['roofs'] = [];
+        $cleaned['yards'] = [];
 
         if (Schema::hasTable('quotation_interior_settings')) {
             $record = QuotationInteriorSetting::query()->first();
             if (! $record) {
                 $record = new QuotationInteriorSetting();
             }
+
+            $extraConfig = (array) ($record->extra_config ?? []);
+            $extraConfig['other_items'] = $otherItems;
+            $extraConfig['vat_percent'] = $vatPercent;
+            $extraConfig['vat_enabled_default'] = $vatEnabledDefault;
+            $extraConfig['vat_note'] = $vatNote;
 
             $record->fill([
                 'title' => $cleaned['title'] ?? null,
@@ -149,17 +245,18 @@ class QuotationInteriorSettingController extends BaseSettingController
                 'cta_text' => $cleaned['cta_text'] ?? null,
                 'cta_link' => $cleaned['cta_link'] ?? null,
                 'default_land_area' => (float) ($cleaned['default_land_area'] ?? 80),
-                'default_basement_area' => (float) ($cleaned['default_basement_area'] ?? 0),
+                'default_basement_area' => 0,
                 'building_types' => $cleaned['building_types'] ?? [],
                 'packages' => $cleaned['packages'] ?? [],
-                'floors' => $cleaned['floors'] ?? [],
-                'mezzanines' => $cleaned['mezzanines'] ?? [],
-                'foundations' => $cleaned['foundations'] ?? [],
-                'ground_floor_heights' => $cleaned['ground_floor_heights'] ?? [],
-                'basements' => $cleaned['basements'] ?? [],
-                'roofs' => $cleaned['roofs'] ?? [],
-                'yards' => $cleaned['yards'] ?? [],
+                'floors' => [],
+                'mezzanines' => [],
+                'foundations' => [],
+                'ground_floor_heights' => [],
+                'basements' => [],
+                'roofs' => [],
+                'yards' => [],
                 'quotation_items' => $cleaned['quotation_items'] ?? [],
+                'extra_config' => $extraConfig,
             ]);
             $record->save();
         }

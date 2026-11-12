@@ -10,6 +10,7 @@ class QuotationSettingRequest extends Request
     {
         return [
             'weconstruction_quotation_settings' => ['nullable', 'string'],
+            'weconstruction_quotation_interior_settings' => ['nullable', 'string'],
             'title' => ['nullable', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'note' => ['nullable', 'string', 'max:2000'],
@@ -27,6 +28,10 @@ class QuotationSettingRequest extends Request
             'roofs' => ['nullable', 'array'],
             'yards' => ['nullable', 'array'],
             'quotation_items' => ['nullable', 'array'],
+            'other_items' => ['nullable', 'array'],
+            'vat_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'vat_enabled_default' => ['nullable'],
+            'vat_note' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

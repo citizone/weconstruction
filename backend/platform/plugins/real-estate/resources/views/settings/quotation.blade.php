@@ -10,16 +10,23 @@
         :description="$pageDescription ?? trans('plugins/real-estate::real-estate.quotation_settings_description')"
     >
         <x-core::tab class="card-header-tabs mb-4">
-            <x-core::tab.item id="tab-building-types" label="1. Loại hình công trình" icon="ti ti-home" :is-active="true" />
-            <x-core::tab.item id="tab-packages" label="2. Gói dịch vụ" icon="ti ti-coin" />
-            <x-core::tab.item id="tab-floors" label="3. Số tầng" icon="ti ti-building" />
-            <x-core::tab.item id="tab-mezzanines" label="4. Gác lửng" icon="ti ti-stairs" />
-            <x-core::tab.item id="tab-foundations" label="5. Móng nhà" icon="ti ti-layers-intersect" />
-            <x-core::tab.item id="tab-roofs" label="6. Mái" icon="ti ti-home-check" />
-            <x-core::tab.item id="tab-yards" label="7. Sân & Sân thượng" icon="ti ti-trees" />
-            <x-core::tab.item id="tab-quote-items" label="8. Hạng mục chi tiết" icon="ti ti-list-details" />
-            <x-core::tab.item id="tab-general" label="Cài đặt chung" icon="ti ti-notes" />
-            <x-core::tab.item id="tab-simulator" label="Công cụ tính thử" icon="ti ti-calculator" />
+            <x-core::tab.item id="tab-building-types" :label="($isInterior ?? false) ? '1. Loại hình thiết kế' : '1. Loại hình công trình'" icon="ti ti-home" :is-active="true" />
+            <x-core::tab.item id="tab-packages" :label="($isInterior ?? false) ? '2. Phong cách thiết kế' : '2. Gói dịch vụ'" icon="ti ti-coin" />
+            @if (! ($isInterior ?? false))
+                <x-core::tab.item id="tab-floors" label="3. Số tầng" icon="ti ti-building" />
+                <x-core::tab.item id="tab-mezzanines" label="4. Gác lửng" icon="ti ti-stairs" />
+                <x-core::tab.item id="tab-foundations" label="5. Móng nhà" icon="ti ti-layers-intersect" />
+                <x-core::tab.item id="tab-roofs" label="6. Mái" icon="ti ti-home-check" />
+                <x-core::tab.item id="tab-yards" label="7. Sân & Sân thượng" icon="ti ti-trees" />
+            @endif
+            <x-core::tab.item id="tab-quote-items" :label="($isInterior ?? false) ? '3. Hạng mục thiết kế & dự trù' : '8. Hạng mục chi tiết'" icon="ti ti-list-details" />
+            @if ($isInterior ?? false)
+                <x-core::tab.item id="tab-other-items" label="4. Hạng mục khác" icon="ti ti-folder-plus" />
+            @endif
+            <x-core::tab.item id="tab-general" :label="($isInterior ?? false) ? '5. Cài đặt chung & VAT' : 'Cài đặt chung'" icon="ti ti-notes" />
+            @if (! ($isInterior ?? false))
+                <x-core::tab.item id="tab-simulator" label="Công cụ tính thử" icon="ti ti-calculator" />
+            @endif
         </x-core::tab>
 
         <x-core::tab.content>
@@ -121,6 +128,7 @@
                 </div>
             </x-core::tab.pane>
 
+            @if (! ($isInterior ?? false))
             {{-- TAB 3: SỐ TẦNG --}}
             <x-core::tab.pane id="tab-floors">
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -365,13 +373,14 @@
                     </table>
                 </div>
             </x-core::tab.pane>
+            @endif
 
             {{-- TAB 8: HẠNG MỤC DỰ TOÁN CHI TIẾT --}}
             <x-core::tab.pane id="tab-quote-items">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h4 class="mb-1">8. Hạng mục dự toán chi tiết</h4>
-                        <p class="text-muted small mb-0">Các hạng mục công việc chi tiết hiển thị trong bảng dự toán phân tích.</p>
+                        <h4 class="mb-1">{{ ($isInterior ?? false) ? '3. Bảng giá thiết kế & dự trù nội - ngoại thất' : '8. Hạng mục dự toán chi tiết' }}</h4>
+                        <p class="text-muted small mb-0">{{ ($isInterior ?? false) ? 'Các hạng mục thiết kế kiến trúc, điện nước, phối cảnh 3D, triển khai 2D và dự trù thi công.' : 'Các hạng mục công việc chi tiết hiển thị trong bảng dự toán phân tích.' }}</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-add-quote-item">
                         <x-core::icon name="ti ti-plus" class="me-1" /> Thêm hạng mục
@@ -423,6 +432,65 @@
                 </div>
             </x-core::tab.pane>
 
+            @if ($isInterior ?? false)
+            {{-- TAB: HẠNG MỤC KHÁC (DÀNH CHO ADMIN BỔ SUNG) --}}
+            <x-core::tab.pane id="tab-other-items">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h4 class="mb-1">4. Hạng mục khác (Tùy chọn bổ sung)</h4>
+                        <p class="text-muted small mb-0">Admin có thể tự do thêm các hạng mục bổ sung ngoài bảng giá chuẩn. Các mục này sẽ được trả về qua RESTful API và hiển thị, tính toán tại bảng báo giá frontend.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-other-item">
+                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm hạng mục khác
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-striped" id="table-other-items">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%">Tên hạng mục</th>
+                                <th style="width: 15%">Nhóm</th>
+                                <th style="width: 20%">Đơn giá (VND)</th>
+                                <th style="width: 10%">Đơn vị</th>
+                                <th style="width: 20%">Mô tả ghi chú</th>
+                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($config['other_items'] ?? [] as $idx => $item)
+                                <tr class="item-row" data-type="other_items">
+                                    <td>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Giám sát tác giả / Smarthome" required>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control item-group" value="{{ $item['group'] ?? 'other' }}" placeholder="other">
+                                    </td>
+                                    <td>
+                                        <div class="input-group">
+                                            <input type="number" step="1000" class="form-control item-price" value="{{ $item['unit_price'] ?? 0 }}" required>
+                                            <span class="input-group-text">đ</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control item-unit" value="{{ $item['unit'] ?? 'm²' }}" placeholder="m²">
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Mô tả ghi chú">
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
+                                            <x-core::icon name="ti ti-trash" />
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-core::tab.pane>
+            @endif
+
             {{-- TAB 9: CÀI ĐẶT CHUNG --}}
             <x-core::tab.pane id="tab-general">
                 <div class="row g-3">
@@ -450,9 +518,36 @@
                         <label class="form-label">Đường dẫn liên kết nút CTA</label>
                         <input type="text" class="form-control" name="cta_link" id="inp-cta-link" value="{{ $config['cta_link'] ?? '/lien-he#consultation-form' }}" placeholder="/lien-he#consultation-form">
                     </div>
+
+                    @if ($isInterior ?? false)
+                    <div class="col-12"><hr class="my-2"></div>
+                    <div class="col-12">
+                        <h5 class="mb-1 text-primary">Cấu hình Thuế VAT (Giá trị gia tăng)</h5>
+                        <p class="text-muted small mb-2">Cho phép cấu hình phần trăm VAT và tùy chọn tính VAT mặc định. Khách hàng tại frontend có quyền bật hoặc tắt tính thuế VAT trực tiếp.</p>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Thuế suất VAT (%)</label>
+                        <div class="input-group">
+                            <input type="number" step="0.5" min="0" max="100" class="form-control" name="vat_percent" id="inp-vat-percent" value="{{ $config['vat_percent'] ?? 10 }}" placeholder="10">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Mặc định tính VAT tại Frontend</label>
+                        <select class="form-select" name="vat_enabled_default" id="inp-vat-enabled-default">
+                            <option value="0" {{ empty($config['vat_enabled_default']) ? 'selected' : '' }}>Không bật mặc định (Khách tự tick chọn)</option>
+                            <option value="1" {{ !empty($config['vat_enabled_default']) ? 'selected' : '' }}>Bật tính VAT mặc định</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label">Ghi chú hiển thị VAT</label>
+                        <input type="text" class="form-control" name="vat_note" id="inp-vat-note" value="{{ $config['vat_note'] ?? 'Thuế giá trị gia tăng (VAT 10%)' }}" placeholder="Thuế giá trị gia tăng (VAT 10%)">
+                    </div>
+                    @endif
                 </div>
             </x-core::tab.pane>
 
+            @if (! ($isInterior ?? false))
             {{-- TAB 10: SIMULATOR --}}
             <x-core::tab.pane id="tab-simulator">
                 <div class="row g-4">
@@ -536,6 +631,7 @@
                     </div>
                 </div>
             </x-core::tab.pane>
+            @endif
         </x-core::tab.content>
 
         <div class="mt-4">
@@ -570,7 +666,11 @@
                     foundations: [],
                     roofs: [],
                     yards: [],
-                    quotation_items: []
+                    quotation_items: [],
+                    other_items: [],
+                    vat_percent: parseFloat(document.getElementById('inp-vat-percent')?.value || 10),
+                    vat_enabled_default: document.getElementById('inp-vat-enabled-default')?.value === '1',
+                    vat_note: document.getElementById('inp-vat-note')?.value || 'Thuế giá trị gia tăng (VAT 10%)'
                 };
 
                 // Building Types
@@ -637,6 +737,16 @@
                     const unit = row.querySelector('.item-unit')?.value?.trim() || 'm²';
                     const desc = row.querySelector('.item-desc')?.value?.trim() || '';
                     if (name) data.quotation_items.push({ id: `item_${i}`, name, group, unit_price: price, unit, description: desc });
+                });
+
+                // Other Items (Tab Khác)
+                document.querySelectorAll('#table-other-items tbody tr').forEach((row, i) => {
+                    const name = row.querySelector('.item-name')?.value?.trim();
+                    const group = row.querySelector('.item-group')?.value?.trim() || 'other';
+                    const price = parseFloat(row.querySelector('.item-price')?.value || 0);
+                    const unit = row.querySelector('.item-unit')?.value?.trim() || 'm²';
+                    const desc = row.querySelector('.item-desc')?.value?.trim() || '';
+                    if (name) data.other_items.push({ id: `other_${i}`, name, group, unit_price: price, unit, description: desc });
                 });
 
                 return data;
@@ -789,6 +899,26 @@
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
                 `;
                 tbody.appendChild(tr);
+                syncHiddenInput();
+            });
+
+            // Thêm hạng mục khác (Tab Khác)
+            document.getElementById('btn-add-other-item')?.addEventListener('click', function () {
+                const tbody = document.querySelector('#table-other-items tbody');
+                if (!tbody) return;
+                const tr = document.createElement('tr');
+                tr.className = 'item-row';
+                tr.setAttribute('data-type', 'other_items');
+                tr.innerHTML = `
+                    <td><input type="text" class="form-control item-name" placeholder="Tên hạng mục khác" required></td>
+                    <td><input type="text" class="form-control item-group" value="other" placeholder="other"></td>
+                    <td><div class="input-group"><input type="number" step="1000" class="form-control item-price" value="0" required><span class="input-group-text">đ</span></div></td>
+                    <td><input type="text" class="form-control item-unit" value="m²"></td>
+                    <td><input type="text" class="form-control item-desc" placeholder="Mô tả ghi chú"></td>
+                    <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
+                `;
+                tbody.appendChild(tr);
+                tr.querySelector('.item-name').focus();
                 syncHiddenInput();
             });
 

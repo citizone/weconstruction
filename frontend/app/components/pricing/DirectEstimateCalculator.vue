@@ -267,6 +267,7 @@ type SelectOption = {
 const emit = defineEmits<{
   (e: 'update:landArea', value: number): void
   (e: 'update:floors', value: number): void
+  (e: 'update:totalCost', value: number): void
   (e: 'request-quote', data: EstimateSummaryData): void
 }>()
 
@@ -368,6 +369,7 @@ const floorColumns = computed(() => {
 // Đồng bộ watchers
 watch(calcLandArea, (val) => emit('update:landArea', Number(val) || 0))
 watch(calcFloors, (val) => emit('update:floors', Math.max(0, Number(val) || 0)))
+watch(totalEstimatedCost, (val) => emit('update:totalCost', Number(val) || 0), { immediate: true })
 watch(selectedFloorValues, values => {
   calcFloors.value = values.length
 }, { deep: true, immediate: true })

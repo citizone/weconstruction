@@ -5,6 +5,13 @@
       <h2 id="detail-items-title">Bảng báo giá dự toán</h2>
     </div>
 
+    <div class="interior-note-banner">
+      <i class="fa-solid fa-circle-info" aria-hidden="true" />
+      <span>
+        <strong>Lưu ý:</strong> Bảng báo giá dự toán dưới đây dành cho hạng mục <strong>Thiết kế & Dự trù Hoàn thiện Nội - Ngoại thất (Tùy chọn)</strong>. Quý khách có thể lựa chọn các hạng mục cần thiết. Nếu không chọn hạng mục nào thì chi phí phần này là 0 đ và không tính vào dự toán.
+      </span>
+    </div>
+
     <div
       v-if="items.length"
       ref="estimateTable"
@@ -62,14 +69,14 @@
       <div>
         <strong>TỔNG GIÁ TRỊ BÁO GIÁ DỰ TOÁN:</strong>
         <small>
-          (Thiết kế: {{ formatNumber(groupTotal('design')) }} đ + Thi công: {{ formatNumber(groupTotal('construction')) }} đ)
+          (Thiết kế: {{ formatNumber(groupTotal('design')) }} đ + Thi công: {{ formatNumber(groupTotal('construction')) }} đ<template v-if="groupTotal('other') > 0"> + Khác: {{ formatNumber(groupTotal('other')) }} đ</template>)
         </small>
       </div>
-      <strong class="quotation-total-value">{{ formatNumber(quotationTotal) }} đ</strong>
+      <strong class="quotation-total-value">{{ formatNumber(interiorQuotationTotal) }} đ</strong>
     </div>
   </section>
 
-  <section v-if="items.length" class="quote-section quotation-summary" aria-labelledby="quotation-summary-title">
+  <section v-if="items.length || constructionCost > 0" class="quote-section quotation-summary" aria-labelledby="quotation-summary-title">
     <div class="section-title">
       <span class="section-number" aria-hidden="true">04</span>
       <h2 id="quotation-summary-title">Tổng hợp khái toán chi tiết</h2>
@@ -91,16 +98,61 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="group in groupTotals" :key="group.key">
-            <td>{{ group.label }}</td>
-            <td class="text-end">{{ formatNumber(group.total) }} đ</td>
+          <tr v-if="constructionCost > 0" class="summary-highlight-row">
+            <td>
+              <strong>Chi phí thi công xây dựng (Mục 01)</strong>
+            </td>
+            <td class="text-end fw-bold">{{ formatNumber(constructionCost) }} đ</td>
+          </tr>
+          <tr>
+            <td>I. CHI PHÍ THIẾT KẾ</td>
+            <td class="text-end">{{ formatNumber(groupTotal('design')) }} đ</td>
+          </tr>
+          <tr>
+            <td>II. CHI PHÍ DỰ TRÙ THI CÔNG</td>
+            <td class="text-end">{{ formatNumber(groupTotal('construction')) }} đ</td>
+          </tr>
+          <tr v-if="groupTotal('other') > 0">
+            <td>III. HẠNG MỤC KHÁC</td>
+            <td class="text-end">{{ formatNumber(groupTotal('other')) }} đ</td>
+          </tr>
+          <tr v-if="constructionCost > 0 || isVatEnabled" class="subtotal-row">
+            <td>Tạm tính chi phí cơ bản (Chưa VAT)</td>
+            <td class="text-end">{{ formatNumber(subtotalCost) }} đ</td>
+          </tr>
+          <tr v-if="isVatEnabled" class="vat-row">
+            <td>
+              <span class="vat-tag">Thuế VAT ({{ vatPercent }}%)</span>
+              <small v-if="vatNote" class="vat-note-line">{{ vatNote }}</small>
+            </td>
+            <td class="text-end text-warning fw-bold">+ {{ formatNumber(vatAmount) }} đ</td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <!-- VAT toggle selection for customer -->
+    <div class="vat-selector-card">
+      <label class="vat-checkbox-label">
+        <input v-model="isVatEnabled" type="checkbox" class="vat-checkbox">
+        <span class="vat-checkbox-text">
+          <strong>Yêu cầu tính thuế VAT ({{ vatPercent }}%)</strong>
+          <small class="d-block text-muted">{{ vatNote || 'Tính bổ sung thuế giá trị gia tăng vào dự toán' }}</small>
+        </span>
+      </label>
+      <div class="vat-status-badge" :class="{ 'is-active': isVatEnabled }">
+        {{ isVatEnabled ? `Đã bao gồm VAT (${vatPercent}%)` : 'Chưa bao gồm VAT' }}
+      </div>
+    </div>
+
     <div class="quotation-total summary-total">
-      <strong>CHI PHÍ ĐẦU TƯ XÂY DỰNG VÀ HOÀN THIỆN CƠ BẢN:</strong>
-      <strong class="quotation-total-value">{{ formatNumber(quotationTotal) }} đ</strong>
+      <div>
+        <strong>CHI PHÍ ĐẦU TƯ XÂY DỰNG VÀ HOÀN THIỆN CƠ BẢN:</strong>
+        <small class="d-block text-muted">
+          {{ isVatEnabled ? `(Đã bao gồm VAT ${vatPercent}%)` : '(Chưa bao gồm VAT)' }}
+        </small>
+      </div>
+      <strong class="quotation-total-value">{{ formatNumber(grandTotal) }} đ</strong>
     </div>
   </section>
 
@@ -143,17 +195,30 @@ interface QuotationItem {
   group?: string
   unit_price: number
   unit?: string
+  default_checked?: boolean
 }
 
 interface QuotationRow extends QuotationItem {
   key: string
 }
 
-const props = defineProps<{
-  items: QuotationItem[]
-  landArea: number
-  buildingFloorArea: number
-}>()
+const props = withDefaults(
+  defineProps<{
+    items: QuotationItem[]
+    landArea: number
+    buildingFloorArea: number
+    constructionCost?: number
+    vatPercent?: number
+    vatEnabledDefault?: boolean
+    vatNote?: string
+  }>(),
+  {
+    constructionCost: 0,
+    vatPercent: 10,
+    vatEnabledDefault: false,
+    vatNote: 'Thuế giá trị gia tăng (VAT 10%)',
+  },
+)
 
 const emit = defineEmits<{
   (event: 'update:quoteDetails', details: string): void
@@ -168,6 +233,14 @@ const estimateScroll = reactive({ left: false, right: false })
 const summaryScroll = reactive({ left: false, right: false })
 const estimatePosition = reactive({ visible: false, left: '0px', right: '0px', top: '0px' })
 const summaryPosition = reactive({ visible: false, left: '0px', right: '0px', top: '0px' })
+
+const isVatEnabled = ref(props.vatEnabledDefault)
+watch(
+  () => props.vatEnabledDefault,
+  val => {
+    isVatEnabled.value = Boolean(val)
+  },
+)
 
 const groupedItems = computed(() => {
   const groups = new Map<string, QuotationRow[]>()
@@ -200,41 +273,90 @@ const groupTotals = computed(() =>
 const groupTotal = (key: string) =>
   groupTotals.value.find(group => group.key === key)?.total || 0
 
-const quotationTotal = computed(() =>
+const interiorQuotationTotal = computed(() =>
   groupTotals.value.reduce((total, group) => total + group.total, 0),
 )
 
+const subtotalCost = computed(() =>
+  (Number(props.constructionCost) || 0) + interiorQuotationTotal.value,
+)
+
+const vatAmount = computed(() =>
+  isVatEnabled.value ? Math.round(subtotalCost.value * ((props.vatPercent || 10) / 100)) : 0,
+)
+
+const grandTotal = computed(() =>
+  subtotalCost.value + vatAmount.value,
+)
+
 const quoteDetails = computed(() => {
+  const lines: string[] = []
+
+  if (props.constructionCost > 0) {
+    lines.push(
+      '[DỰ TOÁN THI CÔNG XÂY DỰNG (MỤC 01)]',
+      `- Chi phí thi công xây dựng: ${formatNumber(props.constructionCost)} đ`,
+      '',
+    )
+  }
+
   const selected = groupedItems.value.flatMap(group =>
     group.items
       .filter(item => selectedItems.value.includes(item.key))
       .map(item => `- ${item.name}: ${formatArea(areas[item.key] || 0)} ${item.unit || 'm²'} × ${formatNumber(item.unit_price)} = ${formatNumber(itemAmount(item))} đ`),
   )
 
-  if (!selected.length) {
-    return ''
+  if (selected.length > 0) {
+    lines.push(
+      '[HẠNG MỤC THIẾT KẾ & DỰ TRÙ NỘI - NGOẠI THẤT]',
+      ...selected,
+      `- Tổng chi phí nội - ngoại thất: ${formatNumber(interiorQuotationTotal.value)} đ`,
+      '',
+    )
+  } else {
+    lines.push(
+      '[HẠNG MỤC THIẾT KẾ & DỰ TRÙ NỘI - NGOẠI THẤT]',
+      '- Không chọn hạng mục nào (0 đ)',
+      '',
+    )
   }
 
-  return [
-    '[HẠNG MỤC BÁO GIÁ ĐƯỢC CHỌN]',
-    ...selected,
-    `- Tổng cộng: ${formatNumber(quotationTotal.value)} đ`,
-  ].join('\n')
+  lines.push(
+    `[TỔNG HỢP KHÁI TOÁN ĐẦU TƯ]`,
+    `- Tạm tính chưa VAT: ${formatNumber(subtotalCost.value)} đ`,
+    `- Thuế VAT (${props.vatPercent}%): ${isVatEnabled.value ? `+${formatNumber(vatAmount.value)} đ (Đã tính)` : 'Chưa bao gồm (Khách không yêu cầu tính)'}`,
+    `- TỔNG CHI PHÍ ĐẦU TƯ CƠ BẢN: ${formatNumber(grandTotal.value)} đ (${isVatEnabled.value ? 'ĐÃ BAO GỒM VAT' : 'CHƯA BAO GỒM VAT'})`,
+  )
+
+  return lines.join('\n')
 })
+
+const initialized = ref(false)
 
 watch(
   () => [props.items, props.landArea, props.buildingFloorArea] as const,
   ([items, landArea, buildingFloorArea]) => {
     const validKeys = new Set<string>()
+    const defaultKeys: string[] = []
+
     items.forEach(item => {
       const key = `${item.group || 'other'}:${item.id ?? item.name}`
       validKeys.add(key)
       if (!editedAreas.value.has(key)) {
         areas[key] = item.group === 'design' ? landArea : buildingFloorArea
       }
+      if (item.default_checked) {
+        defaultKeys.push(key)
+      }
     })
 
-    selectedItems.value = selectedItems.value.filter(key => validKeys.has(key))
+    if (!initialized.value && items.length > 0) {
+      selectedItems.value = defaultKeys
+      initialized.value = true
+    } else {
+      selectedItems.value = selectedItems.value.filter(key => validKeys.has(key))
+    }
+
     Object.keys(areas).forEach(key => {
       if (!validKeys.has(key)) {
         delete areas[key]
@@ -324,6 +446,9 @@ function groupLabel(group: string, index: number) {
   }
   if (normalized === 'construction') {
     return 'II. CHI PHÍ DỰ TRÙ THI CÔNG'
+  }
+  if (normalized === 'other') {
+    return 'III. HẠNG MỤC KHÁC'
   }
   return `${index + 1}. ${group.replace(/[-_]/g, ' ').toLocaleUpperCase()}`
 }
@@ -608,6 +733,101 @@ function groupLabel(group: string, index: number) {
   border: 1px solid #353535;
   color: #b7bac2;
   font-size: 13px;
+}
+
+.interior-note-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border: 1px solid rgba(214, 179, 106, 0.3);
+  background: rgba(214, 179, 106, 0.05);
+  color: #dfdbd2;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.interior-note-banner i {
+  color: #d6b36a;
+  font-size: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.summary-highlight-row td {
+  background: rgba(214, 179, 106, 0.08);
+  color: #f5f2eb;
+}
+
+.subtotal-row td {
+  border-top: 1px dashed #5b4b28 !important;
+  color: #a0a0a0;
+  font-size: 13px;
+}
+
+.vat-row td {
+  background: rgba(234, 179, 8, 0.05);
+}
+
+.vat-tag {
+  color: #d6b36a;
+  font-weight: 600;
+}
+
+.vat-note-line {
+  display: block;
+  color: #898989;
+  font-size: 11px;
+}
+
+.vat-selector-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid #3b321e;
+  background: #181818;
+}
+
+.vat-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.vat-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #d6b36a;
+  cursor: pointer;
+}
+
+.vat-checkbox-text strong {
+  color: #f5f2eb;
+  font-size: 13px;
+}
+
+.vat-status-badge {
+  padding: 4px 10px;
+  border: 1px solid #5b4b28;
+  border-radius: 4px;
+  color: #a0a0a0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.vat-status-badge.is-active {
+  border-color: #d6b36a;
+  background: rgba(214, 179, 106, 0.15);
+  color: #d6b36a;
+  font-weight: 600;
 }
 
 @media (max-width: 640px) {
