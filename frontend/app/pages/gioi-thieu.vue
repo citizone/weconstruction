@@ -35,15 +35,13 @@
       :portfolio="portfolioContent"
     />
 
-    <AboutValues
-      id="about-section-about-values"
+    <HomeBenefitsPricingProcess
       class="about-nav-section"
-      :values="companyValues"
-      :title="valuesContent?.title"
-      :title-accent="valuesContent?.title_accent"
+      section-id="about-section-about-values"
+      title-id="about-benefits-title"
     />
 
-    <AboutPortfolio id="about-section-about-portfolio" class="about-nav-section" :portfolio="portfolioContent" />
+    <!-- <AboutPortfolio id="about-section-about-portfolio" class="about-nav-section" :portfolio="portfolioContent" /> -->
 
     <section id="about-section-about-events" class="about-events section about-nav-section" aria-labelledby="about-events-title">
       <SectionHeading
@@ -68,13 +66,11 @@ import type { BlogPost } from '~/composables/useBlog'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import AboutOverview from '~/components/about/AboutOverview.vue'
 import AboutStory from '~/components/about/AboutStory.vue'
-import AboutValues from '~/components/about/AboutValues.vue'
 import AboutPortfolio from '~/components/about/AboutPortfolio.vue'
+import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import SectionHeading from '~/components/common/SectionHeading.vue'
-import pageData from '~/data/pageContent.json'
-import type { CompanyValue } from '~/types/content'
 import { useBlog } from '~/composables/useBlog'
 import { useApi } from '~/composables/useApi'
 import { useNavigation } from '~/composables/useNavigation'
@@ -127,12 +123,6 @@ interface AboutStoryContent extends Record<string, unknown> {
   }
 }
 
-interface AboutValuesContent extends Record<string, unknown> {
-  title?: string
-  title_accent?: string
-  items?: Array<{ title?: string; description?: string; icon?: string }>
-}
-
 interface AboutPortfolioContent extends Record<string, unknown> {
   title?: string
   description?: string
@@ -162,7 +152,7 @@ function setupSectionReveal(): void {
 
   revealObserver?.disconnect()
   const targets = page.querySelectorAll<HTMLElement>(
-    '.about-overview, .about-story, .about-services, .about-values, .about-portfolio, .about-events',
+    '.about-overview, .about-story, .benefits-section, .about-portfolio, .about-events',
   )
 
   targets.forEach(target => target.classList.remove('is-revealed'))
@@ -207,7 +197,6 @@ const { siteUrl } = useNavigation()
 const { fetchApi } = useApi()
 const {
   settings,
-  companyValues: settingsCompanyValues,
   metrics: settingsMetrics,
 } = useSiteSettings()
 const { data: aboutPageData } = await useAsyncData<AboutPageResponse | null>(
@@ -233,7 +222,6 @@ const getSectionContent = <TContent extends Record<string, unknown>>(key: string
 const heroContent = computed(() => getSectionContent<AboutHeroContent>('hero') || {})
 const overviewContent = computed(() => getSectionContent<AboutOverviewContent>('overview'))
 const storyContent = computed(() => getSectionContent<AboutStoryContent>('story'))
-const valuesContent = computed(() => getSectionContent<AboutValuesContent>('about-values'))
 const portfolioApiContent = computed(() => getSectionContent<AboutPortfolioContent>('about-portfolio'))
 const eventsContent = computed(() => getSectionContent<AboutEventsContent>('about-events'))
 
@@ -261,19 +249,6 @@ const metrics = computed(() => {
   return settingsMetrics.value?.length
     ? settingsMetrics.value.map((metric, index) => ({ ...defaultMetrics[index % defaultMetrics.length], ...metric }))
     : defaultMetrics
-})
-const companyValues = computed(() => {
-  const items = valuesContent.value?.items
-  if (Array.isArray(items) && items.length) {
-    return items.map((item, index) => ({
-      title: item.title || (pageData.companyValues as CompanyValue[])[index]?.title || '',
-      description: item.description || (pageData.companyValues as CompanyValue[])[index]?.description || '',
-      icon: item.icon || '',
-    }))
-  }
-  return settingsCompanyValues.value?.length
-    ? settingsCompanyValues.value
-    : pageData.companyValues as CompanyValue[]
 })
 const portfolioContent = computed(() => ({
   ...settings.value.about_portfolio,
@@ -422,6 +397,8 @@ useHead(() => {
 .editorial-page {
   --page-gutter: clamp(22px, 5.4vw, 78px);
   --about-content-width: 1515px;
+  --home-width: var(--about-content-width);
+  --home-gutter: var(--page-gutter);
   overflow: clip;
   background: #292929;
   color: var(--color-text);
@@ -429,8 +406,7 @@ useHead(() => {
 
 .editorial-page.motion-reveal-enabled :deep(.about-overview),
 .editorial-page.motion-reveal-enabled :deep(.about-story),
-.editorial-page.motion-reveal-enabled :deep(.about-services),
-.editorial-page.motion-reveal-enabled :deep(.about-values),
+.editorial-page.motion-reveal-enabled :deep(.benefits-section),
 .editorial-page.motion-reveal-enabled :deep(.about-portfolio),
 .editorial-page.motion-reveal-enabled :deep(.about-events) {
   opacity: 0;
@@ -442,8 +418,7 @@ useHead(() => {
 
 .editorial-page.motion-reveal-enabled :deep(.about-overview.is-revealed),
 .editorial-page.motion-reveal-enabled :deep(.about-story.is-revealed),
-.editorial-page.motion-reveal-enabled :deep(.about-services.is-revealed),
-.editorial-page.motion-reveal-enabled :deep(.about-values.is-revealed),
+.editorial-page.motion-reveal-enabled :deep(.benefits-section.is-revealed),
 .editorial-page.motion-reveal-enabled :deep(.about-portfolio.is-revealed),
 .editorial-page.motion-reveal-enabled :deep(.about-events.is-revealed) {
   opacity: 1;
@@ -485,8 +460,7 @@ useHead(() => {
 @media (prefers-reduced-motion: reduce) {
   .editorial-page.motion-reveal-enabled :deep(.about-overview),
   .editorial-page.motion-reveal-enabled :deep(.about-story),
-  .editorial-page.motion-reveal-enabled :deep(.about-services),
-  .editorial-page.motion-reveal-enabled :deep(.about-values),
+  .editorial-page.motion-reveal-enabled :deep(.benefits-section),
   .editorial-page.motion-reveal-enabled :deep(.about-portfolio),
   .editorial-page.motion-reveal-enabled :deep(.about-events) {
     transition: none;
