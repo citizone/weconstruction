@@ -2,15 +2,16 @@
   <section class="quote-section quote-calc-section" aria-labelledby="calc-section-title">
     <div class="section-title">
       <span class="section-number" aria-hidden="true">01</span>
-      <h2 id="calc-section-title">Thông tin dự án</h2>
+      <h2 id="calc-section-title">Thông tin dự án & Các thông số tính toán</h2>
     </div>
     <p v-if="intro?.eyebrow" class="quote-intro-eyebrow">{{ intro.eyebrow }}</p>
     <p v-if="intro?.description" class="quote-intro-description">{{ intro.description }}</p>
 
     <div class="quote-project-layout">
       <div class="quote-project-fields">
+        <!-- 1. Diện tích xây dựng -->
         <div class="quote-calc-field">
-          <label for="quote-land-area">Diện tích đất (m²)</label>
+          <label for="quote-land-area">1. Diện tích sàn xây dựng (m²)</label>
           <input
             id="quote-land-area"
             v-model.number="calcLandArea"
@@ -19,22 +20,86 @@
             max="50000"
             step="1"
             inputmode="numeric"
+            placeholder="Ví dụ: 80"
           >
         </div>
+
+        <!-- 2. Loại hình công trình -->
         <div class="quote-calc-field">
-          <label for="quote-building-area">Diện tích xây dựng (m²)</label>
-          <output id="quote-building-area" class="quote-calc-output">{{ formatArea(buildingFloorArea) }}</output>
-        </div>
-        <div class="quote-calc-field">
-          <label for="quote-building-type">Loại công trình</label>
+          <label for="quote-building-type">2. Loại hình công trình</label>
           <CustomSelect
             id="quote-building-type"
             size="compact"
-            :model-value="buildingType"
+            :model-value="selectedBuildingType"
             :options="buildingTypeOptions"
-            @update:model-value="buildingType = $event"
+            @update:model-value="selectedBuildingType = $event"
           />
         </div>
+
+        <!-- 3. Gói dịch vụ -->
+        <div class="quote-calc-field">
+          <label for="quote-construction-package">3. Gói dịch vụ thi công</label>
+          <CustomSelect
+            id="quote-construction-package"
+            size="compact"
+            :model-value="String(calcSelectedPrice)"
+            :options="packageOptions"
+            :disabled="!packageList?.length"
+            @update:model-value="calcSelectedPrice = Number($event)"
+          />
+        </div>
+
+        <!-- 5. Gác lửng có không? -->
+        <div class="quote-calc-field">
+          <label for="quote-mezzanine">5. Gác lửng</label>
+          <CustomSelect
+            id="quote-mezzanine"
+            size="compact"
+            :model-value="String(calcMezzanine)"
+            :options="mezzanineOptions"
+            @update:model-value="calcMezzanine = Number($event)"
+          />
+        </div>
+
+        <!-- 6. Móng nhà -->
+        <div class="quote-calc-field">
+          <label for="quote-foundation">6. Móng nhà</label>
+          <CustomSelect
+            id="quote-foundation"
+            size="compact"
+            :model-value="String(calcFoundation)"
+            :options="foundationOptions"
+            :disabled="!foundationList?.length"
+            @update:model-value="calcFoundation = Number($event)"
+          />
+        </div>
+
+        <!-- 7. Mái nhà -->
+        <div class="quote-calc-field">
+          <label for="quote-roof">7. Mái nhà</label>
+          <CustomSelect
+            id="quote-roof"
+            size="compact"
+            :model-value="String(calcRoof)"
+            :options="roofOptions"
+            :disabled="!roofList?.length"
+            @update:model-value="calcRoof = Number($event)"
+          />
+        </div>
+
+        <!-- 8. Sân trước / sau -->
+        <div class="quote-calc-field">
+          <label for="quote-yard">8. Sân trước / Sân sau</label>
+          <CustomSelect
+            id="quote-yard"
+            size="compact"
+            :model-value="String(calcYard)"
+            :options="yardOptions"
+            @update:model-value="calcYard = Number($event)"
+          />
+        </div>
+
+        <!-- Phong cách thiết kế (bổ trợ) -->
         <div class="quote-calc-field">
           <label for="quote-design-style">Phong cách thiết kế</label>
           <CustomSelect
@@ -45,51 +110,11 @@
             @update:model-value="designStyle = $event"
           />
         </div>
-        <div class="quote-calc-field">
-          <label for="quote-land-location">Vị trí khu đất</label>
-          <CustomSelect
-            id="quote-land-location"
-            size="compact"
-            :model-value="landLocation"
-            :options="landLocationOptions"
-            @update:model-value="landLocation = $event"
-          />
-        </div>
-        <div class="quote-calc-field">
-          <label for="quote-land-access">Cách thức tiếp cận khu đất</label>
-          <CustomSelect
-            id="quote-land-access"
-            size="compact"
-            :model-value="landAccess"
-            :options="landAccessOptions"
-            @update:model-value="landAccess = $event"
-          />
-        </div>
-        <div class="quote-calc-field">
-          <label for="quote-electrical-package">Gói vật tư điện nước</label>
-          <CustomSelect
-            id="quote-electrical-package"
-            size="compact"
-            :model-value="electricalPackage"
-            :options="electricalPackageOptions"
-            @update:model-value="electricalPackage = $event"
-          />
-        </div>
-        <div class="quote-calc-field">
-          <label for="quote-construction-package">Gói vật tư thi công thô và công nhân</label>
-          <CustomSelect
-            id="quote-construction-package"
-            size="compact"
-            :model-value="String(calcSelectedPrice)"
-            :options="packageOptions"
-            :disabled="!packageList.length"
-            @update:model-value="calcSelectedPrice = Number($event)"
-          />
-        </div>
       </div>
 
+      <!-- 4. Số tầng -->
       <fieldset class="quote-floor-selector">
-        <legend>Chọn số tầng</legend>
+        <legend>4. Chọn các tầng xây dựng</legend>
         <div class="quote-floor-options">
           <div v-for="(column, index) in floorColumns" :key="index" class="quote-floor-column">
             <label v-for="floor in column" :key="floor.id || floor.value" class="quote-floor-option">
@@ -97,72 +122,67 @@
               <span>{{ floor.name }}</span>
             </label>
           </div>
-          <p v-if="!floorList.length" class="quote-floor-empty">Chưa có dữ liệu tầng.</p>
+          <p v-if="!floorList?.length" class="quote-floor-empty">Chưa có dữ liệu tầng.</p>
         </div>
-        </fieldset>
+      </fieldset>
     </div>
-
-    <!-- <dl class="quote-result-grid" aria-live="polite">
-      <div>
-        <dt>Diện tích quy đổi</dt>
-        <dd>{{ formatArea(totalConvertedArea) }}</dd>
-      </div>
-      <div>
-        <dt>Đơn giá áp dụng</dt>
-        <dd>{{ formatNumber(calcSelectedPrice) }} đ/m²</dd>
-      </div>
-      <div>
-        <dt>Tổng dự toán tham khảo</dt>
-        <dd>{{ formatNumber(totalEstimatedCost) }} đ</dd>
-      </div>
-    </dl> -->
-
-    <!-- <p v-if="notice" class="quote-section-note">* {{ notice }}</p>
-    <button v-if="content?.cta_label || quotationConfig?.cta_text" type="button" class="quote-calc-cta" @click="handleCtaClick">
-      {{ content?.cta_label || quotationConfig?.cta_text }} <span aria-hidden="true">↗</span>
-    </button> -->
   </section>
 
-  <section class="quote-section quote-structure-section" aria-labelledby="structure-section-title">
+  <!-- BẢNG DỰ TOÁN CHI TIẾT & DIỆN TÍCH QUY ĐỔI (THEO MẪU XHOME) -->
+  <section class="quote-section quote-breakdown-section" aria-labelledby="breakdown-section-title">
     <div class="section-title">
       <span class="section-number" aria-hidden="true">02</span>
-      <h2 id="structure-section-title">Kết cấu</h2>
+      <h2 id="breakdown-section-title">Chi phí & Bảng diện tích quy đổi</h2>
     </div>
 
-    <div class="quote-structure-grid">
-      <div class="quote-calc-field">
-        <label for="quote-foundation">Móng</label>
-        <CustomSelect
-          id="quote-foundation"
-          size="compact"
-          :model-value="String(calcFoundation)"
-          :options="foundationOptions"
-          :disabled="!foundationList.length"
-          @update:model-value="calcFoundation = Number($event)"
-        />
+    <div class="table-container">
+      <table class="xhome-style-table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-name text-left">PHẦN CÔNG TRÌNH</th>
+            <th scope="col" class="col-area text-right">DIỆN TÍCH THỰC</th>
+            <th scope="col" class="col-factor text-right">HỆ SỐ</th>
+            <th scope="col" class="col-converted text-right">DIỆN TÍCH QUY ĐỔI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(row, idx) in breakdownRows" :key="idx" class="table-row">
+            <td class="col-name text-left font-medium">{{ row.name }}</td>
+            <td class="col-area text-right">{{ formatArea(row.real_area) }}</td>
+            <td class="col-factor text-right">{{ row.factor }}%</td>
+            <td class="col-converted text-right font-medium text-gold">{{ formatArea(row.converted_area) }}</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="total-area-row">
+            <td colspan="3" class="text-left total-label">Tổng diện tích xây dựng quy đổi</td>
+            <td class="text-right total-value text-gold">{{ formatArea(totalConvertedArea) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- KHUNG TÍNH DỰ TOÁN NGÂN SÁCH -->
+    <div class="budget-summary-banner">
+      <div class="budget-formula-wrap">
+        <div class="formula-label">Dự toán ngân sách thi công:</div>
+        <div class="formula-math">
+          <strong>{{ formatArea(totalConvertedArea) }}</strong> × <strong>{{ formatNumber(effectiveUnitPrice) }} đ/m²</strong>
+        </div>
       </div>
-      <div class="quote-calc-field">
-        <label for="quote-ground-height">Tầng 1 (Trệt)</label>
-        <CustomSelect
-          id="quote-ground-height"
-          size="compact"
-          :model-value="String(calcHeightExtraPercent)"
-          :options="heightOptions"
-          :disabled="!heightList.length"
-          @update:model-value="calcHeightExtraPercent = Number($event)"
-        />
+      <div class="budget-total-amount">
+        {{ formatNumber(totalEstimatedCost) }} <span class="currency-unit">đ</span>
       </div>
-      <div class="quote-calc-field">
-        <label for="quote-roof">Mái</label>
-        <CustomSelect
-          id="quote-roof"
-          size="compact"
-          :model-value="String(calcRoof)"
-          :options="roofOptions"
-          :disabled="!roofList.length"
-          @update:model-value="calcRoof = Number($event)"
-        />
-      </div>
+    </div>
+
+    <p class="budget-note">
+      * Đơn giá <strong>{{ formatNumber(effectiveUnitPrice) }} đ/m²</strong> áp dụng theo loại hình <strong>{{ selectedBuildingTypeName }}</strong> và gói dịch vụ đã chọn. Đơn giá mang tính chất tham khảo và có thể điều chỉnh tùy theo vị trí, điều kiện thi công thực tế. Dự toán chưa bao gồm phần ép cọc.
+    </p>
+
+    <div class="quote-cta-wrapper">
+      <button type="button" class="quote-calc-cta" @click="handleCtaClick">
+        {{ content?.cta_label || quotationConfig?.cta_text || 'Nhận dự toán chi tiết & tư vấn miễn phí' }} <span aria-hidden="true">↗</span>
+      </button>
     </div>
   </section>
 </template>
@@ -172,10 +192,17 @@ import { computed, ref, watch } from 'vue'
 import CustomSelect from '~/components/common/CustomSelect.vue'
 import { formatArea, formatNumber } from '~/utils/formatters'
 
+interface BuildingTypeOption {
+  id?: string
+  name: string
+  unit_price: number
+}
+
 interface PercentageOption {
   id?: string
   name: string
   percent: number
+  description?: string
 }
 
 interface FloorOption {
@@ -194,6 +221,7 @@ interface PackageOption {
   id?: string
   name: string
   price: number
+  description?: string
 }
 
 export interface EstimateSummaryData {
@@ -201,26 +229,32 @@ export interface EstimateSummaryData {
   floors: number
   selectedFloors: string[]
   buildingType: string
+  buildingTypeName: string
   designStyle: string
-  landLocation: string
-  landAccess: string
-  electricalPackage: string
   selectedPackageName: string
   selectedPrice: number
+  unitPrice: number
+  mezzanineName: string
+  foundationName: string
+  roofName: string
+  yardName: string
   convertedArea: number
   totalCost: number
 }
 
 const props = defineProps<{
-  quotationConfig: { cta_text?: string }
+  quotationConfig: { cta_text?: string; default_land_area?: number }
   intro?: { eyebrow?: string; title?: string; description?: string }
   content?: { cta_label?: string; cta_url?: string }
   notice?: string
-  foundationList: PercentageOption[]
-  floorList: FloorOption[]
-  heightList: HeightOption[]
-  roofList: PercentageOption[]
-  packageList: PackageOption[]
+  buildingTypeList?: BuildingTypeOption[]
+  packageList?: PackageOption[]
+  floorList?: FloorOption[]
+  mezzanineList?: PercentageOption[]
+  foundationList?: PercentageOption[]
+  heightList?: HeightOption[]
+  roofList?: PercentageOption[]
+  yardList?: PercentageOption[]
   landArea: number
   floors: number
 }>()
@@ -236,74 +270,102 @@ const emit = defineEmits<{
   (e: 'request-quote', data: EstimateSummaryData): void
 }>()
 
-const calcLandArea = ref(props.landArea)
-const calcFoundation = ref(0)
+const calcLandArea = ref(props.landArea || 80)
+const calcFoundation = ref(50)
 const calcFloors = ref(props.floors)
-const calcHeightExtraPercent = ref(0)
-const calcRoof = ref(0)
+const calcRoof = ref(50)
+const calcMezzanine = ref(0)
+const calcYard = ref(0)
 const calcSelectedPrice = ref(0)
-const selectedFloorValues = ref<number[]>([])
-const buildingType = ref('villa')
+const selectedBuildingType = ref('townhouse')
+const selectedFloorValues = ref<number[]>([1, 2])
 const designStyle = ref('neo-classical')
-const landLocation = ref('main-road')
-const landAccess = ref('large-truck')
-const electricalPackage = ref('standard')
 
-const buildingTypeOptions: SelectOption[] = [
-  { value: 'villa', label: 'Biệt thự' },
-  { value: 'townhouse', label: 'Nhà phố' },
-  { value: 'apartment', label: 'Căn hộ' },
-]
 const designStyleOptions: SelectOption[] = [
   { value: 'neo-classical', label: 'Tân cổ điển' },
   { value: 'modern', label: 'Hiện đại' },
-  { value: 'classic', label: 'Cổ điển' },
-]
-const landLocationOptions: SelectOption[] = [
-  { value: 'main-road', label: 'Mặt tiền đường chính' },
-  { value: 'alley', label: 'Trong hẻm' },
-  { value: 'corner', label: 'Góc 2 mặt tiền' },
-]
-const landAccessOptions: SelectOption[] = [
-  { value: 'large-truck', label: 'Đường xe tải lớn (> 5 tấn)' },
-  { value: 'small-truck', label: 'Đường xe tải nhỏ (≤ 5 tấn)' },
-  { value: 'limited', label: 'Đường nhỏ, hạn chế tiếp cận' },
-]
-const electricalPackageOptions: SelectOption[] = [
-  { value: 'standard', label: 'Tiêu chuẩn' },
-  { value: 'premium', label: 'Cao cấp' },
+  { value: 'luxury', label: 'Sang trọng (Luxury)' },
+  { value: 'minimalism', label: 'Tối giản (Minimalism)' },
 ]
 
 function makeSelectOptions<T>(
-  items: readonly T[],
-  getValue: (item: T) => number,
+  items: readonly T[] | undefined,
+  getValue: (item: T) => string | number,
   getLabel: (item: T) => string,
+  emptyLabel = 'Chưa có dữ liệu',
 ): SelectOption[] {
-  return items.length
-    ? items.map(item => ({ value: String(getValue(item)), label: getLabel(item) }))
-    : [{ value: '0', label: 'Chưa có dữ liệu' }]
+  if (!items || !items.length) {
+    return [{ value: '0', label: emptyLabel }]
+  }
+  return items.map(item => ({ value: String(getValue(item)), label: getLabel(item) }))
 }
 
-const foundationOptions = computed(() =>
-  makeSelectOptions(props.foundationList, option => option.percent, option => option.name),
-)
-const heightOptions = computed(() =>
-  makeSelectOptions(props.heightList, option => option.extra_percent, option => option.name),
-)
-const roofOptions = computed(() =>
-  makeSelectOptions(props.roofList, option => option.percent, option => `${option.name} (${option.percent}%)`),
-)
-const packageOptions = computed(() =>
-  makeSelectOptions(props.packageList, option => option.price, option => option.name),
-)
-const floorColumns = computed(() => {
-  const midpoint = Math.ceil(props.floorList.length / 2)
+const buildingTypeOptions = computed(() => {
+  if (props.buildingTypeList && props.buildingTypeList.length) {
+    return props.buildingTypeList.map(bt => ({
+      value: bt.id || bt.name,
+      label: `${bt.name} (${formatNumber(bt.unit_price)} đ/m²)`,
+    }))
+  }
   return [
-    props.floorList.slice(0, midpoint),
-    props.floorList.slice(midpoint),
+    { value: 'townhouse', label: 'Nhà phố (5.500.000 đ/m²)' },
+    { value: 'villa', label: 'Biệt thự (6.800.000 đ/m²)' },
+    { value: 'luxury_villa', label: 'Villa / Biệt thự cao cấp (8.500.000 đ/m²)' },
+    { value: 'high_rise', label: 'Nhà cao tầng (6.000.000 đ/m²)' },
   ]
 })
 
+const packageOptions = computed(() =>
+  makeSelectOptions(
+    props.packageList,
+    option => option.price,
+    option => `${option.name}${option.price ? ` (+${formatNumber(option.price)} đ/m²)` : ''}`,
+  ),
+)
+
+const mezzanineOptions = computed(() => {
+  if (props.mezzanineList && props.mezzanineList.length) {
+    return props.mezzanineList.map(m => ({
+      value: String(m.percent),
+      label: m.percent > 0 ? `${m.name} (${m.percent}%)` : m.name,
+    }))
+  }
+  return [
+    { value: '0', label: 'Không có gác lửng (0%)' },
+    { value: '50', label: 'Có gác lửng (50% diện tích)' },
+    { value: '65', label: 'Có gác lửng (65% diện tích)' },
+  ]
+})
+
+const foundationOptions = computed(() =>
+  makeSelectOptions(props.foundationList, option => option.percent, option => `${option.name} (${option.percent}%)`),
+)
+
+const roofOptions = computed(() =>
+  makeSelectOptions(props.roofList, option => option.percent, option => `${option.name} (${option.percent}%)`),
+)
+
+const yardOptions = computed(() => {
+  if (props.yardList && props.yardList.length) {
+    return props.yardList.map(y => ({
+      value: String(y.percent),
+      label: y.percent > 0 ? `${y.name} (${y.percent}%)` : y.name,
+    }))
+  }
+  return [
+    { value: '0', label: 'Không có sân (0%)' },
+    { value: '50', label: 'Sân trước và sân sau (50%)' },
+    { value: '70', label: 'Sân trước và sân sau (70%)' },
+  ]
+})
+
+const floorColumns = computed(() => {
+  const list = props.floorList || []
+  const midpoint = Math.ceil(list.length / 2)
+  return [list.slice(0, midpoint), list.slice(midpoint)]
+})
+
+// Đồng bộ watchers
 watch(calcLandArea, (val) => emit('update:landArea', Number(val) || 0))
 watch(calcFloors, (val) => emit('update:floors', Math.max(0, Number(val) || 0)))
 watch(selectedFloorValues, values => {
@@ -311,71 +373,167 @@ watch(selectedFloorValues, values => {
 }, { deep: true, immediate: true })
 
 watch(() => props.landArea, (value) => {
-  calcLandArea.value = value
+  if (value && value !== calcLandArea.value) calcLandArea.value = value
 })
 watch(() => props.floors, (value) => {
-  calcFloors.value = value
+  if (value && value !== calcFloors.value) calcFloors.value = value
 })
 
+watch(() => props.buildingTypeList, (list) => {
+  if (list && list.length && !list.some(b => (b.id || b.name) === selectedBuildingType.value)) {
+    selectedBuildingType.value = list[0].id || list[0].name
+  }
+}, { immediate: true })
+
 watch(() => props.foundationList, (list) => {
-  if (!list.some(option => option.percent === calcFoundation.value)) {
-    calcFoundation.value = list[0]?.percent ?? 0
+  if (list && list.length && !list.some(option => option.percent === calcFoundation.value)) {
+    calcFoundation.value = list[0]?.percent ?? 50
   }
 }, { immediate: true })
-watch(() => props.floorList, (list) => {
-  const validValues = new Set(list.map(option => option.value))
-  selectedFloorValues.value = selectedFloorValues.value.filter(value => validValues.has(value))
-}, { deep: true })
-watch(() => props.heightList, (list) => {
-  if (!list.some(option => option.extra_percent === calcHeightExtraPercent.value)) {
-    calcHeightExtraPercent.value = list[0]?.extra_percent ?? 0
-  }
-}, { immediate: true })
+
 watch(() => props.roofList, (list) => {
-  if (!list.some(option => option.percent === calcRoof.value)) {
-    calcRoof.value = list[0]?.percent ?? 0
+  if (list && list.length && !list.some(option => option.percent === calcRoof.value)) {
+    calcRoof.value = list[0]?.percent ?? 50
   }
 }, { immediate: true })
+
 watch(() => props.packageList, (list) => {
-  if (!list.some(option => option.price === calcSelectedPrice.value)) {
+  if (list && list.length && !list.some(option => option.price === calcSelectedPrice.value)) {
     calcSelectedPrice.value = list[0]?.price ?? 0
   }
 }, { immediate: true })
 
-const buildingFloorArea = computed(() => {
-  return Math.round(calcLandArea.value * calcFloors.value * 10) / 10
+watch(() => props.floorList, (list) => {
+  if (list && list.length && !selectedFloorValues.value.length) {
+    selectedFloorValues.value = list.slice(0, 2).map(f => f.value)
+  }
+}, { immediate: true })
+
+// 8 BƯỚC TÍNH DIỆN TÍCH QUY ĐỔI CHI TIẾT (THEO BẢNG XHOME)
+const selectedBuildingTypeObj = computed(() => {
+  return props.buildingTypeList?.find(b => (b.id || b.name) === selectedBuildingType.value)
+})
+
+const selectedBuildingTypeName = computed(() => {
+  return selectedBuildingTypeObj.value?.name || (selectedBuildingType.value === 'villa' ? 'Biệt thự' : 'Nhà phố')
+})
+
+const selectedBuildingTypePrice = computed(() => {
+  return selectedBuildingTypeObj.value?.unit_price ?? 5500000
+})
+
+const effectiveUnitPrice = computed(() => {
+  return selectedBuildingTypePrice.value + (Number(calcSelectedPrice.value) || 0)
+})
+
+const breakdownRows = computed(() => {
+  const base = Math.max(1, Number(calcLandArea.value) || 0)
+  const rows: Array<{ name: string; real_area: number; factor: number; converted_area: number }> = []
+
+  // 1. Móng
+  const foundOpt = props.foundationList?.find(f => f.percent === calcFoundation.value)
+  const foundName = foundOpt ? foundOpt.name : 'Móng'
+  const fPercent = Number(calcFoundation.value) || 50
+  rows.push({
+    name: `${foundName} (chưa gồm cọc)`,
+    real_area: base,
+    factor: fPercent,
+    converted_area: Math.round(base * (fPercent / 100) * 10) / 10,
+  })
+
+  // 2. Sàn trệt (luôn có)
+  rows.push({
+    name: 'Sàn trệt',
+    real_area: base,
+    factor: 100,
+    converted_area: base,
+  })
+
+  // 3. Các lầu đã chọn (từ checkbox)
+  const floorsList = props.floorList || []
+  const activeFloors = floorsList.filter(f => selectedFloorValues.value.includes(f.value))
+  activeFloors.forEach((fl) => {
+    // Tránh trùng nếu floor có tên trệt
+    if (!fl.name.toLowerCase().includes('trệt')) {
+      rows.push({
+        name: fl.name,
+        real_area: base,
+        factor: 100,
+        converted_area: base,
+      })
+    }
+  })
+
+  // 4. Gác lửng (nếu có)
+  const mezPercent = Number(calcMezzanine.value) || 0
+  if (mezPercent > 0) {
+    const mezOpt = props.mezzanineList?.find(m => m.percent === mezPercent)
+    rows.push({
+      name: mezOpt?.name || 'Gác lửng',
+      real_area: base,
+      factor: mezPercent,
+      converted_area: Math.round(base * (mezPercent / 100) * 10) / 10,
+    })
+  }
+
+  // 5. Mái
+  const roofPercent = Number(calcRoof.value) || 50
+  if (roofPercent > 0) {
+    const roofOpt = props.roofList?.find(r => r.percent === roofPercent)
+    rows.push({
+      name: roofOpt?.name || 'Mái bê tông cốt thép',
+      real_area: base,
+      factor: roofPercent,
+      converted_area: Math.round(base * (roofPercent / 100) * 10) / 10,
+    })
+  }
+
+  // 6. Sân trước / sân sau (nếu có)
+  const yardPercent = Number(calcYard.value) || 0
+  if (yardPercent > 0) {
+    const yardOpt = props.yardList?.find(y => y.percent === yardPercent)
+    rows.push({
+      name: yardOpt?.name || 'Sân trước và sân sau',
+      real_area: base,
+      factor: yardPercent,
+      converted_area: Math.round(base * (yardPercent / 100) * 10) / 10,
+    })
+  }
+
+  return rows
 })
 
 const totalConvertedArea = computed(() => {
-  const base = Math.max(0, Number(calcLandArea.value) || 0)
-  const floors = Math.max(0, Number(calcFloors.value) || 0)
-  const buildingSqm = base * floors
-  const foundationSqm = base * ((Number(calcFoundation.value) || 0) / 100)
-  const roofSqm = base * ((Number(calcRoof.value) || 0) / 100)
-  const heightSqm = base * ((Number(calcHeightExtraPercent.value) || 0) / 100)
-
-  return Math.round((buildingSqm + foundationSqm + roofSqm + heightSqm) * 10) / 10
+  return Math.round(breakdownRows.value.reduce((sum, r) => sum + r.converted_area, 0) * 10) / 10
 })
 
 const totalEstimatedCost = computed(() => {
-  return Math.round(totalConvertedArea.value * (Number(calcSelectedPrice.value) || 0))
+  return Math.round(totalConvertedArea.value * effectiveUnitPrice.value)
 })
 
 function handleCtaClick() {
-  const selectedPkgName = props.packageList.find(p => p.price === calcSelectedPrice.value)?.name || ''
+  const selectedPkg = props.packageList?.find(p => p.price === calcSelectedPrice.value)
+  const selectedFound = props.foundationList?.find(f => f.percent === calcFoundation.value)
+  const selectedRoof = props.roofList?.find(r => r.percent === calcRoof.value)
+  const selectedMez = props.mezzanineList?.find(m => m.percent === calcMezzanine.value)
+  const selectedY = props.yardList?.find(y => y.percent === calcYard.value)
+
   emit('request-quote', {
     landArea: calcLandArea.value,
     floors: calcFloors.value,
-    selectedFloors: props.floorList
+    selectedFloors: (props.floorList || [])
       .filter(floor => selectedFloorValues.value.includes(floor.value))
       .map(floor => floor.name),
-    buildingType: buildingTypeOptions.find(option => option.value === buildingType.value)?.label || '',
-    designStyle: designStyleOptions.find(option => option.value === designStyle.value)?.label || '',
-    landLocation: landLocationOptions.find(option => option.value === landLocation.value)?.label || '',
-    landAccess: landAccessOptions.find(option => option.value === landAccess.value)?.label || '',
-    electricalPackage: electricalPackageOptions.find(option => option.value === electricalPackage.value)?.label || '',
-    selectedPackageName: selectedPkgName,
+    buildingType: selectedBuildingType.value,
+    buildingTypeName: selectedBuildingTypeName.value,
+    designStyle: designStyleOptions.find(option => option.value === designStyle.value)?.label || 'Hiện đại',
+    selectedPackageName: selectedPkg?.name || 'Gói tiêu chuẩn',
     selectedPrice: calcSelectedPrice.value,
+    unitPrice: effectiveUnitPrice.value,
+    mezzanineName: selectedMez?.name || (calcMezzanine.value ? `${calcMezzanine.value}%` : 'Không có'),
+    foundationName: selectedFound?.name || `${calcFoundation.value}%`,
+    roofName: selectedRoof?.name || `${calcRoof.value}%`,
+    yardName: selectedY?.name || (calcYard.value ? `${calcYard.value}%` : 'Không có'),
     convertedArea: totalConvertedArea.value,
     totalCost: totalEstimatedCost.value,
   })
@@ -383,10 +541,9 @@ function handleCtaClick() {
 </script>
 
 <style scoped>
-.quote-section  {
-  margin-top: 16px;
-  padding: clamp(22px, 3vw, 32px);
-  padding-bottom: clamp(22px, 3vw, 32px) !important;
+.quote-section {
+  margin-top: 24px;
+  padding: clamp(20px, 3vw, 32px);
   border: 1px solid rgba(214, 179, 106, 0.4);
   background: #121212;
 }
@@ -394,8 +551,8 @@ function handleCtaClick() {
 .section-title {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .section-number {
@@ -405,6 +562,8 @@ function handleCtaClick() {
   font-size: 22px;
   font-style: italic;
   font-weight: 700;
+  padding-right: 16px;
+  border-right: 1px solid #5b4b28;
 }
 
 .section-title h2 {
@@ -412,25 +571,6 @@ function handleCtaClick() {
   font-size: clamp(18px, 2vw, 24px);
   font-weight: 600;
   margin: 0;
-}
-
-.quote-calc-section .section-title {
-  gap: 16px;
-}
-
-.quote-calc-section .section-number {
-  padding-right: 16px;
-  border-right: 1px solid #5b4b28;
-}
-
-.quote-structure-section .section-title {
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.quote-structure-section .section-number {
-  padding-right: 16px;
-  border-right: 1px solid #5b4b28;
 }
 
 .quote-intro-eyebrow {
@@ -450,20 +590,50 @@ function handleCtaClick() {
 
 .quote-project-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 32px;
 }
 
 .quote-project-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 28px;
-  row-gap: 18px;
+  row-gap: 20px;
 }
 
 .quote-project-fields .quote-calc-field:nth-child(odd) {
   padding-right: 28px;
-  border-right: 1px solid #332d20;
+  border-right: 1px solid #2b2518;
+}
+
+.quote-calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quote-calc-field label {
+  color: #f0ede6;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.quote-calc-field input {
+  width: 100%;
+  height: 40px;
+  background: #181818;
+  color: #ffffff;
+  border: 1px solid #3c3c3c;
+  border-radius: 0;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color .2s;
+}
+
+.quote-calc-field input:focus {
+  border-color: #d6b36a;
 }
 
 .quote-floor-selector {
@@ -475,7 +645,7 @@ function handleCtaClick() {
 }
 
 .quote-floor-selector legend {
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   color: #f0ede6;
   font-size: 15px;
   font-weight: 600;
@@ -484,22 +654,21 @@ function handleCtaClick() {
 .quote-floor-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 18px;
+  column-gap: 16px;
 }
 
 .quote-floor-column {
   display: grid;
   align-content: start;
-  row-gap: 15px;
+  row-gap: 14px;
 }
 
 .quote-floor-option {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
   color: #e8e5de;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.4;
   cursor: pointer;
 }
@@ -511,156 +680,182 @@ function handleCtaClick() {
   height: 18px;
   margin: 0;
   border: 1px solid #626262;
-  background: #141414;
+  background: #181818;
   cursor: pointer;
+  border-radius: 2px;
 }
 
 .quote-floor-option input:checked {
-  border-color: #d5a91f;
-  background: #d5a91f;
-  box-shadow: inset 0 0 0 3px #141414;
-}
-
-.quote-floor-option input:focus-visible {
-  outline: 2px solid #d5a91f;
-  outline-offset: 2px;
+  border-color: #d6b36a;
+  background: #d6b36a;
+  box-shadow: inset 0 0 0 3px #181818;
 }
 
 .quote-floor-empty {
   grid-column: 1 / -1;
-  margin: 0;
   color: #898989;
-  font-size: 12px;
+  font-size: 13px;
 }
 
-.quote-project-fields .quote-calc-field {
+/* BẢNG DỰ TOÁN THEO PHONG CÁCH XHOME */
+.table-container {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+
+.xhome-style-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.xhome-style-table th {
+  padding: 14px 18px;
+  color: #b7bac2;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #3d331f;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.xhome-style-table td {
+  padding: 14px 18px;
+  color: #e8e5de;
+  border-bottom: 1px solid #222222;
+}
+
+.table-row:hover td {
+  background: rgba(214, 179, 106, 0.04);
+}
+
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+.font-medium { font-weight: 500; }
+.text-gold { color: #d6b36a !important; font-weight: 600; }
+
+.total-area-row td {
+  padding: 18px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  border-top: 1px solid #5b4b28;
+  border-bottom: 2px solid #d6b36a;
+  background: rgba(214, 179, 106, 0.08);
+}
+
+.total-area-row .total-value {
+  font-size: 18px;
+}
+
+/* BANNER DỰ TOÁN NGÂN SÁCH */
+.budget-summary-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 20px 24px;
+  background: #181818;
+  border: 1px solid #3d331f;
+  border-left: 4px solid #d6b36a;
+}
+
+.budget-formula-wrap {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-bottom: 20px;
+  gap: 4px;
 }
 
-.quote-calc-field label {
-  color: #f0ede6;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.quote-calc-field input,
-.quote-calc-output {
-  width: 100%;
-  height: 36px;
-  background: #141414;
-  color: #ffffff;
-  border: 1px solid #393939;
-  border-radius: 0;
-  padding: 0 12px;
-  font: inherit;
-  font-size: 15px;
-  outline: none;
-}
-
-.quote-calc-output {
-  display: flex;
-  align-items: center;
-}
-
-.quote-calc-field input:focus {
-  border-color: #d5a91f;
-}
-
-.quote-structure-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
-}
-
-.quote-structure-grid .quote-calc-field:not(:last-child) {
-  padding-right: 28px;
-  border-right: 1px solid #332d20;
-}
-
-.quote-result-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 22px 0 0;
-  padding: 16px 0;
-  border-top: 1px solid #303030;
-  border-bottom: 1px solid #303030;
-}
-
-.quote-result-grid dt {
+.formula-label {
   color: #a9a9a9;
-  font-size: 12px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
 }
 
-.quote-result-grid dd {
-  margin: 6px 0 0;
-  color: #f5f2eb;
-  font-size: 16px;
-  font-weight: 600;
+.formula-math {
+  color: #ffffff;
+  font-size: 17px;
+}
+
+.budget-total-amount {
+  color: #d6b36a;
+  font-family: var(--font-serif, serif);
+  font-size: clamp(24px, 3.5vw, 34px);
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.currency-unit {
+  font-size: 18px;
+  font-weight: 400;
+  color: #d6b36a;
+}
+
+.budget-note {
+  margin-top: 14px;
+  color: #8c909a;
+  font-size: 13px;
+  line-height: 1.6;
+  font-style: italic;
+}
+
+.quote-cta-wrapper {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
 }
 
 .quote-calc-cta {
-  min-height: 40px;
-  margin: 16px auto 0;
-  padding: 0 24px;
-  background: #d5a91f;
-  color: #161616;
-  font-weight: 600;
-  font-size: 13px;
+  min-height: 44px;
+  padding: 0 32px;
+  background: #d6b36a;
+  color: #121212;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
   border: none;
-  border-radius: 0;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: 10px;
+  transition: all .2s;
 }
 
 .quote-calc-cta:hover {
   background: #e2b629;
+  transform: translateY(-1px);
 }
 
-.quote-section-note {
-  color: #8c909a;
-  font-size: 12px;
-  line-height: 1.6;
-  margin-top: 14px;
-}
-
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .quote-project-layout {
     grid-template-columns: 1fr;
   }
-
-  .quote-project-fields .quote-calc-field {
-    padding-right: 28px;
-    border-right: 1px solid #332d20;
+  .quote-project-fields .quote-calc-field:nth-child(odd) {
+    padding-right: 0;
+    border-right: none;
   }
-
+  .quote-project-fields {
+    grid-template-columns: 1fr;
+  }
   .quote-floor-selector {
     padding: 20px 0 0;
     border-top: 1px solid #332d20;
     border-left: 0;
   }
-
-  .quote-structure-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .quote-structure-grid .quote-calc-field:not(:last-child) {
-    padding: 0 0 16px;
-    border-right: 0;
-    border-bottom: 0;
-  }
 }
 
-@media (max-width: 520px) {
-  .quote-project-fields,
-  .quote-result-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 580px) {
+  .budget-summary-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .budget-total-amount {
+    font-size: 26px;
   }
 }
 </style>

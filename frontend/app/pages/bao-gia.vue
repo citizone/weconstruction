@@ -27,11 +27,14 @@
           :intro="estimatorIntro"
           :content="estimatorContent"
           :notice="estimatorNotice"
-          :foundation-list="foundationList"
+          :building-type-list="buildingTypeList"
+          :package-list="packageList"
           :floor-list="floorList"
+          :mezzanine-list="mezzanineList"
+          :foundation-list="foundationList"
           :height-list="heightList"
           :roof-list="roofList"
-          :package-list="packageList"
+          :yard-list="yardList"
           @request-quote="handleRequestQuote"
         />
 
@@ -86,9 +89,11 @@ interface QuotationConfig {
   cta_link?: string
   default_land_area?: number
   default_basement_area?: number
+  building_types?: Array<{ id?: string; name: string; unit_price: number }>
   packages?: Array<{ id?: string; name: string; price: number; description?: string }>
   foundations?: Array<{ id?: string; name: string; percent: number; description?: string }>
   floors?: Array<{ id?: string; name: string; value: number }>
+  mezzanines?: Array<{ id?: string; name: string; percent: number }>
   basements?: Array<{ id?: string; name: string; count: number; percent?: number }>
   ground_floor_heights?: Array<{ id?: string; name: string; height?: number; extra_percent: number }>
   roofs?: Array<{ id?: string; name: string; percent: number }>
@@ -184,15 +189,18 @@ const estimatorNotice = computed(() =>
   || '',
 )
 
+const buildingTypeList = computed(() => quotationConfig.value?.building_types || [])
 const packageList = computed(() => quotationConfig.value?.packages || [])
 const foundationList = computed(() => quotationConfig.value?.foundations || [])
 const floorList = computed(() => quotationConfig.value?.floors || [])
+const mezzanineList = computed(() => quotationConfig.value?.mezzanines || [])
 const heightList = computed(() => quotationConfig.value?.ground_floor_heights || [])
 const roofList = computed(() => quotationConfig.value?.roofs || [])
+const yardList = computed(() => quotationConfig.value?.yards || [])
 const quoteItemsList = computed(() => quotationConfig.value?.quotation_items || [])
 
 // State passed between Calculator and Table / Form
-const calcLandArea = ref(Number(quotationConfig.value?.default_land_area) || 1)
+const calcLandArea = ref(Number(quotationConfig.value?.default_land_area) || 80)
 const calcFloors = ref(0)
 const buildingFloorArea = computed(() => {
   return Math.round(calcLandArea.value * calcFloors.value * 10) / 10
@@ -211,17 +219,18 @@ function updateTableQuoteDetails(value: string) {
 
 function handleRequestQuote(data: EstimateSummaryData) {
   estimateDetails.value =
-    `[DỰ TOÁN BÁO GIÁ WECONS]\n` +
-    `- Diện tích đất: ${data.landArea} m²\n` +
-    `- Số tầng đã chọn: ${data.selectedFloors.join(', ') || 'Chưa chọn'} (${data.floors})\n` +
-    `- Loại công trình: ${data.buildingType}\n` +
-    `- Phong cách thiết kế: ${data.designStyle}\n` +
-    `- Vị trí khu đất: ${data.landLocation}\n` +
-    `- Cách tiếp cận khu đất: ${data.landAccess}\n` +
-    `- Gói vật tư điện nước: ${data.electricalPackage}\n` +
-    `- Gói vật tư: ${data.selectedPackageName} (${formatNumber(data.selectedPrice)} đ/m²)\n` +
-    `- Tổng m² quy đổi: ${data.convertedArea} m²\n` +
-    `- Tổng giá trị dự toán ước tính: ${formatNumber(data.totalCost)} đồng`
+    `[DỰ TOÁN BÁO GIÁ XÂY DỰNG WECONS]\n` +
+    `- Diện tích xây dựng thực tế: ${data.landArea} m²\n` +
+    `- Loại hình công trình: ${data.buildingTypeName || data.buildingType}\n` +
+    `- Gói dịch vụ thi công: ${data.selectedPackageName}\n` +
+    `- Số tầng: ${data.selectedFloors.join(', ') || 'Chưa chọn'} (${data.floors} tầng)\n` +
+    `- Gác lửng: ${data.mezzanineName || 'Không có'}\n` +
+    `- Móng nhà: ${data.foundationName || 'Tiêu chuẩn'}\n` +
+    `- Mái nhà: ${data.roofName || 'Tiêu chuẩn'}\n` +
+    `- Sân: ${data.yardName || 'Không có'}\n` +
+    `- Đơn giá áp dụng: ${formatNumber(data.unitPrice || data.selectedPrice)} đ/m²\n` +
+    `- Tổng diện tích quy đổi: ${data.convertedArea} m²\n` +
+    `- Tổng dự toán kinh phí: ${formatNumber(data.totalCost)} đồng`
 
   const formEl = document.getElementById('investor-form-section')
   if (formEl) {

@@ -286,6 +286,17 @@ export const useRealEstate = () => {
     })
   }
 
+  const getQuotationInteriorSettings = async () => {
+    return await fetchApi('settings/quotation-interior')
+  }
+
+  const calculateQuotationInterior = async (data: Record<string, any>) => {
+    return await fetchApi('settings/quotation-interior/calculate', {
+      method: 'POST',
+      body: data,
+    })
+  }
+
   /* =========================================================================
    * AUTH & USER ACCOUNT (Đăng nhập, Hồ sơ, Yêu thích)
    * ========================================================================= */
@@ -390,6 +401,8 @@ export const useRealEstate = () => {
     calculateCostEstimation,
     getQuotationSettings,
     calculateQuotation,
+    getQuotationInteriorSettings,
+    calculateQuotationInterior,
 
     // Auth & Account
     login,

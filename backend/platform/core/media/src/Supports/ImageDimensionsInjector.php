@@ -156,7 +156,11 @@ class ImageDimensionsInjector
 
         $cacheKey = 'bb_img_dims:' . md5($path);
 
-        $dims = Cache::rememberForever($cacheKey, fn () => static::readDimensionsFromPath($path));
+        try {
+            $dims = Cache::rememberForever($cacheKey, fn () => static::readDimensionsFromPath($path));
+        } catch (\Throwable) {
+            $dims = static::readDimensionsFromPath($path);
+        }
 
         return static::$memo[$path] = $dims;
     }

@@ -4,7 +4,9 @@ namespace Botble\RealEstate\Http\Controllers\Settings;
 
 use Botble\Base\Supports\Breadcrumb;
 use Botble\RealEstate\Http\Requests\Settings\QuotationSettingRequest;
+use Botble\RealEstate\Models\QuotationConstructionSetting;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Schema;
 
 class QuotationSettingController extends BaseSettingController
 {
@@ -16,11 +18,22 @@ class QuotationSettingController extends BaseSettingController
             'note' => trans('plugins/real-estate::real-estate.quotation.note'),
             'cta_text' => trans('plugins/real-estate::real-estate.quotation.cta_text'),
             'cta_link' => '/lien-he#consultation-form',
-            'default_land_area' => 200,
+            'default_land_area' => 80,
             'default_basement_area' => 20,
+            'building_types' => [
+                ['id' => 'nha_pho', 'name' => 'Nhà phố', 'unit_price' => 5500000, 'description' => 'Áp dụng cho nhà phố liền kề, nhà ống'],
+                ['id' => 'biet_thu', 'name' => 'Biệt thự hiện đại', 'unit_price' => 6800000, 'description' => 'Áp dụng cho biệt thự hiện đại'],
+                ['id' => 'villa', 'name' => 'Villa cao cấp', 'unit_price' => 8500000, 'description' => 'Villa kiến trúc đẳng cấp, vật tư cao cấp'],
+                ['id' => 'biet_thu_co_dien', 'name' => 'Biệt thự tân cổ điển / Cổ điển', 'unit_price' => 9500000, 'description' => 'Biệt thự phào chỉ hoa văn, kết cấu cầu kỳ'],
+                ['id' => 'nha_cao_tang', 'name' => 'Nhà cao tầng / Tòa nhà văn phòng', 'unit_price' => 6200000, 'description' => 'Công trình thương mại, nhà ở kết hợp văn phòng'],
+            ],
             'packages' => (array) trans('plugins/real-estate::real-estate.quotation_defaults.packages'),
             'foundations' => (array) trans('plugins/real-estate::real-estate.quotation_defaults.foundations'),
             'floors' => (array) trans('plugins/real-estate::real-estate.quotation_defaults.floors'),
+            'mezzanines' => [
+                ['id' => 'khong_lung', 'name' => 'Không có gác lửng', 'percent' => 0, 'description' => 'Không thi công gác lửng'],
+                ['id' => 'co_lung', 'name' => 'Có gác lửng (BTCT)', 'percent' => 50, 'description' => 'Hệ số tính bằng 50% diện tích sàn'],
+            ],
             'basements' => (array) trans('plugins/real-estate::real-estate.quotation_defaults.basements'),
             'ground_floor_heights' => (array) trans('plugins/real-estate::real-estate.quotation_defaults.ground_floor_heights'),
             'roofs' => (array) trans('plugins/real-estate::real-estate.quotation_defaults.roofs'),
@@ -31,6 +44,31 @@ class QuotationSettingController extends BaseSettingController
 
     public static function getSettings(): array
     {
+        if (Schema::hasTable('quotation_construction_settings')) {
+            $record = QuotationConstructionSetting::query()->first();
+            if ($record) {
+                return array_merge(self::getDefaultSettings(), array_filter([
+                    'title' => $record->title,
+                    'subtitle' => $record->subtitle,
+                    'note' => $record->note,
+                    'cta_text' => $record->cta_text,
+                    'cta_link' => $record->cta_link,
+                    'default_land_area' => $record->default_land_area,
+                    'default_basement_area' => $record->default_basement_area,
+                    'building_types' => $record->building_types,
+                    'packages' => $record->packages,
+                    'floors' => $record->floors,
+                    'mezzanines' => $record->mezzanines,
+                    'foundations' => $record->foundations,
+                    'ground_floor_heights' => $record->ground_floor_heights,
+                    'basements' => $record->basements,
+                    'roofs' => $record->roofs,
+                    'yards' => $record->yards,
+                    'quotation_items' => $record->quotation_items,
+                ], fn ($val) => $val !== null));
+            }
+        }
+
         $raw = setting('weconstruction_quotation_settings');
         if (! $raw) {
             return self::getDefaultSettings();
@@ -77,11 +115,13 @@ class QuotationSettingController extends BaseSettingController
                 'note' => (string) ($payload['note'] ?? ''),
                 'cta_text' => (string) ($payload['cta_text'] ?? trans('plugins/real-estate::real-estate.quotation.cta_text')),
                 'cta_link' => (string) ($payload['cta_link'] ?? '/lien-he#consultation-form'),
-                'default_land_area' => (float) ($payload['default_land_area'] ?? 200),
+                'default_land_area' => (float) ($payload['default_land_area'] ?? 80),
                 'default_basement_area' => (float) ($payload['default_basement_area'] ?? 20),
+                'building_types' => array_values(array_filter((array) ($payload['building_types'] ?? []), fn ($i) => ! empty($i['name']))),
                 'packages' => array_values(array_filter((array) ($payload['packages'] ?? []), fn ($i) => ! empty($i['name']))),
                 'foundations' => array_values(array_filter((array) ($payload['foundations'] ?? []), fn ($i) => ! empty($i['name']))),
                 'floors' => array_values(array_filter((array) ($payload['floors'] ?? []), fn ($i) => ! empty($i['name']))),
+                'mezzanines' => array_values(array_filter((array) ($payload['mezzanines'] ?? []), fn ($i) => ! empty($i['name']))),
                 'basements' => array_values(array_filter((array) ($payload['basements'] ?? []), fn ($i) => ! empty($i['name']))),
                 'ground_floor_heights' => array_values(array_filter((array) ($payload['ground_floor_heights'] ?? []), fn ($i) => ! empty($i['name']))),
                 'roofs' => array_values(array_filter((array) ($payload['roofs'] ?? []), fn ($i) => ! empty($i['name']))),
@@ -90,6 +130,36 @@ class QuotationSettingController extends BaseSettingController
             ];
         }
 
+        // Lưu vào bảng riêng quotation_construction_settings
+        if (Schema::hasTable('quotation_construction_settings')) {
+            $record = QuotationConstructionSetting::query()->first();
+            if (! $record) {
+                $record = new QuotationConstructionSetting();
+            }
+
+            $record->fill([
+                'title' => $cleaned['title'] ?? null,
+                'subtitle' => $cleaned['subtitle'] ?? null,
+                'note' => $cleaned['note'] ?? null,
+                'cta_text' => $cleaned['cta_text'] ?? null,
+                'cta_link' => $cleaned['cta_link'] ?? null,
+                'default_land_area' => (float) ($cleaned['default_land_area'] ?? 80),
+                'default_basement_area' => (float) ($cleaned['default_basement_area'] ?? 20),
+                'building_types' => $cleaned['building_types'] ?? [],
+                'packages' => $cleaned['packages'] ?? [],
+                'floors' => $cleaned['floors'] ?? [],
+                'mezzanines' => $cleaned['mezzanines'] ?? [],
+                'foundations' => $cleaned['foundations'] ?? [],
+                'ground_floor_heights' => $cleaned['ground_floor_heights'] ?? [],
+                'basements' => $cleaned['basements'] ?? [],
+                'roofs' => $cleaned['roofs'] ?? [],
+                'yards' => $cleaned['yards'] ?? [],
+                'quotation_items' => $cleaned['quotation_items'] ?? [],
+            ]);
+            $record->save();
+        }
+
+        // Đồng bộ song song vào settings để tương thích ngược hoàn hảo
         $jsonString = json_encode($cleaned, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         return $this->performUpdate([
@@ -97,4 +167,3 @@ class QuotationSettingController extends BaseSettingController
         ]);
     }
 }
-

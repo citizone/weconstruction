@@ -4,7 +4,9 @@ namespace Botble\RealEstate\Http\Controllers\Settings;
 
 use Botble\Base\Supports\Breadcrumb;
 use Botble\RealEstate\Http\Requests\Settings\CostEstimationSettingRequest;
+use Botble\RealEstate\Models\CostEstimationSetting;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Schema;
 
 class CostEstimationSettingController extends BaseSettingController
 {
@@ -51,13 +53,31 @@ class CostEstimationSettingController extends BaseSettingController
 
     public static function getSettings(): array
     {
+        if (Schema::hasTable('cost_estimation_settings')) {
+            $record = CostEstimationSetting::query()->first();
+            if ($record) {
+                return array_merge(self::getDefaultSettings(), array_filter([
+                    'title' => $record->title,
+                    'subtitle' => $record->subtitle,
+                    'note' => $record->note,
+                    'cta_text' => $record->cta_text,
+                    'cta_link' => $record->cta_link,
+                    'foundations' => $record->foundations,
+                    'floors' => $record->floors,
+                    'roofs' => $record->roofs,
+                    'yards' => $record->yards,
+                    'packages' => $record->packages,
+                ], fn ($val) => $val !== null));
+            }
+        }
+
         $raw = setting('weconstruction_cost_estimation_settings');
-        if (!$raw) {
+        if (! $raw) {
             return self::getDefaultSettings();
         }
 
         $decoded = is_string($raw) ? json_decode($raw, true) : $raw;
-        if (!is_array($decoded) || empty($decoded)) {
+        if (! is_array($decoded) || empty($decoded)) {
             return self::getDefaultSettings();
         }
 
@@ -103,6 +123,27 @@ class CostEstimationSettingController extends BaseSettingController
                 'yards' => array_values(array_filter((array) ($payload['yards'] ?? []), fn ($i) => !empty($i['name']))),
                 'packages' => array_values(array_filter((array) ($payload['packages'] ?? []), fn ($i) => !empty($i['name']))),
             ];
+        }
+
+        if (Schema::hasTable('cost_estimation_settings')) {
+            $record = CostEstimationSetting::query()->first();
+            if (! $record) {
+                $record = new CostEstimationSetting();
+            }
+
+            $record->fill([
+                'title' => $cleaned['title'] ?? null,
+                'subtitle' => $cleaned['subtitle'] ?? null,
+                'note' => $cleaned['note'] ?? null,
+                'cta_text' => $cleaned['cta_text'] ?? null,
+                'cta_link' => $cleaned['cta_link'] ?? null,
+                'foundations' => $cleaned['foundations'] ?? [],
+                'floors' => $cleaned['floors'] ?? [],
+                'roofs' => $cleaned['roofs'] ?? [],
+                'yards' => $cleaned['yards'] ?? [],
+                'packages' => $cleaned['packages'] ?? [],
+            ]);
+            $record->save();
         }
 
         $jsonString = json_encode($cleaned, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

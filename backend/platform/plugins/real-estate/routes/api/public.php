@@ -178,6 +178,10 @@ Route::get('quotation', 'SettingController@quotation');
 Route::post('quotation/calculate', 'SettingController@calculateQuotation');
 Route::get('settings/quotation', 'SettingController@quotation');
 Route::post('settings/quotation/calculate', 'SettingController@calculateQuotation');
+Route::get('quotation-interior', 'SettingController@quotationInterior');
+Route::post('quotation-interior/calculate', 'SettingController@calculateQuotationInterior');
+Route::get('settings/quotation-interior', 'SettingController@quotationInterior');
+Route::post('settings/quotation-interior/calculate', 'SettingController@calculateQuotationInterior');
 
 Route::get('settings/pages/{page}', 'SettingController@getPageSetting');
 Route::put('settings/pages/{page}', 'SettingController@updatePageSetting');

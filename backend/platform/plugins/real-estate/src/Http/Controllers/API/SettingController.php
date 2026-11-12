@@ -440,7 +440,7 @@ class SettingController extends BaseController
     }
 
     /**
-     * Get dynamic quotation configuration
+     * Get dynamic quotation configuration (Construction)
      */
     public function quotation(Request $request): JsonResponse
     {
@@ -453,59 +453,151 @@ class SettingController extends BaseController
     }
 
     /**
-     * Calculate quotation estimate based on input params
+     * Get dynamic interior quotation configuration
+     */
+    public function quotationInterior(Request $request): JsonResponse
+    {
+        $config = \Botble\RealEstate\Http\Controllers\Settings\QuotationInteriorSettingController::getSettings();
+
+        return response()->json([
+            'success' => true,
+            'data' => $config,
+        ]);
+    }
+
+    /**
+     * Calculate quotation estimate based on 8-step input params
      */
     public function calculateQuotation(Request $request): JsonResponse
     {
         $request->validate([
             'land_area' => ['required', 'numeric', 'min:0.1'],
-            'foundation_percent' => ['nullable', 'numeric', 'min:0'],
+            'building_type_price' => ['nullable', 'numeric', 'min:0'],
+            'package_price' => ['nullable', 'numeric', 'min:0'],
             'floors' => ['nullable', 'numeric', 'min:1'],
+            'mezzanine_percent' => ['nullable', 'numeric', 'min:0'],
+            'foundation_percent' => ['nullable', 'numeric', 'min:0'],
+            'foundation_name' => ['nullable', 'string', 'max:120'],
+            'roof_percent' => ['nullable', 'numeric', 'min:0'],
+            'roof_name' => ['nullable', 'string', 'max:120'],
+            'yard_percent' => ['nullable', 'numeric', 'min:0'],
+            'yard_name' => ['nullable', 'string', 'max:120'],
             'basement_count' => ['nullable', 'numeric', 'min:0'],
             'basement_area' => ['nullable', 'numeric', 'min:0'],
             'height_extra_percent' => ['nullable', 'numeric', 'min:0'],
-            'roof_percent' => ['nullable', 'numeric', 'min:0'],
-            'yard_percent' => ['nullable', 'numeric', 'min:0'],
-            'package_price' => ['required', 'numeric', 'min:0'],
         ]);
 
         $landArea = (float) $request->input('land_area');
-        $floors = (float) ($request->input('floors') ?: 1);
+        $floors = max(1, (int) ($request->input('floors') ?: 1));
+        $buildingTypePrice = (float) ($request->input('building_type_price') ?: 5500000);
+        $packagePrice = (float) ($request->input('package_price') ?: 0);
+        $unitPrice = $buildingTypePrice + $packagePrice;
+
         $foundationPercent = (float) ($request->input('foundation_percent') ?: 0);
+        $foundationName = (string) ($request->input('foundation_name') ?: 'Móng nhà');
+        $mezzaninePercent = (float) ($request->input('mezzanine_percent') ?: 0);
         $roofPercent = (float) ($request->input('roof_percent') ?: 0);
+        $roofName = (string) ($request->input('roof_name') ?: 'Mái');
         $yardPercent = (float) ($request->input('yard_percent') ?: 0);
-        $basementCount = (float) ($request->input('basement_count') ?: 0);
-        $basementArea = (float) ($request->input('basement_area') ?: 0);
-        $heightExtraPercent = (float) ($request->input('height_extra_percent') ?: 0);
-        $packagePrice = (float) $request->input('package_price');
+        $yardName = (string) ($request->input('yard_name') ?: 'Sân');
 
-        $buildingArea = round($landArea * $floors, 2);
-        $foundationArea = round($landArea * ($foundationPercent / 100), 2);
-        $roofArea = round($landArea * ($roofPercent / 100), 2);
-        $yardArea = round($landArea * ($yardPercent / 100), 2);
-        $basementConverted = round($basementCount > 0 ? $basementArea * $basementCount : 0, 2);
-        $heightExtraArea = round($landArea * ($heightExtraPercent / 100), 2);
+        $breakdown = [];
+        $totalConvertedArea = 0;
 
-        $totalConvertedArea = round($buildingArea + $foundationArea + $roofArea + $yardArea + $basementConverted + $heightExtraArea, 2);
-        $totalPrice = round($totalConvertedArea * $packagePrice);
+        // 1. Móng nhà
+        if ($foundationPercent > 0) {
+            $fndArea = round($landArea * ($foundationPercent / 100), 2);
+            $breakdown[] = [
+                'component' => $foundationName,
+                'real_area' => $landArea,
+                'coefficient_percent' => $foundationPercent,
+                'converted_area' => $fndArea,
+            ];
+            $totalConvertedArea += $fndArea;
+        }
+
+        // 2. Sàn trệt (100%)
+        $breakdown[] = [
+            'component' => 'Sàn trệt',
+            'real_area' => $landArea,
+            'coefficient_percent' => 100,
+            'converted_area' => $landArea,
+        ];
+        $totalConvertedArea += $landArea;
+
+        // 3. Các lầu (mỗi lầu 100%)
+        for ($i = 1; $i < $floors; $i++) {
+            $breakdown[] = [
+                'component' => "Lầu {$i}",
+                'real_area' => $landArea,
+                'coefficient_percent' => 100,
+                'converted_area' => $landArea,
+            ];
+            $totalConvertedArea += $landArea;
+        }
+
+        // 4. Gác lửng (nếu có)
+        if ($mezzaninePercent > 0) {
+            $mezArea = round($landArea * ($mezzaninePercent / 100), 2);
+            $breakdown[] = [
+                'component' => 'Gác lửng',
+                'real_area' => $landArea,
+                'coefficient_percent' => $mezzaninePercent,
+                'converted_area' => $mezArea,
+            ];
+            $totalConvertedArea += $mezArea;
+        }
+
+        // 5. Mái
+        if ($roofPercent > 0) {
+            $rfArea = round($landArea * ($roofPercent / 100), 2);
+            $breakdown[] = [
+                'component' => $roofName,
+                'real_area' => $landArea,
+                'coefficient_percent' => $roofPercent,
+                'converted_area' => $rfArea,
+            ];
+            $totalConvertedArea += $rfArea;
+        }
+
+        // 6. Sân
+        if ($yardPercent > 0) {
+            $ydArea = round($landArea * ($yardPercent / 100), 2);
+            $breakdown[] = [
+                'component' => $yardName,
+                'real_area' => $landArea,
+                'coefficient_percent' => $yardPercent,
+                'converted_area' => $ydArea,
+            ];
+            $totalConvertedArea += $ydArea;
+        }
+
+        $totalConvertedArea = round($totalConvertedArea, 2);
+        $totalPrice = round($totalConvertedArea * $unitPrice);
 
         return response()->json([
             'success' => true,
             'data' => [
                 'land_area' => $landArea,
                 'floors' => $floors,
-                'building_area' => $buildingArea,
-                'foundation_area' => $foundationArea,
-                'roof_area' => $roofArea,
-                'yard_area' => $yardArea,
-                'basement_area' => $basementConverted,
-                'height_extra_area' => $heightExtraArea,
-                'total_converted_area' => $totalConvertedArea,
+                'building_type_price' => $buildingTypePrice,
                 'package_price' => $packagePrice,
+                'unit_price' => $unitPrice,
+                'total_converted_area' => $totalConvertedArea,
                 'total_price' => $totalPrice,
-                'formatted_total_price' => number_format($totalPrice, 0, ',', '.') . ' ' . trans('plugins/real-estate::real-estate.api_messages.currency_vnd'),
+                'formatted_unit_price' => number_format($unitPrice, 0, ',', '.') . ' đ/m²',
+                'formatted_total_price' => number_format($totalPrice, 0, ',', '.') . ' đ',
+                'breakdown' => $breakdown,
             ],
         ]);
+    }
+
+    /**
+     * Calculate interior quotation estimate
+     */
+    public function calculateQuotationInterior(Request $request): JsonResponse
+    {
+        return $this->calculateQuotation($request);
     }
 
     /**

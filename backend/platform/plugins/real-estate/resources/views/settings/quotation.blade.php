@@ -1,64 +1,64 @@
 @extends($layout ?? BaseHelper::getAdminMasterLayoutTemplate())
 
 @section('content')
-    {!! Form::open(['route' => 'real-estate.settings.quotation.update', 'method' => 'PUT', 'id' => 'quotation-form']) !!}
+    {!! Form::open(['route' => $formRoute ?? 'real-estate.settings.quotation.update', 'method' => 'PUT', 'id' => 'quotation-form']) !!}
 
-    <input type="hidden" name="weconstruction_quotation_settings" id="weconstruction_quotation_settings" value="{{ json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
+    <input type="hidden" name="{{ $hiddenInputName ?? 'weconstruction_quotation_settings' }}" id="weconstruction_quotation_settings" value="{{ json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
 
     <x-core-setting::section
-        :title="trans('plugins/real-estate::real-estate.quotation_settings')"
-        :description="trans('plugins/real-estate::real-estate.quotation_settings_description')"
+        :title="$pageHeading ?? trans('plugins/real-estate::real-estate.quotation_settings')"
+        :description="$pageDescription ?? trans('plugins/real-estate::real-estate.quotation_settings_description')"
     >
         <x-core::tab class="card-header-tabs mb-4">
-            <x-core::tab.item id="tab-packages" :label="trans('plugins/real-estate::real-estate.quotation.tabs.packages')" icon="ti ti-coin" :is-active="true" />
-            <x-core::tab.item id="tab-foundations" :label="trans('plugins/real-estate::real-estate.quotation.tabs.foundations')" icon="ti ti-layers-intersect" />
-            <x-core::tab.item id="tab-floors" :label="trans('plugins/real-estate::real-estate.quotation.tabs.floors')" icon="ti ti-building" />
-            <x-core::tab.item id="tab-basements" :label="trans('plugins/real-estate::real-estate.quotation.tabs.basements')" icon="ti ti-building-warehouse" />
-            <x-core::tab.item id="tab-heights" :label="trans('plugins/real-estate::real-estate.quotation.tabs.heights')" icon="ti ti-ruler-measure" />
-            <x-core::tab.item id="tab-roofs" :label="trans('plugins/real-estate::real-estate.quotation.tabs.roofs')" icon="ti ti-home-check" />
-            <x-core::tab.item id="tab-yards" :label="trans('plugins/real-estate::real-estate.quotation.tabs.yards')" icon="ti ti-trees" />
-            <x-core::tab.item id="tab-quote-items" :label="trans('plugins/real-estate::real-estate.quotation.tabs.quote_items')" icon="ti ti-list-details" />
-            <x-core::tab.item id="tab-general" :label="trans('plugins/real-estate::real-estate.quotation.tabs.general')" icon="ti ti-notes" />
-            <x-core::tab.item id="tab-simulator" :label="trans('plugins/real-estate::real-estate.quotation.tabs.simulator')" icon="ti ti-calculator" />
+            <x-core::tab.item id="tab-building-types" label="1. Loại hình công trình" icon="ti ti-home" :is-active="true" />
+            <x-core::tab.item id="tab-packages" label="2. Gói dịch vụ" icon="ti ti-coin" />
+            <x-core::tab.item id="tab-floors" label="3. Số tầng" icon="ti ti-building" />
+            <x-core::tab.item id="tab-mezzanines" label="4. Gác lửng" icon="ti ti-stairs" />
+            <x-core::tab.item id="tab-foundations" label="5. Móng nhà" icon="ti ti-layers-intersect" />
+            <x-core::tab.item id="tab-roofs" label="6. Mái" icon="ti ti-home-check" />
+            <x-core::tab.item id="tab-yards" label="7. Sân & Sân thượng" icon="ti ti-trees" />
+            <x-core::tab.item id="tab-quote-items" label="8. Hạng mục chi tiết" icon="ti ti-list-details" />
+            <x-core::tab.item id="tab-general" label="Cài đặt chung" icon="ti ti-notes" />
+            <x-core::tab.item id="tab-simulator" label="Công cụ tính thử" icon="ti ti-calculator" />
         </x-core::tab>
 
         <x-core::tab.content>
-            {{-- TAB 1: GÓI VẬT TƯ & ĐƠN GIÁ --}}
-            <x-core::tab.pane id="tab-packages" :is-active="true">
+            {{-- TAB 1: LOẠI HÌNH CÔNG TRÌNH XÂY DỰNG --}}
+            <x-core::tab.pane id="tab-building-types" :is-active="true">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.quotation.packages_title') }}</h4>
-                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.quotation.packages_desc') }}</p>
+                        <h4 class="mb-1">1. Loại hình công trình xây dựng</h4>
+                        <p class="text-muted small mb-0">Quản lý tên loại hình và đơn giá thi công chuẩn (đ/m²). Có thể thêm, sửa, xóa tùy ý.</p>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-package">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.quotation.add_package') }}
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-building-type">
+                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm loại hình
                     </button>
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-vcenter card-table table-striped" id="table-packages">
+                    <table class="table table-vcenter card-table table-striped" id="table-building-types">
                         <thead>
                             <tr>
-                                <th style="width: 30%">{{ trans('plugins/real-estate::real-estate.quotation.package_name') }}</th>
-                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.quotation.package_price') }}</th>
-                                <th style="width: 35%">{{ trans('plugins/real-estate::real-estate.quotation.package_desc') }}</th>
+                                <th style="width: 30%">Tên loại hình</th>
+                                <th style="width: 25%">Đơn giá chuẩn (đ/m²)</th>
+                                <th style="width: 35%">Mô tả ghi chú</th>
                                 <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($config['packages'] ?? [] as $idx => $item)
-                                <tr class="item-row" data-type="packages">
+                            @foreach ($config['building_types'] ?? [] as $idx => $item)
+                                <tr class="item-row" data-type="building_types">
                                     <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Sang trọng" required>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Nhà phố" required>
                                     </td>
                                     <td>
                                         <div class="input-group">
-                                            <input type="number" step="10000" class="form-control item-price" value="{{ $item['price'] ?? 0 }}" placeholder="11000000" required>
+                                            <input type="number" step="10000" class="form-control item-price" value="{{ $item['unit_price'] ?? 5500000 }}" placeholder="5500000" required>
                                             <span class="input-group-text">đ/m²</span>
                                         </div>
                                     </td>
                                     <td>
-                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Mô tả gói vật tư">
+                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Mô tả loại hình">
                                     </td>
                                     <td class="text-center">
                                         <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
@@ -72,15 +72,162 @@
                 </div>
             </x-core::tab.pane>
 
-            {{-- TAB 2: LOẠI MÓNG --}}
+            {{-- TAB 2: GÓI DỊCH VỤ --}}
+            <x-core::tab.pane id="tab-packages">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h4 class="mb-1">2. Gói dịch vụ thi công</h4>
+                        <p class="text-muted small mb-0">Các gói dịch vụ (Cơ bản, Trung bình, Cao cấp, Đặc biệt...). Đơn giá tính theo đ/m² hoặc phụ phí cộng thêm.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-package">
+                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm gói dịch vụ
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-striped" id="table-packages">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%">Tên gói dịch vụ</th>
+                                <th style="width: 25%">Đơn giá / Phụ phí (đ/m²)</th>
+                                <th style="width: 35%">Mô tả gói</th>
+                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($config['packages'] ?? [] as $idx => $item)
+                                <tr class="item-row" data-type="packages">
+                                    <td>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Cơ bản" required>
+                                    </td>
+                                    <td>
+                                        <div class="input-group">
+                                            <input type="number" step="10000" class="form-control item-price" value="{{ $item['price'] ?? 0 }}" placeholder="0" required>
+                                            <span class="input-group-text">đ/m²</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Mô tả gói dịch vụ">
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
+                                            <x-core::icon name="ti ti-trash" />
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-core::tab.pane>
+
+            {{-- TAB 3: SỐ TẦNG --}}
+            <x-core::tab.pane id="tab-floors">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h4 class="mb-1">3. Số tầng xây dựng</h4>
+                        <p class="text-muted small mb-0">Các tùy chọn số tầng mà khách hàng có thể chọn (1 tầng trệt = 100%, lầu 1 = 100%...).</p>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-floor">
+                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm số tầng
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-striped" id="table-floors">
+                        <thead>
+                            <tr>
+                                <th style="width: 45%">Tên hiển thị</th>
+                                <th style="width: 25%">Số tầng (Value)</th>
+                                <th style="width: 20%">Hệ số mỗi sàn (%)</th>
+                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($config['floors'] ?? [] as $idx => $item)
+                                <tr class="item-row" data-type="floors">
+                                    <td>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: 3 tầng (Trệt + 2 lầu)" required>
+                                    </td>
+                                    <td>
+                                        <input type="number" step="1" min="1" class="form-control item-value" value="{{ $item['value'] ?? 1 }}" required>
+                                    </td>
+                                    <td>
+                                        <div class="input-group">
+                                            <input type="number" step="1" min="1" class="form-control item-percent" value="{{ $item['percent'] ?? 100 }}" required>
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
+                                            <x-core::icon name="ti ti-trash" />
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-core::tab.pane>
+
+            {{-- TAB 4: GÁC LỬNG --}}
+            <x-core::tab.pane id="tab-mezzanines">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h4 class="mb-1">4. Gác lửng (Có / Không)</h4>
+                        <p class="text-muted small mb-0">Tùy chọn khách hàng chọn có gác lửng hay không. Hệ số tính theo % diện tích sàn xây dựng.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-mezzanine">
+                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm tùy chọn gác lửng
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-striped" id="table-mezzanines">
+                        <thead>
+                            <tr>
+                                <th style="width: 35%">Tùy chọn gác lửng</th>
+                                <th style="width: 25%">Hệ số tính (%)</th>
+                                <th style="width: 30%">Mô tả ghi chú</th>
+                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($config['mezzanines'] ?? [] as $idx => $item)
+                                <tr class="item-row" data-type="mezzanines">
+                                    <td>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Có gác lửng (BTCT)" required>
+                                    </td>
+                                    <td>
+                                        <div class="input-group">
+                                            <input type="number" step="0.1" class="form-control item-percent" value="{{ $item['percent'] ?? 0 }}" placeholder="50" required>
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Mô tả">
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
+                                            <x-core::icon name="ti ti-trash" />
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-core::tab.pane>
+
+            {{-- TAB 5: MÓNG NHÀ --}}
             <x-core::tab.pane id="tab-foundations">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.quotation.foundations_title') }}</h4>
-                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.quotation.foundations_desc') }}</p>
+                        <h4 class="mb-1">5. Móng nhà</h4>
+                        <p class="text-muted small mb-0">Hệ số quy đổi diện tích móng (Móng cọc 50%, Móng băng 50%, Móng đơn 30%, Móng bè 70%...).</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-add-foundation">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.quotation.add_foundation') }}
+                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm loại móng
                     </button>
                 </div>
 
@@ -88,9 +235,9 @@
                     <table class="table table-vcenter card-table table-striped" id="table-foundations">
                         <thead>
                             <tr>
-                                <th style="width: 35%">{{ trans('plugins/real-estate::real-estate.quotation.foundation_name') }}</th>
-                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.quotation.area_percent') }}</th>
-                                <th style="width: 30%">{{ trans('plugins/real-estate::real-estate.quotation.note_desc') }}</th>
+                                <th style="width: 35%">Tên loại móng</th>
+                                <th style="width: 25%">Hệ số tính (%)</th>
+                                <th style="width: 30%">Ghi chú mô tả</th>
                                 <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
                             </tr>
                         </thead>
@@ -98,7 +245,7 @@
                             @foreach ($config['foundations'] ?? [] as $idx => $item)
                                 <tr class="item-row" data-type="foundations">
                                     <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Móng băng" required>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Móng cọc" required>
                                     </td>
                                     <td>
                                         <div class="input-group">
@@ -121,166 +268,15 @@
                 </div>
             </x-core::tab.pane>
 
-            {{-- TAB 3: SỐ TẦNG --}}
-            <x-core::tab.pane id="tab-floors">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
-                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.quotation.floors_title') }}</h4>
-                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.quotation.floors_desc') }}</p>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-floor">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.quotation.add_floor') }}
-                    </button>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-vcenter card-table table-striped" id="table-floors">
-                        <thead>
-                            <tr>
-                                <th style="width: 55%">{{ trans('plugins/real-estate::real-estate.quotation.display_label') }}</th>
-                                <th style="width: 35%">{{ trans('plugins/real-estate::real-estate.quotation.floor_quantity') }}</th>
-                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($config['floors'] ?? [] as $idx => $item)
-                                <tr class="item-row" data-type="floors">
-                                    <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: 3 tầng" required>
-                                    </td>
-                                    <td>
-                                        <input type="number" step="1" min="1" class="form-control item-value" value="{{ $item['value'] ?? 1 }}" placeholder="3" required>
-                                    </td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
-                                            <x-core::icon name="ti ti-trash" />
-                                        </button>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </x-core::tab.pane>
-
-            {{-- TAB 4: SỐ HẦM & DIỆN TÍCH HẦM --}}
-            <x-core::tab.pane id="tab-basements">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
-                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.quotation.basements_title') }}</h4>
-                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.quotation.basements_desc') }}</p>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-basement">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.quotation.add_basement') }}
-                    </button>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-vcenter card-table table-striped" id="table-basements">
-                        <thead>
-                            <tr>
-                                <th style="width: 30%">{{ trans('plugins/real-estate::real-estate.quotation.basement_name') }}</th>
-                                <th style="width: 20%">{{ trans('plugins/real-estate::real-estate.quotation.basement_count') }}</th>
-                                <th style="width: 20%">{{ trans('plugins/real-estate::real-estate.quotation.area_percent') }}</th>
-                                <th style="width: 20%">{{ trans('plugins/real-estate::real-estate.quotation.note_desc') }}</th>
-                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($config['basements'] ?? [] as $idx => $item)
-                                <tr class="item-row" data-type="basements">
-                                    <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: 0 hầm, 1 hầm" required>
-                                    </td>
-                                    <td>
-                                        <input type="number" step="1" min="0" class="form-control item-count" value="{{ $item['count'] ?? 0 }}" placeholder="0" required>
-                                    </td>
-                                    <td>
-                                        <div class="input-group">
-                                            <input type="number" step="1" min="0" class="form-control item-percent" value="{{ $item['percent'] ?? 0 }}" placeholder="150" required>
-                                            <span class="input-group-text">%</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Ghi chú">
-                                    </td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
-                                            <x-core::icon name="ti ti-trash" />
-                                        </button>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </x-core::tab.pane>
-
-            {{-- TAB 5: CHIỀU CAO TẦNG TRỆT --}}
-            <x-core::tab.pane id="tab-heights">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
-                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.quotation.heights_title') }}</h4>
-                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.quotation.heights_desc') }}</p>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-height">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.quotation.add_height') }}
-                    </button>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-vcenter card-table table-striped" id="table-heights">
-                        <thead>
-                            <tr>
-                                <th style="width: 30%">{{ trans('plugins/real-estate::real-estate.quotation.height_label') }}</th>
-                                <th style="width: 20%">{{ trans('plugins/real-estate::real-estate.quotation.height_value_m') }}</th>
-                                <th style="width: 20%">{{ trans('plugins/real-estate::real-estate.quotation.extra_percent_land') }}</th>
-                                <th style="width: 20%">{{ trans('plugins/real-estate::real-estate.quotation.note_desc') }}</th>
-                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($config['ground_floor_heights'] ?? [] as $idx => $item)
-                                <tr class="item-row" data-type="ground_floor_heights">
-                                    <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: 3.6 m" required>
-                                    </td>
-                                    <td>
-                                        <div class="input-group">
-                                            <input type="number" step="0.1" class="form-control item-height" value="{{ $item['height'] ?? 3.3 }}" placeholder="3.6" required>
-                                            <span class="input-group-text">m</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="input-group">
-                                            <input type="number" step="0.1" class="form-control item-percent" value="{{ $item['extra_percent'] ?? 0 }}" placeholder="1.5" required>
-                                            <span class="input-group-text">% đất</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Ghi chú">
-                                    </td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
-                                            <x-core::icon name="ti ti-trash" />
-                                        </button>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </x-core::tab.pane>
-
-            {{-- TAB 6: LOẠI MÁI --}}
+            {{-- TAB 6: MÁI --}}
             <x-core::tab.pane id="tab-roofs">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.quotation.roofs_title') }}</h4>
-                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.quotation.roofs_desc') }}</p>
+                        <h4 class="mb-1">6. Mái nhà</h4>
+                        <p class="text-muted small mb-0">Hệ số quy đổi diện tích phần mái (Mái BTCT 50%, Mái tôn 30%, Mái ngói 70%...).</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-add-roof">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.quotation.add_roof') }}
+                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm loại mái
                     </button>
                 </div>
 
@@ -288,9 +284,9 @@
                     <table class="table table-vcenter card-table table-striped" id="table-roofs">
                         <thead>
                             <tr>
-                                <th style="width: 35%">{{ trans('plugins/real-estate::real-estate.quotation.roof_name') }}</th>
-                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.quotation.area_percent') }}</th>
-                                <th style="width: 30%">{{ trans('plugins/real-estate::real-estate.quotation.note_desc') }}</th>
+                                <th style="width: 40%">Tên loại mái</th>
+                                <th style="width: 25%">Hệ số tính (%)</th>
+                                <th style="width: 25%">Mô tả</th>
                                 <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
                             </tr>
                         </thead>
@@ -298,7 +294,7 @@
                             @foreach ($config['roofs'] ?? [] as $idx => $item)
                                 <tr class="item-row" data-type="roofs">
                                     <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Mái BTCT" required>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Mái BTCT trên tum" required>
                                     </td>
                                     <td>
                                         <div class="input-group">
@@ -307,7 +303,7 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Ghi chú">
+                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Mô tả">
                                     </td>
                                     <td class="text-center">
                                         <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
@@ -321,15 +317,15 @@
                 </div>
             </x-core::tab.pane>
 
-            {{-- TAB 7: SÂN TRƯỚC / SAU --}}
+            {{-- TAB 7: SÂN & SÂN THƯỢNG --}}
             <x-core::tab.pane id="tab-yards">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
-                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.quotation.yards_title') }}</h4>
-                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.quotation.yards_desc') }}</p>
+                        <h4 class="mb-1">7. Sân & Sân thượng</h4>
+                        <p class="text-muted small mb-0">Hệ số quy đổi diện tích sân trước, sân sau, sân thượng không mái che (70%, 50%...).</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="btn-add-yard">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.quotation.add_yard') }}
+                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm tùy chọn sân
                     </button>
                 </div>
 
@@ -337,9 +333,9 @@
                     <table class="table table-vcenter card-table table-striped" id="table-yards">
                         <thead>
                             <tr>
-                                <th style="width: 40%">{{ trans('plugins/real-estate::real-estate.quotation.yard_name') }}</th>
-                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.quotation.area_percent') }}</th>
-                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.quotation.note_desc') }}</th>
+                                <th style="width: 40%">Tên loại sân</th>
+                                <th style="width: 25%">Hệ số tính (%)</th>
+                                <th style="width: 25%">Mô tả</th>
                                 <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
                             </tr>
                         </thead>
@@ -347,13 +343,70 @@
                             @foreach ($config['yards'] ?? [] as $idx => $item)
                                 <tr class="item-row" data-type="yards">
                                     <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Không có sân" required>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Sân trước và sân sau" required>
                                     </td>
                                     <td>
                                         <div class="input-group">
-                                            <input type="number" step="0.1" class="form-control item-percent" value="{{ $item['percent'] ?? 0 }}" placeholder="0" required>
+                                            <input type="number" step="0.1" class="form-control item-percent" value="{{ $item['percent'] ?? 0 }}" placeholder="70" required>
                                             <span class="input-group-text">%</span>
                                         </div>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Mô tả">
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
+                                            <x-core::icon name="ti ti-trash" />
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-core::tab.pane>
+
+            {{-- TAB 8: HẠNG MỤC DỰ TOÁN CHI TIẾT --}}
+            <x-core::tab.pane id="tab-quote-items">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h4 class="mb-1">8. Hạng mục dự toán chi tiết</h4>
+                        <p class="text-muted small mb-0">Các hạng mục công việc chi tiết hiển thị trong bảng dự toán phân tích.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-quote-item">
+                        <x-core::icon name="ti ti-plus" class="me-1" /> Thêm hạng mục
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table table-striped" id="table-quote-items">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%">Tên hạng mục</th>
+                                <th style="width: 15%">Nhóm</th>
+                                <th style="width: 20%">Đơn giá</th>
+                                <th style="width: 10%">Đơn vị</th>
+                                <th style="width: 20%">Mô tả ghi chú</th>
+                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($config['quotation_items'] ?? [] as $idx => $item)
+                                <tr class="item-row" data-type="quote_items">
+                                    <td>
+                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Tên công việc" required>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control item-group" value="{{ $item['group'] ?? 'Phần kết cấu' }}" placeholder="Nhóm">
+                                    </td>
+                                    <td>
+                                        <div class="input-group">
+                                            <input type="number" step="1000" class="form-control item-price" value="{{ $item['unit_price'] ?? 0 }}" required>
+                                            <span class="input-group-text">đ</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control item-unit" value="{{ $item['unit'] ?? 'm²' }}" placeholder="m²">
                                     </td>
                                     <td>
                                         <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Ghi chú">
@@ -370,186 +423,113 @@
                 </div>
             </x-core::tab.pane>
 
-            {{-- TAB 8: HẠNG MỤC BÁO GIÁ CHI TIẾT (UPDATE / ADD / DELETE) --}}
-            <x-core::tab.pane id="tab-quote-items">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
-                        <h4 class="mb-1">{{ trans('plugins/real-estate::real-estate.quotation.quote_items_title') }}</h4>
-                        <p class="text-muted small mb-0">{{ trans('plugins/real-estate::real-estate.quotation.quote_items_desc') }}</p>
-                    </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-add-quote-item">
-                        <x-core::icon name="ti ti-plus" class="me-1" /> {{ trans('plugins/real-estate::real-estate.quotation.add_quote_item') }}
-                    </button>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-vcenter card-table table-striped" id="table-quote-items">
-                        <thead>
-                            <tr>
-                                <th style="width: 25%">{{ trans('plugins/real-estate::real-estate.quotation.item_title') }}</th>
-                                <th style="width: 15%">{{ trans('plugins/real-estate::real-estate.quotation.item_group') }}</th>
-                                <th style="width: 20%">{{ trans('plugins/real-estate::real-estate.quotation.item_unit_price') }}</th>
-                                <th style="width: 10%">{{ trans('plugins/real-estate::real-estate.quotation.item_unit') }}</th>
-                                <th style="width: 20%">{{ trans('plugins/real-estate::real-estate.quotation.note_desc') }}</th>
-                                <th style="width: 10%" class="text-center">{{ trans('core/base::tables.delete') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($config['quotation_items'] ?? [] as $idx => $item)
-                                <tr class="item-row" data-type="quotation_items">
-                                    <td>
-                                        <input type="text" class="form-control item-name" value="{{ $item['name'] ?? '' }}" placeholder="Ví dụ: Thiết kế kiến trúc" required>
-                                    </td>
-                                    <td>
-                                        <select class="form-select item-group">
-                                            <option value="design" {{ ($item['group'] ?? '') === 'design' ? 'selected' : '' }}>Thiết kế</option>
-                                            <option value="construction" {{ ($item['group'] ?? '') === 'construction' ? 'selected' : '' }}>Thi công</option>
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <div class="input-group">
-                                            <input type="number" step="1000" class="form-control item-price" value="{{ $item['unit_price'] ?? 0 }}" placeholder="180000" required>
-                                            <span class="input-group-text">đ</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <input type="text" class="form-control item-unit" value="{{ $item['unit'] ?? 'm²' }}" placeholder="m²">
-                                    </td>
-                                    <td>
-                                        <input type="text" class="form-control item-desc" value="{{ $item['description'] ?? '' }}" placeholder="Nội dung, ghi chú">
-                                    </td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row" title="{{ trans('core/base::tables.delete') }}">
-                                            <x-core::icon name="ti ti-trash" />
-                                        </button>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </x-core::tab.pane>
-
-            {{-- TAB 9: TIÊU ĐỀ & GHI CHÚ CHUNG --}}
+            {{-- TAB 9: CÀI ĐẶT CHUNG --}}
             <x-core::tab.pane id="tab-general">
                 <div class="row g-3">
                     <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.quotation.tool_title') }}</label>
-                        <input type="text" class="form-control" id="cfg-title" value="{{ $config['title'] ?? 'Dự toán xây nhà & Báo giá chi tiết' }}">
+                        <label class="form-label">Tiêu đề bảng báo giá</label>
+                        <input type="text" class="form-control" name="title" id="inp-title" value="{{ $config['title'] ?? '' }}" placeholder="Báo giá & Dự toán thi công xây dựng">
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.quotation.tool_subtitle') }}</label>
-                        <input type="text" class="form-control" id="cfg-subtitle" value="{{ $config['subtitle'] ?? 'Ước tính chi phí xây dựng chính xác theo nhu cầu thực tế của quý khách' }}">
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">Diện tích đất mặc định (m²)</label>
-                        <input type="number" class="form-control" id="cfg-default-land-area" value="{{ $config['default_land_area'] ?? 200 }}" min="1">
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">Diện tích hầm mặc định (m²)</label>
-                        <input type="number" class="form-control" id="cfg-default-basement-area" value="{{ $config['default_basement_area'] ?? 20 }}" min="0">
+                        <label class="form-label">Diện tích xây dựng mặc định (m²)</label>
+                        <input type="number" step="1" min="1" class="form-control" name="default_land_area" id="inp-default-land-area" value="{{ $config['default_land_area'] ?? 80 }}" placeholder="80">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.quotation.tool_note') }}</label>
-                        <textarea class="form-control" id="cfg-note" rows="3">{{ $config['note'] ?? '' }}</textarea>
+                        <label class="form-label">Phụ đề mô tả</label>
+                        <textarea class="form-control" name="subtitle" id="inp-subtitle" rows="2" placeholder="Công cụ tính toán dự toán ngân sách thi công trọn gói chính xác, minh bạch">{{ $config['subtitle'] ?? '' }}</textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Ghi chú chân trang / Lưu ý báo giá</label>
+                        <textarea class="form-control" name="note" id="inp-note" rows="3" placeholder="Đơn giá phần thô áp dụng theo thời điểm hiện tại và được cập nhật theo giá vật tư thực tế.">{{ $config['note'] ?? '' }}</textarea>
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.quotation.cta_text') }}</label>
-                        <input type="text" class="form-control" id="cfg-cta-text" value="{{ $config['cta_text'] ?? 'Nhận dự toán chi tiết miễn phí' }}">
+                        <label class="form-label">Chữ hiển thị trên nút CTA</label>
+                        <input type="text" class="form-control" name="cta_text" id="inp-cta-text" value="{{ $config['cta_text'] ?? 'Nhận hồ sơ dự toán chi tiết' }}" placeholder="Nhận hồ sơ dự toán chi tiết">
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label fw-semibold">{{ trans('plugins/real-estate::real-estate.quotation.cta_link') }}</label>
-                        <input type="text" class="form-control" id="cfg-cta-link" value="{{ $config['cta_link'] ?? '/lien-he#consultation-form' }}">
+                        <label class="form-label">Đường dẫn liên kết nút CTA</label>
+                        <input type="text" class="form-control" name="cta_link" id="inp-cta-link" value="{{ $config['cta_link'] ?? '/lien-he#consultation-form' }}" placeholder="/lien-he#consultation-form">
                     </div>
                 </div>
             </x-core::tab.pane>
 
-            {{-- TAB 10: LIVE SIMULATOR (Y HỆT HÌNH ẢNH) --}}
+            {{-- TAB 10: SIMULATOR --}}
             <x-core::tab.pane id="tab-simulator">
-                <div class="p-4 rounded-3 border" style="background-color: #121316; color: #ffffff;">
-                    <h2 class="text-center text-white mb-4 fw-light font-serif">Xem Trước Công Cụ Tính Báo Giá</h2>
-
-                    <div class="row g-4 align-items-stretch">
-                        {{-- Cột trái: Form nhập như ảnh --}}
-                        <div class="col-12 col-lg-7">
+                <div class="row g-4">
+                    <div class="col-12 col-lg-7">
+                        <div class="card p-3 shadow-none border">
+                            <h5 class="card-title mb-3">Mô phỏng 8 bước tính dự toán công trình</h5>
                             <div class="row g-3">
-                                <div class="col-6">
-                                    <label class="form-label text-white-50 small">Diện tích đất</label>
-                                    <div class="input-group">
-                                        <input type="number" id="sim-land-area-input" class="form-control bg-dark text-white border-secondary" value="200" min="1" step="1">
-                                        <span class="input-group-text bg-dark text-white-50 border-secondary">m²</span>
-                                    </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-bold">1. Diện tích xây dựng thực (m²)</label>
+                                    <input type="number" step="1" min="1" id="sim-land-area" class="form-control" value="{{ $config['default_land_area'] ?? 80 }}">
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label text-white-50 small">Loại móng</label>
-                                    <select id="sim-foundation" class="form-select bg-dark text-white border-secondary"></select>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-bold">2. Loại hình công trình</label>
+                                    <select id="sim-building-type" class="form-select"></select>
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label text-white-50 small">Số tầng</label>
-                                    <select id="sim-floor" class="form-select bg-dark text-white border-secondary"></select>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-bold">3. Gói dịch vụ</label>
+                                    <select id="sim-package" class="form-select"></select>
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label text-white-50 small">Số hầm</label>
-                                    <select id="sim-basement" class="form-select bg-dark text-white border-secondary"></select>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-bold">4. Số tầng</label>
+                                    <select id="sim-floor" class="form-select"></select>
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label text-white-50 small">Diện tích tầng hầm</label>
-                                    <div class="input-group">
-                                        <input type="number" id="sim-basement-area" class="form-control bg-dark text-white border-secondary" value="20" min="0" step="1">
-                                        <span class="input-group-text bg-dark text-white-50 border-secondary">m²</span>
-                                    </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-bold">5. Gác lửng</label>
+                                    <select id="sim-mezzanine" class="form-select"></select>
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label text-white-50 small">Chiều cao tầng trệt</label>
-                                    <select id="sim-height" class="form-select bg-dark text-white border-secondary"></select>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-bold">6. Móng nhà</label>
+                                    <select id="sim-foundation" class="form-select"></select>
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label text-white-50 small">Loại mái</label>
-                                    <select id="sim-roof" class="form-select bg-dark text-white border-secondary"></select>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-bold">7. Mái nhà</label>
+                                    <select id="sim-roof" class="form-select"></select>
                                 </div>
-                                <div class="col-6">
-                                    <label class="form-label text-white-50 small">Sân trước / sau</label>
-                                    <select id="sim-yard" class="form-select bg-dark text-white border-secondary"></select>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label text-white-50 small">Gói vật tư</label>
-                                    <div id="sim-packages" class="d-flex flex-wrap gap-2"></div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label fw-bold">8. Sân</label>
+                                    <select id="sim-yard" class="form-select"></select>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        {{-- Cột phải: Bảng kết quả như ảnh --}}
-                        <div class="col-12 col-lg-5">
-                            <div class="p-4 rounded-3 h-100 d-flex flex-column justify-content-between" style="background-color: #1e2025; border: 1px solid #2d3039;">
-                                <div>
-                                    <div class="text-white-50 small mb-1">Tổng Giá Trị Ước Tính</div>
-                                    <div class="d-flex align-items-baseline mb-3">
-                                        <span id="sim-total-price" class="fs-1 fw-bold text-warning me-2">8.833.000.000</span>
-                                        <span class="text-warning">đồng</span>
-                                    </div>
-                                    <hr class="border-secondary my-3">
-                                    <div class="d-flex justify-content-between text-white-50 small mb-2">
-                                        <span>Diện tích đất</span>
-                                        <span id="sim-res-land-area" class="text-white fw-bold">200 m²</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between text-white-50 small mb-2">
-                                        <span>Diện tích sàn xây dựng</span>
-                                        <span id="sim-res-building-area" class="text-white fw-bold">600 m² (3 tầng)</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between text-white-50 small mb-2">
-                                        <span>Tổng m² quy đổi</span>
-                                        <span id="sim-res-total-area" class="text-white fw-bold">803 m²</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between text-white-50 small mb-2">
-                                        <span>Đơn giá áp dụng</span>
-                                        <span id="sim-res-unit-price" class="text-white fw-bold">11.000.000 đ/m²</span>
-                                    </div>
+                    <div class="col-12 col-lg-5">
+                        <div class="card p-3 shadow-none border bg-dark text-white">
+                            <h5 class="card-title text-warning mb-3">Bảng phân tích quy đổi & Dự toán</h5>
+                            <div class="table-responsive mb-3">
+                                <table class="table table-sm table-dark table-borderless small mb-0" id="sim-breakdown-table">
+                                    <thead>
+                                        <tr class="border-bottom border-secondary text-muted">
+                                            <th>Phần công trình</th>
+                                            <th class="text-end">DT thực</th>
+                                            <th class="text-end">Hệ số</th>
+                                            <th class="text-end">DT quy đổi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sim-breakdown-body"></tbody>
+                                    <tfoot>
+                                        <tr class="border-top border-warning fw-bold text-warning">
+                                            <td colspan="3">Tổng diện tích xây dựng (quy đổi)</td>
+                                            <td class="text-end" id="sim-total-converted-area">0 m²</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                            <div class="border-top border-secondary pt-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-white-50">Đơn giá áp dụng:</span>
+                                    <strong id="sim-applied-price" class="text-white">0 đ/m²</strong>
                                 </div>
-
-                                <div class="mt-4">
-                                    <button type="button" class="btn btn-warning w-100 text-dark fw-bold py-2">
-                                        <span id="sim-res-cta-text">Nhận dự toán chi tiết miễn phí</span> <i class="ti ti-arrow-up-right ms-1"></i>
-                                    </button>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="text-white-50">Dự toán ngân sách:</span>
+                                    <h3 class="text-warning mb-0" id="sim-total-price">0 đ</h3>
+                                </div>
+                                <div class="alert alert-secondary py-2 px-3 small text-muted mb-0">
+                                    Công thức: Tổng diện tích quy đổi × Đơn giá loại hình & dịch vụ = Tổng kinh phí dự toán.
                                 </div>
                             </div>
                         </div>
@@ -557,16 +537,16 @@
                 </div>
             </x-core::tab.pane>
         </x-core::tab.content>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">
+                <x-core::icon name="ti ti-device-floppy" class="me-1" /> {{ trans('core/base::forms.save') }}
+            </button>
+        </div>
     </x-core-setting::section>
 
-    <div class="form-actions mt-4">
-        <button type="submit" class="btn btn-primary">
-            <x-core::icon name="ti ti-device-floppy" class="me-1" /> {{ trans('plugins/real-estate::real-estate.quotation.save_settings') }}
-        </button>
-    </div>
-
     {!! Form::close() !!}
-@stop
+@endsection
 
 @push('footer')
     <script>
@@ -576,23 +556,32 @@
 
             function collectData() {
                 const data = {
-                    title: document.getElementById('cfg-title')?.value || 'Dự toán xây nhà & Báo giá chi tiết',
-                    subtitle: document.getElementById('cfg-subtitle')?.value || '',
-                    note: document.getElementById('cfg-note')?.value || '',
-                    cta_text: document.getElementById('cfg-cta-text')?.value || 'Nhận dự toán chi tiết miễn phí',
-                    cta_link: document.getElementById('cfg-cta-link')?.value || '/lien-he#consultation-form',
-                    default_land_area: parseFloat(document.getElementById('cfg-default-land-area')?.value || 200),
-                    default_basement_area: parseFloat(document.getElementById('cfg-default-basement-area')?.value || 20),
+                    title: document.getElementById('inp-title')?.value || '',
+                    subtitle: document.getElementById('inp-subtitle')?.value || '',
+                    note: document.getElementById('inp-note')?.value || '',
+                    cta_text: document.getElementById('inp-cta-text')?.value || '',
+                    cta_link: document.getElementById('inp-cta-link')?.value || '',
+                    default_land_area: parseFloat(document.getElementById('inp-default-land-area')?.value || 80),
+                    default_basement_area: 20,
+                    building_types: [],
                     packages: [],
-                    foundations: [],
                     floors: [],
-                    basements: [],
-                    ground_floor_heights: [],
+                    mezzanines: [],
+                    foundations: [],
                     roofs: [],
                     yards: [],
                     quotation_items: []
                 };
 
+                // Building Types
+                document.querySelectorAll('#table-building-types tbody tr').forEach((row, i) => {
+                    const name = row.querySelector('.item-name')?.value?.trim();
+                    const price = parseFloat(row.querySelector('.item-price')?.value || 0);
+                    const desc = row.querySelector('.item-desc')?.value?.trim() || '';
+                    if (name) data.building_types.push({ id: `bt_${i}`, name, unit_price: price, description: desc });
+                });
+
+                // Packages
                 document.querySelectorAll('#table-packages tbody tr').forEach((row, i) => {
                     const name = row.querySelector('.item-name')?.value?.trim();
                     const price = parseFloat(row.querySelector('.item-price')?.value || 0);
@@ -600,6 +589,23 @@
                     if (name) data.packages.push({ id: `pkg_${i}`, name, price, description: desc });
                 });
 
+                // Floors
+                document.querySelectorAll('#table-floors tbody tr').forEach((row, i) => {
+                    const name = row.querySelector('.item-name')?.value?.trim();
+                    const val = parseFloat(row.querySelector('.item-value')?.value || 1);
+                    const percent = parseFloat(row.querySelector('.item-percent')?.value || 100);
+                    if (name) data.floors.push({ id: `flr_${i}`, name, value: val, percent });
+                });
+
+                // Mezzanines
+                document.querySelectorAll('#table-mezzanines tbody tr').forEach((row, i) => {
+                    const name = row.querySelector('.item-name')?.value?.trim();
+                    const percent = parseFloat(row.querySelector('.item-percent')?.value || 0);
+                    const desc = row.querySelector('.item-desc')?.value?.trim() || '';
+                    if (name) data.mezzanines.push({ id: `mez_${i}`, name, percent, description: desc });
+                });
+
+                // Foundations
                 document.querySelectorAll('#table-foundations tbody tr').forEach((row, i) => {
                     const name = row.querySelector('.item-name')?.value?.trim();
                     const percent = parseFloat(row.querySelector('.item-percent')?.value || 0);
@@ -607,28 +613,7 @@
                     if (name) data.foundations.push({ id: `fnd_${i}`, name, percent, description: desc });
                 });
 
-                document.querySelectorAll('#table-floors tbody tr').forEach((row, i) => {
-                    const name = row.querySelector('.item-name')?.value?.trim();
-                    const val = parseFloat(row.querySelector('.item-value')?.value || 1);
-                    if (name) data.floors.push({ id: `flr_${i}`, name, value: val });
-                });
-
-                document.querySelectorAll('#table-basements tbody tr').forEach((row, i) => {
-                    const name = row.querySelector('.item-name')?.value?.trim();
-                    const count = parseFloat(row.querySelector('.item-count')?.value || 0);
-                    const percent = parseFloat(row.querySelector('.item-percent')?.value || 0);
-                    const desc = row.querySelector('.item-desc')?.value?.trim() || '';
-                    if (name) data.basements.push({ id: `bsm_${i}`, name, count, percent, description: desc });
-                });
-
-                document.querySelectorAll('#table-heights tbody tr').forEach((row, i) => {
-                    const name = row.querySelector('.item-name')?.value?.trim();
-                    const height = parseFloat(row.querySelector('.item-height')?.value || 3.3);
-                    const percent = parseFloat(row.querySelector('.item-percent')?.value || 0);
-                    const desc = row.querySelector('.item-desc')?.value?.trim() || '';
-                    if (name) data.ground_floor_heights.push({ id: `h_${i}`, name, height, extra_percent: percent, description: desc });
-                });
-
+                // Roofs
                 document.querySelectorAll('#table-roofs tbody tr').forEach((row, i) => {
                     const name = row.querySelector('.item-name')?.value?.trim();
                     const percent = parseFloat(row.querySelector('.item-percent')?.value || 0);
@@ -636,6 +621,7 @@
                     if (name) data.roofs.push({ id: `rf_${i}`, name, percent, description: desc });
                 });
 
+                // Yards
                 document.querySelectorAll('#table-yards tbody tr').forEach((row, i) => {
                     const name = row.querySelector('.item-name')?.value?.trim();
                     const percent = parseFloat(row.querySelector('.item-percent')?.value || 0);
@@ -643,9 +629,10 @@
                     if (name) data.yards.push({ id: `yd_${i}`, name, percent, description: desc });
                 });
 
+                // Quote Items
                 document.querySelectorAll('#table-quote-items tbody tr').forEach((row, i) => {
                     const name = row.querySelector('.item-name')?.value?.trim();
-                    const group = row.querySelector('.item-group')?.value || 'design';
+                    const group = row.querySelector('.item-group')?.value || 'Phần kết cấu';
                     const price = parseFloat(row.querySelector('.item-price')?.value || 0);
                     const unit = row.querySelector('.item-unit')?.value?.trim() || 'm²';
                     const desc = row.querySelector('.item-desc')?.value?.trim() || '';
@@ -680,15 +667,15 @@
                 }
             });
 
-            // Thêm gói vật tư
-            document.getElementById('btn-add-package')?.addEventListener('click', function () {
-                const tbody = document.querySelector('#table-packages tbody');
+            // Thêm Loại hình công trình
+            document.getElementById('btn-add-building-type')?.addEventListener('click', function () {
+                const tbody = document.querySelector('#table-building-types tbody');
                 const tr = document.createElement('tr');
                 tr.className = 'item-row';
                 tr.innerHTML = `
-                    <td><input type="text" class="form-control item-name" placeholder="Tên gói vật tư" required></td>
-                    <td><div class="input-group"><input type="number" step="10000" class="form-control item-price" value="10000000" required><span class="input-group-text">đ/m²</span></div></td>
-                    <td><input type="text" class="form-control item-desc" placeholder="Mô tả gói"></td>
+                    <td><input type="text" class="form-control item-name" placeholder="Tên loại hình công trình" required></td>
+                    <td><div class="input-group"><input type="number" step="10000" class="form-control item-price" value="5500000" required><span class="input-group-text">đ/m²</span></div></td>
+                    <td><input type="text" class="form-control item-desc" placeholder="Mô tả ghi chú"></td>
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
                 `;
                 tbody.appendChild(tr);
@@ -696,7 +683,54 @@
                 syncHiddenInput();
             });
 
-            // Thêm loại móng
+            // Thêm Gói dịch vụ
+            document.getElementById('btn-add-package')?.addEventListener('click', function () {
+                const tbody = document.querySelector('#table-packages tbody');
+                const tr = document.createElement('tr');
+                tr.className = 'item-row';
+                tr.innerHTML = `
+                    <td><input type="text" class="form-control item-name" placeholder="Tên gói dịch vụ" required></td>
+                    <td><div class="input-group"><input type="number" step="10000" class="form-control item-price" value="0" required><span class="input-group-text">đ/m²</span></div></td>
+                    <td><input type="text" class="form-control item-desc" placeholder="Mô tả gói dịch vụ"></td>
+                    <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
+                `;
+                tbody.appendChild(tr);
+                tr.querySelector('.item-name').focus();
+                syncHiddenInput();
+            });
+
+            // Thêm Số tầng
+            document.getElementById('btn-add-floor')?.addEventListener('click', function () {
+                const tbody = document.querySelector('#table-floors tbody');
+                const nextVal = tbody.querySelectorAll('tr').length + 1;
+                const tr = document.createElement('tr');
+                tr.className = 'item-row';
+                tr.innerHTML = `
+                    <td><input type="text" class="form-control item-name" value="${nextVal} Tầng" required></td>
+                    <td><input type="number" step="1" min="1" class="form-control item-value" value="${nextVal}" required></td>
+                    <td><div class="input-group"><input type="number" step="1" min="1" class="form-control item-percent" value="100" required><span class="input-group-text">%</span></div></td>
+                    <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
+                `;
+                tbody.appendChild(tr);
+                syncHiddenInput();
+            });
+
+            // Thêm Gác lửng
+            document.getElementById('btn-add-mezzanine')?.addEventListener('click', function () {
+                const tbody = document.querySelector('#table-mezzanines tbody');
+                const tr = document.createElement('tr');
+                tr.className = 'item-row';
+                tr.innerHTML = `
+                    <td><input type="text" class="form-control item-name" placeholder="Tùy chọn gác lửng" required></td>
+                    <td><div class="input-group"><input type="number" step="0.1" class="form-control item-percent" value="50" required><span class="input-group-text">%</span></div></td>
+                    <td><input type="text" class="form-control item-desc" placeholder="Mô tả"></td>
+                    <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
+                `;
+                tbody.appendChild(tr);
+                syncHiddenInput();
+            });
+
+            // Thêm Móng
             document.getElementById('btn-add-foundation')?.addEventListener('click', function () {
                 const tbody = document.querySelector('#table-foundations tbody');
                 const tr = document.createElement('tr');
@@ -704,63 +738,14 @@
                 tr.innerHTML = `
                     <td><input type="text" class="form-control item-name" placeholder="Tên loại móng" required></td>
                     <td><div class="input-group"><input type="number" step="0.1" class="form-control item-percent" value="50" required><span class="input-group-text">%</span></div></td>
-                    <td><input type="text" class="form-control item-desc" placeholder="Ghi chú"></td>
-                    <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
-                `;
-                tbody.appendChild(tr);
-                tr.querySelector('.item-name').focus();
-                syncHiddenInput();
-            });
-
-            // Thêm số tầng
-            document.getElementById('btn-add-floor')?.addEventListener('click', function () {
-                const tbody = document.querySelector('#table-floors tbody');
-                const nextVal = tbody.querySelectorAll('tr').length + 1;
-                const tr = document.createElement('tr');
-                tr.className = 'item-row';
-                tr.innerHTML = `
-                    <td><input type="text" class="form-control item-name" value="${nextVal} tầng" required></td>
-                    <td><input type="number" step="1" min="1" class="form-control item-value" value="${nextVal}" required></td>
+                    <td><input type="text" class="form-control item-desc" placeholder="Ghi chú mô tả"></td>
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
                 `;
                 tbody.appendChild(tr);
                 syncHiddenInput();
             });
 
-            // Thêm hầm
-            document.getElementById('btn-add-basement')?.addEventListener('click', function () {
-                const tbody = document.querySelector('#table-basements tbody');
-                const nextVal = tbody.querySelectorAll('tr').length;
-                const tr = document.createElement('tr');
-                tr.className = 'item-row';
-                tr.innerHTML = `
-                    <td><input type="text" class="form-control item-name" value="${nextVal} hầm" required></td>
-                    <td><input type="number" step="1" min="0" class="form-control item-count" value="${nextVal}" required></td>
-                    <td><div class="input-group"><input type="number" step="1" min="0" class="form-control item-percent" value="${nextVal * 150}" required><span class="input-group-text">%</span></div></td>
-                    <td><input type="text" class="form-control item-desc" placeholder="Ghi chú"></td>
-                    <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
-                `;
-                tbody.appendChild(tr);
-                syncHiddenInput();
-            });
-
-            // Thêm chiều cao
-            document.getElementById('btn-add-height')?.addEventListener('click', function () {
-                const tbody = document.querySelector('#table-heights tbody');
-                const tr = document.createElement('tr');
-                tr.className = 'item-row';
-                tr.innerHTML = `
-                    <td><input type="text" class="form-control item-name" placeholder="3.8 m" required></td>
-                    <td><div class="input-group"><input type="number" step="0.1" class="form-control item-height" value="3.8" required><span class="input-group-text">m</span></div></td>
-                    <td><div class="input-group"><input type="number" step="0.1" class="form-control item-percent" value="2.5" required><span class="input-group-text">% đất</span></div></td>
-                    <td><input type="text" class="form-control item-desc" placeholder="Ghi chú"></td>
-                    <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
-                `;
-                tbody.appendChild(tr);
-                syncHiddenInput();
-            });
-
-            // Thêm mái
+            // Thêm Mái
             document.getElementById('btn-add-roof')?.addEventListener('click', function () {
                 const tbody = document.querySelector('#table-roofs tbody');
                 const tr = document.createElement('tr');
@@ -775,7 +760,7 @@
                 syncHiddenInput();
             });
 
-            // Thêm sân
+            // Thêm Sân
             document.getElementById('btn-add-yard')?.addEventListener('click', function () {
                 const tbody = document.querySelector('#table-yards tbody');
                 const tr = document.createElement('tr');
@@ -797,13 +782,8 @@
                 tr.className = 'item-row';
                 tr.innerHTML = `
                     <td><input type="text" class="form-control item-name" placeholder="Tên hạng mục" required></td>
-                    <td>
-                        <select class="form-select item-group">
-                            <option value="design">Thiết kế</option>
-                            <option value="construction">Thi công</option>
-                        </select>
-                    </td>
-                    <td><div class="input-group"><input type="number" step="1000" class="form-control item-price" value="100000" required><span class="input-group-text">đ</span></div></td>
+                    <td><input type="text" class="form-control item-group" value="Phần kết cấu" placeholder="Nhóm"></td>
+                    <td><div class="input-group"><input type="number" step="1000" class="form-control item-price" value="500000" required><span class="input-group-text">đ</span></div></td>
                     <td><input type="text" class="form-control item-unit" value="m²"></td>
                     <td><input type="text" class="form-control item-desc" placeholder="Nội dung, ghi chú"></td>
                     <td class="text-center"><button type="button" class="btn btn-outline-danger btn-icon btn-sm btn-remove-row"><i class="ti ti-trash"></i></button></td>
@@ -817,126 +797,171 @@
             });
 
             // ================= LIVE SIMULATOR =================
-            let selectedPackagePrice = 11000000;
-
             function formatVND(n) {
                 return new Intl.NumberFormat('vi-VN').format(Math.round(n));
             }
 
             function updateSimulatorOptions(data) {
-                // Foundation select
-                const fndSelect = document.getElementById('sim-foundation');
-                if (fndSelect) {
-                    const curVal = fndSelect.value;
-                    fndSelect.innerHTML = data.foundations.map(f => `<option value="${f.percent}" ${curVal == f.percent ? 'selected' : ''}>${f.name} (${f.percent}%)</option>`).join('');
-                    if (!fndSelect.value && data.foundations.length > 1) fndSelect.value = data.foundations[1].percent;
+                // Building types select
+                const btSelect = document.getElementById('sim-building-type');
+                if (btSelect) {
+                    const curVal = btSelect.value;
+                    btSelect.innerHTML = (data.building_types || []).map(b => `<option value="${b.unit_price}" ${curVal == b.unit_price ? 'selected' : ''}>${b.name} (${formatVND(b.unit_price)} đ/m²)</option>`).join('');
+                    if (!btSelect.value && data.building_types?.length > 0) btSelect.value = data.building_types[0].unit_price;
+                }
+
+                // Packages select
+                const pkgSelect = document.getElementById('sim-package');
+                if (pkgSelect) {
+                    const curVal = pkgSelect.value;
+                    pkgSelect.innerHTML = (data.packages || []).map(p => `<option value="${p.price}" ${curVal == p.price ? 'selected' : ''}>${p.name} (+${formatVND(p.price)} đ/m²)</option>`).join('');
+                    if (!pkgSelect.value && data.packages?.length > 0) pkgSelect.value = data.packages[0].price;
                 }
 
                 // Floor select
                 const flrSelect = document.getElementById('sim-floor');
                 if (flrSelect) {
                     const curVal = flrSelect.value;
-                    flrSelect.innerHTML = data.floors.map(f => `<option value="${f.value}" ${curVal == f.value ? 'selected' : ''}>${f.name}</option>`).join('');
-                    if (!flrSelect.value && data.floors.length > 2) flrSelect.value = data.floors[2].value;
+                    flrSelect.innerHTML = (data.floors || []).map(f => `<option value="${f.value}" ${curVal == f.value ? 'selected' : ''}>${f.name}</option>`).join('');
+                    if (!flrSelect.value && data.floors?.length > 1) flrSelect.value = data.floors[1].value;
                 }
 
-                // Basement select
-                const bsmSelect = document.getElementById('sim-basement');
-                if (bsmSelect) {
-                    const curVal = bsmSelect.value;
-                    bsmSelect.innerHTML = data.basements.map(b => `<option value="${b.count}" data-percent="${b.percent}" ${curVal == b.count ? 'selected' : ''}>${b.name}</option>`).join('');
-                    if (!bsmSelect.value && data.basements.length > 0) bsmSelect.value = data.basements[0].count;
+                // Mezzanine select
+                const mezSelect = document.getElementById('sim-mezzanine');
+                if (mezSelect) {
+                    const curVal = mezSelect.value;
+                    mezSelect.innerHTML = (data.mezzanines || []).map(m => `<option value="${m.percent}" ${curVal == m.percent ? 'selected' : ''}>${m.name} (${m.percent}%)</option>`).join('');
+                    if (!mezSelect.value && data.mezzanines?.length > 0) mezSelect.value = data.mezzanines[0].percent;
                 }
 
-                // Height select
-                const hSelect = document.getElementById('sim-height');
-                if (hSelect) {
-                    const curVal = hSelect.value;
-                    hSelect.innerHTML = data.ground_floor_heights.map(h => `<option value="${h.extra_percent}" data-height="${h.height}" ${curVal == h.extra_percent ? 'selected' : ''}>${h.name}</option>`).join('');
-                    if (!hSelect.value && data.ground_floor_heights.length > 1) hSelect.value = data.ground_floor_heights[1].extra_percent;
+                // Foundation select
+                const fndSelect = document.getElementById('sim-foundation');
+                if (fndSelect) {
+                    const curVal = fndSelect.value;
+                    fndSelect.innerHTML = (data.foundations || []).map(f => `<option value="${f.percent}" ${curVal == f.percent ? 'selected' : ''}>${f.name} (${f.percent}%)</option>`).join('');
+                    if (!fndSelect.value && data.foundations?.length > 0) fndSelect.value = data.foundations[0].percent;
                 }
 
                 // Roof select
                 const rfSelect = document.getElementById('sim-roof');
                 if (rfSelect) {
                     const curVal = rfSelect.value;
-                    rfSelect.innerHTML = data.roofs.map(r => `<option value="${r.percent}" ${curVal == r.percent ? 'selected' : ''}>${r.name} (${r.percent}%)</option>`).join('');
-                    if (!rfSelect.value && data.roofs.length > 1) rfSelect.value = data.roofs[1].percent;
+                    rfSelect.innerHTML = (data.roofs || []).map(r => `<option value="${r.percent}" ${curVal == r.percent ? 'selected' : ''}>${r.name} (${r.percent}%)</option>`).join('');
+                    if (!rfSelect.value && data.roofs?.length > 0) rfSelect.value = data.roofs[0].percent;
                 }
 
                 // Yard select
                 const ydSelect = document.getElementById('sim-yard');
                 if (ydSelect) {
                     const curVal = ydSelect.value;
-                    ydSelect.innerHTML = data.yards.map(y => `<option value="${y.percent}" ${curVal == y.percent ? 'selected' : ''}>${y.name}</option>`).join('');
-                    if (!ydSelect.value && data.yards.length > 0) ydSelect.value = data.yards[0].percent;
+                    ydSelect.innerHTML = (data.yards || []).map(y => `<option value="${y.percent}" ${curVal == y.percent ? 'selected' : ''}>${y.name} (${y.percent}%)</option>`).join('');
+                    if (!ydSelect.value && data.yards?.length > 0) ydSelect.value = data.yards[0].percent;
                 }
-
-                // Packages buttons
-                const pkgContainer = document.getElementById('sim-packages');
-                if (pkgContainer) {
-                    pkgContainer.innerHTML = data.packages.map((p, i) => {
-                        const isMatch = p.price === selectedPackagePrice || (i === 2 && !selectedPackagePrice);
-                        if (isMatch) selectedPackagePrice = p.price;
-                        return `<button type="button" class="btn btn-sm ${isMatch ? 'btn-outline-warning text-warning border-warning' : 'btn-dark text-white-50 border-secondary'} sim-pkg-btn" data-price="${p.price}">
-                            ${p.name}
-                        </button>`;
-                    }).join('');
-                }
-
-                // CTA text
-                const ctaEl = document.getElementById('sim-res-cta-text');
-                if (ctaEl && data.cta_text) ctaEl.innerText = data.cta_text;
 
                 calculateSimulator();
             }
 
             function calculateSimulator() {
-                const landArea = parseFloat(document.getElementById('sim-land-area-input')?.value || 0);
-                const basementArea = parseFloat(document.getElementById('sim-basement-area')?.value || 0);
-                const basementCount = parseFloat(document.getElementById('sim-basement')?.value || 0);
+                const landArea = parseFloat(document.getElementById('sim-land-area')?.value || 80);
+                const buildingPrice = parseFloat(document.getElementById('sim-building-type')?.value || 5500000);
+                const packagePrice = parseFloat(document.getElementById('sim-package')?.value || 0);
+                const floors = parseInt(document.getElementById('sim-floor')?.value || 1);
+                const mezPercent = parseFloat(document.getElementById('sim-mezzanine')?.value || 0);
+                const fndPercent = parseFloat(document.getElementById('sim-foundation')?.value || 0);
+                const rfPercent = parseFloat(document.getElementById('sim-roof')?.value || 0);
+                const ydPercent = parseFloat(document.getElementById('sim-yard')?.value || 0);
 
-                const fndPercent = parseFloat(document.getElementById('sim-foundation')?.value || 0) / 100;
-                const floors = parseFloat(document.getElementById('sim-floor')?.value || 1);
-                const heightExtraPercent = parseFloat(document.getElementById('sim-height')?.value || 0) / 100;
-                const rfPercent = parseFloat(document.getElementById('sim-roof')?.value || 0) / 100;
-                const ydPercent = parseFloat(document.getElementById('sim-yard')?.value || 0) / 100;
+                const unitPrice = buildingPrice + packagePrice;
 
-                const buildingArea = landArea * floors;
-                const fndArea = landArea * fndPercent;
-                const roofArea = landArea * rfPercent;
-                const yardArea = landArea * ydPercent;
-                const basementSqm = basementCount > 0 ? basementArea * basementCount : 0;
-                const heightExtraArea = landArea * heightExtraPercent;
+                // Breakdown list (giống như ảnh thực tế XHome)
+                const rows = [];
 
-                const totalConvertedArea = buildingArea + fndArea + roofArea + yardArea + basementSqm + heightExtraArea;
-                const totalPrice = totalConvertedArea * selectedPackagePrice;
+                // 1. Móng
+                if (fndPercent > 0) {
+                    const fndName = document.getElementById('sim-foundation')?.selectedOptions[0]?.text?.split('(')[0]?.trim() || 'Móng nhà';
+                    rows.push({
+                        name: fndName,
+                        realArea: landArea,
+                        percent: fndPercent,
+                        converted: landArea * (fndPercent / 100)
+                    });
+                }
 
-                document.getElementById('sim-res-land-area').innerText = `${formatVND(landArea)} m²`;
-                document.getElementById('sim-res-building-area').innerText = `${formatVND(buildingArea)} m² (${floors} tầng)`;
-                document.getElementById('sim-res-total-area').innerText = `${formatVND(totalConvertedArea)} m²`;
-                document.getElementById('sim-res-unit-price').innerText = `${formatVND(selectedPackagePrice)} đ/m²`;
-                document.getElementById('sim-total-price').innerText = formatVND(totalPrice);
+                // 2. Sàn trệt
+                rows.push({
+                    name: 'Sàn trệt',
+                    realArea: landArea,
+                    percent: 100,
+                    converted: landArea
+                });
+
+                // 3. Các lầu
+                for (let i = 1; i < floors; i++) {
+                    rows.push({
+                        name: `Lầu ${i}`,
+                        realArea: landArea,
+                        percent: 100,
+                        converted: landArea
+                    });
+                }
+
+                // 4. Gác lửng
+                if (mezPercent > 0) {
+                    rows.push({
+                        name: 'Gác lửng',
+                        realArea: landArea,
+                        percent: mezPercent,
+                        converted: landArea * (mezPercent / 100)
+                    });
+                }
+
+                // 5. Mái
+                if (rfPercent > 0) {
+                    const rfName = document.getElementById('sim-roof')?.selectedOptions[0]?.text?.split('(')[0]?.trim() || 'Mái';
+                    rows.push({
+                        name: rfName,
+                        realArea: landArea,
+                        percent: rfPercent,
+                        converted: landArea * (rfPercent / 100)
+                    });
+                }
+
+                // 6. Sân
+                if (ydPercent > 0) {
+                    const ydName = document.getElementById('sim-yard')?.selectedOptions[0]?.text?.split('(')[0]?.trim() || 'Sân';
+                    rows.push({
+                        name: ydName,
+                        realArea: landArea,
+                        percent: ydPercent,
+                        converted: landArea * (ydPercent / 100)
+                    });
+                }
+
+                let totalConverted = 0;
+                const tbody = document.getElementById('sim-breakdown-body');
+                if (tbody) {
+                    tbody.innerHTML = rows.map(r => {
+                        totalConverted += r.converted;
+                        return `<tr>
+                            <td>${r.name}</td>
+                            <td class="text-end">${formatVND(r.realArea)} m²</td>
+                            <td class="text-end">${r.percent}%</td>
+                            <td class="text-end fw-bold text-white">${formatVND(r.converted)} m²</td>
+                        </tr>`;
+                    }).join('');
+                }
+
+                const totalPrice = totalConverted * unitPrice;
+
+                document.getElementById('sim-total-converted-area').innerText = `${formatVND(totalConverted)} m²`;
+                document.getElementById('sim-applied-price').innerText = `${formatVND(unitPrice)} đ/m²`;
+                document.getElementById('sim-total-price').innerText = `${formatVND(totalPrice)} đ`;
             }
 
             // Simulator event listeners
-            ['sim-land-area-input', 'sim-foundation', 'sim-floor', 'sim-basement', 'sim-basement-area', 'sim-height', 'sim-roof', 'sim-yard'].forEach(id => {
+            ['sim-land-area', 'sim-building-type', 'sim-package', 'sim-floor', 'sim-mezzanine', 'sim-foundation', 'sim-roof', 'sim-yard'].forEach(id => {
                 document.getElementById(id)?.addEventListener('input', calculateSimulator);
                 document.getElementById(id)?.addEventListener('change', calculateSimulator);
-            });
-
-            document.getElementById('sim-packages')?.addEventListener('click', function (e) {
-                const btn = e.target.closest('.sim-pkg-btn');
-                if (btn) {
-                    document.querySelectorAll('.sim-pkg-btn').forEach(b => {
-                        b.classList.remove('btn-outline-warning', 'text-warning', 'border-warning');
-                        b.classList.add('btn-dark', 'text-white-50', 'border-secondary');
-                    });
-                    btn.classList.remove('btn-dark', 'text-white-50', 'border-secondary');
-                    btn.classList.add('btn-outline-warning', 'text-warning', 'border-warning');
-                    selectedPackagePrice = parseFloat(btn.getAttribute('data-price') || 0);
-                    calculateSimulator();
-                }
             });
 
             // Init options

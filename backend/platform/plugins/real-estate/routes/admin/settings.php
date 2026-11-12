@@ -214,4 +214,16 @@ Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function
         'uses' => 'Settings\QuotationSettingController@update',
         'permission' => 'real-estate.settings',
     ]);
+
+    Route::get('quotation-interior', [
+        'as' => 'quotation-interior',
+        'uses' => 'Settings\QuotationInteriorSettingController@edit',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::put('quotation-interior', [
+        'as' => 'quotation-interior.update',
+        'uses' => 'Settings\QuotationInteriorSettingController@update',
+        'permission' => 'real-estate.settings',
+    ]);
 });

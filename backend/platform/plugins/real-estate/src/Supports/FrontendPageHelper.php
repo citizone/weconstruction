@@ -90,12 +90,18 @@ class FrontendPageHelper
     /**
      * Categorize section content fields into structured types for UI form generation.
      */
-    public static function categorizeContentFields(array $content): array
+    public static function categorizeContentFields(mixed $content): array
     {
+        if (is_string($content)) {
+            $decoded = json_decode($content, true);
+            $content = is_array($decoded) ? $decoded : [];
+        } elseif (! is_array($content)) {
+            $content = (array) $content;
+        }
+
         $scalars = [];
         $stringArrays = [];
         $objectArrays = [];
-        $otherArrays = [];
 
         foreach ($content as $key => $value) {
             $strKey = (string) $key;
@@ -107,6 +113,16 @@ class FrontendPageHelper
                         'key' => $strKey,
                         'label' => $label,
                         'items' => [],
+                    ];
+                    continue;
+                }
+
+                $isAssoc = array_keys($value) !== range(0, count($value) - 1);
+                if ($isAssoc) {
+                    $objectArrays[$strKey] = [
+                        'key' => $strKey,
+                        'label' => $label,
+                        'items' => [$value],
                     ];
                     continue;
                 }

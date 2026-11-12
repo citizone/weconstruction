@@ -399,9 +399,18 @@ class RealEstateServiceProvider extends ServiceProvider
                     'id' => 'cms-plugins-re-page-pricing-sub',
                     'priority' => 910,
                     'parent_id' => 'cms-plugins-re-frontend-pages-cms',
-                    'name' => 'plugins/real-estate::real-estate.menu.page_pricing',
+                    'name' => 'plugins/real-estate::real-estate.quotation_construction_menu',
                     'icon' => 'ti ti-calculator',
                     'url' => fn () => route('real-estate.settings.quotation'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-re-page-pricing-interior-sub',
+                    'priority' => 915,
+                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
+                    'name' => 'plugins/real-estate::real-estate.quotation_interior_menu',
+                    'icon' => 'ti ti-armchair',
+                    'url' => fn () => route('real-estate.settings.quotation-interior'),
                     'permissions' => ['real-estate.settings'],
                 ])
                 ->registerItem([
@@ -473,9 +482,18 @@ class RealEstateServiceProvider extends ServiceProvider
                     'id' => 'cms-plugins-real-estate-quotation-settings',
                     'priority' => 45,
                     'parent_id' => 'cms-plugins-re-settings',
-                    'name' => 'plugins/real-estate::real-estate.quotation_settings',
+                    'name' => 'plugins/real-estate::real-estate.quotation_construction_menu',
                     'icon' => 'ti ti-file-invoice',
                     'url' => fn () => route('real-estate.settings.quotation'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-real-estate-quotation-interior-settings',
+                    'priority' => 46,
+                    'parent_id' => 'cms-plugins-re-settings',
+                    'name' => 'plugins/real-estate::real-estate.quotation_interior_menu',
+                    'icon' => 'ti ti-armchair',
+                    'url' => fn () => route('real-estate.settings.quotation-interior'),
                     'permissions' => ['real-estate.settings'],
                 ])
 

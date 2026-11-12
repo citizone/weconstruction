@@ -128,6 +128,13 @@
     @forelse ($page->sections as $section)
         @php
             $sectionContentData = $section->content ?? [];
+            if (is_string($sectionContentData)) {
+                $decoded = json_decode($sectionContentData, true);
+                $sectionContentData = is_array($decoded) ? $decoded : [];
+            } elseif (! is_array($sectionContentData)) {
+                $sectionContentData = (array) $sectionContentData;
+            }
+
             if (old('_section_id') == $section->id) {
                 $oldContentData = json_decode((string) old('content'), true);
                 if (is_array($oldContentData)) {
