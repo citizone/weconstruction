@@ -27,7 +27,13 @@
 
     <AboutStory id="about-section-story" class="about-nav-section" :section="storyContent" />
 
-    <AboutServices id="about-section-about-services" class="about-nav-section" :section="servicesContent" />
+    <!-- <AboutServices id="about-section-about-services" class="about-nav-section" :section="servicesContent" /> -->
+    <AboutPortfolio
+      id="about-section-portfolio-profile"
+      class="about-nav-section"
+      heading-id="about-portfolio-profile-title"
+      :portfolio="portfolioContent"
+    />
 
     <AboutValues
       id="about-section-about-values"
@@ -62,7 +68,6 @@ import type { BlogPost } from '~/composables/useBlog'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import AboutOverview from '~/components/about/AboutOverview.vue'
 import AboutStory from '~/components/about/AboutStory.vue'
-import AboutServices from '~/components/about/AboutServices.vue'
 import AboutValues from '~/components/about/AboutValues.vue'
 import AboutPortfolio from '~/components/about/AboutPortfolio.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
@@ -120,17 +125,6 @@ interface AboutStoryContent extends Record<string, unknown> {
     image?: string
     image_alt?: string
   }
-}
-
-interface AboutServicesContent extends Record<string, unknown> {
-  title?: string
-  items?: Array<{
-    title?: string
-    description?: string
-    image?: string
-    alt?: string
-    slug?: string
-  }>
 }
 
 interface AboutValuesContent extends Record<string, unknown> {
@@ -239,7 +233,6 @@ const getSectionContent = <TContent extends Record<string, unknown>>(key: string
 const heroContent = computed(() => getSectionContent<AboutHeroContent>('hero') || {})
 const overviewContent = computed(() => getSectionContent<AboutOverviewContent>('overview'))
 const storyContent = computed(() => getSectionContent<AboutStoryContent>('story'))
-const servicesContent = computed(() => getSectionContent<AboutServicesContent>('about-services'))
 const valuesContent = computed(() => getSectionContent<AboutValuesContent>('about-values'))
 const portfolioApiContent = computed(() => getSectionContent<AboutPortfolioContent>('about-portfolio'))
 const eventsContent = computed(() => getSectionContent<AboutEventsContent>('about-events'))

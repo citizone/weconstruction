@@ -1,7 +1,7 @@
 <template>
-  <section class="about-portfolio section" aria-labelledby="about-portfolio-title">
+  <section class="about-portfolio section" :aria-labelledby="headingId || 'about-portfolio-title'">
     <div class="about-portfolio-copy">
-      <h2 id="about-portfolio-title">
+      <h2 :id="headingId || 'about-portfolio-title'">
         <span class="about-portfolio-title-default">{{ portfolio?.title || t('about_page.portfolio_title') }}</span>
         <span class="about-portfolio-title-mobile">{{ t('about_page.portfolio_title') }}</span>
       </h2>
@@ -30,6 +30,7 @@ defineProps<{
     description: string
     image: string
   }
+  headingId?: string
 }>()
 
 const { t } = useI18n()
