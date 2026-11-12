@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "~/*": ["./frontend/app/*"],
+      "@/*": ["./frontend/app/*"],
+      "~~/*": ["./frontend/*"],
+      "@@/*": ["./frontend/*"]
+    },
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "checkJs": false,
+    "strict": false,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "frontend/app/**/*",
+    "frontend/.nuxt/nuxt.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "frontend/node_modules",
+    "backend"
+  ]
+}

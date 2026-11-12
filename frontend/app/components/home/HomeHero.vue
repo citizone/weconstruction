@@ -10,10 +10,11 @@
         loop
         playsinline
         preload="none"
-        tabindex="-1"
         width="1920"
         height="1080"
-      ></video>
+      >
+        <track kind="captions">
+      </video>
       <div class="hero-shade"></div>
     </div>
   </div>
@@ -21,7 +22,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useSiteSettings } from '../../composables/useSiteSettings'
 
 const props = defineProps<{
   videoUrl?: string

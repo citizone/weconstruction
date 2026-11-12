@@ -1,8 +1,9 @@
 import { computed, shallowRef, toValue, watch } from 'vue'
 import type { ComputedRef } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
-import type { CmsPageKey } from '~/data/cmsPageIds'
-import { cmsPageIds } from '~/data/cmsPageIds'
+import { useI18n } from './useI18n'
+import type { CmsPageKey } from '../data/cmsPageIds'
+import { cmsPageIds } from '../data/cmsPageIds'
 
 interface CmsPageMetaFallback {
   title?: MaybeRefOrGetter<string>

@@ -1,6 +1,6 @@
 import { computed } from 'vue'
-import { useI18n } from '~/composables/useI18n'
-import { usePostCategories } from '~/composables/usePostCategories'
+import { useI18n } from './useI18n'
+import { usePostCategories } from './usePostCategories'
 
 export async function useHouseModelCategories() {
   const { t } = useI18n()

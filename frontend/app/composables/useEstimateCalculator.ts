@@ -1,13 +1,13 @@
 import { ref, computed, watch } from 'vue'
-import pricingData from '~/data/pricingEstimate.json'
-import { useRealEstate } from '~/composables/useRealEstate'
+import pricingData from '../data/pricingEstimate.json'
+import { useRealEstate } from './useRealEstate'
 import type {
   ConstructionPackage,
   FoundationOption,
   RoofOption,
   YardOption,
   ConstructionPackageOption,
-} from '~/types/content'
+} from '../types/content'
 
 export interface BuildingTypeOption {
   value: string
