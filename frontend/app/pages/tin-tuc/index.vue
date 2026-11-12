@@ -74,20 +74,11 @@
         <section class="blog-section all-articles-section" aria-labelledby="all-articles-heading">
           <h2 id="all-articles-heading">{{ archiveContent.title || t('blog_page.all_articles') }}</h2>
           <div class="article-toolbar">
-            <div
-              v-if="categoriesFilterEnabled"
-              class="category-tabs-wrap"
-              :class="{
-                'can-scroll-left': canScrollLeft,
-                'can-scroll-right': canScrollRight,
-              }"
-            >
+            <div v-if="categoriesFilterEnabled" class="category-tabs-wrap">
               <div
-                ref="categoryTabs"
                 class="category-tabs"
                 role="group"
                 :aria-label="t('blog_page.filter_categories')"
-                @scroll.passive="updateCategoryTabs"
               >
                 <NuxtLink
                   to="/tin-tuc"
@@ -104,12 +95,6 @@
                   {{ category.name }}
                 </NuxtLink>
               </div>
-              <span v-if="canScrollLeft" class="category-tabs-scroll-hint category-tabs-scroll-hint-left" aria-hidden="true">
-                <i class="fa-solid fa-angles-left"></i>
-              </span>
-              <span v-if="canScrollRight" class="category-tabs-scroll-hint category-tabs-scroll-hint-right" aria-hidden="true">
-                <i class="fa-solid fa-angles-right"></i>
-              </span>
             </div>
             <form v-if="searchEnabled" class="article-search" role="search" @submit.prevent="loadPosts()">
               <label class="visually-hidden" for="article-search">{{ t('blog_page.search_label') }}</label>
@@ -170,7 +155,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
@@ -185,7 +170,6 @@ import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useApi } from '~/composables/useApi'
 import { getImageUrl, truncateText, toSafeText } from '~/utils/formatters'
 import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
-import { useScrollableTabs } from '~/composables/useScrollableTabs'
 import seoArticlesData from '~/data/seoArticles.json'
 
 definePageMeta({ alias: ['/blog'] })
@@ -316,19 +300,6 @@ const pageCount = ref(1)
 const selectedCategory = ref(typeof route.query.category_id === 'string' ? route.query.category_id : '')
 const searchInput = ref('')
 const searchQuery = ref('')
-const {
-  containerRef: categoryTabs,
-  canScrollLeft,
-  canScrollRight,
-  updateTabs: updateCategoryTabs,
-  refreshTabs: refreshCategoryTabs,
-} = useScrollableTabs()
-
-watch([categories, locale, loading], async () => {
-  await nextTick()
-  refreshCategoryTabs()
-})
-
 onMounted(() => {
   if (errorMessage.value && !posts.value.length) {
     void loadPosts()
@@ -794,76 +765,16 @@ watch(() => route.query.category_id, (categoryId) => {
 
 .category-tabs {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px 21px;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .category-tabs-wrap {
   position: relative;
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
-  width: 0;
-}
-
-.category-tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.category-tabs-scroll-hint {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  color: var(--color-gold);
-  font-size: 18px;
-  pointer-events: none;
-}
-
-.category-tabs-scroll-hint-left {
-  left: 0;
-  animation: category-scroll-hint-left 1s ease-in-out infinite;
-}
-
-.category-tabs-scroll-hint-right {
-  right: 0;
-  animation: category-scroll-hint-right 1s ease-in-out infinite;
-}
-
-.category-tabs-wrap.can-scroll-right::after,
-.category-tabs-wrap.can-scroll-left::before {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 38px;
-  content: "";
-  pointer-events: none;
-}
-
-.category-tabs-wrap.can-scroll-right::after {
-  right: 0;
-  background: linear-gradient(90deg, transparent, rgba(43, 43, 43, .94));
-}
-
-.category-tabs-wrap.can-scroll-left::before {
-  left: 0;
-  background: linear-gradient(270deg, transparent, rgba(43, 43, 43, .94));
-}
-
-@keyframes category-scroll-hint-right {
-  0%, 100% { opacity: .55; transform: translate(0, -50%); }
-  50% { opacity: 1; transform: translate(4px, -50%); }
-}
-
-@keyframes category-scroll-hint-left {
-  0%, 100% { opacity: .55; transform: translate(0, -50%); }
-  50% { opacity: 1; transform: translate(-4px, -50%); }
 }
 
 .category-tabs button,
@@ -1159,16 +1070,6 @@ watch(() => route.query.category_id, (categoryId) => {
     padding: 0 var(--page-gutter);
   }
 
-  .category-tabs-wrap.can-scroll-right::after {
-    bottom: 5px;
-    width: 94px;
-  }
-
-  .category-tabs-wrap.can-scroll-left::before {
-    bottom: 5px;
-    width: 38px;
-  }
-
   .category-tabs button {
     flex: 0 0 auto;
     font-size: 10px;
@@ -1182,15 +1083,10 @@ watch(() => route.query.category_id, (categoryId) => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .category-tabs-scroll-hint {
-    animation: none;
-  }
-
   .category-tabs button,
   .category-tabs button::after,
   .category-tabs a,
   .category-tabs a::after,
-  .category-tabs-scroll-hint,
   .pagination button,
   .article-search button {
     transition: none;
