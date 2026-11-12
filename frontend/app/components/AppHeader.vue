@@ -66,6 +66,9 @@
               >
                 {{ service.title }}
               </NuxtLink>
+              <NuxtLink to="/danh-muc-san-pham" class="submenu-item" @click="closeMobileMenu">
+                Các mẫu thiết kế
+              </NuxtLink>
               <NuxtLink to="/dich-vu" class="submenu-item submenu-all" @click="closeMobileMenu">
                 Hiển thị tất cả
               </NuxtLink>

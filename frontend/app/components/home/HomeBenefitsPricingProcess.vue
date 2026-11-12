@@ -1,8 +1,12 @@
 <template>
-  <section id="benefits" class="section benefits-section" aria-labelledby="benefits-title">
+  <section
+    :id="props.sectionId || 'benefits'"
+    class="section benefits-section"
+    :aria-labelledby="props.titleId || 'benefits-title'"
+  >
     <div class="benefits-heading">
       <p class="eyebrow"><span></span> {{ eyebrow }}</p>
-      <h2 id="benefits-title">{{ title }}</h2>
+      <h2 :id="props.titleId || 'benefits-title'">{{ title }}</h2>
     </div>
     <div class="benefit-grid benefits-showcase">
       <div class="benefits-showcase-list">
@@ -73,6 +77,8 @@ import { normalizeImageUrl } from '~/utils/imageHelper'
 type BenefitImage = string | { url?: string; thumb?: string } | null
 
 const props = defineProps<{
+  sectionId?: string
+  titleId?: string
   section?: {
     eyebrow?: string
     title?: string

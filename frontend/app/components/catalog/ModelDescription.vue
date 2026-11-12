@@ -93,7 +93,8 @@ function onImageError(event: Event): void {
 }
 
 .detail-feature-image {
-  margin: 0 0 20px;
+  width: min(100%, 1100px);
+  margin: 0 auto 20px;
   overflow: hidden;
   border-radius: 4px;
 }

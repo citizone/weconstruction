@@ -6,6 +6,8 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 export function useScrollableTabs(mediaQuery = '(max-width: 600px)') {
   const containerRef = ref<HTMLElement | null>(null)
   const hasMore = ref(false)
+  const canScrollLeft = ref(false)
+  const canScrollRight = ref(false)
 
   let resizeObserver: ResizeObserver | undefined
   let mutationObserver: MutationObserver | undefined
@@ -13,10 +15,18 @@ export function useScrollableTabs(mediaQuery = '(max-width: 600px)') {
 
   function updateTabs(): void {
     const el = containerRef.value
-    hasMore.value = !!el
-      && (mql?.matches ?? false)
-      && el.scrollWidth > el.clientWidth + 1
+    if (!el) {
+      canScrollLeft.value = false
+      canScrollRight.value = false
+      hasMore.value = false
+      return
+    }
+
+    const hasOverflow = el.scrollWidth > el.clientWidth + 1
+    canScrollLeft.value = hasOverflow && el.scrollLeft > 1
+    canScrollRight.value = hasOverflow
       && el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+    hasMore.value = (mql?.matches ?? false) && canScrollRight.value
   }
 
   function refreshTabs(): void {
@@ -56,6 +66,8 @@ export function useScrollableTabs(mediaQuery = '(max-width: 600px)') {
   return {
     containerRef,
     hasMore,
+    canScrollLeft,
+    canScrollRight,
     updateTabs,
     refreshTabs,
   }

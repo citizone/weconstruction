@@ -74,17 +74,11 @@
         <section class="blog-section all-articles-section" aria-labelledby="all-articles-heading">
           <h2 id="all-articles-heading">{{ archiveContent.title || t('blog_page.all_articles') }}</h2>
           <div class="article-toolbar">
-            <div
-              v-if="categoriesFilterEnabled"
-              class="category-tabs-wrap"
-              :class="{ 'has-more-categories': hasMoreCategories }"
-            >
+            <div v-if="categoriesFilterEnabled" class="category-tabs-wrap">
               <div
-                ref="categoryTabs"
                 class="category-tabs"
                 role="group"
                 :aria-label="t('blog_page.filter_categories')"
-                @scroll.passive="updateCategoryTabs"
               >
                 <NuxtLink
                   to="/tin-tuc"
@@ -101,9 +95,6 @@
                   {{ category.name }}
                 </NuxtLink>
               </div>
-              <span v-if="hasMoreCategories" class="category-tabs-scroll-hint" aria-hidden="true">
-                {{ t('blog_page.swipe_categories') }} <span>→</span>
-              </span>
             </div>
             <form v-if="searchEnabled" class="article-search" role="search" @submit.prevent="loadPosts()">
               <label class="visually-hidden" for="article-search">{{ t('blog_page.search_label') }}</label>
@@ -164,7 +155,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
@@ -179,7 +170,6 @@ import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useApi } from '~/composables/useApi'
 import { getImageUrl, truncateText, toSafeText } from '~/utils/formatters'
 import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
-import { useScrollableTabs } from '~/composables/useScrollableTabs'
 import seoArticlesData from '~/data/seoArticles.json'
 
 definePageMeta({ alias: ['/blog'] })
@@ -310,18 +300,6 @@ const pageCount = ref(1)
 const selectedCategory = ref(typeof route.query.category_id === 'string' ? route.query.category_id : '')
 const searchInput = ref('')
 const searchQuery = ref('')
-const {
-  containerRef: categoryTabs,
-  hasMore: hasMoreCategories,
-  updateTabs: updateCategoryTabs,
-  refreshTabs: refreshCategoryTabs,
-} = useScrollableTabs()
-
-watch([categories, locale, loading], async () => {
-  await nextTick()
-  refreshCategoryTabs()
-})
-
 onMounted(() => {
   if (errorMessage.value && !posts.value.length) {
     void loadPosts()
@@ -790,10 +768,13 @@ watch(() => route.query.category_id, (categoryId) => {
   flex-wrap: wrap;
   align-items: center;
   gap: 7px 21px;
+  min-width: 0;
 }
 
-.category-tabs-scroll-hint {
-  display: none;
+.category-tabs-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .category-tabs button,
@@ -834,6 +815,36 @@ watch(() => route.query.category_id, (categoryId) => {
 .category-tabs a:hover::after,
 .category-tabs a.is-active::after {
   right: 0;
+}
+
+.category-tabs a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 28px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid rgba(245, 242, 235, .22);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.category-tabs a::after {
+  bottom: 0;
+}
+
+.category-tabs a:hover,
+.category-tabs a:focus-visible,
+.category-tabs a.is-active {
+  color: var(--color-gold);
+}
+
+.category-tabs a:hover,
+.category-tabs a:focus-visible {
+  background: rgba(214, 179, 106, .06);
+}
+
+.category-tabs a.is-active {
+  background: rgba(214, 179, 106, .09);
 }
 
 .article-search {
@@ -992,6 +1003,11 @@ watch(() => route.query.category_id, (categoryId) => {
     gap: 15px;
   }
 
+  .category-tabs-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
   .article-search {
     width: min(360px, 100%);
     flex-basis: auto;
@@ -1045,48 +1061,13 @@ watch(() => route.query.category_id, (categoryId) => {
   }
 
   .category-tabs-wrap {
-    position: relative;
     margin-left: calc(var(--page-gutter) * -1);
     margin-right: calc(var(--page-gutter) * -1);
     background: var(--blog-surface);
   }
 
   .category-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
     padding: 0 var(--page-gutter);
-    scrollbar-width: none;
-  }
-
-  .category-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .category-tabs-wrap.has-more-categories::after {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 5px;
-    width: 94px;
-    background: linear-gradient(90deg, transparent, rgba(43, 43, 43, .94) 35%);
-    content: "";
-    pointer-events: none;
-  }
-
-  .category-tabs-scroll-hint {
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    right: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 100%;
-    padding: 4px 0 8px 12px;
-    color: var(--color-gold);
-    font-size: 9px;
-    white-space: nowrap;
-    pointer-events: none;
   }
 
   .category-tabs button {
@@ -1104,6 +1085,8 @@ watch(() => route.query.category_id, (categoryId) => {
 @media (prefers-reduced-motion: reduce) {
   .category-tabs button,
   .category-tabs button::after,
+  .category-tabs a,
+  .category-tabs a::after,
   .pagination button,
   .article-search button {
     transition: none;

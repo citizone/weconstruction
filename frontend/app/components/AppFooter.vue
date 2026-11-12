@@ -295,7 +295,7 @@ const {
   grid-template-columns: 14px minmax(0, 1fr);
   gap: 15px;
   color: var(--color-text);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.65;
 }
 .contact-icon {

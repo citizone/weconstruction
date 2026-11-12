@@ -32,11 +32,15 @@
       <div
         v-if="categoryFilterEnabled"
         class="category-tabs-wrap"
-        :class="{ 'has-more-categories': hasMoreCategories }"
+        :class="{
+          'can-scroll-left': canScrollLeft,
+          'can-scroll-right': canScrollRight,
+        }"
       >
         <div
           ref="categoryTabs"
           class="category-tabs"
+          :class="{ 'can-scroll': canScrollLeft || canScrollRight }"
           role="tablist"
           :aria-label="t('house_models_page.category_filter')"
           @scroll.passive="updateCategoryTabs"
@@ -54,8 +58,12 @@
             {{ category.label }}
           </button>
         </div>
-        <span v-if="hasMoreCategories" class="category-tabs-scroll-hint" aria-hidden="true">
-          {{ t('house_models_page.swipe_categories') }} <span>→</span>
+        <span v-if="canScrollLeft" class="category-tabs-scroll-hint category-tabs-scroll-hint-left" aria-hidden="true">
+          <i class="fa-solid fa-angles-left"></i>
+        </span>
+        <span v-if="canScrollRight" class="category-tabs-scroll-hint category-tabs-scroll-hint-right" aria-hidden="true">
+          <i class="fa-solid fa-angles-right"></i>
+          <span class="category-tabs-scroll-label">{{ t('house_models_page.swipe_categories') }}</span>
         </span>
       </div>
       <p v-if="categoryFilterEnabled && categoriesError" class="category-load-error" role="alert">
@@ -142,7 +150,8 @@ const activeCategory = ref('all')
 const currentPage = ref(1)
 const {
   containerRef: categoryTabs,
-  hasMore: hasMoreCategories,
+  canScrollLeft,
+  canScrollRight,
   updateTabs: updateCategoryTabs,
   refreshTabs: refreshCategoryTabs,
 } = useScrollableTabs()
@@ -311,48 +320,132 @@ function changePage(page: number): void {
 }
 
 .category-tabs {
-  position: relative;
   display: flex;
   justify-content: center;
-  gap: 0;
-  margin: 30px 0 26px;
+  gap: 0 14px;
+  margin: 0;
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-gold) #222;
+  scrollbar-width: none;
+}
+
+.category-tabs.can-scroll {
+  justify-content: flex-start;
 }
 
 .category-tabs-wrap {
   position: relative;
+  margin: 30px 0 26px;
 }
 
 .category-tabs-scroll-hint {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--color-gold);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.category-tabs-scroll-hint-left {
+  left: 0;
+  animation: model-scroll-hint-left 1s ease-in-out infinite;
+}
+
+.category-tabs-scroll-hint-right {
+  right: 0;
+  animation: model-scroll-hint-right 1s ease-in-out infinite;
+}
+
+.category-tabs-scroll-label {
+  display: none;
+}
+
+.category-tabs-wrap.can-scroll-right::after,
+.category-tabs-wrap.can-scroll-left::before {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 38px;
+  content: "";
+  pointer-events: none;
+}
+
+.category-tabs-wrap.can-scroll-right::after {
+  right: 0;
+  background: linear-gradient(90deg, transparent, rgba(17, 17, 17, .94));
+}
+
+.category-tabs-wrap.can-scroll-left::before {
+  left: 0;
+  background: linear-gradient(270deg, transparent, rgba(17, 17, 17, .94));
+}
+
+@keyframes model-scroll-hint-right {
+  0%, 100% { opacity: .55; transform: translate(0, -50%); }
+  50% { opacity: 1; transform: translate(4px, -50%); }
+}
+
+@keyframes model-scroll-hint-left {
+  0%, 100% { opacity: .55; transform: translate(0, -50%); }
+  50% { opacity: 1; transform: translate(-4px, -50%); }
+}
+
+.category-tabs::-webkit-scrollbar {
   display: none;
 }
 
 .category-tab {
+  position: relative;
   flex: 0 0 auto;
-  padding: 10px 13px;
-  border: 0;
-  border-bottom: 1px solid transparent;
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid rgba(245, 242, 235, .22);
   background: transparent;
-  color: #c7c3bb;
-  font-size: 10px;
+  color: rgba(245, 242, 235, .72);
+  font-size: 15px;
+  line-height: 1.4;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 180ms ease, border-color 180ms ease;
+  transition: color .2s ease, background-color .2s ease;
 }
 
-.category-tab + .category-tab::before {
-  content: "|";
-  margin-right: 13px;
-  color: #666;
+.category-tab::after {
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--color-gold);
+  content: "";
+  transition: right .2s ease;
+}
+
+.category-tab:hover::after,
+.category-tab:focus-visible::after,
+.category-tab.is-active::after {
+  right: 0;
 }
 
 .category-tab:hover,
 .category-tab:focus-visible,
 .category-tab.is-active {
-  border-bottom-color: var(--color-gold);
   color: var(--color-gold);
+}
+
+.category-tab:hover,
+.category-tab:focus-visible {
+  background: rgba(214, 179, 106, .06);
+}
+
+.category-tab.is-active {
+  background: rgba(214, 179, 106, .09);
 }
 
 .category-load-error,
@@ -412,10 +505,8 @@ function changePage(page: number): void {
     margin-right: calc(var(--page-gutter) * -1);
   }
   .category-tabs { margin-right: 0; margin-left: 0; padding: 0 var(--page-gutter); }
-  .category-tab { padding-right: 9px; padding-left: 9px; }
-  .category-tab + .category-tab::before { margin-right: 9px; }
 
-  .category-tabs-wrap.has-more-categories::after {
+  .category-tabs-wrap.can-scroll-right::after {
     position: absolute;
     top: 0;
     right: 0;
@@ -426,24 +517,49 @@ function changePage(page: number): void {
     pointer-events: none;
   }
 
-  .category-tabs-scroll-hint {
-    position: absolute;
-    z-index: 1;
+  .category-tabs-wrap.can-scroll-left::before {
     top: 0;
-    right: 0;
-    display: inline-flex;
-    align-items: center;
+    bottom: 6px;
+    width: 38px;
+  }
+
+  .category-tabs-scroll-hint {
     gap: 4px;
-    height: 100%;
+    width: auto;
     padding-left: 12px;
     color: var(--color-gold);
     font-size: 9px;
     white-space: nowrap;
-    pointer-events: none;
+  }
+
+  .category-tabs-scroll-hint-left {
+    left: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+
+  .category-tabs-scroll-hint-right {
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+  }
+
+  .category-tabs-scroll-label {
+    display: inline;
+  }
+
+  .category-tabs-scroll-hint i {
+    font-size: 14px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .category-tabs-scroll-hint {
+    animation: none;
+  }
+
   .category-tab,
   .page-number { transition: none; }
 }
