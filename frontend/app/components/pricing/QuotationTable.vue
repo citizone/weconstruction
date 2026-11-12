@@ -204,15 +204,18 @@ interface QuotationRow extends QuotationItem {
 
 const props = withDefaults(
   defineProps<{
-    items: QuotationItem[]
-    landArea: number
-    buildingFloorArea: number
+    items?: QuotationItem[]
+    landArea?: number
+    buildingFloorArea?: number
     constructionCost?: number
     vatPercent?: number
     vatEnabledDefault?: boolean
     vatNote?: string
   }>(),
   {
+    items: () => [],
+    landArea: 80,
+    buildingFloorArea: 80,
     constructionCost: 0,
     vatPercent: 10,
     vatEnabledDefault: false,
@@ -245,7 +248,7 @@ watch(
 const groupedItems = computed(() => {
   const groups = new Map<string, QuotationRow[]>()
 
-  props.items.forEach((item, index) => {
+  ;(props.items || []).forEach((item, index) => {
     const groupKey = item.group || 'other'
     const rows = groups.get(groupKey) || []
     rows.push({ ...item, key: `${groupKey}:${item.id ?? item.name ?? index}` })
@@ -335,22 +338,22 @@ const initialized = ref(false)
 
 watch(
   () => [props.items, props.landArea, props.buildingFloorArea] as const,
-  ([items, landArea, buildingFloorArea]) => {
+  ([items, landArea = 80, buildingFloorArea = 80]) => {
     const validKeys = new Set<string>()
     const defaultKeys: string[] = []
 
-    items.forEach(item => {
+    ;(items || []).forEach(item => {
       const key = `${item.group || 'other'}:${item.id ?? item.name}`
       validKeys.add(key)
       if (!editedAreas.value.has(key)) {
-        areas[key] = item.group === 'design' ? landArea : buildingFloorArea
+        areas[key] = item.group === 'design' ? (landArea || 80) : (buildingFloorArea || 80)
       }
       if (item.default_checked) {
         defaultKeys.push(key)
       }
     })
 
-    if (!initialized.value && items.length > 0) {
+    if (!initialized.value && (items || []).length > 0) {
       selectedItems.value = defaultKeys
       initialized.value = true
     } else {

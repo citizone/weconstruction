@@ -227,14 +227,16 @@ const heightList = computed(() => quotationConfig.value?.ground_floor_heights ||
 const roofList = computed(() => quotationConfig.value?.roofs || [])
 const yardList = computed(() => quotationConfig.value?.yards || [])
 const quoteItemsList = computed(() => {
-  const baseItems = (interiorConfig.value?.quotation_items && interiorConfig.value.quotation_items.length > 0)
-    ? interiorConfig.value.quotation_items
-    : (quotationConfig.value?.quotation_items || [])
+  const baseItems = Array.isArray(interiorConfig.value?.quotation_items) && interiorConfig.value!.quotation_items.length > 0
+    ? interiorConfig.value!.quotation_items
+    : (Array.isArray(quotationConfig.value?.quotation_items) ? quotationConfig.value!.quotation_items : [])
 
-  const otherItems = (interiorConfig.value?.other_items || []).map(item => ({
-    ...item,
-    group: item.group || 'other',
-  }))
+  const otherItems = Array.isArray(interiorConfig.value?.other_items)
+    ? interiorConfig.value!.other_items.map(item => ({
+        ...item,
+        group: item.group || 'other',
+      }))
+    : []
 
   return [...baseItems, ...otherItems]
 })

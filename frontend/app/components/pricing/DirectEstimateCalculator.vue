@@ -369,7 +369,6 @@ const floorColumns = computed(() => {
 // Đồng bộ watchers
 watch(calcLandArea, (val) => emit('update:landArea', Number(val) || 0))
 watch(calcFloors, (val) => emit('update:floors', Math.max(0, Number(val) || 0)))
-watch(totalEstimatedCost, (val) => emit('update:totalCost', Number(val) || 0), { immediate: true })
 watch(selectedFloorValues, values => {
   calcFloors.value = values.length
 }, { deep: true, immediate: true })
@@ -512,6 +511,8 @@ const totalConvertedArea = computed(() => {
 const totalEstimatedCost = computed(() => {
   return Math.round(totalConvertedArea.value * effectiveUnitPrice.value)
 })
+
+watch(totalEstimatedCost, (val) => emit('update:totalCost', Number(val) || 0), { immediate: true })
 
 const ctaButtonText = computed(() => {
   const custom = props.content?.cta_label || props.quotationConfig?.cta_text
