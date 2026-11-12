@@ -195,48 +195,48 @@ export const useEstimateCalculator = () => {
   watch(buildingTypeOptions, (list) => {
     if (list.length && !list.some(b => b.value === buildingType.value)) {
       const match = list.find(b => b.value.includes(buildingType.value) || b.value.includes('nha_pho') || b.value.includes('townhouse'))
-      buildingType.value = match ? match.value : list[0].value
+      buildingType.value = match ? match.value : (list[0]?.value || '')
     }
   }, { immediate: true })
 
   watch(foundationOptions, (options) => {
     if (options.length && !options.some(opt => opt.value === foundation.value)) {
       const match = options.find(opt => opt.value.includes(foundation.value) || opt.value.includes('coc') || opt.value.includes('bang') || opt.value.includes('tape'))
-      foundation.value = match ? match.value : options[0].value
+      foundation.value = match ? match.value : (options[0]?.value || '')
     }
   }, { immediate: true })
 
   watch(mezzanineOptions, (options) => {
     if (options.length && !options.some(opt => opt.value === mezzanine.value)) {
       const match = options.find(opt => opt.value.includes(mezzanine.value) || opt.ratio === 0)
-      mezzanine.value = match ? match.value : options[0].value
+      mezzanine.value = match ? match.value : (options[0]?.value || '')
     }
   }, { immediate: true })
 
   watch(roofOptions, (options) => {
     if (options.length && !options.some(opt => opt.value === roof.value)) {
       const match = options.find(opt => opt.value.includes(roof.value) || opt.value.includes('btct') || opt.value.includes('reinforced'))
-      roof.value = match ? match.value : options[0].value
+      roof.value = match ? match.value : (options[0]?.value || '')
     }
   }, { immediate: true })
 
   watch(yardOptions, (options) => {
     if (options.length && !options.some(opt => opt.value === yard.value)) {
       const match = options.find(opt => opt.value.includes(yard.value) || opt.ratio === 0)
-      yard.value = match ? match.value : options[0].value
+      yard.value = match ? match.value : (options[0]?.value || '')
     }
   }, { immediate: true })
 
   watch(materialPackages, (pkgs) => {
     if (pkgs.length && !pkgs.some(pkg => pkg.value === packageType.value)) {
       const match = pkgs.find(pkg => pkg.value.includes(packageType.value) || pkg.value.includes('tho') || pkg.value.includes('tieu_chuan') || pkg.value.includes('standard'))
-      packageType.value = (match ? match.value : pkgs[0].value) as ConstructionPackage
+      packageType.value = (match ? match.value : (pkgs[0]?.value || '')) as ConstructionPackage
     }
   }, { immediate: true })
 
   watch(floorOptions, (floors) => {
     if (floors.length && !floors.includes(floorCount.value)) {
-      floorCount.value = floors[0]
+      floorCount.value = floors[0] ?? 1
     }
   }, { immediate: true })
 

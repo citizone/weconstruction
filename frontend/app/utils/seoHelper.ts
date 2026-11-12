@@ -15,7 +15,7 @@ export function normalizeCanonicalUrl(rawUrl?: string) {
   const trimmed = rawUrl.trim()
   if (!trimmed) return 'https://wecons.vn/'
 
-  const withoutHash = trimmed.split('#')[0].split('?')[0]
+  const withoutHash = (trimmed.split('#')[0] ?? '').split('?')[0] ?? ''
   const withProtocol = /^https?:\/\//i.test(withoutHash)
     ? withoutHash
     : `https://wecons.vn${withoutHash.startsWith('/') ? withoutHash : `/${withoutHash}`}`

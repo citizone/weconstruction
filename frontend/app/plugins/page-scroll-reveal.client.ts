@@ -115,7 +115,8 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.hook('app:mounted', scheduleSetup)
   nuxtApp.hook('page:finish', scheduleSetup)
 
-  nuxtApp.hook('app:beforeUnmount', () => {
+  const hook = nuxtApp.hook as any
+  hook('app:beforeUnmount', () => {
     if (setupFrame) window.cancelAnimationFrame(setupFrame)
     if (secondSetupFrame) window.cancelAnimationFrame(secondSetupFrame)
     motionPreference.removeEventListener('change', updateMotionPreference)
