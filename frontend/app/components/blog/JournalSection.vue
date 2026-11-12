@@ -12,7 +12,10 @@
 
       <div
         class="journal-category-nav-wrap"
-        :class="{ 'has-more-categories': hasMoreCategories }"
+        :class="{
+          'can-scroll-left': canScrollLeft,
+          'can-scroll-right': canScrollRight,
+        }"
       >
         <nav
           ref="categoryNav"
@@ -24,15 +27,18 @@
             {{ t('blog_page.all_articles') }}
           </NuxtLink>
           <NuxtLink
-            v-for="category in categories.slice(0, 4)"
+            v-for="category in categories"
             :key="category.id"
             :to="category.slug ? `/tin-tuc/danh-muc/${category.slug}` : '/tin-tuc'"
           >
             {{ category.name }}
           </NuxtLink>
         </nav>
-        <span v-if="hasMoreCategories" class="journal-category-scroll-hint" aria-hidden="true">
-          {{ t('blog_page.swipe_categories') }} <span>→</span>
+        <span v-if="canScrollLeft" class="journal-category-scroll-hint journal-category-scroll-hint-left" aria-hidden="true">
+          <i class="fa-solid fa-angles-left"></i>
+        </span>
+        <span v-if="canScrollRight" class="journal-category-scroll-hint journal-category-scroll-hint-right" aria-hidden="true">
+          <i class="fa-solid fa-angles-right"></i>
         </span>
       </div>
 
@@ -68,7 +74,7 @@
               {{ article.title }}
             </NuxtLink>
           </h3>
-          <p v-if="article.excerpt">{{ article.excerpt }}</p>
+          <p v-if="article.excerpt" class="journal-excerpt">{{ article.excerpt }}</p>
           <NuxtLink class="read-link" :to="article.slug ? `/tin-tuc/${article.slug}` : '/tin-tuc'">
             {{ t('home.journal.read_article') }} <span aria-hidden="true">›</span>
           </NuxtLink>
@@ -110,18 +116,22 @@ withDefaults(defineProps<{
 const { t, locale } = useI18n()
 const { categories, error: categoriesError } = await usePostCategories()
 const categoryNav = ref<HTMLElement | null>(null)
-const hasMoreCategories = ref(false)
+const canScrollLeft = ref(false)
+const canScrollRight = ref(false)
 let categoryNavResizeObserver: ResizeObserver | undefined
 let categoryNavMutationObserver: MutationObserver | undefined
-let mobileCategoryQuery: MediaQueryList | undefined
 
 function updateCategoryNav(): void {
   const nav = categoryNav.value
-  const isMobile = mobileCategoryQuery?.matches ?? false
-  hasMoreCategories.value = !!nav
-    && isMobile
-    && nav.scrollWidth > nav.clientWidth + 1
-    && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1
+  if (!nav) {
+    canScrollLeft.value = false
+    canScrollRight.value = false
+    return
+  }
+
+  const hasOverflow = nav.scrollWidth > nav.clientWidth + 1
+  canScrollLeft.value = hasOverflow && nav.scrollLeft > 1
+  canScrollRight.value = hasOverflow && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1
 }
 
 function refreshCategoryNav(): void {
@@ -139,8 +149,6 @@ watch([categories, locale], async () => {
 })
 
 onMounted(() => {
-  mobileCategoryQuery = window.matchMedia('(max-width: 600px)')
-  mobileCategoryQuery.addEventListener('change', updateCategoryNav)
   categoryNavResizeObserver = new ResizeObserver(updateCategoryNav)
   categoryNavMutationObserver = new MutationObserver(refreshCategoryNav)
 
@@ -153,7 +161,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  mobileCategoryQuery?.removeEventListener('change', updateCategoryNav)
   window.removeEventListener('resize', updateCategoryNav)
   categoryNavResizeObserver?.disconnect()
   categoryNavMutationObserver?.disconnect()
@@ -188,37 +195,122 @@ function onImageError(event: Event): void {
 
 .journal-category-nav {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .journal-category-scroll-hint {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--color-gold);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.journal-category-scroll-hint-left {
+  left: 0;
+  animation: journal-scroll-hint-left 1s ease-in-out infinite;
+}
+
+.journal-category-scroll-hint-right {
+  right: 0;
+  animation: journal-scroll-hint-right 1s ease-in-out infinite;
+}
+
+.journal-category-nav-wrap.can-scroll-right::after,
+.journal-category-nav-wrap.can-scroll-left::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38px;
+  content: "";
+  pointer-events: none;
+}
+
+.journal-category-nav-wrap.can-scroll-right::after {
+  right: 0;
+  background: linear-gradient(90deg, transparent, rgba(20, 20, 20, .8));
+}
+
+.journal-category-nav-wrap.can-scroll-left::before {
+  left: 0;
+  background: linear-gradient(270deg, transparent, rgba(20, 20, 20, .8));
+}
+
+@keyframes journal-scroll-hint-right {
+  0%, 100% { opacity: .55; transform: translate(0, -50%); }
+  50% { opacity: 1; transform: translate(4px, -50%); }
+}
+
+@keyframes journal-scroll-hint-left {
+  0%, 100% { opacity: .55; transform: translate(0, -50%); }
+  50% { opacity: 1; transform: translate(-4px, -50%); }
+}
+
+.journal-category-nav::-webkit-scrollbar {
   display: none;
 }
 
 .journal-category-nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  margin: 0 14px 6px 0;
-  padding-right: 14px;
-  border-right: 1px solid rgba(245, 242, 235, 0.22);
+  margin: 0 14px 0px 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(245, 242, 235, 0.22);
   color: rgba(245, 242, 235, 0.72);
-  font-size: 11px;
+  font-size: 15px;
   line-height: 1.4;
   text-decoration: none;
   transition: color 0.2s ease;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
-.journal-category-nav a:last-child {
-  margin-right: 0;
-  padding-right: 0;
-  border-right: 0;
+.journal-category-nav a::after {
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--color-gold);
+  content: "";
+  transition: right 0.2s ease;
 }
 
 .journal-category-nav a:hover,
 .journal-category-nav a:focus-visible {
+  background: rgba(214, 179, 106, .06);
   color: var(--color-gold);
+}
+
+.journal-category-nav a:hover::after,
+.journal-category-nav a:focus-visible::after {
+  right: 0px;
+}
+
+.journal-section :deep(.journal-card > p) {
+  display: -webkit-box;
+  box-sizing: border-box;
+  height: 3em;
+  max-height: 3em;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .journal-empty {
@@ -246,6 +338,10 @@ function onImageError(event: Event): void {
 }
 
 @media (max-width: 600px) {
+  .journal-section :deep(.journal-card > .journal-excerpt) {
+    display: none;
+  }
+
   .journal-section.knowledge-section {
     width: 100%;
   }
@@ -267,45 +363,38 @@ function onImageError(event: Event): void {
   .journal-category-nav {
     margin: 0;
     padding: 0 var(--page-gutter, 20px);
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    scrollbar-width: none;
   }
 
-  .journal-category-nav-wrap.has-more-categories::after {
+  .journal-category-nav-wrap.can-scroll-right::after {
     position: absolute;
     top: 0;
     right: 0;
-    bottom: 6px;
+    /* bottom: 6px; */
     width: 94px;
     background: linear-gradient(90deg, transparent, #292929 35%);
     content: "";
     pointer-events: none;
   }
 
-  .journal-category-scroll-hint {
-    position: absolute;
-    z-index: 1;
+  .journal-category-nav-wrap.can-scroll-left::before {
     top: 0;
-    right: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 28px;
-    padding-left: 12px;
-    color: var(--color-gold);
-    font-size: 9px;
-    white-space: nowrap;
-    pointer-events: none;
+    bottom: 6px;
+    width: 38px;
+    background: linear-gradient(270deg, transparent, #292929 35%);
   }
 
-  .journal-category-nav::-webkit-scrollbar {
-    display: none;
+  .journal-category-scroll-hint {
+    top: 50%;
   }
 
   .journal-category-nav a {
-    flex: 0 0 auto;
-    white-space: nowrap;
+    margin-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-category-scroll-hint {
+    animation: none;
   }
 }
 </style>

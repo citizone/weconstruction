@@ -77,7 +77,10 @@
             <div
               v-if="categoriesFilterEnabled"
               class="category-tabs-wrap"
-              :class="{ 'has-more-categories': hasMoreCategories }"
+              :class="{
+                'can-scroll-left': canScrollLeft,
+                'can-scroll-right': canScrollRight,
+              }"
             >
               <div
                 ref="categoryTabs"
@@ -101,8 +104,11 @@
                   {{ category.name }}
                 </NuxtLink>
               </div>
-              <span v-if="hasMoreCategories" class="category-tabs-scroll-hint" aria-hidden="true">
-                {{ t('blog_page.swipe_categories') }} <span>→</span>
+              <span v-if="canScrollLeft" class="category-tabs-scroll-hint category-tabs-scroll-hint-left" aria-hidden="true">
+                <i class="fa-solid fa-angles-left"></i>
+              </span>
+              <span v-if="canScrollRight" class="category-tabs-scroll-hint category-tabs-scroll-hint-right" aria-hidden="true">
+                <i class="fa-solid fa-angles-right"></i>
               </span>
             </div>
             <form v-if="searchEnabled" class="article-search" role="search" @submit.prevent="loadPosts()">
@@ -312,7 +318,8 @@ const searchInput = ref('')
 const searchQuery = ref('')
 const {
   containerRef: categoryTabs,
-  hasMore: hasMoreCategories,
+  canScrollLeft,
+  canScrollRight,
   updateTabs: updateCategoryTabs,
   refreshTabs: refreshCategoryTabs,
 } = useScrollableTabs()
@@ -787,13 +794,76 @@ watch(() => route.query.category_id, (categoryId) => {
 
 .category-tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 7px 21px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.category-tabs-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+}
+
+.category-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .category-tabs-scroll-hint {
-  display: none;
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--color-gold);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.category-tabs-scroll-hint-left {
+  left: 0;
+  animation: category-scroll-hint-left 1s ease-in-out infinite;
+}
+
+.category-tabs-scroll-hint-right {
+  right: 0;
+  animation: category-scroll-hint-right 1s ease-in-out infinite;
+}
+
+.category-tabs-wrap.can-scroll-right::after,
+.category-tabs-wrap.can-scroll-left::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38px;
+  content: "";
+  pointer-events: none;
+}
+
+.category-tabs-wrap.can-scroll-right::after {
+  right: 0;
+  background: linear-gradient(90deg, transparent, rgba(43, 43, 43, .94));
+}
+
+.category-tabs-wrap.can-scroll-left::before {
+  left: 0;
+  background: linear-gradient(270deg, transparent, rgba(43, 43, 43, .94));
+}
+
+@keyframes category-scroll-hint-right {
+  0%, 100% { opacity: .55; transform: translate(0, -50%); }
+  50% { opacity: 1; transform: translate(4px, -50%); }
+}
+
+@keyframes category-scroll-hint-left {
+  0%, 100% { opacity: .55; transform: translate(0, -50%); }
+  50% { opacity: 1; transform: translate(-4px, -50%); }
 }
 
 .category-tabs button,
@@ -834,6 +904,36 @@ watch(() => route.query.category_id, (categoryId) => {
 .category-tabs a:hover::after,
 .category-tabs a.is-active::after {
   right: 0;
+}
+
+.category-tabs a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 28px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid rgba(245, 242, 235, .22);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.category-tabs a::after {
+  bottom: 0;
+}
+
+.category-tabs a:hover,
+.category-tabs a:focus-visible,
+.category-tabs a.is-active {
+  color: var(--color-gold);
+}
+
+.category-tabs a:hover,
+.category-tabs a:focus-visible {
+  background: rgba(214, 179, 106, .06);
+}
+
+.category-tabs a.is-active {
+  background: rgba(214, 179, 106, .09);
 }
 
 .article-search {
@@ -992,6 +1092,11 @@ watch(() => route.query.category_id, (categoryId) => {
     gap: 15px;
   }
 
+  .category-tabs-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
   .article-search {
     width: min(360px, 100%);
     flex-basis: auto;
@@ -1045,48 +1150,23 @@ watch(() => route.query.category_id, (categoryId) => {
   }
 
   .category-tabs-wrap {
-    position: relative;
     margin-left: calc(var(--page-gutter) * -1);
     margin-right: calc(var(--page-gutter) * -1);
     background: var(--blog-surface);
   }
 
   .category-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
     padding: 0 var(--page-gutter);
-    scrollbar-width: none;
   }
 
-  .category-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .category-tabs-wrap.has-more-categories::after {
-    position: absolute;
-    top: 0;
-    right: 0;
+  .category-tabs-wrap.can-scroll-right::after {
     bottom: 5px;
     width: 94px;
-    background: linear-gradient(90deg, transparent, rgba(43, 43, 43, .94) 35%);
-    content: "";
-    pointer-events: none;
   }
 
-  .category-tabs-scroll-hint {
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    right: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 100%;
-    padding: 4px 0 8px 12px;
-    color: var(--color-gold);
-    font-size: 9px;
-    white-space: nowrap;
-    pointer-events: none;
+  .category-tabs-wrap.can-scroll-left::before {
+    bottom: 5px;
+    width: 38px;
   }
 
   .category-tabs button {
@@ -1102,8 +1182,15 @@ watch(() => route.query.category_id, (categoryId) => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .category-tabs-scroll-hint {
+    animation: none;
+  }
+
   .category-tabs button,
   .category-tabs button::after,
+  .category-tabs a,
+  .category-tabs a::after,
+  .category-tabs-scroll-hint,
   .pagination button,
   .article-search button {
     transition: none;
