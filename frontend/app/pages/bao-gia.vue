@@ -308,23 +308,21 @@ const socialImage = computed(() =>
 )
 
 useSeoMeta({
-  title: pageTitle,
-  description: pageDescription,
-  keywords: computed(() => text(pricingPageData.value?.seo?.keywords, '')),
-  robots: computed(() => text(pricingPageData.value?.seo?.robots, 'index,follow')),
+  title: () => pageTitle.value,
+  description: () => pageDescription.value,
+  keywords: () => text(pricingPageData.value?.seo?.keywords, ''),
+  robots: () => text(pricingPageData.value?.seo?.robots, 'index,follow'),
   ogType: 'website',
-  ogTitle: socialTitle,
-  ogDescription: socialDescription,
-  ogUrl: canonicalUrl,
-  ogImage: socialImage,
-  twitterCard: computed(() => text(pricingPageData.value?.seo?.twitter_card, 'summary_large_image')),
-  twitterTitle: computed(() => text(pricingPageData.value?.seo?.twitter_title, socialTitle.value)),
-  twitterDescription: computed(() =>
+  ogTitle: () => socialTitle.value,
+  ogDescription: () => socialDescription.value,
+  ogUrl: () => canonicalUrl.value,
+  ogImage: () => socialImage.value,
+  twitterCard: () => text(pricingPageData.value?.seo?.twitter_card, 'summary_large_image'),
+  twitterTitle: () => text(pricingPageData.value?.seo?.twitter_title, socialTitle.value),
+  twitterDescription: () =>
     text(pricingPageData.value?.seo?.twitter_description, socialDescription.value),
-  ),
-  twitterImage: computed(() =>
+  twitterImage: () =>
     absoluteUrl(text(pricingPageData.value?.seo?.twitter_image, socialImage.value)),
-  ),
 })
 useHead(() => ({ link: [{ rel: 'canonical', href: canonicalUrl.value }] }))
 </script>

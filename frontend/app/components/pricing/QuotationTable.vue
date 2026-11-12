@@ -77,12 +77,13 @@
   </section>
 
   <section v-if="items.length || constructionCost > 0" class="quote-section quotation-summary" aria-labelledby="quotation-summary-title">
-    <div class="section-title">
-      <span class="section-number" aria-hidden="true">04</span>
-      <h2 id="quotation-summary-title">Tổng hợp khái toán chi tiết</h2>
+    <div class="section-title section-title--split">
+      <div class="section-title-left">
+        <span class="section-number" aria-hidden="true">04</span>
+        <h2 id="quotation-summary-title">Tổng hợp khái toán chi tiết</h2>
+      </div>
+      <p class="summary-area">Tổng diện tích: {{ formatArea(buildingFloorArea) }}</p>
     </div>
-
-    <p class="summary-area">Tổng diện tích: {{ formatArea(buildingFloorArea) }} m²</p>
     <div
       ref="summaryTable"
       class="table-scroll"
@@ -472,6 +473,16 @@ function groupLabel(group: string, index: number) {
   margin-bottom: 14px;
 }
 
+.section-title--split {
+  justify-content: space-between;
+}
+
+.section-title-left {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
 .section-number {
   padding-right: 16px;
   border-right: 1px solid #5b4b28;
@@ -719,10 +730,11 @@ function groupLabel(group: string, index: number) {
 }
 
 .summary-area {
-  margin: -4px 0 12px;
+  margin: 0;
   color: #c9c9c9;
-  font-size: 12px;
+  font-size: 13px;
   text-align: right;
+  white-space: nowrap;
 }
 
 .summary-total {

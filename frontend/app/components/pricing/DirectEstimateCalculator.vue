@@ -181,7 +181,11 @@
 
     <div class="quote-cta-wrapper">
       <button type="button" class="quote-calc-cta" @click="handleCtaClick">
-        {{ ctaButtonText }}
+        <span>{{ ctaButtonText }}</span>
+        <svg class="cta-arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="7" y1="17" x2="17" y2="7" />
+          <polyline points="7 7 17 7 17 17" />
+        </svg>
       </button>
     </div>
   </section>
@@ -828,7 +832,7 @@ function handleCtaClick() {
   font-weight: 700;
   font-size: 14px;
   letter-spacing: .04em;
-  text-transform: none;
+  text-transform: uppercase;
   border: none;
   cursor: pointer;
   display: inline-flex;
@@ -837,9 +841,18 @@ function handleCtaClick() {
   transition: all .2s;
 }
 
+.cta-arrow-icon {
+  flex-shrink: 0;
+  transition: transform .2s ease;
+}
+
 .quote-calc-cta:hover {
   background: #e2b629;
   transform: translateY(-1px);
+}
+
+.quote-calc-cta:hover .cta-arrow-icon {
+  transform: translate(2px, -2px);
 }
 
 @media (max-width: 860px) {
