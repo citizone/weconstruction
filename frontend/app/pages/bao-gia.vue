@@ -141,7 +141,6 @@ const { data: pricingPageData } = await useAsyncData<PricingPageData | null>(
 
     return response.data
   },
-  { default: () => null },
 )
 
 const getSectionContent = <TContent extends Record<string, unknown>>(key: string): TContent | undefined => {
@@ -187,12 +186,10 @@ const heroImageMobile = computed(() =>
 const { data: quotationRes } = await useAsyncData<ApiResponse<QuotationConfig> | null>(
   'page-quotation-settings',
   () => getQuotationSettings(),
-  { default: () => null },
 )
 const { data: interiorRes } = await useAsyncData<ApiResponse<QuotationInteriorConfig> | null>(
   'page-quotation-interior-settings',
   () => getQuotationInteriorSettings(),
-  { default: () => null },
 )
 const quotationConfig = computed(() =>
   quotationRes.value?.success ? quotationRes.value.data : null,
