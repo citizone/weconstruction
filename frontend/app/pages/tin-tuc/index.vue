@@ -67,6 +67,7 @@
               v-for="post in featuredPosts"
               :key="post.id"
               :post="post"
+              show-category
             />
           </div>
         </section>
@@ -118,6 +119,7 @@
               v-for="post in visiblePosts"
               :key="post.id"
               :post="post"
+              show-category
             />
           </div>
           <p v-else class="no-results">{{ archiveContent.empty_message || t('blog_page.no_results') }}</p>
@@ -132,7 +134,7 @@
           />
         </section>
 
-        <section v-if="seoGuides.length && !selectedCategory" class="blog-section guides-section" aria-labelledby="guides-heading">
+        <!-- <section v-if="seoGuides.length && !selectedCategory" class="blog-section guides-section" aria-labelledby="guides-heading">
           <header class="section-heading">
             <div>
               <p class="eyebrow"><span></span>{{ t('blog_page.guides_eyebrow', 'CẨM NANG THI CÔNG') }}</p>
@@ -147,7 +149,7 @@
               :post="guide"
             />
           </div>
-        </section>
+        </section> -->
 
       </template>
     </div>
@@ -826,6 +828,12 @@ watch(() => route.query.category_id, (categoryId) => {
   border: 1px solid rgba(245, 242, 235, .22);
   font-size: 15px;
   white-space: nowrap;
+  transition:
+    color .2s ease,
+    transform .28s cubic-bezier(.22, 1, .36, 1),
+    box-shadow .28s ease,
+    background-color .2s ease,
+    border-color .2s ease;
 }
 
 .category-tabs a::after {
@@ -845,6 +853,16 @@ watch(() => route.query.category_id, (categoryId) => {
 
 .category-tabs a.is-active {
   background: rgba(214, 179, 106, .09);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .category-tabs a:hover,
+  .category-tabs a:focus-visible {
+    z-index: 1;
+    border-color: rgba(214, 179, 106, .65);
+    box-shadow: -1px 6px 11px rgba(0, 0, 0, .34), 0 3px 8px rgba(214, 179, 106, .12);
+    transform: perspective(600px) translate3d(2px, -5px, 8px) rotateX(2deg) rotateY(-4deg);
+  }
 }
 
 .article-search {

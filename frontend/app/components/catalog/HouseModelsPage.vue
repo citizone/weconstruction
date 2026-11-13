@@ -320,12 +320,15 @@ function changePage(page: number): void {
 }
 
 .category-tabs {
-  display: flex;
-  justify-content: center;
   gap: 0 14px;
   margin: 0;
   overflow-x: auto;
+  padding-block: 8px;
   scrollbar-width: none;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
 }
 
 .category-tabs.can-scroll {
@@ -413,7 +416,13 @@ function changePage(page: number): void {
   line-height: 1.4;
   white-space: nowrap;
   cursor: pointer;
-  transition: color .2s ease, background-color .2s ease;
+  transition:
+    color .2s ease,
+    transform .28s cubic-bezier(.22, 1, .36, 1),
+    box-shadow .28s ease,
+    background-color .2s ease,
+    border-color .2s ease;
+  margin-bottom: 10px;
 }
 
 .category-tab::after {
@@ -446,6 +455,16 @@ function changePage(page: number): void {
 
 .category-tab.is-active {
   background: rgba(214, 179, 106, .09);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .category-tab:hover,
+  .category-tab:focus-visible {
+    z-index: 1;
+    border-color: rgba(214, 179, 106, .65);
+    box-shadow: -1px 6px 11px rgba(0, 0, 0, .34), 0 3px 8px rgba(214, 179, 106, .12);
+    transform: perspective(600px) translate3d(2px, -5px, 8px) rotateX(2deg) rotateY(-4deg);
+  }
 }
 
 .category-load-error,
@@ -504,7 +523,7 @@ function changePage(page: number): void {
     margin-left: calc(var(--page-gutter) * -1);
     margin-right: calc(var(--page-gutter) * -1);
   }
-  .category-tabs { margin-right: 0; margin-left: 0; padding: 0 var(--page-gutter); }
+  .category-tabs { margin-right: 0; margin-left: 0; padding: 8px var(--page-gutter); }
 
   .category-tabs-wrap.can-scroll-right::after {
     position: absolute;

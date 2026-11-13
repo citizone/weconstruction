@@ -86,6 +86,7 @@
             v-for="post in visiblePosts"
             :key="post.id"
             :post="post"
+            show-category
           />
         </div>
         <p v-else class="no-results">

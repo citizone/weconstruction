@@ -11,6 +11,7 @@
       />
 
       <div
+        v-if="showCategoryNavigation"
         class="journal-category-nav-wrap"
         :class="{
           'can-scroll-left': canScrollLeft,
@@ -44,7 +45,7 @@
 
       <div v-if="articles.length" class="journal-grid">
         <article v-for="article in articles" :key="article.id" class="journal-card">
-          <NuxtLink class="journal-image" :to="article.slug ? `/tin-tuc/${article.slug}` : '/tin-tuc'">
+          <NuxtLink class="journal-image" :to="getArticleHref(article.slug)">
             <img
               :src="getOptimizedImageUrl(article.image, 600)"
               :srcset="getImageSrcset(article.image, [360, 600, 900])"
@@ -70,13 +71,13 @@
             <span class="journal-category">{{ article.category }}</span>
           </div>
           <h3>
-            <NuxtLink :to="article.slug ? `/tin-tuc/${article.slug}` : '/tin-tuc'">
+            <NuxtLink :to="getArticleHref(article.slug)">
               {{ article.title }}
             </NuxtLink>
           </h3>
           <p v-if="article.excerpt" class="journal-excerpt">{{ article.excerpt }}</p>
-          <NuxtLink class="read-link" :to="article.slug ? `/tin-tuc/${article.slug}` : '/tin-tuc'">
-            {{ t('home.journal.read_article') }} <span aria-hidden="true">›</span>
+          <NuxtLink class="read-link" :to="getArticleHref(article.slug)">
+            {{ articleLinkLabel || t('home.journal.read_article') }} <span aria-hidden="true">›</span>
           </NuxtLink>
         </article>
       </div>
@@ -93,7 +94,7 @@ import { useI18n } from '~/composables/useI18n'
 import { usePostCategories } from '~/composables/usePostCategories'
 import { getImageSrcset, getOptimizedImageUrl } from '~/utils/imageHelper'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   articles: ArticleSummary[]
   title: string
   headingId: string
@@ -105,12 +106,20 @@ withDefaults(defineProps<{
   sectionClass?: string
   contentClass?: string
   emptyText?: string
+  showCategoryNavigation?: boolean
+  articleLinkBase?: string
+  articleFallbackHref?: string
+  articleLinkLabel?: string
 }>(), {
   sectionId: undefined,
   linkHref: '/tin-tuc',
   sectionClass: 'section',
   contentClass: undefined,
   emptyText: undefined,
+  showCategoryNavigation: true,
+  articleLinkBase: '/tin-tuc',
+  articleFallbackHref: '/tin-tuc',
+  articleLinkLabel: undefined,
 })
 
 const { t, locale } = useI18n()
@@ -120,6 +129,11 @@ const canScrollLeft = ref(false)
 const canScrollRight = ref(false)
 let categoryNavResizeObserver: ResizeObserver | undefined
 let categoryNavMutationObserver: MutationObserver | undefined
+
+function getArticleHref(slug: string): string {
+  const basePath = props.articleLinkBase.replace(/\/$/, '')
+  return slug ? `${basePath}/${slug}` : props.articleFallbackHref
+}
 
 function updateCategoryNav(): void {
   const nav = categoryNav.value
@@ -198,6 +212,7 @@ function onImageError(event: Event): void {
   flex-wrap: nowrap;
   gap: 0;
   overflow-x: auto;
+  padding-block: 8px;
   scrollbar-width: none;
 }
 
@@ -297,6 +312,25 @@ function onImageError(event: Event): void {
   right: 0px;
 }
 
+.journal-section .journal-category-nav a {
+  transition:
+    color 0.2s ease,
+    transform 0.28s cubic-bezier(.22, 1, .36, 1),
+    box-shadow 0.28s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .journal-section .journal-category-nav a:hover,
+  .journal-section .journal-category-nav a:focus-visible {
+    z-index: 1;
+    border-color: rgba(214, 179, 106, .65);
+    box-shadow: -1px 6px 11px rgba(0, 0, 0, .34), 0 3px 8px rgba(214, 179, 106, .12);
+    transform: perspective(600px) translate3d(2px, -5px, 8px) rotateX(2deg) rotateY(-4deg);
+  }
+}
+
 .journal-section :deep(.journal-card > p) {
   display: -webkit-box;
   box-sizing: border-box;
@@ -362,7 +396,7 @@ function onImageError(event: Event): void {
 
   .journal-category-nav {
     margin: 0;
-    padding: 0 var(--page-gutter, 20px);
+    padding: 8px var(--page-gutter, 20px);
   }
 
   .journal-category-nav-wrap.can-scroll-right::after {

@@ -8,46 +8,103 @@
       <p class="eyebrow"><span></span> {{ eyebrow }}</p>
       <h2 :id="props.titleId || 'benefits-title'">{{ title }}</h2>
     </div>
-    <div class="benefit-grid benefits-showcase">
+    <div
+      class="benefit-grid benefits-showcase"
+      :class="{ 'benefits-showcase-pricing': props.variant === 'pricing' }"
+    >
       <div class="benefits-showcase-list">
-        <button
-          v-for="(benefit, index) in benefits"
-          :key="benefit.title"
-          class="benefit-showcase-item benefits-showcase-item"
-          :class="{ 'is-active': activeBenefitIndex === index }"
-          type="button"
-          :aria-pressed="activeBenefitIndex === index"
-          @mouseenter="scheduleBenefitActivation(index)"
-          @focus="scheduleBenefitActivation(index)"
-          @click="activateBenefit(index)"
-        >
-          <i
-            v-if="benefit.iconClass"
-            class="benefits-showcase-icon"
-            :class="benefit.iconClass"
-            aria-hidden="true"
-          ></i>
-          <svg
-            v-else
-            class="benefits-showcase-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.35"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+        <template v-if="props.variant === 'pricing'">
+          <button
+            v-for="(benefit, index) in benefits"
+            :key="benefit.title"
+            class="benefit-showcase-item benefits-showcase-item pricing-package"
+            :class="{ 'is-active': activeBenefitIndex === index }"
+            type="button"
+            :aria-pressed="activeBenefitIndex === index"
+            @mouseenter="props.hoverToChangeImage && scheduleBenefitActivation(index)"
+            @focus="activateBenefit(index)"
+            @click="activateBenefit(index)"
           >
-            <path v-for="path in icons[index]" :key="path" :d="path" />
-          </svg>
-          <span class="benefits-showcase-copy">
-            <span class="benefits-showcase-item-title">{{ benefit.title }}</span>
-            <!-- <span class="benefits-showcase-item-description">{{ benefit.body }}</span> -->
-          </span>
-        </button>
+            <span class="benefits-showcase-copy">
+              <span class="benefits-showcase-item-title">{{ benefit.title }}</span>
+              <span class="pricing-package-price">{{ benefit.price }}</span>
+              <span class="benefits-showcase-item-description">{{ benefit.body }}</span>
+            </span>
+          </button>
+        </template>
+        <template v-else>
+          <button
+            v-for="(benefit, index) in benefits"
+            :key="benefit.title"
+            class="benefit-showcase-item benefits-showcase-item"
+            :class="{ 'is-active': activeBenefitIndex === index }"
+            type="button"
+            :aria-pressed="activeBenefitIndex === index"
+            @mouseenter="scheduleBenefitActivation(index)"
+            @focus="scheduleBenefitActivation(index)"
+            @click="activateBenefit(index)"
+          >
+            <i
+              v-if="benefit.iconClass"
+              class="benefits-showcase-icon"
+              :class="benefit.iconClass"
+              aria-hidden="true"
+            ></i>
+            <svg
+              v-else
+              class="benefits-showcase-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.35"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path v-for="path in icons[index]" :key="path" :d="path" />
+            </svg>
+            <span class="benefits-showcase-copy">
+              <span class="benefits-showcase-item-title">{{ benefit.title }}</span>
+            </span>
+          </button>
+        </template>
+        <p v-if="props.variant === 'pricing' && props.section?.note" class="pricing-note">
+          {{ props.section.note }}
+        </p>
       </div>
 
-      <div class="benefits-showcase-image" aria-live="polite">
+      <div v-if="props.variant === 'pricing'" class="pricing-gallery" aria-live="polite">
+        <div class="pricing-main-image">
+          <img
+            :src="benefits[activeBenefitIndex]?.image || benefits[0]?.image"
+            :alt="benefits[activeBenefitIndex]?.alt || benefits[0]?.alt || ''"
+            width="1100"
+            height="825"
+          >
+        </div>
+        <div class="pricing-thumbnails">
+          <button
+            v-for="thumbnail in pricingThumbnails"
+            :key="thumbnail.benefit.image"
+            type="button"
+            class="pricing-thumbnail"
+            :aria-label="`Hiển thị ảnh ${thumbnail.benefit.title}`"
+            :aria-pressed="false"
+            @click="activateBenefit(thumbnail.index)"
+          >
+            <img
+              :src="thumbnail.benefit.image"
+              :alt="thumbnail.benefit.alt"
+              loading="lazy"
+              width="360"
+              height="270"
+            >
+            <span>{{ thumbnail.benefit.title }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div v-else class="benefits-showcase-image" aria-live="polite">
         <Transition
           v-for="(benefit, index) in benefits"
           :key="`${benefit.title}-${benefit.image}`"
@@ -79,10 +136,13 @@ type BenefitImage = string | { url?: string; thumb?: string } | null
 const props = defineProps<{
   sectionId?: string
   titleId?: string
+  variant?: 'default' | 'pricing'
+  hoverToChangeImage?: boolean
   section?: {
     eyebrow?: string
     title?: string
-    items?: Array<{ title?: string; description?: string; icon?: string; image?: BenefitImage; alt?: string }>
+    note?: string
+    items?: Array<{ title?: string; description?: string; price?: string; icon?: string; image?: BenefitImage; alt?: string }>
   }
 }>()
 
@@ -124,12 +184,14 @@ const benefits = computed(() => {
       image: fallbackBenefitImages[index] || '/images/pg.webp',
       alt: benefit.title,
       iconClass: '',
+      price: '',
     }))
   }
 
   return items.slice(0, icons.length).map((item, index) => ({
     title: item.title?.trim() || homeData.benefits[index]?.title || '',
     body: item.description?.trim() || item.title?.trim() || homeData.benefits[index]?.body || '',
+    price: item.price?.trim() || '',
     image: getBenefitImage(item.image, index),
     alt: item.alt?.trim() || item.title?.trim() || homeData.benefits[index]?.title || '',
     iconClass: getFontAwesomeClasses(item.icon).join(' '),
@@ -146,6 +208,12 @@ function getBenefitImage(image: BenefitImage | undefined, index: number): string
 
 const activeBenefitIndex = ref(0)
 const loadedBenefitImages = ref(new Set<string>())
+const pricingThumbnails = computed(() =>
+  benefits.value
+    .map((benefit, index) => ({ benefit, index }))
+    .filter(item => item.index !== activeBenefitIndex.value)
+    .slice(0, 2),
+)
 let benefitActivationTimer: ReturnType<typeof setTimeout> | undefined
 
 watch(benefits, (items) => {
@@ -174,3 +242,156 @@ onBeforeUnmount(() => {
   if (benefitActivationTimer) clearTimeout(benefitActivationTimer)
 })
 </script>
+
+<style scoped>
+.benefits-showcase-pricing {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(30px, 5vw, 76px);
+  max-width: min(1515px, calc(100% - 32px));
+  padding: 0;
+}
+
+.benefits-showcase-pricing .benefits-showcase-list {
+  min-width: 0;
+  padding-left: 50px;
+}
+
+.pricing-package {
+  display: block;
+  min-height: 0;
+  padding: 20px 4px;
+}
+
+.pricing-package .benefits-showcase-copy {
+  gap: 7px;
+}
+
+.pricing-package-price {
+  color: var(--color-champagne);
+  font-family: var(--font-heading);
+  font-size: clamp(20px, 2.2vw, 30px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.pricing-package .benefits-showcase-item-description {
+  display: block;
+  max-width: 420px;
+}
+
+.pricing-note {
+  margin: 18px 0 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.pricing-gallery {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 12px;
+}
+
+.pricing-main-image {
+  overflow: hidden;
+  min-height: 360px;
+  aspect-ratio: 1.15;
+  background: #1b1b1b;
+}
+
+.pricing-main-image img,
+.pricing-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pricing-thumbnails {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pricing-thumbnail {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid rgba(245, 242, 235, .2);
+  background: #1b1b1b;
+  color: #fff;
+  cursor: pointer;
+}
+
+.pricing-thumbnail::after {
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .75));
+  content: "";
+}
+
+.pricing-thumbnail img {
+  position: absolute;
+  inset: 0;
+  transition: transform .3s ease;
+}
+
+.pricing-thumbnail:hover img {
+  transform: scale(1.04);
+}
+
+.pricing-thumbnail span {
+  position: absolute;
+  z-index: 1;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  font-size: 10px;
+  text-align: left;
+}
+
+.pricing-thumbnail:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .benefits-showcase-pricing {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (max-width: 540px) {
+  .benefits-showcase-pricing {
+    max-width: calc(100% - 32px);
+  }
+
+  .pricing-gallery {
+    grid-template-columns: minmax(0, 1fr) 92px;
+    gap: 8px;
+  }
+
+  .pricing-main-image {
+    min-height: 230px;
+  }
+
+  .pricing-thumbnails {
+    gap: 8px;
+  }
+
+  .pricing-thumbnail span {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-thumbnail img {
+    transition-duration: .01ms;
+  }
+}
+</style>
