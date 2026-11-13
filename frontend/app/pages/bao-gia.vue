@@ -124,13 +124,7 @@ interface QuotationInteriorConfig extends QuotationConfig {
   vat_note?: string
 }
 
-interface ApiResponse<T> {
-  success: boolean
-  data: T | null
-  message?: string
-}
-
-const { data: pricingPageData } = await useAsyncData<PricingPageData | null>(
+const { data: pricingPageData } = await useAsyncData(
   'frontend-page-pricing',
   async () => {
     const response = await fetchApi<PricingPageData>('frontend-pages/pricing')
@@ -183,19 +177,19 @@ const heroImageMobile = computed(() =>
   || '/images/pg-mobile.webp',
 )
 // Keep quotation settings as the live source for estimator options and calculations.
-const { data: quotationRes } = await useAsyncData<ApiResponse<QuotationConfig> | null>(
+const { data: quotationRes } = await useAsyncData(
   'page-quotation-settings',
   () => getQuotationSettings(),
 )
-const { data: interiorRes } = await useAsyncData<ApiResponse<QuotationInteriorConfig> | null>(
+const { data: interiorRes } = await useAsyncData(
   'page-quotation-interior-settings',
   () => getQuotationInteriorSettings(),
 )
-const quotationConfig = computed(() =>
-  quotationRes.value?.success ? quotationRes.value.data : null,
+const quotationConfig = computed<QuotationConfig | null>(() =>
+  quotationRes.value?.success && quotationRes.value.data ? (quotationRes.value.data as QuotationConfig) : null,
 )
-const interiorConfig = computed(() =>
-  interiorRes.value?.success ? interiorRes.value.data : null,
+const interiorConfig = computed<QuotationInteriorConfig | null>(() =>
+  interiorRes.value?.success && interiorRes.value.data ? (interiorRes.value.data as QuotationInteriorConfig) : null,
 )
 const quotationError = computed(() =>
   quotationConfig.value
