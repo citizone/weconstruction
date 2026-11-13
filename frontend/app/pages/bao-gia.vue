@@ -306,6 +306,13 @@ const socialDescription = computed(() =>
 const socialImage = computed(() =>
   absoluteUrl(text(pricingPageData.value?.seo?.og_image, '/images/logo.png')),
 )
+const twitterCard = computed<'summary' | 'summary_large_image' | 'app' | 'player'>(() => {
+  const card = pricingPageData.value?.seo?.twitter_card
+  if (card === 'summary' || card === 'summary_large_image' || card === 'app' || card === 'player') {
+    return card
+  }
+  return 'summary_large_image'
+})
 
 useSeoMeta({
   title: () => pageTitle.value,
@@ -317,7 +324,7 @@ useSeoMeta({
   ogDescription: () => socialDescription.value,
   ogUrl: () => canonicalUrl.value,
   ogImage: () => socialImage.value,
-  twitterCard: () => text(pricingPageData.value?.seo?.twitter_card, 'summary_large_image'),
+  twitterCard: () => twitterCard.value,
   twitterTitle: () => text(pricingPageData.value?.seo?.twitter_title, socialTitle.value),
   twitterDescription: () =>
     text(pricingPageData.value?.seo?.twitter_description, socialDescription.value),

@@ -261,6 +261,7 @@ const props = defineProps<{
   yardList?: PercentageOption[]
   landArea: number
   floors: number
+  totalCost?: number
 }>()
 
 type SelectOption = {
