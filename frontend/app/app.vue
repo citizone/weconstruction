@@ -216,6 +216,33 @@ onMounted(() => {
   --font-heading: Inter, "Segoe UI", Arial, sans-serif;
 }
 
+body.construction-landing-shell .we-app {
+  --bg: #0e0e0d;
+  --surface: #171715;
+  --surface-2: #1f1e1b;
+  --line: #2e2c27;
+  --gold: #d4af6a;
+  --gold-light: #e8c77f;
+  --gold-dark: #9c7a3c;
+  --text: #f2efe8;
+  --muted: #b3aea2;
+  --font-editorial: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-sans: Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  --font-heading: var(--font-editorial);
+  --font-serif: var(--font-editorial);
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--surface);
+  --color-surface: var(--surface);
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-light);
+  --color-champagne: var(--gold-light);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-subtle: var(--muted);
+  --color-border: var(--line);
+  background-color: var(--bg);
+}
+
 @media (max-width: 820px) {
   :root {
     --type-home-hero: 36px;
