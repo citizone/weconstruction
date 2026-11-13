@@ -1,0 +1,557 @@
+<template>
+  <div ref="landingRoot" class="construction-landing">
+    <EditorialPageHero
+      class="service-detail-hero"
+      title-id="construction-hero-title"
+      compact
+      :breadcrumb-home="t('nav.home')"
+      :breadcrumb-parent="{ label: t('services_page.banner_title'), to: '/dich-vu' }"
+      :breadcrumb-label="content.title"
+      :eyebrow="t('services_page.hero_eyebrow')"
+      :title="content.title"
+      :description="pageDescription"
+      :image="heroImage"
+      :image-mobile="heroImageMobile"
+      :image-alt="heroImageAlt"
+    />
+
+    <ConstructionScopeSection class="construction-reveal-target" />
+    <ConstructionPricingSection class="construction-reveal-target" />
+    <ConstructionStandardsSection class="construction-reveal-target" />
+    <ConstructionCredentialsGallery class="construction-reveal-target" />
+    <ConstructionProjectsSection class="construction-reveal-target" />
+    <ConstructionAccordionSections class="construction-reveal-target" />
+
+    <JournalSection
+      class="construction-reveal-target"
+      heading-id="construction-knowledge-title"
+      section-class="service-section knowledge-section"
+      content-class="knowledge-shell"
+      :eyebrow="content.knowledge.eyebrow"
+      :title="content.knowledge.title"
+      :link-text="t('common.view_all')"
+      :articles="visibleArticles"
+    />
+
+    <section class="contact-transition" aria-labelledby="construction-contact-title">
+      <img
+        class="contact-transition-image"
+        src="/images/image-6.webp"
+        alt="Hình ảnh tham khảo công trình nhà ở trong giai đoạn thi công"
+        width="1800"
+        height="720"
+        loading="lazy"
+        @error="onTransitionImageError"
+      >
+      <div class="contact-transition-shade" aria-hidden="true"></div>
+      <div class="contact-transition-content construction-reveal-target">
+        <span class="section-kicker" aria-hidden="true">WECONS</span>
+        <h2 id="construction-contact-title">{{ contactLabel }}</h2>
+        <NuxtLink class="transition-cta" to="/lien-he#consultation-form">
+          {{ contactLabel }} <span aria-hidden="true">↗</span>
+        </NuxtLink>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
+import EditorialPageHero from '~/components/EditorialPageHero.vue'
+import JournalSection from '~/components/blog/JournalSection.vue'
+import ConstructionAccordionSections from '~/components/services/construction/ConstructionAccordionSections.vue'
+import ConstructionCredentialsGallery from '~/components/services/construction/ConstructionCredentialsGallery.vue'
+import ConstructionPricingSection from '~/components/services/construction/ConstructionPricingSection.vue'
+import ConstructionProjectsSection from '~/components/services/construction/ConstructionProjectsSection.vue'
+import ConstructionScopeSection from '~/components/services/construction/ConstructionScopeSection.vue'
+import ConstructionStandardsSection from '~/components/services/construction/ConstructionStandardsSection.vue'
+import homeData from '~/data/homeContent.json'
+import pageData from '~/data/pageContent.json'
+import { constructionServiceContent } from '~/data/constructionServiceContent'
+import type { ServiceHighlight } from '~/types/content'
+import { useBlog } from '~/composables/useBlog'
+import { useI18n } from '~/composables/useI18n'
+import { useNavigation } from '~/composables/useNavigation'
+import { useSiteSettings } from '~/composables/useSiteSettings'
+import { normalizeImageUrl } from '~/utils/imageHelper'
+
+const content = constructionServiceContent
+const { t } = useI18n()
+const { siteUrl } = useNavigation()
+const { getPosts } = useBlog()
+const { serviceHighlights: siteServices, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
+const landingRoot = ref<HTMLElement | null>(null)
+const contactLabel = 'Liên hệ với chúng tôi'
+
+const service = computed<ServiceHighlight | undefined>(() => {
+  const allServices = new Map(
+    (pageData.serviceHighlights as ServiceHighlight[]).map(item => [item.slug, item]),
+  )
+  for (const item of siteServices.value || []) allServices.set(item.slug, item)
+  return allServices.get('thi-cong-xay-dung')
+})
+const heroImage = computed(() => normalizeImageUrl(service.value?.image) || servicesBanner.value || '/images/pg.webp')
+const heroImageMobile = computed(() => normalizeImageUrl(defaultPageBannerMobile.value) || '/images/pg-mobile.webp')
+const heroImageAlt = computed(() => service.value?.alt || content.title)
+const fallbackArticles: ArticleSummary[] = content.knowledge.articles.map(article => ({ ...article }))
+
+const { data: articleData } = await useAsyncData<ArticleSummary[]>(
+  'construction-service-knowledge',
+  async () => {
+    try {
+      const response = await getPosts({ per_page: 4 })
+      if (response.success && Array.isArray(response.data) && response.data.length) {
+        return response.data.map((post, index) => {
+          const rawImage = typeof post.image === 'string'
+            ? post.image
+            : post.image?.url || post.image?.thumb || ''
+          const rawDate = post.published_at || post.created_at
+          return {
+            id: post.id,
+            title: post.name || post.title || '',
+            slug: post.slug || post.slugable?.key || '',
+            excerpt: post.description || post.excerpt || '',
+            image: normalizeImageUrl(rawImage) || fallbackArticles[index]?.image || '',
+            category: post.categories?.[0]?.name || fallbackArticles[index]?.category || '',
+            date: rawDate || fallbackArticles[index]?.date || '',
+          }
+        })
+      }
+      return fallbackArticles
+    } catch (error) {
+      console.error('[Construction service] Could not load latest articles.', error)
+      return fallbackArticles
+    }
+  },
+  { default: () => fallbackArticles },
+)
+
+const visibleArticles = computed(() => articleData.value?.length ? articleData.value : fallbackArticles)
+const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/dich-vu/thi-cong-xay-dung`)
+const pageDescription = computed(() => {
+  const raw = service.value?.description || t('services_page.meta_desc')
+  const clean = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  return clean.length > 155 ? `${clean.slice(0, 152).replace(/[\s,.-]+[^\s]*$/, '')}...` : clean
+})
+const breadcrumbSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t('nav.home'), item: `${siteUrl.replace(/\/$/, '')}/` },
+    { '@type': 'ListItem', position: 2, name: t('services_page.banner_title'), item: `${siteUrl.replace(/\/$/, '')}/dich-vu` },
+    { '@type': 'ListItem', position: 3, name: content.title, item: canonicalUrl.value },
+  ],
+}))
+
+useHead(() => ({
+  title: `${content.title} | WECONS`,
+  bodyAttrs: { class: 'construction-landing-shell' },
+  meta: [
+    { name: 'description', content: pageDescription.value },
+    { property: 'og:title', content: `${content.title} | WECONS` },
+    { property: 'og:description', content: pageDescription.value },
+    { property: 'og:url', content: canonicalUrl.value },
+    { property: 'og:image', content: heroImage.value },
+    { property: 'og:type', content: 'website' },
+  ],
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  script: [
+    {
+      type: 'application/ld+json',
+      textContent: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: content.title,
+        description: pageDescription.value,
+        url: canonicalUrl.value,
+        provider: { '@id': 'https://wecons.vn/#organization' },
+        areaServed: 'VN',
+      }),
+    },
+    { type: 'application/ld+json', textContent: JSON.stringify(breadcrumbSchema.value) },
+  ],
+}))
+
+await useCmsPageMeta('serviceDetail', {
+  title: computed(() => `${content.title} | WECONS`),
+  description: pageDescription,
+})
+
+let revealObserver: IntersectionObserver | undefined
+let motionPreference: MediaQueryList | undefined
+
+function onTransitionImageError(event: Event): void {
+  const image = event.target as HTMLImageElement
+  if (image.dataset.fallbackApplied) return
+  image.dataset.fallbackApplied = 'true'
+  image.src = '/images/pg.webp'
+}
+
+function prepareReveals(): void {
+  const root = landingRoot.value
+  if (!root) return
+
+  revealObserver?.disconnect()
+  const targets = [...root.querySelectorAll<HTMLElement>('.construction-reveal-target')]
+  if (motionPreference?.matches || !('IntersectionObserver' in window)) {
+    root.classList.remove('motion-ready')
+    targets.forEach(target => target.classList.add('is-visible'))
+    return
+  }
+
+  targets.forEach((target) => {
+    target.classList.remove('is-visible')
+    const siblingIndex = target.parentElement
+      ? Array.prototype.indexOf.call(target.parentElement.children, target)
+      : 0
+    target.style.setProperty('--reveal-delay', `${Math.min(siblingIndex, 4) * 90}ms`)
+  })
+  root.classList.add('motion-ready')
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return
+      entry.target.classList.add('is-visible')
+      revealObserver?.unobserve(entry.target)
+    })
+  }, {
+    threshold: 0,
+    rootMargin: '0px 0px 90px 0px',
+  })
+  targets.forEach(target => revealObserver?.observe(target))
+}
+
+function onMotionPreferenceChange(): void {
+  prepareReveals()
+}
+
+onMounted(async () => {
+  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  motionPreference.addEventListener('change', onMotionPreferenceChange)
+  await nextTick()
+  prepareReveals()
+})
+
+watch(visibleArticles, async () => {
+  await nextTick()
+  prepareReveals()
+})
+
+onBeforeUnmount(() => {
+  motionPreference?.removeEventListener('change', onMotionPreferenceChange)
+  revealObserver?.disconnect()
+})
+</script>
+
+<style scoped>
+.construction-landing {
+  position: relative;
+  overflow: clip;
+  background: var(--bg);
+  color: var(--text);
+  isolation: isolate;
+}
+
+/* .construction-landing::before {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .018) 0 1px, transparent 1px 4px);
+  content: '';
+  opacity: .3;
+  pointer-events: none;
+} */
+
+.construction-landing :deep(.construction-reveal-target) {
+  --reveal-delay: 0ms;
+}
+
+.construction-landing.motion-ready :deep(.construction-reveal-target) {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 650ms ease,
+    transform 650ms cubic-bezier(.2, .8, .2, 1);
+  transition-delay: var(--reveal-delay);
+}
+
+.construction-landing.motion-ready :deep(.construction-reveal-target.is-visible) {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.construction-landing :deep(.service-detail-hero.editorial-hero--compact h1) {
+  font-family: var(--font-heading);
+  font-size: var(--type-service-hero);
+  font-weight: 600;
+  letter-spacing: -.6px;
+  line-height: 1.15;
+}
+
+.construction-landing :deep(.service-detail-hero.editorial-hero--compact h1) {
+  font-family: var(--font-heading);
+  font-size: var(--type-service-hero);
+  font-weight: 600;
+  letter-spacing: -.6px;
+  line-height: 1.15;
+}
+
+.transition-cta {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 24px;
+  margin-top: clamp(28px, 4vw, 42px);
+  padding: 0 21px;
+  border: 1px solid transparent;
+  background: linear-gradient(110deg, var(--gold-light), var(--gold));
+  color: #14120e;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: gap 300ms ease, box-shadow 300ms ease, background 300ms ease;
+}
+
+.transition-cta:hover,
+.transition-cta:focus-visible {
+  gap: 32px;
+  box-shadow: 0 0 28px rgba(212, 175, 106, .25);
+}
+
+.transition-cta span {
+  font-size: 18px;
+}
+
+.contact-transition {
+  position: relative;
+  display: grid;
+  min-height: clamp(360px, 42vw, 560px);
+  place-items: center;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.contact-transition-image,
+.contact-transition-shade {
+  position: absolute;
+  inset: 0;
+}
+
+.contact-transition-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .35;
+  filter: saturate(.62);
+}
+
+.contact-transition-shade {
+  background:
+    linear-gradient(90deg, rgba(14, 14, 13, .9), rgba(14, 14, 13, .46), rgba(14, 14, 13, .88)),
+    linear-gradient(0deg, var(--bg), transparent 36%, var(--bg));
+}
+
+.contact-transition-content {
+  position: relative;
+  z-index: 1;
+  width: min(920px, calc(100% - 40px));
+  padding: 70px 0;
+  text-align: center;
+}
+
+.contact-transition-content .section-kicker {
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.contact-transition-content h2 {
+  color: var(--text);
+  font-family: var(--font-editorial);
+  font-size: clamp(48px, 7vw, 88px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+  line-height: .95;
+}
+
+.transition-cta {
+  margin-top: 28px;
+}
+
+.construction-landing :deep(.knowledge-section) {
+  padding: clamp(80px, 9vw, 124px) 0;
+  background:
+    radial-gradient(ellipse at 100% 10%, rgba(212, 175, 106, .07), transparent 38%),
+    var(--surface);
+  scroll-margin-top: 90px;
+}
+
+.construction-landing :deep(.knowledge-shell) {
+  width: min(1440px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  margin: 0 auto;
+}
+
+.construction-landing :deep(.knowledge-section .section-heading) {
+  align-items: flex-end;
+  margin-bottom: 30px;
+}
+
+.construction-landing :deep(.knowledge-section .section-heading h2) {
+  color: var(--text);
+  font-family: var(--font-editorial);
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.construction-landing :deep(.knowledge-section .eyebrow) {
+  color: var(--gold);
+}
+
+.construction-landing :deep(.knowledge-section .journal-grid) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.construction-landing :deep(.knowledge-section .journal-card) {
+  border-top: 1px solid rgba(212, 175, 106, .28);
+  padding-top: 12px;
+}
+
+.construction-landing :deep(.knowledge-section .journal-image) {
+  border-radius: 0;
+}
+
+.construction-landing :deep(.knowledge-section .journal-card h3) {
+  margin-top: 12px;
+}
+
+.construction-landing :deep(.knowledge-section .journal-card h3 a) {
+  color: var(--text);
+  font-family: var(--font-editorial);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.construction-landing :deep(.knowledge-section .journal-meta),
+.construction-landing :deep(.knowledge-section .journal-excerpt) {
+  color: var(--muted);
+}
+
+.construction-landing :deep(.knowledge-section .read-link),
+.construction-landing :deep(.knowledge-section .section-heading .text-link) {
+  color: var(--gold-light);
+}
+
+@media (max-width: 1279px) {
+  .construction-landing :deep(.knowledge-section .journal-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .contact-transition {
+    min-height: 380px;
+  }
+
+  .contact-transition-content {
+    width: calc(100% - 40px);
+  }
+
+  .contact-transition-content h2 {
+    font-size: clamp(42px, 12vw, 62px);
+  }
+
+  .construction-landing :deep(.knowledge-section) {
+    padding: 64px 0;
+  }
+
+  .construction-landing :deep(.knowledge-shell) {
+    width: calc(100% - 40px);
+  }
+
+  .construction-landing :deep(.knowledge-section .section-heading) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .construction-landing :deep(.knowledge-section .section-heading h2) {
+    font-size: clamp(38px, 10vw, 48px);
+  }
+
+  .construction-landing :deep(.knowledge-section .journal-grid) {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+}
+
+@media (max-width: 600px) {
+  .construction-landing :deep(.service-detail-hero.editorial-hero--compact) {
+    min-height: 460px;
+  }
+
+  .construction-landing :deep(.service-detail-hero.editorial-hero--compact .editorial-hero-copy) {
+    padding: 108px 16px 42px;
+  }
+
+  .construction-landing :deep(.service-detail-hero.editorial-hero--compact h1) {
+    max-width: 100%;
+    font-size: 40px;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.12;
+  }
+
+  .construction-landing :deep(.service-detail-hero.editorial-hero--compact .editorial-breadcrumb) {
+    gap: 7px;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+}
+
+.construction-landing :deep(.editorial-breadcrumb),
+.construction-landing :deep(.knowledge-section .journal-card > p),
+.construction-landing :deep(.knowledge-section .journal-empty),
+.construction-landing :deep(.knowledge-section .journal-meta),
+.construction-landing :deep(.knowledge-section .read-link),
+.construction-landing :deep(.knowledge-section .journal-category-nav a) {
+  font-size: 15px;
+}
+
+:global(body.construction-landing-shell .nav-item),
+:global(body.construction-landing-shell .submenu-item) {
+  font-size: 15px;
+}
+
+:global(body.construction-landing-shell .footer-quick-contact input),
+:global(body.construction-landing-shell .footer-quick-contact button),
+:global(body.construction-landing-shell .footer-zalo-qr),
+:global(body.construction-landing-shell .company-name),
+:global(body.construction-landing-shell .contact-list li),
+:global(body.construction-landing-shell .footer-column h2),
+:global(body.construction-landing-shell .footer-column a),
+:global(body.construction-landing-shell .footer-map-social h2),
+:global(body.construction-landing-shell .footer-bottom) {
+  font-size: 15px;
+}
+
+:global(body.construction-landing-shell) {
+  --type-caption: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transition-cta,
+  .transition-cta:hover,
+  .transition-cta:focus-visible {
+    transition: none;
+  }
+
+  .construction-landing.motion-ready :deep(.construction-reveal-target) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+</style>

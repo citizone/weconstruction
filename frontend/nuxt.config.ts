@@ -57,7 +57,7 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400..700&family=Inter:wght@400..700&display=swap'
+          href: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400..700&family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400..700&display=swap'
         },
         {
           rel: 'preload',
@@ -118,10 +118,8 @@ export default defineNuxtConfig({
     '/du-an/**': { swr: 1800 },
     '/dich-vu': { swr: 3600 },
     '/dich-vu/**': { swr: 3600 },
-    '/tin-tuc': {
-      swr: false,
-      headers: { 'Cache-Control': 'no-store' },
-    },
+    '/dich-vu/thi-cong-xay-dung': { swr: 3600 },
+    '/tin-tuc': { swr: 3600 },
     '/tin-tuc/danh-muc/**': { swr: 1800 },
     '/bai-viet/**': { swr: 1800 },
     '/bao-gia': { swr: 3600 },
