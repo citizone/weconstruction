@@ -117,7 +117,7 @@ export const constructionServiceContent = {
   },
   editorialProjects: {
     eyebrow: '04.1 / HÌNH ẢNH THAM KHẢO',
-    title: 'Các công trình thực tế (I)',
+    title: 'Hình ảnh minh họa công trình',
     description: 'Hình ảnh minh họa cho cách WECONS tổ chức, kiểm soát và phối hợp triển khai công trình.',
     items: [
       {
@@ -145,7 +145,7 @@ export const constructionServiceContent = {
   },
   projects: {
     eyebrow: '04.2 / DỰ ÁN WECONS',
-    title: 'Các công trình thực tế (II)',
+    title: 'Các công trình thực tế',
     items: [
       {
         idProject: 'villa-alaya',

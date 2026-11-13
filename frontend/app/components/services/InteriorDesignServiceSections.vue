@@ -133,61 +133,7 @@
       </div>
     </section>
 
-    <section class="interior-section handbook-section" aria-labelledby="handbook-title">
-      <div class="interior-shell handbook-layout">
-        <div class="handbook-aside">
-          <p class="interior-eyebrow">06 / KIẾN THỨC NỘI THẤT</p>
-          <h2 id="handbook-title">Cẩm nang thiết kế nội thất</h2>
-          <nav aria-label="Mục lục cẩm nang">
-            <ol>
-              <li v-for="(guide, index) in guideSections" :key="guide.title">
-                <a :href="`#interior-guide-${index + 1}`">{{ guide.title }}</a>
-              </li>
-            </ol>
-          </nav>
-        </div>
-        <div class="handbook-list">
-          <details
-            v-for="(guide, index) in guideSections"
-            :id="`interior-guide-${index + 1}`"
-            :key="guide.title"
-            class="guide-item"
-            :open="index === 0"
-          >
-            <summary>
-              <span>{{ guide.title }}</span>
-              <span class="accordion-icon" aria-hidden="true"></span>
-            </summary>
-            <div class="guide-content">
-              <div v-for="block in guide.blocks" :key="block.text">
-                <h3 v-if="block.heading">{{ block.heading }}</h3>
-                <p>{{ block.text }}</p>
-              </div>
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section class="interior-section faq-section" aria-labelledby="interior-faq-title">
-      <div class="interior-shell faq-layout">
-        <header class="faq-heading">
-          <p class="interior-eyebrow">07 / HỎI ĐÁP</p>
-          <h2 id="interior-faq-title">Câu hỏi thường gặp</h2>
-        </header>
-        <div class="faq-list">
-          <details v-for="item in faqItems" :key="item.question" class="faq-item">
-            <summary>
-              <span>{{ item.question }}</span>
-              <span class="accordion-icon" aria-hidden="true"></span>
-            </summary>
-            <div class="faq-answer">
-              <p>{{ item.answer }}</p>
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
+    <ServiceHandbookFaqSections :handbook="interiorHandbook" :faq="interiorFaq" />
 
     <section class="interior-section consultation-cta" aria-labelledby="interior-cta-title">
       <div class="interior-shell cta-content">
@@ -207,6 +153,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
+import ServiceHandbookFaqSections from '~/components/services/ServiceHandbookFaqSections.vue'
 import homeData from '~/data/homeContent.json'
 
 defineProps<{ contactUrl: string }>()
@@ -459,6 +406,28 @@ const faqItems = [
     answer: 'Đơn vị có xưởng có thể chủ động hơn trong việc tư vấn khả năng sản xuất, vật liệu và tiến độ. Dù lựa chọn đơn vị nào, gia chủ nên làm rõ năng lực thực hiện, phạm vi bảo hành và cách nghiệm thu trong hợp đồng.',
   },
 ]
+
+const interiorHandbook = {
+  id: 'interior-handbook',
+  titleId: 'handbook-title',
+  itemIdPrefix: 'interior-guide',
+  eyebrow: '06 / KIẾN THỨC NỘI THẤT',
+  title: 'Cẩm nang thiết kế nội thất',
+  items: guideSections.map(guide => ({
+    title: guide.title,
+    blocks: guide.blocks,
+  })),
+}
+
+const interiorFaq = {
+  id: 'interior-faq',
+  titleId: 'interior-faq-title',
+  itemIdPrefix: 'interior-faq-item',
+  eyebrow: '07 / HỎI ĐÁP',
+  title: 'Câu hỏi thường gặp',
+  headingPosition: 'left' as const,
+  items: faqItems,
+}
 </script>
 
 <style scoped>
@@ -796,148 +765,6 @@ const faqItems = [
   line-height: 1.8;
 }
 
-.handbook-section {
-  background: #111;
-}
-
-.handbook-layout,
-.faq-layout {
-  display: grid;
-  grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr);
-  gap: clamp(34px, 7vw, 108px);
-  align-items: start;
-}
-
-.handbook-aside {
-  position: sticky;
-  top: 100px;
-}
-
-.handbook-aside nav {
-  margin-top: 24px;
-}
-
-.handbook-aside ol {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--color-gold);
-}
-
-.handbook-aside li {
-  padding: 7px 0;
-}
-
-.handbook-aside a {
-  color: var(--color-muted);
-  font-size: 12px;
-  line-height: 1.5;
-  text-decoration: none;
-}
-
-.handbook-aside a:hover {
-  color: var(--color-champagne);
-}
-
-.guide-item,
-.faq-item {
-  border-top: 1px solid rgba(245, 242, 235, .18);
-}
-
-.guide-item:last-child,
-.faq-item:last-child {
-  border-bottom: 1px solid rgba(245, 242, 235, .18);
-}
-
-.guide-item summary,
-.faq-item summary {
-  display: flex;
-  min-height: 72px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  color: var(--color-text);
-  font-family: var(--font-heading);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.45;
-  list-style: none;
-  cursor: pointer;
-}
-
-.guide-item summary::-webkit-details-marker,
-.faq-item summary::-webkit-details-marker {
-  display: none;
-}
-
-.accordion-icon {
-  position: relative;
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  color: var(--color-gold);
-}
-
-.accordion-icon::before,
-.accordion-icon::after {
-  position: absolute;
-  top: 8px;
-  left: 3px;
-  width: 12px;
-  height: 1px;
-  background: currentColor;
-  content: "";
-}
-
-.accordion-icon::after {
-  transform: rotate(90deg);
-  transition: transform .2s ease;
-}
-
-details[open] > summary .accordion-icon::after {
-  transform: rotate(0);
-}
-
-.guide-content,
-.faq-answer {
-  padding: 0 34px 22px 0;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.8;
-}
-
-.guide-content > div + div {
-  margin-top: 17px;
-}
-
-.guide-content h3 {
-  margin: 0 0 5px;
-  color: var(--color-text);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.guide-content p,
-.faq-answer p {
-  margin: 0;
-}
-
-.faq-section {
-  background: #222;
-}
-
-.faq-heading {
-  position: sticky;
-  top: 100px;
-}
-
-.faq-item summary {
-  font-size: 15px;
-}
-
-.faq-answer {
-  padding-top: 0;
-}
-
 .consultation-cta {
   background: #181818;
 }
@@ -1005,23 +832,12 @@ details[open] > summary .accordion-icon::after {
 }
 
 @media (max-width: 760px) {
-  .team-layout,
-  .handbook-layout,
-  .faq-layout {
+  .team-layout {
     grid-template-columns: 1fr;
   }
 
   .team-image {
     grid-row: 1;
-  }
-
-  .handbook-aside,
-  .faq-heading {
-    position: static;
-  }
-
-  .handbook-aside nav {
-    display: none;
   }
 
   .process-grid {
@@ -1117,23 +933,11 @@ details[open] > summary .accordion-icon::after {
     content: "";
   }
 
-  .guide-item summary,
-  .faq-item summary {
-    min-height: 66px;
-    font-size: 14px;
-  }
-
-  .guide-content,
-  .faq-answer {
-    padding-right: 0;
-    font-size: 12px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .filter-option,
   .design-card img,
-  .accordion-icon::after,
   .consultation-button {
     transition-duration: .01ms;
   }

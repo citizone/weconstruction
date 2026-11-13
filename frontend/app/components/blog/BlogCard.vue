@@ -2,22 +2,41 @@
   <article class="article-card">
     <NuxtLink
       class="article-image"
+      :class="{
+        'has-loading-effect': props.imageLoadingEffect,
+        'is-loaded': imageLoaded,
+        'has-failed': imageFailed,
+      }"
       :to="postHref"
-      :aria-label="t('blog_page.read_article_aria', { title: post.title })"
+      :aria-label="post.imageLinkLabel || t('blog_page.read_article_aria', { title: post.title })"
     >
       <img
         v-if="post.image"
+        ref="imageRef"
         :src="normalizeImageUrl(post.image)"
-        :alt="post.title"
+        :alt="post.imageAlt || post.title"
         loading="lazy"
         width="900"
         height="620"
-        @error="onImgError"
+        :class="{ 'is-loaded': imageLoaded, 'has-failed': imageFailed }"
+        @load="markImageLoaded"
+        @error="onImageError"
       >
+      <span
+        v-if="props.imageLoadingEffect && post.image"
+        class="article-image-skeleton"
+        aria-hidden="true"
+      ></span>
+      <span v-if="post.imageIndex" class="article-image-index" aria-hidden="true">
+        {{ post.imageIndex }}
+      </span>
     </NuxtLink>
     <div class="article-card-copy">
       <span v-if="post.isFeatured" class="featured-label">{{ t('blog_page.featured_label') }}</span>
-      <p v-if="post.date || (props.showCategory && post.category)" class="article-meta">
+      <p
+        v-if="post.date || (props.showCategory && post.category) || post.metaItems?.length"
+        class="article-meta"
+      >
         <svg v-if="post.date" viewBox="0 0 20 20" aria-hidden="true">
           <rect x="3" y="5" width="14" height="12" rx="1.5" />
           <path d="M6.5 3v4M13.5 3v4M3 8.5h14M6.5 11.5h.01M10 11.5h.01M13.5 11.5h.01" />
@@ -26,12 +45,16 @@
         <span v-if="props.showCategory && post.category" class="article-category">
           {{ post.category }}
         </span>
+        <span v-for="item in post.metaItems" :key="item" class="article-meta-item">
+          {{ item }}
+        </span>
       </p>
       <h3>
         <NuxtLink :to="postHref">{{ post.title }}</NuxtLink>
       </h3>
       <NuxtLink class="text-link" :to="postHref">
-        {{ t('blog_page.read_link') }} <span aria-hidden="true">›</span>
+        {{ post.actionLabel || t('blog_page.read_link') }}
+        <span aria-hidden="true">{{ post.actionIcon || '›' }}</span>
       </NuxtLink>
     </div>
   </article>
@@ -43,25 +66,65 @@ import { formatDate } from '~/utils/formatters'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { getDefaultPostImage } from '~/composables/useBlog'
 import type { ArticleSummary } from './BlogFeaturedCard.vue'
-import { computed } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+
+interface BlogCardPost extends ArticleSummary {
+  actionLabel?: string
+  actionIcon?: string
+  href?: string
+  imageAlt?: string
+  imageIndex?: string
+  imageLinkLabel?: string
+  metaItems?: string[]
+}
 
 const props = withDefaults(defineProps<{
-  post: ArticleSummary
+  post: BlogCardPost
   showCategory?: boolean
+  imageLoadingEffect?: boolean
 }>(), {
   showCategory: false,
+  imageLoadingEffect: false,
 })
 
 const { t } = useI18n()
-const postHref = computed(() => props.post.slug ? `/tin-tuc/${props.post.slug}` : '/tin-tuc')
+const imageRef = ref<HTMLImageElement | null>(null)
+const imageLoaded = ref(false)
+const imageFailed = ref(false)
+const postHref = computed(() => props.post.href || (props.post.slug ? `/tin-tuc/${props.post.slug}` : '/tin-tuc'))
 
-function onImgError(e: Event) {
-  const target = e.target as HTMLImageElement
-  if (target && !target.dataset.fallbackApplied) {
-    target.dataset.fallbackApplied = 'true'
-    target.src = getDefaultPostImage(props.post.id || props.post.slug)
-  }
+function markImageLoaded(): void {
+  imageLoaded.value = true
+  imageFailed.value = false
 }
+
+function onImageError(event: Event): void {
+  handleImageFailure(event.target as HTMLImageElement)
+}
+
+function handleImageFailure(image: HTMLImageElement): void {
+  if (image.dataset.fallbackApplied) {
+    imageFailed.value = true
+    return
+  }
+
+  image.dataset.fallbackApplied = 'true'
+  image.src = getDefaultPostImage(props.post.id || props.post.slug)
+}
+
+watch(() => props.post.image, () => {
+  imageLoaded.value = false
+  imageFailed.value = false
+  if (imageRef.value) delete imageRef.value.dataset.fallbackApplied
+})
+
+onMounted(() => {
+  const image = imageRef.value
+  if (!image?.complete) return
+
+  if (image.naturalWidth > 0) markImageLoaded()
+  else handleImageFailure(image)
+})
 </script>
 
 <style scoped>
@@ -88,6 +151,61 @@ function onImgError(e: Event) {
 
 .article-image:hover img {
   transform: scale(1.025);
+}
+
+.article-image.has-loading-effect img {
+  opacity: 0;
+  transform: scale(1.035);
+  transition:
+    opacity 550ms ease,
+    transform 900ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.article-image.has-loading-effect.is-loaded img {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.article-image.has-loading-effect.is-loaded:hover img {
+  transform: scale(1.025);
+}
+
+.article-image-skeleton {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(105deg, transparent 30%, rgba(212, 175, 106, .12) 48%, transparent 64%),
+    repeating-linear-gradient(135deg, rgba(212, 175, 106, .035) 0 1px, transparent 1px 9px),
+    #1f1e1b;
+  background-size: 200% 100%, auto, auto;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 350ms ease, visibility 350ms ease;
+  animation: article-image-skeleton 1.8s linear infinite;
+}
+
+.article-image.is-loaded .article-image-skeleton {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.article-image.has-failed .article-image-skeleton {
+  background:
+    repeating-linear-gradient(135deg, rgba(212, 175, 106, .045) 0 1px, transparent 1px 9px),
+    #1f1e1b;
+  animation: none;
+}
+
+.article-image-index {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 14px;
+  color: rgba(232, 199, 127, .82);
+  font-family: var(--font-editorial, Georgia, serif);
+  font-size: 42px;
+  line-height: 1;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .35);
 }
 
 .article-card-copy {
@@ -150,6 +268,14 @@ function onImgError(e: Event) {
   white-space: nowrap;
 }
 
+.article-meta-item {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: right;
+}
+
 .article-meta svg {
   width: 17px;
   height: 17px;
@@ -183,6 +309,10 @@ function onImgError(e: Event) {
   color: var(--color-champagne);
 }
 
+@keyframes article-image-skeleton {
+  to { background-position: -200% 0, 0 0, 0 0; }
+}
+
 @media (max-width: 600px) {
   .article-card {
     flex-direction: row;
@@ -213,8 +343,11 @@ function onImgError(e: Event) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .article-image img {
+  .article-image img,
+  .article-image.has-loading-effect img,
+  .article-image-skeleton {
     transition: none;
+    animation: none;
   }
 }
 </style>

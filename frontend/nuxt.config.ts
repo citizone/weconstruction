@@ -118,14 +118,8 @@ export default defineNuxtConfig({
     '/du-an/**': { swr: 1800 },
     '/dich-vu': { swr: 3600 },
     '/dich-vu/**': { swr: 3600 },
-    '/dich-vu/thi-cong-xay-dung': {
-      swr: false,
-      headers: { 'Cache-Control': 'no-store' },
-    },
-    '/tin-tuc': {
-      swr: false,
-      headers: { 'Cache-Control': 'no-store' },
-    },
+    '/dich-vu/thi-cong-xay-dung': { swr: 3600 },
+    '/tin-tuc': { swr: 3600 },
     '/tin-tuc/danh-muc/**': { swr: 1800 },
     '/bai-viet/**': { swr: 1800 },
     '/bao-gia': { swr: 3600 },

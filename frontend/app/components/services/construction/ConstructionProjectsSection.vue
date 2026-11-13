@@ -24,43 +24,14 @@
       </div>
 
       <div class="project-grid">
-        <article
-          v-for="(project, index) in visibleProjects"
-          :key="project.idProject"
+        <BlogCard
+          v-for="card in projectCards"
+          :key="card.post.id"
           class="construction-project-card construction-reveal-target"
-          :style="{ '--card-index': index }"
-        >
-          <NuxtLink
-            class="project-card-image"
-            :to="`/du-an/${project.slug}`"
-            :aria-label="`${content.viewProject}: ${project.title}`"
-          >
-            <img
-              :src="project.image"
-              :alt="project.alt"
-              width="720"
-              height="540"
-              loading="lazy"
-              :class="{ 'is-loaded': loadedImages.has(project.idProject), 'has-failed': failedImages.has(project.idProject) }"
-              @load="markImageLoaded(project.idProject)"
-              @error="markImageFailed(project.idProject)"
-            >
-            <span class="project-image-skeleton" aria-hidden="true"></span>
-            <span class="project-image-index" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
-          </NuxtLink>
-          <div class="project-card-copy">
-            <div class="project-card-meta">
-              <span class="project-kind">{{ project.kind }}</span>
-              <span class="project-location">{{ project.address }}</span>
-            </div>
-            <h3>
-              <NuxtLink :to="`/du-an/${project.slug}`">{{ project.title }}</NuxtLink>
-            </h3>
-            <NuxtLink class="project-view-link" :to="`/du-an/${project.slug}`">
-              {{ content.viewProject }} <span aria-hidden="true">↗</span>
-            </NuxtLink>
-          </div>
-        </article>
+          :post="card.post"
+          show-category
+          image-loading-effect
+        />
       </div>
     </div>
   </section>
@@ -68,28 +39,37 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import BlogCard from '~/components/blog/BlogCard.vue'
 import { constructionServiceContent } from '~/data/constructionServiceContent'
 
 const content = constructionServiceContent.projects
 const filterKinds = ['HOUSE', 'LAND'] as const
 type ProjectKind = typeof filterKinds[number]
 const activeFilter = ref<ProjectKind | null>(null)
-const loadedImages = ref(new Set<string>())
-const failedImages = ref(new Set<string>())
 const visibleProjects = computed(() => activeFilter.value
   ? content.items.filter(project => project.kind === activeFilter.value)
   : content.items)
+const projectCards = computed(() => visibleProjects.value.map((project, index) => ({
+  post: {
+    id: project.idProject,
+    slug: project.slug,
+    title: project.title,
+    excerpt: project.address,
+    image: project.image,
+    imageAlt: project.alt,
+    imageIndex: String(index + 1).padStart(2, '0'),
+    imageLinkLabel: `${content.viewProject}: ${project.title}`,
+    href: `/du-an/${project.slug}`,
+    actionLabel: content.viewProject,
+    actionIcon: '↗',
+    category: project.kind,
+    metaItems: [project.address],
+    date: '',
+  },
+})))
 
 function toggleFilter(kind: ProjectKind): void {
   activeFilter.value = activeFilter.value === kind ? null : kind
-}
-
-function markImageLoaded(id: string): void {
-  loadedImages.value = new Set(loadedImages.value).add(id)
-}
-
-function markImageFailed(id: string): void {
-  failedImages.value = new Set(failedImages.value).add(id)
 }
 </script>
 
@@ -209,81 +189,30 @@ h3 {
   min-width: 0;
 }
 
-.project-card-image {
-  position: relative;
-  display: block;
+.project-grid :deep(.article-card) {
+  height: 100%;
+}
+
+.project-grid :deep(.article-image) {
   aspect-ratio: 4 / 3;
-  overflow: hidden;
   background: var(--surface-2);
 }
 
-.project-card-image img {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 450ms ease, transform 700ms cubic-bezier(.2, .8, .2, 1);
-}
-
-.project-card-image img.is-loaded {
-  opacity: 1;
-}
-
-.project-card-image img.has-failed {
-  display: none;
-}
-
-.project-image-skeleton {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(105deg, transparent 30%, rgba(212, 175, 106, .09) 45%, transparent 60%),
-    repeating-linear-gradient(135deg, rgba(212, 175, 106, .035) 0 1px, transparent 1px 9px),
-    var(--surface-2);
-  background-size: 200% 100%, auto, auto;
-  animation: project-skeleton 1.8s linear infinite;
-}
-
-.project-card-image img.is-loaded ~ .project-image-skeleton {
-  opacity: 0;
-  transition: opacity 350ms ease;
-}
-
-.project-card-image:hover img,
-.project-card-image:focus-visible img {
-  transform: scale(1.05);
-}
-
-.project-image-index {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  left: 14px;
-  color: rgba(232, 199, 127, .75);
-  font-family: var(--font-editorial);
-  font-size: 42px;
-  line-height: 1;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, .35);
-}
-
-.project-card-copy {
+.project-grid :deep(.article-card-copy) {
   padding-top: 16px;
 }
 
-.project-card-meta {
-  display: flex;
+.project-grid :deep(.article-meta) {
+  flex-wrap: wrap;
   min-height: 23px;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  color: var(--muted);
+  font-size: 15px;
 }
 
-.project-kind {
+.project-grid :deep(.article-category) {
   flex: 0 0 auto;
+  margin-left: 0;
   padding: 4px 8px;
   border: 1px solid rgba(212, 175, 106, .55);
   color: var(--gold-light);
@@ -292,48 +221,41 @@ h3 {
   letter-spacing: .12em;
 }
 
-.project-location {
+.project-grid :deep(.article-meta-item) {
   overflow: hidden;
+  max-width: 60%;
   color: var(--muted);
   font-size: 15px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.project-card-copy h3 {
+.project-grid :deep(.article-card h3) {
   margin-top: 13px;
-  color: var(--text);
   font-family: var(--font-editorial);
   font-size: clamp(21px, 2vw, 28px);
   font-weight: 500;
   line-height: 1.18;
 }
 
-.project-card-copy h3 a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.project-view-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 9px;
-  margin-top: 6px;
-  color: var(--gold-light);
-  font-size: 15px;
-  text-decoration: none;
-  transition: gap 250ms ease, color 250ms ease;
-}
-
-.project-view-link:hover,
-.project-view-link:focus-visible {
-  gap: 15px;
+.project-grid :deep(.article-card h3 a) {
   color: var(--text);
 }
 
-@keyframes project-skeleton {
-  to { background-position: -200% 0, 0 0, 0 0; }
+.project-grid :deep(.article-card .text-link) {
+  min-height: 44px;
+  gap: 9px;
+  margin-top: 6px;
+  padding-bottom: 0;
+  border-bottom: 0;
+  color: var(--gold-light);
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+.project-grid :deep(.article-card .text-link:hover) {
+  gap: 15px;
+  color: var(--text);
 }
 
 @media (max-width: 1279px) {
@@ -371,36 +293,57 @@ h3 {
     gap: 28px;
   }
 
-  .project-card-copy {
+  .project-grid :deep(.article-card-copy) {
     padding-top: 12px;
   }
 
-  .project-card-meta {
+  .project-grid :deep(.article-meta) {
     align-items: flex-start;
   }
 
-  .project-location {
+  .project-grid :deep(.article-meta-item) {
     max-width: 60%;
     white-space: normal;
     text-align: right;
   }
 
-  .project-card-copy h3 {
+  .project-grid :deep(.article-card h3) {
     font-size: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .project-grid :deep(.article-card) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .project-grid :deep(.article-image) {
+    width: 100%;
+    height: auto;
+    flex: 0 0 auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .project-grid :deep(.article-image > img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .project-grid :deep(.article-card-copy) {
+    width: 100%;
+    padding-left: 0;
+  }
+
+  .project-grid :deep(.article-card .text-link) {
+    display: inline-flex;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .view-all-link,
-  .project-filters button,
-  .project-card-image img,
-  .project-card-image img ~ .project-image-skeleton,
-  .project-view-link {
+  .project-filters button {
     transition: none;
-  }
-
-  .project-image-skeleton {
-    animation: none;
   }
 }
 </style>
