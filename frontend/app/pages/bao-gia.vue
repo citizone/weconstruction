@@ -71,6 +71,7 @@ import { useI18n } from '~/composables/useI18n'
 import { useRealEstate } from '~/composables/useRealEstate'
 import { useNavigation } from '~/composables/useNavigation'
 import { useApi } from '~/composables/useApi'
+import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { toSafeText, formatNumber } from '~/utils/formatters'
 import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
@@ -84,6 +85,16 @@ const { fetchApi } = useApi()
 interface PricingPageData {
   seo?: Record<string, string | undefined>
   sections: Array<{ key: string; content: Record<string, unknown> }>
+}
+
+interface QuotationItemConfig {
+  id?: string | number
+  name: string
+  description?: string
+  group?: string
+  unit_price: number
+  unit?: string
+  default_checked?: boolean
 }
 
 interface QuotationConfig {
@@ -103,27 +114,11 @@ interface QuotationConfig {
   ground_floor_heights?: Array<{ id?: string; name: string; height?: number; extra_percent: number }>
   roofs?: Array<{ id?: string; name: string; percent: number }>
   yards?: Array<{ id?: string; name: string; percent: number }>
-  quotation_items?: Array<{
-    id?: string | number
-    name: string
-    description?: string
-    group?: string
-    unit_price: number
-    unit?: string
-    default_checked?: boolean
-  }>
+  quotation_items?: QuotationItemConfig[]
 }
 
 interface QuotationInteriorConfig extends QuotationConfig {
-  other_items?: Array<{
-    id?: string | number
-    name: string
-    description?: string
-    group?: string
-    unit_price: number
-    unit?: string
-    default_checked?: boolean
-  }>
+  other_items?: QuotationItemConfig[]
   vat_percent?: number
   vat_enabled_default?: boolean
   vat_note?: string
@@ -232,7 +227,7 @@ const quoteItemsList = computed(() => {
     : (Array.isArray(quotationConfig.value?.quotation_items) ? quotationConfig.value!.quotation_items : [])
 
   const otherItems = Array.isArray(interiorConfig.value?.other_items)
-    ? interiorConfig.value!.other_items.map(item => ({
+    ? (interiorConfig.value!.other_items as QuotationItemConfig[]).map((item) => ({
         ...item,
         group: item.group || 'other',
       }))
@@ -254,7 +249,7 @@ const tableQuoteDetails = ref('')
 const latestQuoteDetails = computed(() =>
   [estimateDetails.value, tableQuoteDetails.value].filter(Boolean).join('\n\n'),
 )
-const leadFormRef = ref<{ focus: () => void } | null>(null)
+const leadFormRef = ref<InstanceType<typeof QuotationLeadForm> | null>(null)
 
 function updateTableQuoteDetails(value: string) {
   tableQuoteDetails.value = value
@@ -317,7 +312,6 @@ const twitterCard = computed<'summary' | 'summary_large_image' | 'app' | 'player
 useSeoMeta({
   title: () => pageTitle.value,
   description: () => pageDescription.value,
-  keywords: () => text(pricingPageData.value?.seo?.keywords, ''),
   robots: () => text(pricingPageData.value?.seo?.robots, 'index,follow'),
   ogType: 'website',
   ogTitle: () => socialTitle.value,
@@ -331,7 +325,14 @@ useSeoMeta({
   twitterImage: () =>
     absoluteUrl(text(pricingPageData.value?.seo?.twitter_image, socialImage.value)),
 })
-useHead(() => ({ link: [{ rel: 'canonical', href: canonicalUrl.value }] }))
+useHead(() => ({
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  meta: [
+    ...(pricingPageData.value?.seo?.keywords
+      ? [{ name: 'keywords', content: text(pricingPageData.value.seo.keywords, '') }]
+      : []),
+  ],
+}))
 </script>
 
 <style scoped>

@@ -247,7 +247,7 @@ export interface EstimateSummaryData {
 }
 
 const props = defineProps<{
-  quotationConfig: { cta_text?: string; default_land_area?: number }
+  quotationConfig?: { cta_text?: string; default_land_area?: number } | null
   intro?: { eyebrow?: string; title?: string; description?: string }
   content?: { cta_label?: string; cta_url?: string }
   notice?: string
@@ -259,8 +259,8 @@ const props = defineProps<{
   heightList?: HeightOption[]
   roofList?: PercentageOption[]
   yardList?: PercentageOption[]
-  landArea: number
-  floors: number
+  landArea?: number
+  floors?: number
   totalCost?: number
 }>()
 
@@ -276,9 +276,9 @@ const emit = defineEmits<{
   (e: 'request-quote', data: EstimateSummaryData): void
 }>()
 
-const calcLandArea = ref(props.landArea || 80)
+const calcLandArea = ref<number>(props.landArea || 80)
 const calcFoundation = ref(50)
-const calcFloors = ref(props.floors)
+const calcFloors = ref<number>(props.floors || 0)
 const calcRoof = ref(50)
 const calcMezzanine = ref(0)
 const calcYard = ref(0)
@@ -387,7 +387,7 @@ watch(() => props.floors, (value) => {
 
 watch(() => props.buildingTypeList, (list) => {
   if (list && list.length && !list.some(b => (b.id || b.name) === selectedBuildingType.value)) {
-    selectedBuildingType.value = list[0].id || list[0].name
+    selectedBuildingType.value = list[0]?.id || list[0]?.name || ''
   }
 }, { immediate: true })
 
