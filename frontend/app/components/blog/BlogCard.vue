@@ -17,12 +17,15 @@
     </NuxtLink>
     <div class="article-card-copy">
       <span v-if="post.isFeatured" class="featured-label">{{ t('blog_page.featured_label') }}</span>
-      <p v-if="post.date" class="article-meta">
-        <svg viewBox="0 0 20 20" aria-hidden="true">
+      <p v-if="post.date || (props.showCategory && post.category)" class="article-meta">
+        <svg v-if="post.date" viewBox="0 0 20 20" aria-hidden="true">
           <rect x="3" y="5" width="14" height="12" rx="1.5" />
           <path d="M6.5 3v4M13.5 3v4M3 8.5h14M6.5 11.5h.01M10 11.5h.01M13.5 11.5h.01" />
         </svg>
-        <time :datetime="post.date">{{ formatDate(post.date) }}</time>
+        <time v-if="post.date" :datetime="post.date">{{ formatDate(post.date) }}</time>
+        <span v-if="props.showCategory && post.category" class="article-category">
+          {{ post.category }}
+        </span>
       </p>
       <h3>
         <NuxtLink :to="postHref">{{ post.title }}</NuxtLink>
@@ -42,9 +45,12 @@ import { getDefaultPostImage } from '~/composables/useBlog'
 import type { ArticleSummary } from './BlogFeaturedCard.vue'
 import { computed } from 'vue'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   post: ArticleSummary
-}>()
+  showCategory?: boolean
+}>(), {
+  showCategory: false,
+})
 
 const { t } = useI18n()
 const postHref = computed(() => props.post.slug ? `/tin-tuc/${props.post.slug}` : '/tin-tuc')
@@ -132,6 +138,16 @@ function onImgError(e: Event) {
   color: #b7bbc0;
   font-size: 11px;
   line-height: 1.4;
+}
+
+.article-category {
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--color-gold);
+  font-size: 10px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .article-meta svg {

@@ -4,7 +4,7 @@
     class="custom-cursor"
     :class="{
       'is-visible': isVisible,
-      'is-journal-hover': isJournalHover,
+      'is-navigation-hover': isNavigationHover,
     }"
     aria-hidden="true"
   >
@@ -19,7 +19,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const cursor = ref<HTMLDivElement | null>(null)
 const isVisible = ref(false)
-const isJournalHover = ref(false)
+const isNavigationHover = ref(false)
 const pointerQuery = '(hover: hover) and (pointer: fine)'
 const reduceMotionQuery = '(prefers-reduced-motion: reduce)'
 
@@ -87,9 +87,18 @@ function handleMouseMove(event: MouseEvent): void {
 
 function handleMouseOver(event: MouseEvent): void {
   const target = event.target
-  const overCard = target instanceof Element && target.closest('.journal-card') !== null
-  if (isJournalHover.value !== overCard) {
-    isJournalHover.value = overCard
+  const overNavigationItem = target instanceof Element && target.closest([
+    '.journal-card',
+    '.article-card',
+    '.related-articles a',
+    '.project-card',
+    '.model-card',
+    '.service-item-copy .text-link',
+    '.service-image',
+  ].join(', ')) !== null
+  if (isNavigationHover.value !== overNavigationItem) {
+    isNavigationHover.value = overNavigationItem
+    document.documentElement.classList.toggle('has-arrow-cursor', overNavigationItem)
   }
 }
 
@@ -103,7 +112,8 @@ function stopAnimation(): void {
 function hideCursor(): void {
   stopAnimation()
   isVisible.value = false
-  isJournalHover.value = false
+  isNavigationHover.value = false
+  document.documentElement.classList.remove('has-arrow-cursor')
   initialized = false
 }
 
@@ -164,6 +174,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+:global(html.has-arrow-cursor),
+:global(html.has-arrow-cursor *) {
+  cursor: none !important;
+}
+
 .custom-cursor {
   position: fixed;
   top: 0;
@@ -186,7 +201,7 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
-.custom-cursor.is-journal-hover {
+.custom-cursor.is-navigation-hover {
   width: 48px;
   height: 48px;
 }
@@ -207,7 +222,7 @@ onBeforeUnmount(() => {
   transition: opacity 140ms ease, transform 180ms ease;
 }
 
-.custom-cursor.is-journal-hover .custom-cursor-arrow {
+.custom-cursor.is-navigation-hover .custom-cursor-arrow {
   opacity: 1;
   transform: translateX(0);
 }

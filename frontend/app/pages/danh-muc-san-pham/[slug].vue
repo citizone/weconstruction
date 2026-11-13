@@ -54,12 +54,86 @@
         :description="localized(detailFallback?.cta_description, detailFallback?.cta_description_en)"
         :consultation-link="consultationLink"
       />
+
+      <section
+        v-if="sameCategoryDesigns.length"
+        class="related-designs"
+        :aria-labelledby="'same-category-title'"
+      >
+        <h2 id="same-category-title">{{ t('product_detail.same_category_title') }}</h2>
+        <div
+          class="related-designs-track-wrap"
+          :class="{
+            'can-scroll-left': canScrollSameCategoryLeft,
+            'can-scroll-right': canScrollSameCategoryRight,
+          }"
+        >
+          <div
+            ref="sameCategoryTrack"
+            class="related-designs-track"
+            role="list"
+            @scroll.passive="updateSameCategoryScroll"
+          >
+            <div
+              v-for="(design, index) in sameCategoryDesigns"
+              :key="design.slug || design.title"
+              class="related-design-card"
+              role="listitem"
+            >
+              <ModelCard :model="design" :index="index" />
+            </div>
+          </div>
+          <span v-if="canScrollSameCategoryLeft" class="related-designs-scroll-hint related-designs-scroll-hint-left" aria-hidden="true">
+            <i class="fa-solid fa-angles-left"></i>
+          </span>
+          <span v-if="canScrollSameCategoryRight" class="related-designs-scroll-hint related-designs-scroll-hint-right" aria-hidden="true">
+            <i class="fa-solid fa-angles-right"></i>
+          </span>
+        </div>
+      </section>
+
+      <section
+        v-if="otherDesigns.length"
+        class="related-designs"
+        :aria-labelledby="'other-designs-title'"
+      >
+        <h2 id="other-designs-title">{{ t('product_detail.other_designs_title') }}</h2>
+        <div
+          class="related-designs-track-wrap"
+          :class="{
+            'can-scroll-left': canScrollOtherDesignsLeft,
+            'can-scroll-right': canScrollOtherDesignsRight,
+          }"
+        >
+          <div
+            ref="otherDesignsTrack"
+            class="related-designs-track"
+            role="list"
+            @scroll.passive="updateOtherDesignsScroll"
+          >
+            <div
+              v-for="(design, index) in otherDesigns"
+              :key="design.slug || design.title"
+              class="related-design-card"
+              role="listitem"
+            >
+              <ModelCard :model="design" :index="index" />
+            </div>
+          </div>
+          <span v-if="canScrollOtherDesignsLeft" class="related-designs-scroll-hint related-designs-scroll-hint-left" aria-hidden="true">
+            <i class="fa-solid fa-angles-left"></i>
+          </span>
+          <span v-if="canScrollOtherDesignsRight" class="related-designs-scroll-hint related-designs-scroll-hint-right" aria-hidden="true">
+            <i class="fa-solid fa-angles-right"></i>
+          </span>
+        </div>
+      </section>
     </article>
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, nextTick, watch } from 'vue'
 import { setResponseStatus } from 'h3'
 import { useRoute } from 'vue-router'
 import ModelHero from '~/components/catalog/ModelHero.vue'
@@ -68,11 +142,13 @@ import ModelGallery from '~/components/catalog/ModelGallery.vue'
 import ModelInfoTable from '~/components/catalog/ModelInfoTable.vue'
 import ModelDescription from '~/components/catalog/ModelDescription.vue'
 import ModelClosingCta from '~/components/catalog/ModelClosingCta.vue'
+import ModelCard from '~/components/catalog/ModelCard.vue'
 import defaultSettings from '~/data/defaultSettings.json'
 import homeData from '~/data/homeContent.json'
 import { useI18n } from '~/composables/useI18n'
 import { useNavigation } from '~/composables/useNavigation'
 import { useRealEstate } from '~/composables/useRealEstate'
+import { useScrollableTabs } from '~/composables/useScrollableTabs'
 import type { HomeImageItem } from '~/types/content'
 import { articleContentToBlocks } from '~/utils/articleContent'
 import { truncateText } from '~/utils/formatters'
@@ -99,6 +175,20 @@ const { t, locale } = useI18n()
 const { siteUrl } = useNavigation()
 const { getProperty } = useRealEstate()
 const slug = computed(() => String(route.params.slug || ''))
+const {
+  containerRef: sameCategoryTrack,
+  canScrollLeft: canScrollSameCategoryLeft,
+  canScrollRight: canScrollSameCategoryRight,
+  updateTabs: updateSameCategoryScroll,
+  refreshTabs: refreshSameCategoryScroll,
+} = useScrollableTabs()
+const {
+  containerRef: otherDesignsTrack,
+  canScrollLeft: canScrollOtherDesignsLeft,
+  canScrollRight: canScrollOtherDesignsRight,
+  updateTabs: updateOtherDesignsScroll,
+  refreshTabs: refreshOtherDesignsScroll,
+} = useScrollableTabs()
 
 const designs = homeData.designs as Array<HomeImageItem & { slug?: string; categorySlug: string }>
 const fallbackDesign = computed(() => designs.find(item => item.slug === slug.value) || null)
@@ -187,6 +277,28 @@ const model = computed<DetailModel | null>(() => {
     location: normalized.location || mock.location,
   }
 })
+
+const currentCategorySlug = computed(() =>
+  fallbackDesign.value?.categorySlug || normalizeCategory(model.value?.category || ''),
+)
+const sameCategoryDesigns = computed(() => {
+  if (!currentCategorySlug.value) return []
+  return designs.filter(item =>
+    item.slug !== slug.value
+    && (item.categorySlug || normalizeCategory(item.category)) === currentCategorySlug.value,
+  )
+})
+const otherDesigns = computed(() => designs.filter(item =>
+  item.slug !== slug.value
+  && (!currentCategorySlug.value
+    || (item.categorySlug || normalizeCategory(item.category)) !== currentCategorySlug.value),
+))
+
+watch([sameCategoryDesigns, otherDesigns], async () => {
+  await nextTick()
+  refreshSameCategoryScroll()
+  refreshOtherDesignsScroll()
+}, { immediate: true })
 
 if (import.meta.server && !pending.value && !model.value) {
   const event = useRequestEvent()
@@ -345,6 +457,15 @@ function retryLoad(): void {
   void refresh()
 }
 
+function normalizeCategory(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
 useHead(() => ({
   title: pageTitle.value,
   meta: [
@@ -421,5 +542,104 @@ useHead(() => ({
   background: none;
   border: none;
   cursor: pointer;
+}
+
+.related-designs {
+  width: min(1515px, calc(100% - var(--page-gutter) * 2));
+  margin: clamp(56px, 8vw, 100px) auto 0;
+}
+
+.related-designs h2 {
+  margin-bottom: 24px;
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.related-designs-track {
+  display: grid;
+  grid-auto-columns: calc((100% - 36px) / 3);
+  grid-auto-flow: column;
+  gap: 18px;
+  overflow-x: auto;
+  padding: 2px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.related-designs-track::-webkit-scrollbar {
+  display: none;
+}
+
+.related-designs-track-wrap {
+  position: relative;
+}
+
+.related-designs-scroll-hint {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--color-gold);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.related-designs-scroll-hint-left {
+  left: 0;
+  animation: related-scroll-hint-left 1s ease-in-out infinite;
+}
+
+.related-designs-scroll-hint-right {
+  right: 0;
+  animation: related-scroll-hint-right 1s ease-in-out infinite;
+}
+
+.related-designs-track-wrap.can-scroll-right::after,
+.related-designs-track-wrap.can-scroll-left::before {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 38px;
+  content: "";
+  pointer-events: none;
+}
+
+.related-designs-track-wrap.can-scroll-right::after {
+  right: 0;
+  background: linear-gradient(90deg, transparent, rgba(17, 17, 17, .94));
+}
+
+.related-designs-track-wrap.can-scroll-left::before {
+  left: 0;
+  background: linear-gradient(270deg, transparent, rgba(17, 17, 17, .94));
+}
+
+@keyframes related-scroll-hint-right {
+  0%, 100% { opacity: .55; transform: translate(0, -50%); }
+  50% { opacity: 1; transform: translate(4px, -50%); }
+}
+
+@keyframes related-scroll-hint-left {
+  0%, 100% { opacity: .55; transform: translate(0, -50%); }
+  50% { opacity: 1; transform: translate(-4px, -50%); }
+}
+
+.related-design-card {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 767px) {
+  .related-designs-track {
+    grid-auto-columns: min(82%, 360px);
+    gap: 14px;
+  }
 }
 </style>

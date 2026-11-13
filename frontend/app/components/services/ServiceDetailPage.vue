@@ -1,5 +1,9 @@
 <template>
-  <main v-if="serviceFound" class="service-detail-page">
+  <main
+    v-if="serviceFound"
+    class="service-detail-page"
+    :class="{ 'construction-service-page': isConstructionService }"
+  >
     <EditorialPageHero
       class="service-detail-hero"
       title-id="service-detail-title"
@@ -18,40 +22,51 @@
       :caption="t('services_page.hero_caption')"
     />
 
-    <HomeServiceCards
-      :eyebrow="t('home.services.eyebrow')"
-      :title="t('home.services.title')"
-      :mobile-title="currentService.title"
-      :description="currentService.description"
-      :explore-label="t('home.services.explore')"
-      :services="homeServices"
-      default-service-path="/dich-vu"
+    <InteriorDesignServiceSections
+      v-if="isInteriorDesignService"
+      :contact-url="heroContactUrl"
+    />
+    <ConstructionServiceSections
+      v-else-if="isConstructionService"
+      :project-articles="constructionProjectArticles || fallbackProjectArticles"
     />
 
-    <section class="service-section process-section">
-      <div class="section-shell process-layout">
-        <header class="section-copy">
-          <p class="section-kicker">{{ detailContent.process.eyebrow }}</p>
-          <h2>{{ detailContent.process.titleFirstLine }}<br>{{ detailContent.process.titleSecondLine }}</h2>
-          <p class="section-lead">{{ detailContent.process.description }}</p>
-        </header>
-        <ProcessTimeline :steps="serviceSteps" />
-      </div>
-    </section>
+    <template v-else-if="!isSpecializedService">
+      <HomeServiceCards
+        :eyebrow="t('home.services.eyebrow')"
+        :title="t('home.services.title')"
+        :mobile-title="currentService.title"
+        :description="currentService.description"
+        :explore-label="t('home.services.explore')"
+        :services="homeServices"
+        default-service-path="/dich-vu"
+      />
 
-    <ServiceDetailGallery
-      :projects="featuredProjects"
-      :gallery="detailContent.gallery"
-    />
+      <section class="service-section process-section">
+        <div class="section-shell process-layout">
+          <header class="section-copy">
+            <p class="section-kicker">{{ detailContent.process.eyebrow }}</p>
+            <h2>{{ detailContent.process.titleFirstLine }}<br>{{ detailContent.process.titleSecondLine }}</h2>
+            <p class="section-lead">{{ detailContent.process.description }}</p>
+          </header>
+          <ProcessTimeline :steps="serviceSteps" />
+        </div>
+      </section>
 
-    <ServiceDetailReasons
-      :title="detailContent.reasons.title"
-      :eyebrow="detailContent.reasons.eyebrow"
-      :reasons="reasons"
-      :mobile-reasons="mobileReasons"
-    />
+      <ServiceDetailGallery
+        :projects="featuredProjects"
+        :gallery="detailContent.gallery"
+      />
 
-    <HomeCompletedProjects :projects="featuredProjects" />
+      <ServiceDetailReasons
+        :title="detailContent.reasons.title"
+        :eyebrow="detailContent.reasons.eyebrow"
+        :reasons="reasons"
+        :mobile-reasons="mobileReasons"
+      />
+
+      <HomeCompletedProjects :projects="featuredProjects" />
+    </template>
 
     <JournalSection
       heading-id="service-knowledge-title"
@@ -63,7 +78,7 @@
       :articles="visiblePosts"
     />
 
-    <section class="estimator-section">
+    <section v-if="!isSpecializedService" class="estimator-section">
       <div class="section-shell">
         <header class="center-heading">
           <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
@@ -92,6 +107,8 @@ import HomeCompletedProjects from '~/components/home/HomeCompletedProjects.vue'
 import HomeServiceCards from '~/components/home/HomeServiceCards.vue'
 import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
+import ConstructionServiceSections from '~/components/services/ConstructionServiceSections.vue'
+import InteriorDesignServiceSections from '~/components/services/InteriorDesignServiceSections.vue'
 import ServiceDetailGallery from '~/components/services/ServiceDetailGallery.vue'
 import ServiceDetailReasons from '~/components/services/ServiceDetailReasons.vue'
 import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
@@ -99,9 +116,11 @@ import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import homeData from '~/data/homeContent.json'
 import pageData from '~/data/pageContent.json'
 import type { CompanyValue, HomeImageItem, ProcessDetail, ServiceHighlight } from '~/types/content'
+import type { ApiProject } from '~/types/project'
 import { useBlog } from '~/composables/useBlog'
 import { useI18n } from '~/composables/useI18n'
 import { useNavigation } from '~/composables/useNavigation'
+import { useRealEstate } from '~/composables/useRealEstate'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { slugify } from '~/utils/formatters'
@@ -113,6 +132,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 const { getPosts } = useBlog()
+const { getProjects } = useRealEstate()
 const {
   serviceHighlights: siteServices,
   servicesBanner,
@@ -137,6 +157,9 @@ const allServices = computed<ServiceHighlight[]>(() => {
 const serviceFound = computed(() => allServices.value.some(
   item => item.slug === props.slug || slugify(item.title) === props.slug,
 ))
+const isInteriorDesignService = computed(() => props.slug === 'thiet-ke-noi-that')
+const isConstructionService = computed(() => props.slug === 'thi-cong-xay-dung')
+const isSpecializedService = computed(() => isInteriorDesignService.value || isConstructionService.value)
 
 const currentService = computed<ServiceHighlight>(() => {
   const service = allServices.value.find(item => item.slug === props.slug || slugify(item.title) === props.slug)
@@ -161,6 +184,67 @@ const reasons = detailContent.reasons.items
 const mobileReasons = detailContent.reasons.items as CompanyValue[]
 
 const featuredProjects = computed(() => fallbackProjects.slice(0, 8))
+
+const fallbackProjectArticles: ArticleSummary[] = fallbackProjects.slice(0, 4).map((project, index) => ({
+  id: project.idProject || `mock-project-${index + 1}`,
+  slug: '',
+  title: project.title,
+  excerpt: 'Hình ảnh và thông tin dự án mẫu, sẽ được thay thế bằng dữ liệu công trình đã xác nhận.',
+  image: normalizeImageUrl(project.image) || '/images/pg.webp',
+  category: project.category,
+  date: '',
+}))
+
+function isApiProject(value: unknown): value is ApiProject {
+  return typeof value === 'object'
+    && value !== null
+    && (('name' in value && typeof value.name === 'string')
+      || ('title' in value && typeof value.title === 'string'))
+}
+
+function toProjectArticle(project: ApiProject, index: number): ArticleSummary {
+  const fallback = fallbackProjectArticles[index]
+  const rawImage = typeof project.image === 'string'
+    ? project.image
+    : project.image?.url || project.image?.thumb || project.images?.[0] || ''
+  const category = project.categories?.map(item => item.name).filter(Boolean).join(' · ')
+    || project.category?.name
+    || project.project_type
+    || project.type
+    || 'CÔNG TRÌNH WECONS'
+
+  return {
+    id: project.id ?? project.slug ?? project.slugable?.key ?? `project-${index + 1}`,
+    slug: project.slug || project.slugable?.key || '',
+    title: project.name || project.title || 'Công trình WECONS',
+    excerpt: project.location || project.city?.name || 'Công trình được triển khai theo hồ sơ và phạm vi đã thống nhất.',
+    image: normalizeImageUrl(rawImage) || fallback?.image || '/images/pg.webp',
+    category,
+    date: '',
+  }
+}
+
+const { data: constructionProjectArticles } = await useAsyncData<ArticleSummary[]>(
+  `service-projects-${props.slug}`,
+  async () => {
+    if (props.slug !== 'thi-cong-xay-dung') return fallbackProjectArticles
+
+    try {
+      const response = await getProjects({ per_page: 4, order: 'desc' })
+      if (response.success && Array.isArray(response.data)) {
+        const projects = response.data.filter(isApiProject)
+        if (projects.length) return projects.slice(0, 4).map(toProjectArticle)
+      } else {
+        console.error('[Construction service] Project API returned an invalid response; showing mock projects.')
+      }
+    } catch (error) {
+      console.error('[Construction service] Could not load projects; showing mock projects.', error)
+    }
+
+    return fallbackProjectArticles
+  },
+  { default: () => fallbackProjectArticles },
+)
 
 const fallbackArticles: ArticleSummary[] = detailContent.articles.map(article => ({
   id: article.id,
@@ -436,6 +520,23 @@ if (import.meta.server && !serviceFound.value) {
 
 .estimator-section :deep(.home-estimate-section > .section-heading) {
   display: none;
+}
+
+.service-detail-page.construction-service-page :deep(.knowledge-section .section-heading) {
+  display: flex;
+  max-width: 760px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 0 auto clamp(36px, 5vw, 64px);
+  text-align: center;
+}
+
+.service-detail-page.construction-service-page :deep(.knowledge-section .section-heading-side) {
+  max-width: none;
+  align-items: center;
+  text-align: center;
 }
 
 .estimator-section :deep(.home-estimate-panel) {
