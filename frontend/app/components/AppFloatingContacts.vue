@@ -179,7 +179,7 @@ const messengerUrl = computed(() => {
 @media (max-width: 767px) {
   .floating-contacts {
     right: 9px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--quotation-sticky-bar-offset, 0px));
     gap: 10px;
   }
 
