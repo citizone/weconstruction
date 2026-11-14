@@ -45,9 +45,9 @@
             :land-area="calcLandArea"
             :building-floor-area="buildingFloorArea"
             :construction-cost="calcConstructionCost"
-            :vat-percent="vatContent['vat-percent'] ?? interiorConfig?.vat_percent ?? 10"
-            :vat-enabled-default="vatContent['vat-enabled-default'] ?? interiorConfig?.vat_enabled_default ?? false"
-            :vat-note="vatContent['vat-note'] || interiorConfig?.vat_note || 'Thuế giá trị gia tăng (VAT 10%)'"
+            :vat-percent="vatContent.vat_percent ?? vatContent['vat-percent'] ?? interiorConfig?.vat_percent ?? 10"
+            :vat-enabled-default="vatContent.vat_enabled_default ?? vatContent['vat-enabled-default'] ?? interiorConfig?.vat_enabled_default ?? false"
+            :vat-note="vatContent.vat_note || vatContent['vat-note'] || interiorConfig?.vat_note || 'Thuế giá trị gia tăng (VAT 10%)'"
             @update:quote-details="updateTableQuoteDetails"
             @update:summary="updateQuotationSummary"
           />
@@ -153,10 +153,14 @@ const getSectionContent = <TContent extends Record<string, unknown>>(key: string
   return getCmsSectionContent<TContent>(pricingPageData.value?.sections, key)
 }
 const vatContent = computed(() => getSectionContent<{
+  vat_percent?: number
   'vat-percent'?: number
+  vat_enabled_default?: boolean
   'vat-enabled-default'?: boolean
+  vat_note?: string
   'vat-note'?: string
 }>('vat') || {})
+
 const text = toSafeText
 const heroContent = computed(() => getSectionContent<{
   eyebrow?: string
