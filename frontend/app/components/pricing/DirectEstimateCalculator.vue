@@ -208,7 +208,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import CustomSelect from '~/components/common/CustomSelect.vue'
 import { formatArea, formatNumber } from '~/utils/formatters'
 
@@ -533,7 +533,8 @@ const totalEstimatedCost = computed(() => {
   return Math.round(totalConvertedArea.value * effectiveUnitPrice.value)
 })
 
-watch(totalEstimatedCost, (val) => emit('update:totalCost', Number(val) || 0), { immediate: true })
+watch(totalEstimatedCost, (val) => emit('update:totalCost', Number(val) || 0))
+onMounted(() => emit('update:totalCost', Number(totalEstimatedCost.value) || 0))
 
 const ctaButtonText = computed(() => {
   const custom = props.content?.cta_label || props.quotationConfig?.cta_text

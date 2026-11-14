@@ -1,71 +1,73 @@
 <template>
-  <main class="quote-page" :class="{ 'has-sticky-bar': showQuotationStickyBar }">
-    <EditorialPageHero
-      title-id="quote-page-title"
-      compact
-      :breadcrumb-home="t('nav.home')"
-      :breadcrumb-label="t('quote_page.hero_breadcrumb')"
-      :eyebrow="heroContent.eyebrow || t('quote_page.hero_eyebrow')"
-      :title="heroContent.title || quotationConfig?.title || t('quote_page.hero_title')"
-      :title-accent="heroContent.title_accent || ''"
-      :description="heroContent.description || quotationConfig?.subtitle || t('quote_page.hero_description')"
-      :image="heroImage"
-      :image-mobile="heroImageMobile"
-      :image-alt="heroContent.image_alt || t('quote_page.hero_image_alt')"
+  <div>
+    <main class="quote-page" :class="{ 'has-sticky-bar': showQuotationStickyBar }">
+      <EditorialPageHero
+        title-id="quote-page-title"
+        compact
+        :breadcrumb-home="t('nav.home')"
+        :breadcrumb-label="t('quote_page.hero_breadcrumb')"
+        :eyebrow="heroContent.eyebrow || t('quote_page.hero_eyebrow')"
+        :title="heroContent.title || quotationConfig?.title || t('quote_page.hero_title')"
+        :title-accent="heroContent.title_accent || ''"
+        :description="heroContent.description || quotationConfig?.subtitle || t('quote_page.hero_description')"
+        :image="heroImage"
+        :image-mobile="heroImageMobile"
+        :image-alt="heroContent.image_alt || t('quote_page.hero_image_alt')"
+      />
+
+      <div class="quote-content">
+        <p v-if="quotationError" class="quote-api-error" role="alert">
+          {{ quotationError }}
+        </p>
+
+        <template v-else-if="quotationConfig">
+          <DirectEstimateCalculator
+            v-model:land-area="calcLandArea"
+            v-model:floors="calcFloors"
+            v-model:total-cost="calcConstructionCost"
+            :quotation-config="quotationConfig"
+            :intro="estimatorIntro"
+            :content="estimatorContent"
+            :notice="estimatorNotice"
+            :building-type-list="buildingTypeList"
+            :package-list="packageList"
+            :floor-list="floorList"
+            :mezzanine-list="mezzanineList"
+            :foundation-list="foundationList"
+            :height-list="heightList"
+            :roof-list="roofList"
+            :yard-list="yardList"
+            @request-quote="handleRequestQuote"
+          />
+
+          <QuotationTable
+            :items="quoteItemsList"
+            :land-area="calcLandArea"
+            :building-floor-area="buildingFloorArea"
+            :construction-cost="calcConstructionCost"
+            :vat-percent="vatContent['vat-percent'] ?? interiorConfig?.vat_percent ?? 10"
+            :vat-enabled-default="vatContent['vat-enabled-default'] ?? interiorConfig?.vat_enabled_default ?? false"
+            :vat-note="vatContent['vat-note'] || interiorConfig?.vat_note || 'Thuế giá trị gia tăng (VAT 10%)'"
+            @update:quote-details="updateTableQuoteDetails"
+            @update:summary="updateQuotationSummary"
+          />
+
+          <QuotationLeadForm
+            ref="leadFormRef"
+            :quote-details="latestQuoteDetails"
+            :disclaimer="disclaimerContent"
+          />
+        </template>
+      </div>
+
+    </main>
+    <QuotationStickyBar
+      :total="quotationSummary.total"
+      :vat-enabled="quotationSummary.vatEnabled"
+      :visible="showQuotationStickyBar"
+      @request-quote="scrollToInvestorForm"
     />
-
-    <div class="quote-content">
-      <p v-if="quotationError" class="quote-api-error" role="alert">
-        {{ quotationError }}
-      </p>
-
-      <template v-else-if="quotationConfig">
-        <DirectEstimateCalculator
-          v-model:land-area="calcLandArea"
-          v-model:floors="calcFloors"
-          v-model:total-cost="calcConstructionCost"
-          :quotation-config="quotationConfig"
-          :intro="estimatorIntro"
-          :content="estimatorContent"
-          :notice="estimatorNotice"
-          :building-type-list="buildingTypeList"
-          :package-list="packageList"
-          :floor-list="floorList"
-          :mezzanine-list="mezzanineList"
-          :foundation-list="foundationList"
-          :height-list="heightList"
-          :roof-list="roofList"
-          :yard-list="yardList"
-          @request-quote="handleRequestQuote"
-        />
-
-        <QuotationTable
-          :items="quoteItemsList"
-          :land-area="calcLandArea"
-          :building-floor-area="buildingFloorArea"
-          :construction-cost="calcConstructionCost"
-          :vat-percent="interiorConfig?.vat_percent ?? 10"
-          :vat-enabled-default="Boolean(interiorConfig?.vat_enabled_default)"
-          :vat-note="interiorConfig?.vat_note || 'Thuế giá trị gia tăng (VAT 10%)'"
-          @update:quote-details="updateTableQuoteDetails"
-          @update:summary="updateQuotationSummary"
-        />
-
-        <QuotationLeadForm
-          ref="leadFormRef"
-          :quote-details="latestQuoteDetails"
-          :disclaimer="disclaimerContent"
-        />
-      </template>
-    </div>
-
-  </main>
-  <QuotationStickyBar
-    :total="quotationSummary.total"
-    :vat-enabled="quotationSummary.vatEnabled"
-    :visible="showQuotationStickyBar"
-    @request-quote="scrollToInvestorForm"
-  />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -150,6 +152,11 @@ const { data: pricingPageData } = await useAsyncData(
 const getSectionContent = <TContent extends Record<string, unknown>>(key: string): TContent | undefined => {
   return getCmsSectionContent<TContent>(pricingPageData.value?.sections, key)
 }
+const vatContent = computed(() => getSectionContent<{
+  'vat-percent'?: number
+  'vat-enabled-default'?: boolean
+  'vat-note'?: string
+}>('vat') || {})
 const text = toSafeText
 const heroContent = computed(() => getSectionContent<{
   eyebrow?: string
