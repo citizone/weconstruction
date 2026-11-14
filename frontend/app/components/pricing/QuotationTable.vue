@@ -34,30 +34,73 @@
             <tr class="group-row">
               <th colspan="4" scope="rowgroup">{{ group.label }}</th>
             </tr>
-            <tr v-for="item in group.items" :key="item.key">
-              <td>
+            <tr
+              v-for="item in group.items"
+              :key="item.key"
+              :ref="element => setItemRowRef(item.key, element)"
+              class="estimate-item-row"
+              :class="{ 'is-checked': selectedItems.includes(item.key) }"
+              data-estimate-item="true"
+              :data-checked="selectedItems.includes(item.key) ? 'true' : 'false'"
+            >
+              <td class="estimate-item-row__heading">
                 <label class="item-label">
                   <input v-model="selectedItems" type="checkbox" :value="item.key">
                   <span>
                     <strong>{{ item.name }}</strong>
-                    <small v-if="item.description">{{ item.description }}</small>
+                    <small v-if="item.description" class="estimate-item-row__description--desktop">{{ item.description }}</small>
                   </span>
+                  <small class="estimate-item-row__mobile-unit-price">{{ formatNumber(item.unit_price) }} đ/m²</small>
                 </label>
               </td>
-              <td>
+              <td class="estimate-item-row__desktop-cell">
                 <input
-                  v-model.number="areas[item.key]"
+                  :value="areas[item.key]"
                   class="area-input"
                   type="number"
                   min="0"
                   max="50000"
                   step="0.1"
+                  inputmode="numeric"
                   :aria-label="`Diện tích tính cho ${item.name}`"
-                  @input="markAreaAsEdited(item.key)"
+                  @input="updateArea(item.key, $event)"
                 >
               </td>
-              <td class="unit-price-cell">{{ formatNumber(item.unit_price) }}</td>
-              <td class="money-cell text-end">{{ formatNumber(itemAmount(item)) }} đ</td>
+              <td class="estimate-item-row__desktop-cell unit-price-cell">{{ formatNumber(item.unit_price) }}</td>
+              <td class="estimate-item-row__desktop-cell money-cell text-end">{{ formatNumber(itemAmount(item)) }} đ</td>
+              <td colspan="3" class="estimate-item-row__mobile-cell">
+                <div
+                  class="estimate-item-row__panel"
+                  :class="{ 'is-checked': selectedItems.includes(item.key) }"
+                  :data-checked="selectedItems.includes(item.key) ? 'true' : 'false'"
+                  :aria-hidden="!selectedItems.includes(item.key)"
+                >
+                  <div class="estimate-item-row__panel-inner">
+                    <small v-if="item.description" class="estimate-item-row__description--mobile">{{ item.description }}</small>
+                    <div class="estimate-item-row__details">
+                      <label class="estimate-item-row__area-field">
+                        <span>Diện tích (m²)</span>
+                        <input
+                          :value="areas[item.key]"
+                          class="area-input"
+                          type="number"
+                          min="0"
+                          max="50000"
+                          step="0.1"
+                          inputmode="numeric"
+                          :aria-label="`Diện tích tính cho ${item.name}`"
+                          @input="updateArea(item.key, $event)"
+                        >
+                      </label>
+                      <div class="estimate-item-row__total">
+                        <span>Thành tiền</span>
+                        <strong>{{ formatNumber(itemAmount(item)) }} đ</strong>
+                      </div>
+                      <p class="estimate-item-row__unit-price">Đơn giá: {{ formatNumber(item.unit_price) }} đ/m²</p>
+                    </div>
+                  </div>
+                </div>
+              </td>
             </tr>
           </template>
         </tbody>
@@ -203,6 +246,11 @@ interface QuotationRow extends QuotationItem {
   key: string
 }
 
+export interface QuotationSummaryData {
+  total: number
+  vatEnabled: boolean
+}
+
 const props = withDefaults(
   defineProps<{
     items?: QuotationItem[]
@@ -226,6 +274,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (event: 'update:quoteDetails', details: string): void
+  (event: 'update:summary', summary: QuotationSummaryData): void
 }>()
 
 const selectedItems = ref<string[]>([])
@@ -233,6 +282,7 @@ const areas = reactive<Record<string, number>>({})
 const editedAreas = ref(new Set<string>())
 const estimateTable = ref<HTMLElement | null>(null)
 const summaryTable = ref<HTMLElement | null>(null)
+const itemRowElements = new Map<string, HTMLElement>()
 const estimateScroll = reactive({ left: false, right: false })
 const summaryScroll = reactive({ left: false, right: false })
 const estimatePosition = reactive({ visible: false, left: '0px', right: '0px', top: '0px' })
@@ -372,6 +422,36 @@ watch(
 )
 
 watch(quoteDetails, details => emit('update:quoteDetails', details), { immediate: true })
+watch(
+  [grandTotal, isVatEnabled],
+  ([total, vatEnabled]) => emit('update:summary', { total, vatEnabled }),
+)
+
+watch(
+  selectedItems,
+  (selected, previous) => {
+    if (!import.meta.client) {
+      return
+    }
+
+    const openedKey = selected.find(key => !previous.includes(key))
+    if (!openedKey || !window.matchMedia('(max-width: 639px)').matches) {
+      return
+    }
+
+    const row = itemRowElements.get(openedKey)
+    if (!row || row.getBoundingClientRect().bottom < window.innerHeight - 80) {
+      return
+    }
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    row.scrollIntoView({
+      block: 'nearest',
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    })
+  },
+  { flush: 'post' },
+)
 
 function updateScrollIndicators(
   element: HTMLElement | null,
@@ -425,6 +505,7 @@ function updateAllScrollIndicators() {
 watch(() => props.items, updateAllScrollIndicators, { deep: true, flush: 'post' })
 
 onMounted(() => {
+  emit('update:summary', { total: grandTotal.value, vatEnabled: isVatEnabled.value })
   updateAllScrollIndicators()
   window.addEventListener('scroll', updateAllScrollIndicators, { passive: true })
   window.addEventListener('resize', updateAllScrollIndicators)
@@ -436,11 +517,23 @@ onBeforeUnmount(() => {
 })
 
 function itemAmount(item: QuotationRow) {
-  return Math.round((Number(areas[item.key]) || 0) * item.unit_price)
+  const area = Number(areas[item.key])
+  return Math.round((Number.isFinite(area) ? Math.max(0, area) : 0) * item.unit_price)
 }
 
-function markAreaAsEdited(key: string) {
+function updateArea(key: string, event: Event) {
+  const input = event.currentTarget as HTMLInputElement
+  const area = Number(input.value)
+  areas[key] = Number.isFinite(area) ? Math.max(0, area) : 0
   editedAreas.value.add(key)
+}
+
+function setItemRowRef(key: string, element: unknown) {
+  if (element instanceof HTMLElement) {
+    itemRowElements.set(key, element)
+  } else {
+    itemRowElements.delete(key)
+  }
 }
 
 function groupLabel(group: string, index: number) {
@@ -624,6 +717,7 @@ function groupLabel(group: string, index: number) {
   font-size: 12px;
   text-align: left;
   text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .item-label {
@@ -649,6 +743,20 @@ function groupLabel(group: string, index: number) {
   box-shadow: inset 0 0 0 3px #141414;
 }
 
+.item-label input::after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 9px;
+  border: solid #d5a91f;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+}
+
+.item-label input:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
 .item-label input:focus-visible {
   outline: 2px solid #d5a91f;
   outline-offset: 2px;
@@ -667,6 +775,11 @@ function groupLabel(group: string, index: number) {
   color: #8c8c8c;
   font-size: 11px;
   line-height: 1.4;
+}
+
+.estimate-item-row__mobile-unit-price,
+.estimate-item-row__mobile-cell {
+  display: none;
 }
 
 .area-input {
@@ -695,6 +808,7 @@ function groupLabel(group: string, index: number) {
 .money-cell {
   font-weight: 600;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .text-end {
@@ -726,6 +840,7 @@ function groupLabel(group: string, index: number) {
 .quotation-total-value {
   color: #f5f2eb;
   font-size: clamp(20px, 2.2vw, 26px);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -845,13 +960,258 @@ function groupLabel(group: string, index: number) {
   font-weight: 600;
 }
 
-@media (max-width: 640px) {
-  .estimate-table {
-    min-width: 700px;
+@media (max-width: 639.98px) {
+  .quotation-section {
+    padding: 16px;
   }
 
+  .quotation-section .table-scroll {
+    overflow: visible;
+    border: 0;
+  }
+
+  .quote-section.quotation-summary > .section-title {
+    gap: 8px;
+    flex-direction: column;
+  }
+
+  .quote-section.quotation-summary .quotation-total.summary-total {
+    flex-direction: column;
+  }
+
+  .estimate-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .estimate-table thead,
+  .estimate-table tbody tr[data-estimate-item] > td:nth-child(2),
+  .estimate-table tbody tr[data-estimate-item] > td:nth-child(3),
+  .estimate-table tbody tr[data-estimate-item] > td:nth-child(4) {
+    display: none;
+  }
+
+  .estimate-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .estimate-table .group-row {
+    /* position: sticky; */
+    top: 92px;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+
+  .estimate-table .group-row th {
+    display: block;
+    padding: 12px 16px;
+  }
+
+  .estimate-table tbody tr[data-estimate-item] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    background: #141414;
+  }
+
+  .estimate-table tbody tr[data-estimate-item][data-checked="true"] {
+    border-color: #d6b36a;
+  }
+
+  .estimate-table tbody tr[data-estimate-item] > td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .estimate-table tbody tr[data-estimate-item] > td:first-child .item-label {
+    min-height: 56px;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    cursor: pointer;
+  }
+
+  .item-label input {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+    place-items: center;
+    margin: 0;
+    border: 1px solid #d6b36a;
+    border-radius: 4px;
+    background: #141414;
+  }
+
+  .item-label input:checked {
+    border-color: #d6b36a;
+    background: #141414;
+    box-shadow: none;
+  }
+
+  .item-label input::after {
+    width: 7px;
+    height: 12px;
+    border-color: #d6b36a;
+  }
+
+  .item-label span {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .item-label strong {
+    color: #f5f2eb;
+    font-size: 15px;
+  }
+
+  .estimate-table tbody tr[data-estimate-item] .item-label span > small {
+    display: none;
+  }
+
+  .estimate-item-row__mobile-unit-price {
+    display: block;
+    flex: 0 0 auto;
+    color: #c9c9c9;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .estimate-item-row__mobile-cell {
+    display: block;
+    padding: 0 16px !important;
+  }
+
+  .estimate-item-row__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 250ms ease;
+  }
+
+  .estimate-table tbody tr[data-estimate-item][data-checked="true"] .estimate-item-row__panel {
+    grid-template-rows: 1fr;
+  }
+
+  .estimate-item-row__panel-inner {
+    min-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 250ms ease, visibility 0s;
+  }
+
+  .estimate-table tbody tr[data-estimate-item][data-checked="true"] .estimate-item-row__panel-inner {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .estimate-item-row__description--mobile {
+    display: block;
+    margin: 0 0 12px;
+    color: #c9c9c9;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .estimate-item-row__panel-inner > small {
+    display: block;
+    margin: 0 0 12px;
+    color: #c9c9c9;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .estimate-item-row__details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: end;
+    gap: 12px;
+    padding-bottom: 16px;
+  }
+
+  .estimate-item-row__area-field {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    color: #f5f2eb;
+    font-size: 13px;
+  }
+
+  .estimate-item-row__area-field .area-input {
+    width: 96px;
+    height: 44px;
+    max-width: 100%;
+    margin: 0;
+    padding: 8px;
+    border-color: #626262;
+    border-radius: 4px;
+    font-size: 16px;
+  }
+
+  .estimate-item-row__area-field .area-input:focus {
+    border-color: #d6b36a;
+    outline: 2px solid #d6b36a;
+    outline-offset: 1px;
+  }
+
+  .estimate-item-row__total {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    color: #c9c9c9;
+    font-size: 13px;
+    text-align: right;
+  }
+
+  .estimate-item-row__total strong {
+    color: #d6b36a;
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .estimate-item-row__unit-price {
+    display: none;
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #c9c9c9;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quotation-section .quotation-total {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+  }
+
+}
+
+@media (max-width: 640px) {
   .summary-table {
-    min-width: 420px;
+    min-width: 0;
+  }
+
+  .summary-table th,
+  .summary-table td {
+    padding: 10px 8px;
+  }
+
+  .summary-table td:last-child {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 
   .table-scroll-indicator {

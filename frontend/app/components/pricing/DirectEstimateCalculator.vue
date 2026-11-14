@@ -160,6 +160,22 @@
           </tr>
         </tfoot>
       </table>
+      <ul class="mobile-breakdown-list" aria-label="Diện tích quy đổi theo từng hạng mục">
+        <li v-for="(row, idx) in breakdownRows" :key="idx" class="mobile-breakdown-row">
+          <div class="mobile-breakdown-row__details">
+            <div class="mobile-breakdown-row__heading">
+              <span class="mobile-breakdown-row__name">{{ row.name }}</span>
+              <span v-if="row.factor !== 100" class="mobile-breakdown-row__factor">{{ row.factor }}%</span>
+            </div>
+            <span class="mobile-breakdown-row__formula">{{ formatArea(row.real_area) }} × {{ row.factor }}%</span>
+          </div>
+          <span class="mobile-breakdown-row__converted">{{ formatArea(row.converted_area) }}</span>
+        </li>
+      </ul>
+      <div class="mobile-total-area">
+        <span class="mobile-total-area__label">Tổng diện tích xây dựng quy đổi</span>
+        <strong class="mobile-total-area__value">{{ formatArea(totalConvertedArea) }}</strong>
+      </div>
     </div>
 
     <!-- KHUNG TÍNH DỰ TOÁN NGÂN SÁCH -->
@@ -179,7 +195,7 @@
       * Đơn giá <strong>{{ formatNumber(effectiveUnitPrice) }} đ/m²</strong> áp dụng theo loại hình <strong>{{ selectedBuildingTypeName }}</strong> và gói dịch vụ đã chọn. Đơn giá mang tính chất tham khảo và có thể điều chỉnh tùy theo vị trí, điều kiện thi công thực tế. Dự toán chưa bao gồm phần ép cọc.
     </p>
 
-    <div class="quote-cta-wrapper">
+    <!-- <div class="quote-cta-wrapper">
       <button type="button" class="quote-calc-cta" @click="handleCtaClick">
         <span>{{ ctaButtonText }}</span>
         <svg class="cta-arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -187,7 +203,7 @@
           <polyline points="7 7 17 7 17 17" />
         </svg>
       </button>
-    </div>
+    </div> -->
   </section>
 </template>
 
@@ -719,6 +735,11 @@ function handleCtaClick() {
   margin-top: 16px;
 }
 
+.mobile-breakdown-list,
+.mobile-total-area {
+  display: none;
+}
+
 .xhome-style-table {
   width: 100%;
   border-collapse: collapse;
@@ -881,6 +902,164 @@ function handleCtaClick() {
   }
   .budget-total-amount {
     font-size: 26px;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .quote-breakdown-section {
+    padding: 18px 16px;
+  }
+
+  .quote-breakdown-section .section-title {
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .quote-breakdown-section .section-number {
+    padding-right: 10px;
+    font-size: 18px;
+  }
+
+  .quote-breakdown-section .section-title h2 {
+    max-width: 260px;
+    font-size: clamp(17px, 5vw, 20px);
+    line-height: 1.3;
+  }
+
+  .quote-breakdown-section .table-container {
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .quote-breakdown-section .xhome-style-table {
+    display: none;
+  }
+
+  .mobile-breakdown-list {
+    display: grid;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mobile-breakdown-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .mobile-breakdown-row__details {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .mobile-breakdown-row__heading {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .mobile-breakdown-row__name {
+    min-width: 0;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+  }
+
+  .mobile-breakdown-row__factor {
+    flex: 0 0 auto;
+    padding: 1px 6px;
+    border: 1px solid rgba(214, 179, 106, 0.28);
+    border-radius: 999px;
+    background: rgba(214, 179, 106, 0.15);
+    color: #f0d99f;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .mobile-breakdown-row__formula {
+    color: #c9c9c9;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .mobile-breakdown-row__converted {
+    color: #d6b36a;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .mobile-total-area {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 14px 12px;
+    border-left: 3px solid #d6b36a;
+    background: rgba(214, 179, 106, 0.1);
+  }
+
+  .mobile-total-area__label {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .mobile-total-area__value {
+    color: #d6b36a;
+    font-size: clamp(24px, 7vw, 30px);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .budget-summary-banner {
+    gap: 8px;
+    margin-top: 16px;
+    padding: 14px 12px;
+  }
+
+  .budget-formula-wrap {
+    min-width: 0;
+    gap: 3px;
+  }
+
+  .formula-label {
+    font-size: 12px;
+  }
+
+  .formula-math {
+    font-size: clamp(12px, 3.8vw, 15px);
+    white-space: nowrap;
+  }
+
+  .budget-total-amount {
+    max-width: 100%;
+    font-size: clamp(24px, 7vw, 32px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .currency-unit {
+    font-size: 16px;
   }
 }
 </style>

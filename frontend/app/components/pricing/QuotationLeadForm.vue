@@ -109,7 +109,7 @@ defineExpose({
   setNote,
   focus() {
     const el = document.getElementById('investor-name')
-    if (el) el.focus()
+    if (el) el.focus({ preventScroll: true })
   },
 })
 

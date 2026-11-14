@@ -70,6 +70,12 @@ onBeforeUnmount(() => {
   transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
+@media (max-width: 767px) {
+  .scroll-top-button {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--quotation-sticky-bar-offset, 0px));
+  }
+}
+
 .scroll-top-button:hover {
   border-color: var(--color-gold);
   background: var(--color-gold);

@@ -1,5 +1,5 @@
 <template>
-  <main class="quote-page">
+  <main class="quote-page" :class="{ 'has-sticky-bar': showQuotationStickyBar }">
     <EditorialPageHero
       title-id="quote-page-title"
       compact
@@ -48,6 +48,7 @@
           :vat-enabled-default="Boolean(interiorConfig?.vat_enabled_default)"
           :vat-note="interiorConfig?.vat_note || 'Thuế giá trị gia tăng (VAT 10%)'"
           @update:quote-details="updateTableQuoteDetails"
+          @update:summary="updateQuotationSummary"
         />
 
         <QuotationLeadForm
@@ -57,15 +58,24 @@
         />
       </template>
     </div>
+
   </main>
+  <QuotationStickyBar
+    :total="quotationSummary.total"
+    :vat-enabled="quotationSummary.vatEnabled"
+    :visible="showQuotationStickyBar"
+    @request-quote="scrollToInvestorForm"
+  />
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
 import type { EstimateSummaryData } from '~/components/pricing/DirectEstimateCalculator.vue'
 import QuotationTable from '~/components/pricing/QuotationTable.vue'
+import type { QuotationSummaryData } from '~/components/pricing/QuotationTable.vue'
+import QuotationStickyBar from '~/components/pricing/QuotationStickyBar.vue'
 import QuotationLeadForm from '~/components/pricing/QuotationLeadForm.vue'
 import { useI18n } from '~/composables/useI18n'
 import { useRealEstate } from '~/composables/useRealEstate'
@@ -237,13 +247,72 @@ const buildingFloorArea = computed(() => {
 
 const estimateDetails = ref('')
 const tableQuoteDetails = ref('')
+const quotationSummary = ref<QuotationSummaryData>({ total: 0, vatEnabled: false })
+const hasPassedEstimator = ref(false)
+const isInvestorFormVisible = ref(false)
+const isFooterVisible = ref(false)
+const isMobileViewport = ref(false)
 const latestQuoteDetails = computed(() =>
   [estimateDetails.value, tableQuoteDetails.value].filter(Boolean).join('\n\n'),
 )
 const leadFormRef = ref<InstanceType<typeof QuotationLeadForm> | null>(null)
 
+const showQuotationStickyBar = computed(() =>
+  isMobileViewport.value
+  && hasPassedEstimator.value
+  && !isInvestorFormVisible.value
+  && !isFooterVisible.value,
+)
+
+let stickyBarObserver: IntersectionObserver | null = null
+let viewportMediaQuery: MediaQueryList | null = null
+let handleViewportChange: ((event: MediaQueryListEvent) => void) | null = null
+let leadFormFocusTimeout: number | undefined
+let scrollEndHandler: (() => void) | null = null
+
 function updateTableQuoteDetails(value: string) {
   tableQuoteDetails.value = value
+}
+
+function updateQuotationSummary(summary: QuotationSummaryData) {
+  quotationSummary.value = summary
+}
+
+function scrollToInvestorForm() {
+  if (!import.meta.client) {
+    return
+  }
+
+  const formSection = document.getElementById('investor-form-section')
+  if (!formSection) {
+    console.error('[Pricing page] Investor form section was not found.')
+    return
+  }
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (prefersReducedMotion) {
+    formSection.scrollIntoView({ block: 'start', behavior: 'auto' })
+    leadFormRef.value?.focus()
+    return
+  }
+
+  scrollEndHandler = () => {
+    if (leadFormFocusTimeout !== undefined) window.clearTimeout(leadFormFocusTimeout)
+    leadFormFocusTimeout = undefined
+    scrollEndHandler = null
+    leadFormRef.value?.focus()
+  }
+  document.addEventListener('scrollend', scrollEndHandler, { once: true })
+  leadFormFocusTimeout = window.setTimeout(() => {
+    if (scrollEndHandler) {
+      document.removeEventListener('scrollend', scrollEndHandler)
+      scrollEndHandler()
+    }
+  }, 1200)
+  formSection.scrollIntoView({
+    block: 'start',
+    behavior: 'smooth',
+  })
 }
 
 function handleRequestQuote(data: EstimateSummaryData) {
@@ -267,6 +336,76 @@ function handleRequestQuote(data: EstimateSummaryData) {
     leadFormRef.value?.focus()
   }
 }
+
+watch(showQuotationStickyBar, (visible) => {
+  if (!import.meta.client) {
+    return
+  }
+
+  document.documentElement.style.setProperty(
+    '--quotation-sticky-bar-offset',
+    visible ? '73px' : '0px',
+  )
+})
+
+onMounted(() => {
+  if (!quotationConfig.value) {
+    return
+  }
+
+  viewportMediaQuery = window.matchMedia('(max-width: 639.98px)')
+  isMobileViewport.value = viewportMediaQuery.matches
+  handleViewportChange = event => {
+    isMobileViewport.value = event.matches
+  }
+  viewportMediaQuery.addEventListener('change', handleViewportChange)
+
+  const estimatorSection = document.querySelector('.quote-calc-section')
+  const formSection = document.getElementById('investor-form-section')
+  const footerSection = document.querySelector('.site-footer')
+
+  if (!estimatorSection || !formSection) {
+    console.error('[Pricing page] Sticky bar observer targets were not found.')
+    return
+  }
+  if (!('IntersectionObserver' in window)) {
+    console.error('[Pricing page] IntersectionObserver is unavailable; the sticky bar cannot be shown.')
+    return
+  }
+
+  stickyBarObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.target === estimatorSection) {
+        hasPassedEstimator.value = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0
+      } else if (entry.target === formSection) {
+        isInvestorFormVisible.value = entry.isIntersecting
+      } else if (entry.target === footerSection) {
+        isFooterVisible.value = entry.isIntersecting
+      }
+    })
+  })
+  stickyBarObserver.observe(estimatorSection)
+  stickyBarObserver.observe(formSection)
+  if (footerSection) {
+    stickyBarObserver.observe(footerSection)
+  }
+})
+
+onBeforeUnmount(() => {
+  stickyBarObserver?.disconnect()
+  if (import.meta.client && leadFormFocusTimeout !== undefined) {
+    window.clearTimeout(leadFormFocusTimeout)
+  }
+  if (import.meta.client && scrollEndHandler) {
+    document.removeEventListener('scrollend', scrollEndHandler)
+  }
+  if (viewportMediaQuery && handleViewportChange) {
+    viewportMediaQuery.removeEventListener('change', handleViewportChange)
+  }
+  if (import.meta.client) {
+    document.documentElement.style.removeProperty('--quotation-sticky-bar-offset')
+  }
+})
 
 // SEO Head
 const pageTitle = computed(() =>
@@ -329,6 +468,7 @@ useHead(() => ({
 <style scoped>
 .quote-page {
   --page-gutter: clamp(22px, 5.4vw, 78px);
+  --quotation-sticky-bar-height: 73px;
   overflow: clip;
   background: #2b2b2b;
   color: #f5f2eb;
@@ -339,6 +479,12 @@ useHead(() => ({
   width: min(1200px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
   padding: clamp(40px, 6vw, 72px) 0;
+}
+
+@media (max-width: 639.98px) {
+  .quote-page.has-sticky-bar {
+    padding-bottom: calc(var(--quotation-sticky-bar-height) + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .quote-api-error {
