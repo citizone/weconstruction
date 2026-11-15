@@ -115,10 +115,45 @@
       <!-- 4. Số tầng -->
       <fieldset class="quote-floor-selector">
         <legend>4. Chọn các tầng xây dựng</legend>
-        <div class="quote-floor-options">
+        <div class="quote-floor-mobile">
+          <div class="quote-floor-mobile-selectors">
+            <div class="quote-floor-mobile-field">
+              <label for="quote-floor-mobile-level">Tầng</label>
+              <CustomSelect
+                id="quote-floor-mobile-level"
+                size="compact"
+                :model-value="mobileFloorSelection"
+                :options="mobileFloorSelectOptions"
+                :disabled="!mobileFloorOptions.length"
+                @update:model-value="updateMobileFloorSelection"
+              />
+            </div>
+            <div class="quote-floor-mobile-field">
+              <label for="quote-floor-mobile-roof">Nóc</label>
+              <CustomSelect
+                id="quote-floor-mobile-roof"
+                size="compact"
+                :model-value="mobileRoofSelection"
+                :options="mobileRoofSelectOptions"
+                :disabled="!mobileRoofOptions.length"
+                @update:model-value="updateMobileRoofSelection"
+              />
+            </div>
+          </div>
+          <div class="quote-floor-options quote-floor-options--mobile">
+            <div v-for="(column, index) in mobileFloorColumns" :key="index" class="quote-floor-column">
+              <label v-for="floor in column" :key="floor.id || floor.value" class="quote-floor-option">
+                <input v-model="selectedFloorIds" type="checkbox" :value="getFloorSelectionId(floor)">
+                <span>{{ floor.name }}</span>
+              </label>
+            </div>
+            <p v-if="!floorList?.length" class="quote-floor-empty">Chưa có dữ liệu tầng.</p>
+          </div>
+        </div>
+        <div class="quote-floor-options quote-floor-options--desktop">
           <div v-for="(column, index) in floorColumns" :key="index" class="quote-floor-column">
             <label v-for="floor in column" :key="floor.id || floor.value" class="quote-floor-option">
-              <input v-model="selectedFloorValues" type="checkbox" :value="floor.value">
+              <input v-model="selectedFloorIds" type="checkbox" :value="getFloorSelectionId(floor)">
               <span>{{ floor.name }}</span>
             </label>
           </div>
@@ -300,7 +335,7 @@ const calcMezzanine = ref(0)
 const calcYard = ref(0)
 const calcSelectedPrice = ref(0)
 const selectedBuildingType = ref('townhouse')
-const selectedFloorValues = ref<number[]>([1, 2])
+const selectedFloorIds = ref<string[]>([])
 const designStyle = ref('neo-classical')
 
 const designStyleOptions: SelectOption[] = [
@@ -387,10 +422,85 @@ const floorColumns = computed(() => {
   return [list.slice(0, midpoint), list.slice(midpoint)]
 })
 
+const mobileSelectorFloorIds = ['flr_2', 'flr_4', 'flr_5', 'flr_6', 'flr_7']
+const mobileSelectorRoofIds = ['flr_8', 'flr_9']
+const mobileSelectorIds = [...mobileSelectorFloorIds, ...mobileSelectorRoofIds]
+
+function getFloorSelectionId(floor: FloorOption): string {
+  return floor.id || String(floor.value)
+}
+
+const mobileFloorColumns = computed(() =>
+  floorColumns.value.map(column => column.filter(floor => !mobileSelectorIds.includes(getFloorSelectionId(floor)))),
+)
+
+function makeFloorOptions(ids: string[]): SelectOption[] {
+  const floorsById = new Map<string, FloorOption>()
+  floorColumns.value.flat().forEach((floor) => {
+    if (floor.id) floorsById.set(floor.id, floor)
+  })
+
+  return ids
+    .flatMap((id) => {
+      const floor = floorsById.get(id)
+      if (!floor?.id) return []
+      return [{ value: floor.id, label: floor.name }]
+    })
+}
+
+const mobileFloorOptions = computed(() => makeFloorOptions(mobileSelectorFloorIds))
+const mobileRoofOptions = computed(() => makeFloorOptions(mobileSelectorRoofIds))
+const mobileFloorSelectOptions = computed(() => [{ value: '', label: 'Chọn tầng' }, ...mobileFloorOptions.value])
+const mobileRoofSelectOptions = computed(() => [{ value: '', label: 'Chọn nóc' }, ...mobileRoofOptions.value])
+
+function getMobileFloorSelection(options: SelectOption[]): string {
+  const selectedValues = options
+    .filter(option => selectedFloorIds.value.includes(option.value))
+
+  return selectedValues[selectedValues.length - 1]?.value || ''
+}
+
+const mobileFloorSelection = computed(() => getMobileFloorSelection(mobileFloorOptions.value))
+const mobileRoofSelection = computed(() => getMobileFloorSelection(mobileRoofOptions.value))
+
+function updateMobileFloorGroupSelection(value: string, options: SelectOption[]) {
+  const groupValues = options.map(option => option.value)
+
+  if (!value) {
+    selectedFloorIds.value = selectedFloorIds.value.filter(floorId => !groupValues.includes(floorId))
+    return
+  }
+
+  const selectedIndex = groupValues.indexOf(value)
+  if (selectedIndex < 0) return
+
+  const selectedGroupValues = groupValues.slice(0, selectedIndex + 1)
+
+  selectedFloorIds.value = [
+    ...selectedFloorIds.value.filter(floorId => !groupValues.includes(floorId)),
+    ...selectedGroupValues,
+  ]
+}
+
+function updateMobileFloorSelection(value: string) {
+  updateMobileFloorGroupSelection(value, mobileFloorOptions.value)
+}
+
+function updateMobileRoofSelection(value: string) {
+  const roofValues = mobileRoofOptions.value.map(option => option.value)
+
+  if (value && !roofValues.includes(value)) return
+
+  selectedFloorIds.value = [
+    ...selectedFloorIds.value.filter(floorId => !roofValues.includes(floorId)),
+    ...(value ? [value] : []),
+  ]
+}
+
 // Đồng bộ watchers
 watch(calcLandArea, (val) => emit('update:landArea', Number(val) || 0))
 watch(calcFloors, (val) => emit('update:floors', Math.max(0, Number(val) || 0)))
-watch(selectedFloorValues, values => {
+watch(selectedFloorIds, values => {
   calcFloors.value = values.length
 }, { deep: true, immediate: true })
 
@@ -426,8 +536,8 @@ watch(() => props.packageList, (list) => {
 }, { immediate: true })
 
 watch(() => props.floorList, (list) => {
-  if (list && list.length && !selectedFloorValues.value.length) {
-    selectedFloorValues.value = list.slice(0, 2).map(f => f.value)
+  if (list && list.length && !selectedFloorIds.value.length) {
+    selectedFloorIds.value = list.slice(0, 2).map(getFloorSelectionId)
   }
 }, { immediate: true })
 
@@ -473,7 +583,7 @@ const breakdownRows = computed(() => {
 
   // 3. Các lầu đã chọn (từ checkbox)
   const floorsList = props.floorList || []
-  const activeFloors = floorsList.filter(f => selectedFloorValues.value.includes(f.value))
+  const activeFloors = floorsList.filter(f => selectedFloorIds.value.includes(getFloorSelectionId(f)))
   activeFloors.forEach((fl) => {
     // Tránh trùng nếu floor có tên trệt
     if (!fl.name.toLowerCase().includes('trệt')) {
@@ -555,7 +665,7 @@ function handleCtaClick() {
     landArea: calcLandArea.value,
     floors: calcFloors.value,
     selectedFloors: (props.floorList || [])
-      .filter(floor => selectedFloorValues.value.includes(floor.value))
+      .filter(floor => selectedFloorIds.value.includes(getFloorSelectionId(floor)))
       .map(floor => floor.name),
     buildingType: selectedBuildingType.value,
     buildingTypeName: selectedBuildingTypeName.value,
@@ -688,6 +798,30 @@ function handleCtaClick() {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 16px;
+}
+
+.quote-floor-mobile {
+  display: none;
+}
+
+.quote-floor-mobile-selectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.quote-floor-mobile-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quote-floor-mobile-field label {
+  color: #f0ede6;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .quote-floor-column {
@@ -907,6 +1041,24 @@ function handleCtaClick() {
 }
 
 @media (max-width: 639.98px) {
+  .quote-floor-options {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .quote-floor-options--desktop {
+    display: none;
+  }
+
+  .quote-floor-options--mobile {
+    display: grid;
+  }
+
+  .quote-floor-mobile {
+    display: block;
+  }
+
   .quote-breakdown-section {
     padding: 18px 16px;
   }
