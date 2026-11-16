@@ -850,6 +850,10 @@ function handleCtaClick() {
   letter-spacing: .08em;
 }
 
+.quote-summary-panel__total {
+  flex-wrap: wrap;
+}
+
 .quote-summary-panel__value,
 .quote-summary-panel__total strong {
   font-family: var(--font-serif, serif);
@@ -1358,6 +1362,10 @@ function handleCtaClick() {
 
   .currency-unit {
     font-size: 16px;
+  }
+
+  .quote-check-card.quote-check-card--selector, .quote-check-card.quote-check-card--stacked {
+    margin: 0;
   }
 }
 </style>
