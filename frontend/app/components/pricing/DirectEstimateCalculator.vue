@@ -607,7 +607,7 @@ const ctaButtonText = computed(() => {
   return custom
 })
 
-function handleCtaClick() {
+async function handleCtaClick() {
   const selectedPkg = props.packageList?.find(p => p.price === calcSelectedPrice.value)
   const selectedFound = props.foundationList?.find(f => f.percent === calcFoundation.value)
   const selectedRoof = props.roofList?.find(r => r.percent === calcRoof.value)
@@ -632,6 +632,8 @@ function handleCtaClick() {
     convertedArea: totalConvertedArea.value,
     totalCost: totalEstimatedCost.value,
   })
+
+  await navigateTo('/lien-he')
 }
 </script>
 
