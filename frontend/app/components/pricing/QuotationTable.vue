@@ -166,7 +166,7 @@
           </tr>
           <tr v-if="isVatEnabled" class="vat-row">
             <td>
-              <span class="vat-tag">Thuế VAT ({{ vatPercent }}%)</span>
+              <span class="vat-tag">Thuế VAT ({{ effectiveVatPercent }}%)</span>
               <small v-if="vatNote" class="vat-note-line">{{ vatNote }}</small>
             </td>
             <td class="text-end text-warning fw-bold">+ {{ formatNumber(vatAmount) }} đ</td>
@@ -180,12 +180,12 @@
       <label class="vat-checkbox-label">
         <input v-model="isVatEnabled" type="checkbox" class="vat-checkbox">
         <span class="vat-checkbox-text">
-          <strong>Yêu cầu tính thuế VAT ({{ vatPercent }}%)</strong>
+          <strong>Yêu cầu tính thuế VAT ({{ effectiveVatPercent }}%)</strong>
           <small class="d-block text-muted">{{ vatNote || 'Tính bổ sung thuế giá trị gia tăng vào dự toán' }}</small>
         </span>
       </label>
       <div class="vat-status-badge" :class="{ 'is-active': isVatEnabled }">
-        {{ isVatEnabled ? `Đã bao gồm VAT (${vatPercent}%)` : 'Chưa bao gồm VAT' }}
+        {{ isVatEnabled ? `Đã bao gồm VAT (${effectiveVatPercent}%)` : 'Chưa bao gồm VAT' }}
       </div>
     </div>
 
@@ -193,7 +193,7 @@
       <div>
         <strong>CHI PHÍ ĐẦU TƯ XÂY DỰNG VÀ HOÀN THIỆN CƠ BẢN:</strong>
         <small class="d-block text-muted">
-          {{ isVatEnabled ? `(Đã bao gồm VAT ${vatPercent}%)` : '(Chưa bao gồm VAT)' }}
+          {{ isVatEnabled ? `(Đã bao gồm VAT ${effectiveVatPercent}%)` : '(Chưa bao gồm VAT)' }}
         </small>
       </div>
       <strong class="quotation-total-value">{{ formatNumber(grandTotal) }} đ</strong>
@@ -288,6 +288,11 @@ const summaryScroll = reactive({ left: false, right: false })
 const estimatePosition = reactive({ visible: false, left: '0px', right: '0px', top: '0px' })
 const summaryPosition = reactive({ visible: false, left: '0px', right: '0px', top: '0px' })
 
+const effectiveVatPercent = computed(() => {
+  const percent = Number(props.vatPercent)
+  return Number.isFinite(percent) ? Math.max(0, percent) : 10
+})
+
 const isVatEnabled = ref(props.vatEnabledDefault)
 watch(
   () => props.vatEnabledDefault,
@@ -300,9 +305,9 @@ const groupedItems = computed(() => {
   const groups = new Map<string, QuotationRow[]>()
 
   ;(props.items || []).forEach((item, index) => {
-    const groupKey = item.group || 'other'
+    const groupKey = normalizeGroupKey(item.group)
     const rows = groups.get(groupKey) || []
-    rows.push({ ...item, key: `${groupKey}:${item.id ?? item.name ?? index}` })
+    rows.push({ ...item, group: groupKey, key: `${groupKey}:${item.id ?? item.name ?? index}` })
     groups.set(groupKey, rows)
   })
 
@@ -324,8 +329,10 @@ const groupTotals = computed(() =>
   })),
 )
 
-const groupTotal = (key: string) =>
-  groupTotals.value.find(group => group.key === key)?.total || 0
+const groupTotal = (key: string) => {
+  const normalizedKey = normalizeGroupKey(key)
+  return groupTotals.value.find(group => group.key === normalizedKey)?.total || 0
+}
 
 const interiorQuotationTotal = computed(() =>
   groupTotals.value.reduce((total, group) => total + group.total, 0),
@@ -336,7 +343,7 @@ const subtotalCost = computed(() =>
 )
 
 const vatAmount = computed(() =>
-  isVatEnabled.value ? Math.round(subtotalCost.value * ((props.vatPercent || 10) / 100)) : 0,
+  isVatEnabled.value ? Math.round(subtotalCost.value * (effectiveVatPercent.value / 100)) : 0,
 )
 
 const grandTotal = computed(() =>
@@ -378,7 +385,7 @@ const quoteDetails = computed(() => {
   lines.push(
     `[TỔNG HỢP KHÁI TOÁN ĐẦU TƯ]`,
     `- Tạm tính chưa VAT: ${formatNumber(subtotalCost.value)} đ`,
-    `- Thuế VAT (${props.vatPercent}%): ${isVatEnabled.value ? `+${formatNumber(vatAmount.value)} đ (Đã tính)` : 'Chưa bao gồm (Khách không yêu cầu tính)'}`,
+    `- Thuế VAT (${effectiveVatPercent.value}%): ${isVatEnabled.value ? `+${formatNumber(vatAmount.value)} đ (Đã tính)` : 'Chưa bao gồm (Khách không yêu cầu tính)'}`,
     `- TỔNG CHI PHÍ ĐẦU TƯ CƠ BẢN: ${formatNumber(grandTotal.value)} đ (${isVatEnabled.value ? 'ĐÃ BAO GỒM VAT' : 'CHƯA BAO GỒM VAT'})`,
   )
 
@@ -394,10 +401,11 @@ watch(
     const defaultKeys: string[] = []
 
     ;(items || []).forEach(item => {
-      const key = `${item.group || 'other'}:${item.id ?? item.name}`
+      const groupKey = normalizeGroupKey(item.group)
+      const key = `${groupKey}:${item.id ?? item.name}`
       validKeys.add(key)
       if (!editedAreas.value.has(key)) {
-        areas[key] = item.group === 'design' ? (landArea || 80) : (buildingFloorArea || 80)
+        areas[key] = groupKey === 'design' ? (landArea || 80) : (buildingFloorArea || 80)
       }
       if (item.default_checked) {
         defaultKeys.push(key)
@@ -537,7 +545,7 @@ function setItemRowRef(key: string, element: unknown) {
 }
 
 function groupLabel(group: string, index: number) {
-  const normalized = group.toLowerCase()
+  const normalized = normalizeGroupKey(group)
   if (normalized === 'design') {
     return 'I. CHI PHÍ THIẾT KẾ'
   }
@@ -547,11 +555,30 @@ function groupLabel(group: string, index: number) {
   if (normalized === 'other') {
     return 'III. HẠNG MỤC KHÁC'
   }
-  return `${index + 1}. ${group.replace(/[-_]/g, ' ').toLocaleUpperCase()}`
+  return `${index + 1}. ${normalized.replace(/[-_]/g, ' ').toLocaleUpperCase()}`
+}
+
+function normalizeGroupKey(group?: string) {
+  const normalized = (group || 'other')
+    .trim()
+    .toLocaleLowerCase()
+    .replace(/[\s-]+/g, '_')
+
+  if (normalized === 'design' || normalized.startsWith('design_') || normalized.includes('thiết_kế')) {
+    return 'design'
+  }
+  if (normalized === 'construction' || normalized.startsWith('construction_') || normalized.includes('thi_công')) {
+    return 'construction'
+  }
+
+  return normalized || 'other'
 }
 </script>
 
 <style scoped>
+.quote-section.quotation-section, .quote-section.quotation-summary {
+  display: none;
+}
 .quote-section {
   margin-top: 16px;
   padding: clamp(22px, 3vw, 32px);

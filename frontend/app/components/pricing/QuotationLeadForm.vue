@@ -155,6 +155,9 @@ async function submitInvestorForm() {
 </script>
 
 <style scoped>
+.quote-section.investor-section {
+  display: none;
+}
 .quote-section {
   margin-top: 16px;
   padding: clamp(22px, 3vw, 32px);

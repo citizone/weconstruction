@@ -30,6 +30,10 @@
       v-else-if="isConstructionService"
       :project-articles="constructionProjectArticles || fallbackProjectArticles"
     />
+    <ArchitectureDesignServiceSections
+      v-else-if="isArchitectureDesignService"
+      :contact-url="heroContactUrl"
+    />
 
     <template v-else-if="!isSpecializedService">
       <HomeServiceCards
@@ -109,6 +113,7 @@ import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue
 import JournalSection from '~/components/blog/JournalSection.vue'
 import ConstructionServiceSections from '~/components/services/ConstructionServiceSections.vue'
 import InteriorDesignServiceSections from '~/components/services/InteriorDesignServiceSections.vue'
+import ArchitectureDesignServiceSections from '~/components/services/ArchitectureDesignServiceSections.vue'
 import ServiceDetailGallery from '~/components/services/ServiceDetailGallery.vue'
 import ServiceDetailReasons from '~/components/services/ServiceDetailReasons.vue'
 import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
@@ -158,8 +163,11 @@ const serviceFound = computed(() => allServices.value.some(
   item => item.slug === props.slug || slugify(item.title) === props.slug,
 ))
 const isInteriorDesignService = computed(() => props.slug === 'thiet-ke-noi-that')
+const isArchitectureDesignService = computed(() => props.slug === 'thiet-ke-kien-truc')
 const isConstructionService = computed(() => props.slug === 'thi-cong-xay-dung')
-const isSpecializedService = computed(() => isInteriorDesignService.value || isConstructionService.value)
+const isSpecializedService = computed(() =>
+  isInteriorDesignService.value || isArchitectureDesignService.value || isConstructionService.value,
+)
 
 const currentService = computed<ServiceHighlight>(() => {
   const service = allServices.value.find(item => item.slug === props.slug || slugify(item.title) === props.slug)

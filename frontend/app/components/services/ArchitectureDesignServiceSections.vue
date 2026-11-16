@@ -1,0 +1,761 @@
+<template>
+  <div class="architecture-design-sections">
+    <section class="architecture-section team-section" aria-labelledby="architecture-team-title">
+      <div class="architecture-shell team-layout">
+        <div class="team-copy">
+          <p class="architecture-eyebrow">01 / ĐỘI NGŨ THIẾT KẾ</p>
+          <h2 id="architecture-team-title">Kiến tạo phương án kiến trúc phù hợp</h2>
+          <p>
+            WECONS bắt đầu từ đặc điểm khu đất, nhu cầu sử dụng và mức đầu tư dự kiến
+            để phát triển phương án kiến trúc có cơ sở và phù hợp với gia chủ.
+          </p>
+          <p>
+            Công năng, hình khối, mặt đứng, ánh sáng và thông gió được xem xét đồng
+            thời để tạo nên một tổng thể hài hòa, thuận tiện cho các bước triển khai.
+          </p>
+        </div>
+        <div class="team-image">
+          <img
+            src="/images/image-2.webp"
+            alt="Đội ngũ kiến trúc sư trao đổi bản vẽ thiết kế"
+            width="1024"
+            height="683"
+            fetchpriority="high"
+          >
+        </div>
+      </div>
+    </section>
+
+    <section class="architecture-section design-section" aria-labelledby="architecture-samples-title">
+      <div class="architecture-shell">
+        <header class="architecture-heading">
+          <p class="architecture-eyebrow">02 / CÔNG TRÌNH & PHONG CÁCH</p>
+          <h2 id="architecture-samples-title">Tham khảo mẫu thiết kế kiến trúc</h2>
+          <p>Lọc theo loại công trình và phong cách để khám phá các phương án tham khảo.</p>
+        </header>
+
+        <div class="design-filter">
+          <div class="filter-row" role="group" aria-label="Chọn loại công trình">
+            <span class="filter-label">Công trình</span>
+            <button
+              v-for="type in propertyTypes"
+              :key="type.value"
+              type="button"
+              class="filter-option"
+              :class="{ 'is-active': selectedPropertyType === type.value }"
+              :aria-pressed="selectedPropertyType === type.value"
+              @click="selectedPropertyType = type.value"
+            >
+              {{ type.label }}
+            </button>
+          </div>
+          <div class="filter-row" role="group" aria-label="Chọn phong cách kiến trúc">
+            <span class="filter-label">Phong cách</span>
+            <button
+              v-for="style in designStyles"
+              :key="style.value"
+              type="button"
+              class="filter-option"
+              :class="{ 'is-active': selectedStyle === style.value }"
+              :aria-pressed="selectedStyle === style.value"
+              @click="selectedStyle = style.value"
+            >
+              {{ style.label }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="designSamples.length" class="design-gallery" aria-live="polite">
+          <article v-for="(sample, index) in designSamples" :key="sample.slug" class="design-card">
+            <img
+              :src="sample.image"
+              :alt="sample.alt || sample.title"
+              loading="lazy"
+              width="900"
+              height="640"
+            >
+            <div class="design-card-caption">
+              <span>{{ selectedPropertyTypeLabel }} / {{ selectedStyleLabel }}</span>
+              <h3>{{ sample.title }}</h3>
+              <small>Mẫu tham khảo {{ String(index + 1).padStart(2, '0') }}</small>
+            </div>
+          </article>
+        </div>
+        <p v-else class="design-empty-state" role="status">Chưa có mẫu tham khảo phù hợp với bộ lọc này.</p>
+        <p class="design-note">Hình ảnh mang tính tham khảo; phương án được phát triển theo hiện trạng và yêu cầu thực tế.</p>
+      </div>
+    </section>
+
+    <section class="architecture-section dossier-section" aria-labelledby="architecture-dossier-title">
+      <div class="architecture-shell dossier-layout">
+        <header class="dossier-heading">
+          <p class="architecture-eyebrow">03 / HỒ SƠ BÀN GIAO</p>
+          <h2 id="architecture-dossier-title">Các nội dung trong hồ sơ kiến trúc</h2>
+          <p>Sản phẩm và phạm vi bàn giao được thống nhất theo nhu cầu của từng công trình.</p>
+        </header>
+        <ol class="dossier-grid">
+          <li v-for="item in dossierItems" :key="item.title">
+            <span>{{ item.number }}</span>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.description }}</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="benefits-section">
+      <HomeBenefitsPricingProcess
+        class="architecture-benefits"
+        section-id="architecture-design-benefits"
+        title-id="architecture-design-benefits-title"
+        :section="benefitsSection"
+      />
+    </div>
+
+    <section class="architecture-section process-section" aria-labelledby="architecture-process-title">
+      <div class="architecture-shell">
+        <header class="architecture-heading">
+          <p class="architecture-eyebrow">05 / CÁC BƯỚC TRIỂN KHAI</p>
+          <h2 id="architecture-process-title">Quy trình thiết kế kiến trúc</h2>
+          <p>Thống nhất nhu cầu, phương án và phạm vi trước khi hoàn thiện hồ sơ.</p>
+        </header>
+        <ol class="process-grid">
+          <li v-for="step in processSteps" :key="step.number" class="process-card">
+            <span class="process-step-number">{{ step.number }}</span>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.description }}</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <ServiceHandbookFaqSections :handbook="architectureHandbook" :faq="architectureFaq" />
+
+    <section class="architecture-section consultation-cta" aria-labelledby="architecture-cta-title">
+      <div class="architecture-shell cta-content">
+        <div>
+          <p class="architecture-eyebrow">08 / BẮT ĐẦU DỰ ÁN CỦA BẠN</p>
+          <h2 id="architecture-cta-title">Cùng WECONS lên phương án cho ngôi nhà của bạn</h2>
+          <p>Để lại thông tin để đội ngũ trao đổi về khu đất, nhu cầu và phạm vi thiết kế.</p>
+        </div>
+        <NuxtLink class="consultation-button" :to="contactUrl">
+          Liên hệ tư vấn <span aria-hidden="true">↗</span>
+        </NuxtLink>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
+import ServiceHandbookFaqSections from '~/components/services/ServiceHandbookFaqSections.vue'
+import homeData from '~/data/homeContent.json'
+
+defineProps<{ contactUrl: string }>()
+
+const propertyTypes = [
+  { value: 'townhouse', label: 'Nhà phố', categories: ['nha-pho'] },
+  { value: 'villa', label: 'Biệt thự', categories: ['biet-thu'] },
+  { value: 'building', label: 'Tòa nhà', categories: ['van-phong', 'nha-hang-ca-phe'] },
+  { value: 'resort', label: 'Resort', categories: ['hotel-resort'] },
+] as const
+
+const designStyles = [
+  { value: 'all', label: 'Tất cả phong cách', keywords: [] },
+  { value: 'modern', label: 'Hiện đại', keywords: ['hiện đại', 'đương đại', 'tối giản'] },
+  { value: 'neoclassical', label: 'Tân cổ điển', keywords: ['tân cổ điển'] },
+  { value: 'garden', label: 'Sân vườn & nghỉ dưỡng', keywords: ['vườn', 'xanh', 'nghỉ dưỡng', 'resort'] },
+] as const
+
+const selectedPropertyType = ref<(typeof propertyTypes)[number]['value']>('townhouse')
+const selectedStyle = ref<(typeof designStyles)[number]['value']>('all')
+
+const selectedPropertyTypeLabel = computed(() =>
+  propertyTypes.find(type => type.value === selectedPropertyType.value)?.label || 'Nhà phố',
+)
+const selectedStyleLabel = computed(() =>
+  designStyles.find(style => style.value === selectedStyle.value)?.label || 'Tất cả phong cách',
+)
+
+const designSamples = computed(() => {
+  const type = propertyTypes.find(item => item.value === selectedPropertyType.value) || propertyTypes[0]
+  const style = designStyles.find(item => item.value === selectedStyle.value) || designStyles[0]
+  const typeSamples = homeData.designs.filter(sample =>
+    type.categories.some(category => sample.categorySlug.startsWith(category)),
+  )
+  if (style.value === 'all') return typeSamples.slice(0, 4)
+
+  return typeSamples.filter((sample) => {
+    const searchableText = `${sample.title} ${sample.category}`.toLocaleLowerCase()
+    return style.keywords.some(keyword => searchableText.includes(keyword))
+  }).slice(0, 4)
+})
+
+const dossierItems = [
+  {
+    number: '01',
+    title: 'Thông tin hiện trạng',
+    description: 'Các số liệu và đặc điểm khu đất làm cơ sở phát triển phương án.',
+  },
+  {
+    number: '02',
+    title: 'Mặt bằng công năng',
+    description: 'Bố trí không gian theo nhu cầu sử dụng và quy mô công trình.',
+  },
+  {
+    number: '03',
+    title: 'Mặt đứng và mặt cắt',
+    description: 'Thể hiện hình khối, cao độ và các thông tin chính của công trình.',
+  },
+  {
+    number: '04',
+    title: 'Phối cảnh kiến trúc',
+    description: 'Hình ảnh tham khảo hình khối, màu sắc và vật liệu ngoại thất.',
+  },
+  {
+    number: '05',
+    title: 'Chi tiết kiến trúc',
+    description: 'Các chi tiết cần thiết theo phương án và phạm vi đã thống nhất.',
+  },
+  {
+    number: '06',
+    title: 'Phối hợp kỹ thuật',
+    description: 'Thông tin phối hợp với các bộ môn liên quan theo phạm vi hợp đồng.',
+  },
+]
+
+const benefitsSection = {
+  eyebrow: '04 / GIÁ TRỊ THIẾT KẾ',
+  title: 'Một phương án kiến trúc tốt bắt đầu từ nhu cầu thực',
+  items: [
+    {
+      title: 'Công năng có cơ sở',
+      description: 'Bố trí không gian dựa trên số lượng thành viên, thói quen sinh hoạt và quy mô khu đất.',
+      image: '/images/image-4.webp',
+      alt: 'Nhà phố với giải pháp mặt tiền đón sáng',
+    },
+    {
+      title: 'Hình khối hài hòa',
+      description: 'Cân nhắc tỷ lệ, mặt đứng và bối cảnh để tạo tổng thể phù hợp với công trình.',
+      image: '/images/image-1.webp',
+      alt: 'Phối cảnh biệt thự hiện đại',
+    },
+    {
+      title: 'Giải pháp theo ngân sách',
+      description: 'Trao đổi vật liệu và phạm vi thiết kế để chủ động cân đối mức đầu tư.',
+      image: '/images/image-3.webp',
+      alt: 'Nhà ở kết hợp không gian sân vườn',
+    },
+    {
+      title: 'Hồ sơ rõ ràng',
+      description: 'Thống nhất bản vẽ và thông tin bàn giao để hỗ trợ các bước triển khai tiếp theo.',
+      image: '/images/image-5.webp',
+      alt: 'Phương án kiến trúc nhà phố',
+    },
+  ],
+}
+
+const processSteps = [
+  {
+    number: '01',
+    title: 'Tiếp nhận nhu cầu',
+    description: 'Trao đổi về khu đất, quy mô, mục đích sử dụng, phong cách và mức đầu tư dự kiến.',
+  },
+  {
+    number: '02',
+    title: 'Khảo sát và tư vấn',
+    description: 'Ghi nhận hiện trạng cùng các yếu tố ảnh hưởng đến phương án thiết kế.',
+  },
+  {
+    number: '03',
+    title: 'Đề xuất mặt bằng',
+    description: 'Phát triển phương án công năng để gia chủ xem xét và thống nhất.',
+  },
+  {
+    number: '04',
+    title: 'Phát triển kiến trúc',
+    description: 'Hoàn thiện hình khối, mặt đứng và phối cảnh theo phương án đã duyệt.',
+  },
+  {
+    number: '05',
+    title: 'Triển khai hồ sơ',
+    description: 'Chuẩn bị các bản vẽ và thông tin kỹ thuật theo phạm vi công việc.',
+  },
+  {
+    number: '06',
+    title: 'Bàn giao và phối hợp',
+    description: 'Bàn giao hồ sơ, trao đổi các lưu ý triển khai và phạm vi hỗ trợ tiếp theo.',
+  },
+]
+
+const handbookItems = [
+  {
+    title: 'Thiết kế kiến trúc gồm những gì?',
+    blocks: [
+      {
+        text: 'Tùy quy mô và thỏa thuận, hồ sơ có thể bao gồm phương án mặt bằng, mặt đứng, mặt cắt, phối cảnh và các bản vẽ triển khai cần thiết.',
+      },
+      {
+        heading: 'Phạm vi cần thống nhất',
+        text: 'Gia chủ nên xác nhận sản phẩm bàn giao, số lần điều chỉnh, tiến độ và các hạng mục không nằm trong báo giá trước khi ký hợp đồng.',
+      },
+    ],
+  },
+  {
+    title: 'Vì sao cần khảo sát khu đất?',
+    blocks: [
+      {
+        text: 'Kích thước, hướng tiếp cận, cao độ và bối cảnh xung quanh có thể ảnh hưởng đến cách bố trí công năng và tổ chức hình khối.',
+      },
+    ],
+  },
+  {
+    title: 'Khi nào nên bắt đầu thiết kế?',
+    blocks: [
+      {
+        text: 'Nên trao đổi khi đã có thông tin cơ bản về khu đất, nhu cầu sử dụng và ngân sách dự kiến để phương án có định hướng rõ ràng.',
+      },
+    ],
+  },
+]
+
+const faqItems = [
+  {
+    question: 'Thiết kế kiến trúc khác gì thiết kế nội thất?',
+    answer: 'Thiết kế kiến trúc tập trung vào tổ chức không gian, công năng, hình khối và các yếu tố bên ngoài công trình; thiết kế nội thất đi sâu vào không gian sử dụng bên trong. Phạm vi cụ thể tùy theo hợp đồng.',
+  },
+  {
+    question: 'Tôi cần chuẩn bị gì trước khi tư vấn?',
+    answer: 'Anh chị có thể chuẩn bị thông tin khu đất, nhu cầu về số phòng và số tầng, hình ảnh tham khảo cùng mức đầu tư dự kiến. Các thông tin này giúp buổi trao đổi đi vào nhu cầu thực tế hơn.',
+  },
+  {
+    question: 'Chi phí thiết kế được tính như thế nào?',
+    answer: 'Chi phí phụ thuộc vào quy mô công trình, mức độ phức tạp và phạm vi hồ sơ bàn giao. WECONS sẽ trao đổi và báo giá theo thông tin cụ thể của dự án.',
+  },
+  {
+    question: 'Có thể điều chỉnh phương án trong quá trình thiết kế không?',
+    answer: 'Các mốc duyệt và phạm vi điều chỉnh được thống nhất trong hợp đồng. Việc trao đổi sớm ở giai đoạn mặt bằng giúp hạn chế thay đổi lớn khi hồ sơ đã triển khai sâu.',
+  },
+]
+
+const architectureHandbook = {
+  id: 'architecture-handbook',
+  titleId: 'architecture-handbook-title',
+  itemIdPrefix: 'architecture-guide',
+  eyebrow: '06 / KIẾN THỨC KIẾN TRÚC',
+  title: 'Cẩm nang thiết kế kiến trúc',
+  items: handbookItems,
+}
+
+const architectureFaq = {
+  id: 'architecture-faq',
+  titleId: 'architecture-faq-title',
+  itemIdPrefix: 'architecture-faq-item',
+  eyebrow: '07 / HỎI ĐÁP',
+  title: 'Câu hỏi thường gặp',
+  headingPosition: 'left' as const,
+  items: faqItems,
+}
+</script>
+
+<style scoped>
+.architecture-design-sections {
+  --architecture-gutter: clamp(20px, 5.4vw, 78px);
+  color: var(--color-text);
+  background: #111;
+}
+
+.architecture-section {
+  padding: clamp(58px, 7vw, 100px) 0;
+}
+
+.architecture-shell {
+  width: min(1515px, calc(100% - var(--architecture-gutter) * 2));
+  margin: 0 auto;
+}
+
+.architecture-eyebrow {
+  margin: 0 0 14px;
+  color: var(--color-gold);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+}
+
+.team-section,
+.process-section {
+  background: #181818;
+}
+
+.team-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(34px, 7vw, 110px);
+}
+
+.team-copy h2,
+.architecture-heading h2,
+.dossier-heading h2,
+.cta-content h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--type-h2);
+  font-weight: 600;
+  line-height: 1.18;
+}
+
+.team-copy > p:not(.architecture-eyebrow),
+.architecture-heading > p:last-child,
+.dossier-heading > p:last-child,
+.process-card p,
+.cta-content > div > p:last-child {
+  color: var(--color-muted);
+  font-size: var(--type-service-body);
+  line-height: 1.8;
+}
+
+.team-copy > p:not(.architecture-eyebrow) {
+  margin: 18px 0 0;
+}
+
+.team-image {
+  overflow: hidden;
+  aspect-ratio: 1.5;
+  background: #252525;
+}
+
+.team-image img,
+.design-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.design-section,
+.benefits-section {
+  background: #222;
+}
+
+.architecture-heading {
+  max-width: 760px;
+  margin: 0 auto 34px;
+  text-align: center;
+}
+
+.design-filter {
+  margin-bottom: 30px;
+  border-top: 1px solid rgba(245, 242, 235, .15);
+}
+
+.filter-row {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid rgba(245, 242, 235, .15);
+}
+
+.filter-label {
+  min-width: 110px;
+  color: rgba(245, 242, 235, .55);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.filter-option {
+  min-height: 38px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(245, 242, 235, .76);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+}
+
+.filter-option:hover,
+.filter-option.is-active {
+  border-color: var(--color-gold);
+  color: var(--color-champagne);
+}
+
+.filter-option.is-active {
+  background: rgba(197, 160, 89, .1);
+}
+
+.filter-option:focus-visible,
+.consultation-button:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 3px;
+}
+
+.design-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.design-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  aspect-ratio: 4 / 5;
+  background: #171717;
+}
+
+.design-card::after {
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .82));
+  content: "";
+}
+
+.design-card img {
+  transition: transform .45s ease;
+}
+
+.design-card:hover img {
+  transform: scale(1.04);
+}
+
+.design-card-caption {
+  position: absolute;
+  z-index: 1;
+  right: 18px;
+  bottom: 17px;
+  left: 18px;
+}
+
+.design-card-caption > span,
+.design-card-caption small {
+  color: rgba(245, 242, 235, .72);
+  font-size: 9px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+}
+
+.design-card-caption h3 {
+  margin: 7px 0;
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.design-note {
+  margin: 14px 0 0;
+  color: rgba(245, 242, 235, .55);
+  font-size: 11px;
+}
+
+.design-empty-state {
+  padding: 28px 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.dossier-section,
+.consultation-cta {
+  background: #111;
+}
+
+.dossier-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, .75fr) minmax(0, 3fr);
+  gap: clamp(32px, 6vw, 86px);
+}
+
+.dossier-heading > p:last-child {
+  margin-top: 16px;
+}
+
+.dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dossier-grid li {
+  min-height: 174px;
+  padding: 0 0 20px;
+  border-top: 1px solid rgba(245, 242, 235, .18);
+}
+
+.dossier-grid li > span {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--color-gold);
+  font-family: var(--font-serif);
+  font-size: 24px;
+}
+
+.dossier-grid h3,
+.process-card h3 {
+  margin: 8px 0;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.dossier-grid p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.benefits-section :deep(.benefits-section) {
+  max-width: 1515px;
+  margin: 0 auto;
+  padding: clamp(58px, 7vw, 100px) 0;
+  background: transparent;
+}
+
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.process-card {
+  min-height: 190px;
+  padding: 18px 0;
+  border-top: 1px solid rgba(245, 242, 235, .18);
+}
+
+.process-step-number {
+  color: var(--color-gold);
+  font-family: var(--font-serif);
+  font-size: 24px;
+}
+
+.process-card p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.cta-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 34px;
+}
+
+.cta-content > div {
+  max-width: 760px;
+}
+
+.cta-content > div > p:last-child {
+  margin-bottom: 0;
+}
+
+.consultation-button {
+  display: inline-flex;
+  min-height: 48px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  padding: 0 22px;
+  border: 1px solid var(--color-gold);
+  color: var(--color-champagne);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.consultation-button:hover {
+  background: var(--color-gold);
+  color: #111;
+}
+
+@media (max-width: 900px) {
+  .design-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dossier-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .dossier-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .architecture-shell {
+    width: calc(100% - 40px);
+  }
+
+  .architecture-section {
+    padding: 50px 0;
+  }
+
+  .team-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .filter-label {
+    width: 100%;
+    padding-top: 12px;
+  }
+
+  .filter-row {
+    padding-bottom: 12px;
+  }
+
+  .filter-option {
+    min-height: 36px;
+    padding: 0 12px;
+  }
+
+  .design-gallery {
+    gap: 10px;
+  }
+
+  .design-card-caption {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+  }
+
+  .design-card-caption h3 {
+    font-size: 14px;
+  }
+
+  .dossier-grid,
+  .process-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dossier-grid li,
+  .process-card {
+    min-height: 0;
+    padding-bottom: 22px;
+  }
+
+  .cta-content {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>

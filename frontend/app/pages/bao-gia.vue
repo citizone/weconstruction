@@ -34,9 +34,12 @@
             :floor-list="floorList"
             :mezzanine-list="mezzanineList"
             :foundation-list="foundationList"
+            :basement-list="basementList"
             :height-list="heightList"
             :roof-list="roofList"
             :yard-list="yardList"
+            :vat-percent="quotationVatPercent"
+            :vat-enabled-default="quotationVatEnabledDefault"
             @request-quote="handleRequestQuote"
           />
 
@@ -45,8 +48,8 @@
             :land-area="calcLandArea"
             :building-floor-area="buildingFloorArea"
             :construction-cost="calcConstructionCost"
-            :vat-percent="vatContent.vat_percent ?? vatContent['vat-percent'] ?? interiorConfig?.vat_percent ?? 10"
-            :vat-enabled-default="vatContent.vat_enabled_default ?? vatContent['vat-enabled-default'] ?? interiorConfig?.vat_enabled_default ?? false"
+            :vat-percent="quotationVatPercent"
+            :vat-enabled-default="quotationVatEnabledDefault"
             :vat-note="vatContent.vat_note || vatContent['vat-note'] || interiorConfig?.vat_note || 'Thuế giá trị gia tăng (VAT 10%)'"
             @update:quote-details="updateTableQuoteDetails"
             @update:summary="updateQuotationSummary"
@@ -212,6 +215,20 @@ const quotationConfig = computed<QuotationConfig | null>(() =>
 const interiorConfig = computed<QuotationInteriorConfig | null>(() =>
   interiorRes.value?.success && interiorRes.value.data ? (interiorRes.value.data as QuotationInteriorConfig) : null,
 )
+const quotationVatPercent = computed(() => {
+  const configuredPercent = Number(
+    vatContent.value.vat_percent
+      ?? vatContent.value['vat-percent']
+      ?? interiorConfig.value?.vat_percent,
+  )
+  return Number.isFinite(configuredPercent) ? Math.max(0, configuredPercent) : 10
+})
+const quotationVatEnabledDefault = computed(() =>
+  vatContent.value.vat_enabled_default
+    ?? vatContent.value['vat-enabled-default']
+    ?? interiorConfig.value?.vat_enabled_default
+    ?? false,
+)
 const quotationError = computed(() =>
   quotationConfig.value
     ? ''
@@ -228,6 +245,7 @@ const estimatorNotice = computed(() =>
 const buildingTypeList = computed(() => quotationConfig.value?.building_types || [])
 const packageList = computed(() => quotationConfig.value?.packages || [])
 const foundationList = computed(() => quotationConfig.value?.foundations || [])
+const basementList = computed(() => quotationConfig.value?.basements || [])
 const floorList = computed(() => quotationConfig.value?.floors || [])
 const mezzanineList = computed(() => quotationConfig.value?.mezzanines || [])
 const heightList = computed(() => quotationConfig.value?.ground_floor_heights || [])
@@ -334,6 +352,7 @@ function handleRequestQuote(data: EstimateSummaryData) {
     `- Gói dịch vụ thi công: ${data.selectedPackageName}\n` +
     `- Số tầng: ${data.selectedFloors.join(', ') || 'Chưa chọn'} (${data.floors} tầng)\n` +
     `- Gác lửng: ${data.mezzanineName || 'Không có'}\n` +
+    `- Tầng hầm: ${data.basementName || 'Không có'}\n` +
     `- Móng nhà: ${data.foundationName || 'Tiêu chuẩn'}\n` +
     `- Mái nhà: ${data.roofName || 'Tiêu chuẩn'}\n` +
     `- Sân: ${data.yardName || 'Không có'}\n` +
