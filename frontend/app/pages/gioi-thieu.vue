@@ -23,17 +23,20 @@
       class="about-nav-section"
       :overview="aboutOverview"
       :metrics="metrics"
+      :hidden-image="true"
     />
 
     <AboutStory id="about-section-story" class="about-nav-section" :section="storyContent" />
+    <AboutStory id="certificates-company-profile" class="about-nav-section" :section="certificatesCompanyProfile" />
 
     <!-- <AboutServices id="about-section-about-services" class="about-nav-section" :section="servicesContent" /> -->
-    <AboutPortfolio
+
+    <!-- <AboutPortfolio
       id="about-section-portfolio-profile"
       class="about-nav-section"
       heading-id="about-portfolio-profile-title"
       :portfolio="portfolioContent"
-    />
+    /> -->
 
     <HomeBenefitsPricingProcess
       class="about-nav-section"
@@ -50,7 +53,7 @@
         :link-href="eventsButtonUrl"
         :link-text="eventsContent?.button_text || t('about_page.events_view_all')"
       />
-      <div v-if="featuredEvents.length" class="about-event-grid">
+      <div v-if="featuredEvents?.length" class="about-event-grid">
         <BlogCard v-for="event in featuredEvents" :key="event.id" :post="event" />
       </div>
       <p v-else class="about-events-empty">{{ t('about_page.events_empty') }}</p>
@@ -222,6 +225,7 @@ const getSectionContent = <TContent extends Record<string, unknown>>(key: string
 const heroContent = computed(() => getSectionContent<AboutHeroContent>('hero') || {})
 const overviewContent = computed(() => getSectionContent<AboutOverviewContent>('overview'))
 const storyContent = computed(() => getSectionContent<AboutStoryContent>('story'))
+const certificatesCompanyProfile = computed(() => getSectionContent<AboutStoryContent>('certificates-company-profile'))
 const portfolioApiContent = computed(() => getSectionContent<AboutPortfolioContent>('about-portfolio'))
 const eventsContent = computed(() => getSectionContent<AboutEventsContent>('about-events'))
 

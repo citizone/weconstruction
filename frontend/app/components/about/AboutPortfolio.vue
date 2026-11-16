@@ -26,9 +26,9 @@ import { useI18n } from '~/composables/useI18n'
 
 defineProps<{
   portfolio?: {
-    title: string
-    description: string
-    image: string
+    title?: string
+    description?: string
+    image?: string
   }
   headingId?: string
 }>()
@@ -44,8 +44,7 @@ const { t } = useI18n()
   gap: clamp(32px, 6vw, 96px);
   width: min(var(--about-content-width, 1515px), 100%);
   margin: 0 auto;
-  padding-top: clamp(48px, 6vw, 96px);
-  padding-bottom: clamp(48px, 6vw, 96px);
+  padding: clamp(48px, 6vw, 96px) 50px;
 }
 
 .about-portfolio-copy h2 {

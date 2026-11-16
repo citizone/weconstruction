@@ -6,6 +6,7 @@
         <p>{{ overview?.description || t('about_page.overview_description') }}</p>
       </div>
       <img
+        v-if="!hiddenImage"
         class="about-overview-image"
         :src="overview?.image || '/images/bg-3.webp'"
         :alt="t('about_page.overview_image_alt')"
@@ -29,18 +30,21 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 
-defineProps<{
+withDefaults(defineProps<{
   overview?: {
     title: string
     description: string
     image: string
   }
-  metrics: Array<{
+  metrics: {
+    icon?: string
     value?: string
     label?: string
-    icon?: string
-  }>
-}>()
+  }[]
+  hiddenImage?: boolean
+}>(), {
+  hiddenImage: false
+})
 
 const { t } = useI18n()
 </script>

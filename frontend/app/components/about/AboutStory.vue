@@ -2,13 +2,13 @@
   <section class="about-story" aria-label="Tầm nhìn và sứ mệnh WECONS">
     <article class="about-story-column about-vision">
       <div class="about-story-copy">
-        <p class="about-story-kicker">{{ section?.vision?.eyebrow || aboutStory.vision_badge || t('about_page.vision_label') }}<span></span></p>
-        <h2 id="about-story-title">{{ section?.vision?.title || aboutStory.vision_title || t('about_page.vision_title') }}</h2>
-        <p>{{ section?.vision?.description || aboutStory.vision_description || t('about_page.vision_description') }}</p>
+        <p class="about-story-kicker">{{ sectionVision.eyebrow || aboutStory.vision_badge || t('about_page.vision_label') }}<span></span></p>
+        <h2 id="about-story-title">{{ sectionVision.title || aboutStory.vision_title || t('about_page.vision_title') }}</h2>
+        <p>{{ sectionVision.description || aboutStory.vision_description || t('about_page.vision_description') }}</p>
       </div>
       <img
-        :src="section?.vision?.image || aboutStory.vision_image || '/images/imae-home-1.webp'"
-        :alt="section?.vision?.image_alt || t('about_page.vision_image_alt')"
+        :src="sectionVision.image || aboutStory.vision_image || '/images/imae-home-1.webp'"
+        :alt="sectionVision.image_alt || t('about_page.vision_image_alt')"
         loading="lazy"
         width="780"
         height="665"
@@ -16,16 +16,16 @@
     </article>
     <article class="about-story-column about-mission">
       <img
-        :src="section?.mission?.image || aboutStory.mission_image || '/images/image-1.webp'"
-        :alt="section?.mission?.image_alt || t('about_page.mission_image_alt')"
+        :src="sectionMission.image || aboutStory.mission_image || '/images/image-1.webp'"
+        :alt="sectionMission.image_alt || t('about_page.mission_image_alt')"
         loading="lazy"
         width="780"
         height="665"
       >
       <div class="about-story-copy">
-        <p class="about-story-kicker">{{ section?.mission?.eyebrow || aboutStory.mission_badge || t('about_page.mission_label') }}<span></span></p>
-        <h2>{{ section?.mission?.title || aboutStory.mission_title || t('about_page.mission_title') }}</h2>
-        <p>{{ section?.mission?.description || aboutStory.mission_description || t('about_page.mission_description') }}</p>
+        <p class="about-story-kicker">{{ sectionMission.eyebrow || aboutStory.mission_badge || t('about_page.mission_label') }}<span></span></p>
+        <h2>{{ sectionMission.title || aboutStory.mission_title || t('about_page.mission_title') }}</h2>
+        <p>{{ sectionMission.description || aboutStory.mission_description || t('about_page.mission_description') }}</p>
       </div>
     </article>
   </section>
@@ -37,7 +37,7 @@ import { useSiteSettings } from '~/composables/useSiteSettings'
 
 const { t } = useI18n()
 const { aboutStory } = useSiteSettings()
-defineProps<{
+const props = defineProps<{
   section?: {
     vision?: {
       eyebrow?: string
@@ -45,16 +45,42 @@ defineProps<{
       description?: string
       image?: string
       image_alt?: string
-    }
+    } | {
+      eyebrow?: string
+      title?: string
+      description?: string
+      image?: string
+      image_alt?: string
+    }[]
     mission?: {
       eyebrow?: string
       title?: string
       description?: string
       image?: string
       image_alt?: string
-    }
+    } | {
+      eyebrow?: string
+      title?: string
+      description?: string
+      image?: string
+      image_alt?: string
+    }[]
   }
 }>()
+
+const sectionVision = computed(() => {
+  if (Array.isArray(props.section?.vision)) {
+    return props.section?.vision[0] || {}
+  }
+  return props.section?.vision || {}
+})
+
+const sectionMission = computed(() => {
+  if (Array.isArray(props.section?.mission)) {
+    return props.section?.mission[0] || {}
+  }
+  return props.section?.mission || {}
+})
 </script>
 
 <style scoped>
