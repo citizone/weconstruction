@@ -27,6 +27,13 @@
           >
             <span class="benefits-showcase-copy">
               <span class="benefits-showcase-item-title">{{ benefit.title }}</span>
+              <span
+                v-if="activeBenefitIndex === index"
+                class="benefit-showcase-inline-image"
+                aria-live="polite"
+              >
+                <img :src="benefit.image" :alt="benefit.alt" width="1100" height="825">
+              </span>
               <span class="pricing-package-price">{{ benefit.price }}</span>
               <span class="benefits-showcase-item-description">{{ benefit.body }}</span>
             </span>
@@ -65,6 +72,13 @@
             </svg>
             <span class="benefits-showcase-copy">
               <span class="benefits-showcase-item-title">{{ benefit.title }}</span>
+              <span
+                v-if="activeBenefitIndex === index"
+                class="benefit-showcase-inline-image"
+                aria-live="polite"
+              >
+                <img :src="benefit.image" :alt="benefit.alt" width="1100" height="825">
+              </span>
             </span>
           </button>
         </template>
@@ -244,6 +258,17 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.benefit-showcase-inline-image {
+  display: none;
+}
+
+.benefit-showcase-inline-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .benefits-showcase-pricing {
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
@@ -366,27 +391,31 @@ onBeforeUnmount(() => {
   }
 }
 
+@media (max-width: 767px) {
+  .benefit-showcase-inline-image {
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin-top: 12px;
+    background: #1b1b1b;
+  }
+
+  .benefits-showcase-image,
+  .pricing-gallery {
+    display: none;
+  }
+
+  .benefits-showcase-item.is-active {
+    align-items: start;
+  }
+}
+
 @media (max-width: 540px) {
   .benefits-showcase-pricing {
     max-width: calc(100% - 32px);
   }
 
-  .pricing-gallery {
-    grid-template-columns: minmax(0, 1fr) 92px;
-    gap: 8px;
-  }
-
-  .pricing-main-image {
-    min-height: 230px;
-  }
-
-  .pricing-thumbnails {
-    gap: 8px;
-  }
-
-  .pricing-thumbnail span {
-    font-size: 8px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
