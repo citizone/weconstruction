@@ -369,11 +369,6 @@ useHead(() => ({
   ] : [],
 }))
 
-await useCmsPageMeta('serviceDetail', {
-  title: pageTitle,
-  description: pageDescription,
-})
-
 if (import.meta.server && !serviceFound.value) {
   const event = useRequestEvent()
   if (event) setResponseStatus(event, 404)

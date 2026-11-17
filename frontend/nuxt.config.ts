@@ -140,12 +140,6 @@ export default defineNuxtConfig({
         // swr: true
       }
     },
-    '/cms-page-api/**': {
-      cache: {
-        // maxAge: 300,
-        // swr: true
-      }
-    },
     '/projects': { redirect: { to: '/du-an', statusCode: 301 } },
     '/projects/**': { redirect: { to: '/du-an/**', statusCode: 301 } },
     '/danh-muc-dich-vu': { redirect: { to: '/dich-vu', statusCode: 301 } },

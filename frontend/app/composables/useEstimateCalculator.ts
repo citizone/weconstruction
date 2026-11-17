@@ -55,7 +55,7 @@ export const useEstimateCalculator = () => {
   const mezzanine = ref('khong_lung')
   const roof = ref('mai_btct')
   const yard = ref('khong_san')
-  const packageType = ref<ConstructionPackage>('goi_tho')
+  const packageType = ref<ConstructionPackage>('standard')
 
   const { getCostEstimation, getQuotationSettings } = useRealEstate()
 

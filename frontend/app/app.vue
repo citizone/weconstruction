@@ -150,7 +150,7 @@ useHead(() => {
       { rel: 'alternate', hreflang: 'x-default', href: canonicalUrl.value },
     ],
     script: [
-      ...(ahrefsEnabled.value && ahrefsKey.value ? [{
+      ...(!import.meta.dev && ahrefsEnabled.value && ahrefsKey.value ? [{
         src: ahrefsSrc.value || 'https://analytics.ahrefs.com/analytics.js',
         'data-key': ahrefsKey.value,
         async: true

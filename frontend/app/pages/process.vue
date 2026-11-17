@@ -53,8 +53,13 @@ const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/process`
 
 useHead({
   meta: [
+    { name: 'description', content: description },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
     { property: 'og:url', content: canonicalUrl },
+    { property: 'og:type', content: 'website' },
   ],
+  title,
   link: [{ rel: 'canonical', href: canonicalUrl }],
   script: [
     {
@@ -72,8 +77,6 @@ useHead({
     },
   ],
 })
-
-await useCmsPageMeta('process', { title, description })
 </script>
 
 <style scoped>

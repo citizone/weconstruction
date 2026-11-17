@@ -37,8 +37,14 @@ onMounted(() => {
   fetchData()
 })
 
-await useCmsPageMeta('serviceCategories', {
-  title: computed(() => `${t('services_page.banner_title')} - WE Construction`),
-  description: computed(() => t('services_page.meta_desc')),
+const pageTitle = computed(() => `${t('services_page.banner_title')} - WE Construction`)
+const pageDescription = computed(() => t('services_page.meta_desc'))
+
+useSeoMeta({
+  title: pageTitle,
+  description: pageDescription,
+  ogTitle: pageTitle,
+  ogDescription: pageDescription,
+  ogType: 'website',
 })
 </script>

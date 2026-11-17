@@ -576,10 +576,6 @@ function loadArticle(): void {
   reloadArticle()
 }
 
-await useCmsPageMeta('articleDetail', {
-  title: pageTitle,
-  description,
-})
 </script>
 
 <style scoped>

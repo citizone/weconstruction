@@ -149,14 +149,20 @@ const breadcrumbSchema = computed(() => ({
   ],
 }))
 useHead({
+  title,
+  meta: [
+    { name: 'description', content: description },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
+    { property: 'og:url', content: canonicalUrl },
+    { property: 'og:type', content: 'website' },
+  ],
   link: [{ rel: 'canonical', href: canonicalUrl }],
   script: [{
     type: 'application/ld+json',
     textContent: () => JSON.stringify(breadcrumbSchema.value),
   }],
 })
-
-const cmsPage = await useCmsPageMeta('projects', { title, description })
 </script>
 
 <style scoped>
