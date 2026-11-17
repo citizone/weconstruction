@@ -112,32 +112,32 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/': { /*swr: 1800*/ },
-    '/gioi-thieu': { /*swr: 3600*/ },
-    '/du-an': { /*swr: 1800*/ },
-    '/du-an/**': { /*swr: 1800*/ },
-    '/dich-vu': { /*swr: 3600*/ },
-    '/dich-vu/**': { /*swr: 3600*/ },
-    '/dich-vu/thi-cong-xay-dung': { /*swr: 3600*/ },
-    '/tin-tuc': { /*swr: 3600*/ },
-    '/tin-tuc/danh-muc/**': { /*swr: 1800*/ },
-    '/bai-viet/**': { /*swr: 1800*/ },
-    '/bao-gia': { /*swr: 3600*/ },
-    '/lien-he': { /*swr: 3600*/ },
-    '/process': { /*swr: 3600*/ },
-    '/consultation': { /*swr: 3600*/ },
-    '/pricing': { /*swr: 3600*/ },
-    '/danh-muc-san-pham/**': { /*swr: 1800*/ },
+    '/': { swr: 1800 },
+    '/gioi-thieu': { swr: 3600 },
+    '/du-an': { swr: 1800 },
+    '/du-an/**': { swr: 1800 },
+    '/dich-vu': { swr: 3600 },
+    '/dich-vu/**': { swr: 3600 },
+    '/dich-vu/thi-cong-xay-dung': { swr: 3600 },
+    '/tin-tuc': { swr: 3600 },
+    '/tin-tuc/danh-muc/**': { swr: 1800 },
+    '/bai-viet/**': { swr: 1800 },
+    '/bao-gia': { swr: 3600 },
+    '/lien-he': { swr: 3600 },
+    '/process': { swr: 3600 },
+    '/consultation': { swr: 3600 },
+    '/pricing': { swr: 3600 },
+    '/danh-muc-san-pham/**': { swr: 1800 },
     '/api-proxy/**': {
       cache: {
-        // maxAge: 300,
-        // swr: true
+        maxAge: 300,
+        swr: true
       }
     },
     '/blog-api/**': {
       cache: {
-        // maxAge: 300,
-        // swr: true
+        maxAge: 300,
+        swr: true
       }
     },
     '/projects': { redirect: { to: '/du-an', statusCode: 301 } },
