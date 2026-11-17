@@ -653,7 +653,7 @@ if (import.meta.server && !serviceFound.value) {
   }
 
   .estimator-section :deep(.home-estimate-controls) {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .service-detail-page {

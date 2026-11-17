@@ -6,7 +6,7 @@
       </div>
     </div>
 
-    <div class="home-estimate-panel">
+    <div ref="estimatePanel" class="home-estimate-panel">
       <div class="home-estimate-controls">
         <div class="home-estimate-field">
           <label for="home-land-area">{{ t('home.estimate.land_area') }}</label>
@@ -87,7 +87,12 @@
         </p>
       </div>
 
-      <aside class="home-estimate-summary" aria-live="polite">
+      <aside
+        ref="estimateSummary"
+        class="home-estimate-summary"
+        :class="{ 'is-sticky': isSummarySticky }"
+        aria-live="polite"
+      >
         <h3>{{ t('home.estimate.summary_title') }}</h3>
         <p class="home-estimate-total"><strong>{{ formatNumber(estimatedTotal) }}</strong><span>{{ t('common.currency') }}</span></p>
         <dl>
@@ -108,6 +113,7 @@
 </template>
 
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import { useEstimateCalculator } from '~/composables/useEstimateCalculator'
 
@@ -118,6 +124,11 @@ withDefaults(defineProps<{
 })
 
 const { t } = useI18n()
+const estimatePanel = ref<HTMLElement | null>(null)
+const estimateSummary = ref<HTMLElement | null>(null)
+const isSummarySticky = ref(false)
+let stickyExitScrollY: number | null = null
+
 const {
   landArea,
   floorCount,
@@ -145,6 +156,56 @@ const {
   ctaText,
   ctaLink
 } = useEstimateCalculator()
+
+function updateSummaryStickyState() {
+  const panel = estimatePanel.value
+  const summary = estimateSummary.value
+  if (!panel || !summary) return
+
+  const summaryBounds = summary.getBoundingClientRect()
+  if (!window.matchMedia('(max-width: 600px)').matches) {
+    stickyExitScrollY = null
+    isSummarySticky.value = false
+    return
+  }
+
+  const isCompact = summary.classList.contains('is-sticky')
+  const panelBottom = panel.getBoundingClientRect().bottom
+  const isPinnedToBottom = Math.abs(summaryBounds.bottom - window.innerHeight) <= 2
+  const canStick = isPinnedToBottom && panelBottom > window.innerHeight + 2
+
+  if (isCompact) {
+    if (canStick) {
+      isSummarySticky.value = true
+      return
+    }
+
+    stickyExitScrollY = window.scrollY
+    isSummarySticky.value = false
+    return
+  }
+
+  if (stickyExitScrollY !== null) {
+    if (window.scrollY < stickyExitScrollY - 12 && canStick) {
+      stickyExitScrollY = null
+      isSummarySticky.value = true
+    }
+    return
+  }
+
+  isSummarySticky.value = canStick
+}
+
+onMounted(() => {
+  updateSummaryStickyState()
+  window.addEventListener('scroll', updateSummaryStickyState, { passive: true })
+  window.addEventListener('resize', updateSummaryStickyState)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateSummaryStickyState)
+  window.removeEventListener('resize', updateSummaryStickyState)
+})
 
 const roofLabel = (value: string) => {
   if (value === 'reinforced') return t('home.estimate.roof_reinforced')
