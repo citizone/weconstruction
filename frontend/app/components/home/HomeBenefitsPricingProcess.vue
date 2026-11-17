@@ -27,6 +27,8 @@
           >
             <span class="benefits-showcase-copy">
               <span class="benefits-showcase-item-title">{{ benefit.title }}</span>
+              <span class="pricing-package-price">{{ benefit.price }}</span>
+              <span class="benefits-showcase-item-description">{{ benefit.body }}</span>
               <span
                 v-if="activeBenefitIndex === index"
                 class="benefit-showcase-inline-image"
@@ -34,8 +36,6 @@
               >
                 <img :src="benefit.image" :alt="benefit.alt" width="1100" height="825">
               </span>
-              <span class="pricing-package-price">{{ benefit.price }}</span>
-              <span class="benefits-showcase-item-description">{{ benefit.body }}</span>
             </span>
           </button>
         </template>
@@ -90,8 +90,8 @@
       <div v-if="props.variant === 'pricing'" class="pricing-gallery" aria-live="polite">
         <div class="pricing-main-image">
           <img
-            :src="benefits[activeBenefitIndex]?.image || benefits[0]?.image"
-            :alt="benefits[activeBenefitIndex]?.alt || benefits[0]?.alt || ''"
+            :src="activePricingImage?.src || ''"
+            :alt="activePricingImage?.alt || ''"
             width="1100"
             height="825"
           >
@@ -99,21 +99,20 @@
         <div class="pricing-thumbnails">
           <button
             v-for="thumbnail in pricingThumbnails"
-            :key="thumbnail.benefit.image"
+            :key="thumbnail.src"
             type="button"
             class="pricing-thumbnail"
-            :aria-label="`Hiển thị ảnh ${thumbnail.benefit.title}`"
-            :aria-pressed="false"
-            @click="activateBenefit(thumbnail.index)"
+            :aria-label="`Hiển thị ảnh ${thumbnail.alt}`"
+            @click="activatePricingImage(thumbnail.index)"
           >
             <img
-              :src="thumbnail.benefit.image"
-              :alt="thumbnail.benefit.alt"
+              :src="thumbnail.src"
+              :alt="thumbnail.alt"
               loading="lazy"
               width="360"
               height="270"
             >
-            <span>{{ thumbnail.benefit.title }}</span>
+            <!-- <span>{{ thumbnail.label }}</span> -->
           </button>
         </div>
       </div>
@@ -156,7 +155,7 @@ const props = defineProps<{
     eyebrow?: string
     title?: string
     note?: string
-    items?: Array<{ title?: string; description?: string; price?: string; icon?: string; image?: BenefitImage; alt?: string }>
+    items?: Array<{ title?: string; description?: string; price?: string; icon?: string; image?: BenefitImage; gallery?: BenefitImage[]; alt?: string }>
   }
 }>()
 
@@ -196,6 +195,7 @@ const benefits = computed(() => {
       title: benefit.title,
       body: benefit.body,
       image: fallbackBenefitImages[index] || '/images/pg.webp',
+      gallery: [],
       alt: benefit.title,
       iconClass: '',
       price: '',
@@ -207,6 +207,7 @@ const benefits = computed(() => {
     body: item.description?.trim() || item.title?.trim() || homeData.benefits[index]?.body || '',
     price: item.price?.trim() || '',
     image: getBenefitImage(item.image, index),
+    gallery: item.gallery?.map(image => getBenefitImage(image, index)) || [],
     alt: item.alt?.trim() || item.title?.trim() || homeData.benefits[index]?.title || '',
     iconClass: getFontAwesomeClasses(item.icon).join(' '),
   }))
@@ -221,11 +222,29 @@ function getBenefitImage(image: BenefitImage | undefined, index: number): string
 }
 
 const activeBenefitIndex = ref(0)
+const activePricingImageIndex = ref(0)
 const loadedBenefitImages = ref(new Set<string>())
+const pricingGalleryImages = computed(() => {
+  const benefit = benefits.value[activeBenefitIndex.value] ?? benefits.value[0]
+  if (!benefit) return []
+
+  return [
+    { src: benefit.image, alt: benefit.alt },
+    ...benefit.gallery.map((src, index) => ({
+      src,
+      alt: `${benefit.title} - hình ảnh tham khảo ${index + 2}`,
+    })),
+  ].slice(0, 3)
+})
+const activePricingImage = computed(() => pricingGalleryImages.value[activePricingImageIndex.value])
 const pricingThumbnails = computed(() =>
-  benefits.value
-    .map((benefit, index) => ({ benefit, index }))
-    .filter(item => item.index !== activeBenefitIndex.value)
+  pricingGalleryImages.value
+    .map((image, index) => ({
+      ...image,
+      index,
+      label: `${benefits.value[activeBenefitIndex.value]?.title || ''} - ảnh ${index + 1}`,
+    }))
+    .filter(image => image.index !== activePricingImageIndex.value)
     .slice(0, 2),
 )
 let benefitActivationTimer: ReturnType<typeof setTimeout> | undefined
@@ -237,6 +256,9 @@ watch([benefits, activeBenefitIndex], ([items, index]) => {
   const activeBenefit = items[index] ?? items[0]
   if (activeBenefit) loadedBenefitImages.value.add(activeBenefit.image)
 }, { immediate: true })
+watch(activeBenefitIndex, () => {
+  activePricingImageIndex.value = 0
+})
 
 function scheduleBenefitActivation(index: number): void {
   if (benefitActivationTimer) clearTimeout(benefitActivationTimer)
@@ -250,6 +272,10 @@ function activateBenefit(index: number): void {
   if (benefitActivationTimer) clearTimeout(benefitActivationTimer)
   benefitActivationTimer = undefined
   activeBenefitIndex.value = index
+}
+
+function activatePricingImage(index: number): void {
+  activePricingImageIndex.value = index
 }
 
 onBeforeUnmount(() => {
@@ -271,10 +297,10 @@ onBeforeUnmount(() => {
 
 .benefits-showcase-pricing {
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
   align-items: center;
-  gap: clamp(30px, 5vw, 76px);
-  max-width: min(1515px, calc(100% - 32px));
+  gap: clamp(24px, 3vw, 48px);
+  max-width: min(1320px, calc(100% - 32px));
   padding: 0;
 }
 
@@ -315,15 +341,18 @@ onBeforeUnmount(() => {
 
 .pricing-gallery {
   display: grid;
+  width: 100%;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr) 150px;
+  max-width: 520px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  justify-self: end;
 }
 
 .pricing-main-image {
   overflow: hidden;
-  min-height: 360px;
-  aspect-ratio: 1.15;
+  min-height: 0;
+  aspect-ratio: 1.7;
   background: #1b1b1b;
 }
 
@@ -337,7 +366,7 @@ onBeforeUnmount(() => {
 
 .pricing-thumbnails {
   display: grid;
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -345,6 +374,7 @@ onBeforeUnmount(() => {
   position: relative;
   overflow: hidden;
   min-height: 0;
+  aspect-ratio: 1.8;
   padding: 0;
   border: 1px solid rgba(245, 242, 235, .2);
   background: #1b1b1b;
@@ -401,9 +431,20 @@ onBeforeUnmount(() => {
     background: #1b1b1b;
   }
 
-  .benefits-showcase-image,
+  .benefits-showcase-pricing .benefits-showcase-list {
+    padding-left: 0;
+  }
+
+  .benefits-showcase-image {
+    display: none;
+  }
+
   .pricing-gallery {
     display: none;
+  }
+
+  .pricing-main-image {
+    min-height: 0;
   }
 
   .benefits-showcase-item.is-active {

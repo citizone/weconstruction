@@ -51,7 +51,7 @@
         </div>
 
         <div class="quote-calc-field">
-          <label for="quote-foundation">6. Móng nhà</label>
+          <label for="quote-foundation">4. Móng nhà</label>
           <CustomSelect
             id="quote-foundation"
             size="compact"
@@ -63,7 +63,7 @@
         </div>
 
         <div class="quote-calc-field">
-          <label for="quote-roof">7. Mái nhà</label>
+          <label for="quote-roof">5. Mái nhà</label>
           <CustomSelect
             id="quote-roof"
             size="compact"
@@ -75,7 +75,7 @@
         </div>
 
         <div class="quote-calc-field">
-          <label for="quote-yard">8. Sân trước / Sân sau</label>
+          <label for="quote-yard">6. Sân trước / Sân sau</label>
           <CustomSelect
             id="quote-yard"
             size="compact"
@@ -87,7 +87,7 @@
 
         <div class="quote-check-row">
           <div class="quote-check-card quote-check-card--selector">
-            <label class="quote-floor-count-label" for="quote-floor-count">4. Số tầng</label>
+            <label class="quote-floor-count-label" for="quote-floor-count">6. Số tầng</label>
             <CustomSelect
               id="quote-floor-count"
               size="compact"
@@ -105,7 +105,7 @@
                   v-model="mezzanineEnabled"
                   type="checkbox"
                 >
-                <span>5. Gác lửng</span>
+                <span>7. Gác lửng</span>
               </label>
               <label class="quote-checkbox-field" for="quote-basement-checkbox">
                 <input
@@ -113,7 +113,7 @@
                   v-model="basementEnabled"
                   type="checkbox"
                 >
-                <span>Tầng hầm</span>
+                <span>8. Tầng hầm</span>
               </label>
             </div>
           </div>

@@ -245,6 +245,7 @@ const pricingSection = {
       price: '300.000đ/m²',
       description: 'Phương án thiết kế tập trung vào công năng và nhu cầu sử dụng.',
       image: '/images/image-3.webp',
+      gallery: ['/images/image-7.webp', '/images/image-4.webp'],
       alt: 'Không gian phòng khách hiện đại',
     },
     {
@@ -252,6 +253,7 @@ const pricingSection = {
       price: '400.000đ/m²',
       description: 'Phát triển không gian với lựa chọn vật liệu và chi tiết hoàn thiện đa dạng.',
       image: '/images/image-7.webp',
+      gallery: ['/images/image-3.webp', '/images/image-4.webp'],
       alt: 'Không gian nội thất văn phòng hiện đại',
     },
     {
@@ -259,6 +261,7 @@ const pricingSection = {
       price: '550.000đ/m²',
       description: 'Phương án thiết kế được phát triển theo yêu cầu và dấu ấn riêng của gia chủ.',
       image: '/images/image-4.webp',
+      gallery: ['/images/image-3.webp', '/images/image-7.webp'],
       alt: 'Không gian nội thất trong giai đoạn hoàn thiện',
     },
   ],
