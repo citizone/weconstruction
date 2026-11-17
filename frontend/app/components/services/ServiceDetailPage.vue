@@ -369,11 +369,6 @@ useHead(() => ({
   ] : [],
 }))
 
-await useCmsPageMeta('serviceDetail', {
-  title: pageTitle,
-  description: pageDescription,
-})
-
 if (import.meta.server && !serviceFound.value) {
   const event = useRequestEvent()
   if (event) setResponseStatus(event, 404)
@@ -653,7 +648,7 @@ if (import.meta.server && !serviceFound.value) {
   }
 
   .estimator-section :deep(.home-estimate-controls) {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .service-detail-page {

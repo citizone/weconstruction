@@ -78,6 +78,7 @@ const { siteUrl } = useNavigation()
 const { fetchApi } = useApi()
 
 interface ServicesPageData {
+  seo?: Record<string, string | undefined>
   sections: Array<{
     key: string
     content: Record<string, unknown>
@@ -246,8 +247,9 @@ const serviceArticles = computed<ArticleSummary[]>(() => {
   return articles
 })
 
-const pageTitle = computed(() => t('services_page.meta_title'))
-const pageDescription = computed(() => t('services_page.meta_desc'))
+const pageTitle = computed(() => toSafeText(servicesPageData.value?.seo?.title, t('services_page.meta_title')))
+const pageDescription = computed(() => toSafeText(servicesPageData.value?.seo?.description, t('services_page.meta_desc')))
+const seoImage = computed(() => normalizeImageUrl(servicesPageData.value?.seo?.og_image))
 const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/dich-vu`
 const breadcrumbSchema = computed(() => ({
   '@context': 'https://schema.org',
@@ -268,26 +270,28 @@ const breadcrumbSchema = computed(() => ({
   ],
 }))
 
-useHead({
+useHead(() => ({
+  title: pageTitle.value,
+  meta: [
+    { name: 'description', content: pageDescription.value },
+    { property: 'og:title', content: toSafeText(servicesPageData.value?.seo?.og_title, pageTitle.value) },
+    { property: 'og:description', content: toSafeText(servicesPageData.value?.seo?.og_description, pageDescription.value) },
+    ...(seoImage.value ? [{ property: 'og:image', content: seoImage.value }] : []),
+    { property: 'og:url', content: canonicalUrl },
+  ],
   link: [{ rel: 'canonical', href: canonicalUrl }],
   script: [{
     type: 'application/ld+json',
     textContent: () => JSON.stringify(breadcrumbSchema.value),
   }],
-})
-
-const cmsPage = await useCmsPageMeta('services', {
-  title: pageTitle,
-  description: pageDescription,
-})
+}))
 
 const heroImage = computed(() => {
-  const custom = normalizeImageUrl(cmsPage.value?.image)
-  return custom || servicesBanner.value || '/images/pg.webp'
+  return seoImage.value || servicesBanner.value || '/images/pg.webp'
 })
 
 const heroImageMobile = computed(() => {
-  return cmsPage.value?.image ? undefined : (defaultPageBannerMobile.value || '/images/pg-mobile.webp')
+  return seoImage.value ? undefined : (defaultPageBannerMobile.value || '/images/pg-mobile.webp')
 })
 </script>
 

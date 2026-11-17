@@ -33,7 +33,7 @@
             :key="item.title"
             class="handbook-item"
             :open="openHandbookItems.includes(index)"
-            @toggle="onToggle(handbookList, openHandbookItems, index, $event)"
+            @toggle="onHandbookToggle(index, $event)"
           >
             <summary>
               <span class="accordion-number">{{ String(index + 1).padStart(2, '0') }}</span>
@@ -74,7 +74,7 @@
             :key="item.question"
             class="faq-item"
             :open="openFaqItems.includes(index)"
-            @toggle="onToggle(faqList, openFaqItems, index, $event)"
+            @toggle="onFaqToggle(index, $event)"
           >
             <summary>
               <span class="accordion-number">{{ String(index + 1).padStart(2, '0') }}</span>
@@ -159,6 +159,14 @@ function openHandbookItem(index: number): void {
       if (itemIndex !== index) item.open = false
     })
   }
+}
+
+function onHandbookToggle(index: number, event: Event): void {
+  onToggle(handbookList, openHandbookItems, index, event)
+}
+
+function onFaqToggle(index: number, event: Event): void {
+  onToggle(faqList, openFaqItems, index, event)
 }
 
 function onToggle(

@@ -173,11 +173,6 @@ useHead(() => ({
   ],
 }))
 
-await useCmsPageMeta('serviceDetail', {
-  title: computed(() => `${content.title} | WECONS`),
-  description: pageDescription,
-})
-
 let revealObserver: IntersectionObserver | undefined
 let motionPreference: MediaQueryList | undefined
 

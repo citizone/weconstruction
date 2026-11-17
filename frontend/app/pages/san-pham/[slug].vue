@@ -36,7 +36,9 @@ onMounted(async () => {
   loading.value = false
 })
 
-await useCmsPageMeta('productDetail', {
-  title: computed(() => t('common.product_detail_meta', { slug: slug.value })),
+const pageTitle = computed(() => t('common.product_detail_meta', { slug: slug.value }))
+
+useSeoMeta({
+  title: pageTitle,
 })
 </script>

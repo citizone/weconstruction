@@ -1,4 +1,4 @@
-import { defineEventHandler, setResponseHeaders } from 'h3'
+import { createError, defineEventHandler, setResponseHeaders } from 'h3'
 import { useRuntimeConfig } from '#imports'
 import homeData from '../../app/data/homeContent.json'
 import pageData from '../../app/data/pageContent.json'
@@ -51,6 +51,10 @@ function formatDate(value?: string): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString().slice(0, 10)
 }
 
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 function getSlug(item: ApiItem): string | undefined {
   const slug = item.slugable?.key || item.slug || item.id
   return slug === undefined || slug === null || String(slug).trim() === ''
@@ -72,41 +76,54 @@ async function fetchPage<T>(url: string, apiKey: string): Promise<PaginatedApiRe
     })
 
     if (!response.ok) {
-      return { success: false, data: [] }
+      throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
     }
 
     const payload = await response.json() as PaginatedApiResponse<T>
     if (payload.success === false || !Array.isArray(payload.data)) {
-      return { success: false, data: [] }
+      throw new Error('Response does not contain a valid data array')
     }
 
     return payload
-  } catch {
-    return { success: false, data: [] }
+  } catch (error) {
+    const reason = controller.signal.aborted
+      ? 'request timed out'
+      : getErrorMessage(error)
+    throw new Error(`Sitemap API request failed for ${url}: ${reason}`)
   } finally {
     clearTimeout(timeout)
   }
 }
 
 async function fetchAllPages<T>(endpoint: string, apiKey: string): Promise<T[]> {
-  try {
-    const firstUrl = `${endpoint}?per_page=${itemsPerPage}&page=1`
-    const firstPage = await fetchPage<T>(firstUrl, apiKey)
-    if (!firstPage.data || !firstPage.data.length) return []
+  const firstUrl = `${endpoint}?per_page=${itemsPerPage}&page=1`
+  const firstPage = await fetchPage<T>(firstUrl, apiKey)
+  if (!firstPage.data.length) return []
 
-    const lastPage = Math.min(Number(firstPage.meta?.last_page ?? 1), 10)
-    if (lastPage <= 1) return firstPage.data
+  const lastPage = Number(firstPage.meta?.last_page ?? 1)
+  if (!Number.isInteger(lastPage) || lastPage < 1) {
+    throw new Error(`Sitemap API returned invalid pagination metadata for ${endpoint}`)
+  }
+  if (lastPage > maxPages) {
+    throw new Error(`Sitemap API returned ${lastPage} pages for ${endpoint}; maximum is ${maxPages}`)
+  }
 
-    const pages = await Promise.all(
-      Array.from({ length: lastPage - 1 }, (_, index) =>
-        fetchPage<T>(`${endpoint}?per_page=${itemsPerPage}&page=${index + 2}`, apiKey),
+  const pages = [firstPage]
+  const batchSize = 10
+  for (let firstPageInBatch = 2; firstPageInBatch <= lastPage; firstPageInBatch += batchSize) {
+    const batchPageNumbers = Array.from(
+      { length: Math.min(batchSize, lastPage - firstPageInBatch + 1) },
+      (_, index) => firstPageInBatch + index,
+    )
+    const batch = await Promise.all(
+      batchPageNumbers.map(pageNumber =>
+        fetchPage<T>(`${endpoint}?per_page=${itemsPerPage}&page=${pageNumber}`, apiKey),
       ),
     )
-
-    return [firstPage, ...pages].flatMap(page => page.data || [])
-  } catch {
-    return []
+    pages.push(...batch)
   }
+
+  return pages.flatMap(page => page.data)
 }
 
 let sitemapCache: { timestamp: number; xml: string } | null = null
@@ -189,12 +206,25 @@ export default defineEventHandler(async (event) => {
   }
 
   // 4. Tải thêm từ RESTful API nếu có
-  const [posts, projects, properties, categories] = await Promise.all([
-    fetchAllPages<ApiItem>(`${apiBase}/posts`, apiKey),
-    fetchAllPages<ApiItem>(`${apiBase}/projects`, apiKey),
-    fetchAllPages<ApiItem>(`${apiBase}/properties`, apiKey),
-    fetchAllPages<ApiItem>(`${apiBase}/post-categories`, apiKey),
-  ])
+  let posts: ApiItem[]
+  let projects: ApiItem[]
+  let properties: ApiItem[]
+  let categories: ApiItem[]
+  try {
+    [posts, projects, properties, categories] = await Promise.all([
+      fetchAllPages<ApiItem>(`${apiBase}/posts`, apiKey),
+      fetchAllPages<ApiItem>(`${apiBase}/projects`, apiKey),
+      fetchAllPages<ApiItem>(`${apiBase}/properties`, apiKey),
+      fetchAllPages<ApiItem>(`${apiBase}/post-categories`, apiKey),
+    ])
+  } catch (error) {
+    console.error('[Sitemap] Failed to load dynamic content:', error)
+    setResponseHeaders(event, { 'Cache-Control': 'no-store' })
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Unable to load sitemap content',
+    })
+  }
 
   const categorySlugMap: Record<string, string> = {
     '5': 'kinh-nghiem-xay-dung',
@@ -226,6 +256,16 @@ export default defineEventHandler(async (event) => {
         priority,
       })
     }
+  }
+
+  if (urls.size > maxUrls) {
+    const message = `Generated ${urls.size} sitemap URLs; maximum is ${maxUrls}`
+    console.error(`[Sitemap] ${message}`)
+    setResponseHeaders(event, { 'Cache-Control': 'no-store' })
+    throw createError({
+      statusCode: 500,
+      statusMessage: 'Generated sitemap exceeds the URL limit',
+    })
   }
 
   const xml = [
