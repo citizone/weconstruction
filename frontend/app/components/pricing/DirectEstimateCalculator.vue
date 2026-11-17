@@ -1,5 +1,9 @@
 <template>
-  <section class="quote-section quote-calc-section" aria-labelledby="calc-section-title">
+  <section
+    ref="quoteCalcSection"
+    class="quote-section quote-calc-section"
+    aria-labelledby="calc-section-title"
+  >
     <div class="section-title">
       <span class="section-number" aria-hidden="true">01</span>
       <h2 id="calc-section-title">Thông tin dự án & Các thông số tính toán</h2>
@@ -116,7 +120,12 @@
         </div>
       </div>
 
-      <aside class="quote-summary-panel" aria-label="Tổng dự toán và VAT">
+      <aside
+        ref="quoteSummaryPanel"
+        class="quote-summary-panel"
+        :class="{ 'is-expanded': isSummaryExpanded }"
+        aria-label="Tổng dự toán và VAT"
+      >
         <div class="quote-summary-panel__top">
           <span class="quote-summary-panel__eyebrow">Tổng chi phí</span>
           <strong class="quote-summary-panel__value">{{ formatNumber(totalEstimatedCost) }} đ</strong>
@@ -233,7 +242,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CustomSelect from '~/components/common/CustomSelect.vue'
 import { formatArea, formatNumber } from '~/utils/formatters'
 
@@ -329,6 +338,10 @@ const emit = defineEmits<{
 }>()
 
 const calcLandArea = ref<number>(props.landArea || 80)
+const quoteCalcSection = ref<HTMLElement | null>(null)
+const quoteSummaryPanel = ref<HTMLElement | null>(null)
+const isSummaryExpanded = ref(false)
+const summaryPanelCollapsedHeight = 80
 const calcFoundation = ref(50)
 const selectedFloorCount = ref(Math.max(1, Math.min(5, Number(props.floors) || 2)))
 const calcFloors = ref<number>(selectedFloorCount.value)
@@ -349,6 +362,34 @@ const vatPercent = ref(
   Number.isFinite(Number(props.vatPercent)) ? Math.max(0, Number(props.vatPercent)) : 10,
 )
 const designStyle = ref('neo-classical')
+
+function updateSummaryPanelState() {
+  const section = quoteCalcSection.value
+  if (!section || !window.matchMedia('(max-width: 639.98px)').matches) {
+    isSummaryExpanded.value = false
+    return
+  }
+
+  const sectionBottom = section.getBoundingClientRect().bottom
+  const panelExpansion = isSummaryExpanded.value
+    ? (quoteSummaryPanel.value?.getBoundingClientRect().height ?? summaryPanelCollapsedHeight)
+      - summaryPanelCollapsedHeight
+    : 0
+  const sectionBottomWithoutExpansion = sectionBottom - panelExpansion
+  isSummaryExpanded.value = sectionBottomWithoutExpansion <= window.innerHeight
+    && sectionBottomWithoutExpansion > 0
+}
+
+onMounted(() => {
+  updateSummaryPanelState()
+  window.addEventListener('scroll', updateSummaryPanelState, { passive: true })
+  window.addEventListener('resize', updateSummaryPanelState)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateSummaryPanelState)
+  window.removeEventListener('resize', updateSummaryPanelState)
+})
 
 const designStyleOptions: SelectOption[] = [
   { value: 'neo-classical', label: 'Tân cổ điển' },
@@ -1192,6 +1233,67 @@ async function handleCtaClick() {
 }
 
 @media (max-width: 639.98px) {
+  .quote-summary-panel {
+    position: sticky;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    align-self: start;
+    box-sizing: border-box;
+    gap: 0;
+    height: 80px;
+    overflow: hidden;
+    padding: 8px 16px;
+    background: #181818;
+    box-shadow: 0 -8px 18px rgba(0, 0, 0, 0.24);
+    transition: height 250ms ease, gap 250ms ease, padding 250ms ease;
+  }
+
+  .quote-summary-panel__top {
+    min-height: 60px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .quote-summary-panel__value {
+    font-size: clamp(20px, 5vw, 26px);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .quote-summary-panel__meta,
+  .quote-vat-field,
+  .quote-summary-panel__total,
+  .quote-summary-cta {
+    display: none;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 180ms ease, visibility 0s linear 250ms;
+  }
+
+  .quote-summary-panel.is-expanded {
+    gap: 14px;
+    height: fit-content;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .quote-summary-panel.is-expanded .quote-summary-panel__meta,
+  .quote-summary-panel.is-expanded .quote-vat-field,
+  .quote-summary-panel.is-expanded .quote-summary-panel__total,
+  .quote-summary-panel.is-expanded .quote-summary-cta {
+    display: flex;
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  .quote-summary-panel.is-expanded .quote-summary-cta {
+    display: inline-flex;
+  }
+
   .quote-floor-options {
     display: flex;
     flex-direction: column;
