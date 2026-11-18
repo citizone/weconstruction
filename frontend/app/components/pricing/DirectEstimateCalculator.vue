@@ -85,7 +85,10 @@
           />
         </div>
 
-        <div class="quote-check-row">
+        <div
+          class="quote-check-row"
+          :class="{ 'has-basement': basementEnabled }"
+        >
           <div class="quote-check-card quote-check-card--selector">
             <label class="quote-floor-count-label" for="quote-floor-count">6. Số tầng</label>
             <CustomSelect
@@ -107,14 +110,34 @@
                 >
                 <span>7. Gác lửng</span>
               </label>
-              <label class="quote-checkbox-field" for="quote-basement-checkbox">
-                <input
-                  id="quote-basement-checkbox"
-                  v-model="basementEnabled"
-                  type="checkbox"
-                >
-                <span>8. Tầng hầm</span>
-              </label>
+              <div
+                class="quote-basement-control"
+                :class="{ 'is-enabled': basementEnabled }"
+              >
+                <label class="quote-checkbox-field" for="quote-basement-checkbox">
+                  <input
+                    id="quote-basement-checkbox"
+                    v-model="basementEnabled"
+                    type="checkbox"
+                  >
+                  <span>8. Tầng hầm</span>
+                </label>
+                <div v-if="basementEnabled" class="quote-calc-field quote-basement-depth">
+                  <div class="quote-basement-depth__field">
+                    <input
+                      id="quote-basement-depth"
+                      v-model.number="basementDepth"
+                      type="number"
+                      min="0.1"
+                      step="0.1"
+                      inputmode="decimal"
+                      aria-label="Độ sâu tầng hầm (m)"
+                      placeholder="2.5"
+                    >
+                    <span class="quote-basement-depth__unit" aria-hidden="true">m</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -297,6 +320,7 @@ export interface EstimateSummaryData {
   unitPrice: number
   mezzanineName: string
   basementName: string
+  basementDepth: number | null
   foundationName: string
   roofName: string
   yardName: string
@@ -357,6 +381,7 @@ const mezzanineEnabled = computed({
   },
 })
 const basementEnabled = ref(false)
+const basementDepth = ref(2.5)
 const isVatEnabled = ref(props.vatEnabledDefault ?? false)
 const vatPercent = ref(
   Number.isFinite(Number(props.vatPercent)) ? Math.max(0, Number(props.vatPercent)) : 10,
@@ -654,6 +679,7 @@ async function handleCtaClick() {
   const selectedRoof = props.roofList?.find(r => r.percent === calcRoof.value)
   const selectedMez = props.mezzanineList?.find(m => m.percent === calcMezzanine.value)
   const selectedY = props.yardList?.find(y => y.percent === calcYard.value)
+  const enteredBasementDepth = Number(basementDepth.value)
 
   emit('request-quote', {
     landArea: calcLandArea.value,
@@ -667,6 +693,9 @@ async function handleCtaClick() {
     unitPrice: effectiveUnitPrice.value,
     mezzanineName: selectedMez?.name || (calcMezzanine.value ? `${calcMezzanine.value}%` : 'Không có'),
     basementName: basementEnabled.value ? selectedBasementOption.value?.name || 'Tầng hầm' : 'Không có',
+    basementDepth: basementEnabled.value && Number.isFinite(enteredBasementDepth) && enteredBasementDepth > 0
+      ? enteredBasementDepth
+      : null,
     foundationName: selectedFound?.name || `${calcFoundation.value}%`,
     roofName: selectedRoof?.name || `${calcRoof.value}%`,
     yardName: selectedY?.name || (calcYard.value ? `${calcYard.value}%` : 'Không có'),
@@ -801,7 +830,6 @@ async function handleCtaClick() {
   flex-direction: row;
   align-items: center;
   gap: 10px;
-  margin-right: 24px;
 }
 
 .quote-check-card--selector > label {
@@ -815,11 +843,34 @@ async function handleCtaClick() {
 .quote-check-card--stacked {
   align-items: stretch;
   justify-content: flex-start;
-  margin-left: 4px;
 }
 
 .quote-check-card--stacked > .quote-check-stack {
   flex-direction: row;
+}
+
+.quote-check-stack > .quote-checkbox-field {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.quote-check-stack > .quote-basement-control {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.quote-check-stack > .quote-basement-control.is-enabled {
+  flex: 2;
+}
+
+.quote-basement-control > .quote-checkbox-field {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
 }
 
 .quote-check-stack {
@@ -827,6 +878,28 @@ async function handleCtaClick() {
   flex-direction: column;
   gap: 12px;
   width: 100%;
+}
+
+.quote-basement-control > .quote-basement-depth {
+  flex: 1 1 80px;
+  min-width: 0;
+}
+
+.quote-basement-depth__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quote-basement-depth__field input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.quote-basement-depth__unit {
+  color: #b7bac2;
+  font-size: 14px;
 }
 
 .quote-checkbox-field {
@@ -1169,6 +1242,18 @@ async function handleCtaClick() {
   transform: translate(2px, -2px);
 }
 
+@media (min-width: 1101px) {
+  .quote-check-row.has-basement {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .quote-check-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 860px) {
   .quote-project-layout {
     grid-template-columns: 1fr;
@@ -1185,6 +1270,16 @@ async function handleCtaClick() {
 
   .quote-check-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quote-check-card--stacked > .quote-check-stack {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .quote-check-stack > .quote-basement-control {
+    width: 100%;
   }
 
   .quote-summary-panel {
