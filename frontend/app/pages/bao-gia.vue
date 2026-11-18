@@ -41,6 +41,8 @@
             :vat-percent="quotationVatPercent"
             :vat-enabled-default="quotationVatEnabledDefault"
             @request-quote="handleRequestQuote"
+            @update:summary="updateQuotationSummary"
+            @update:summary-expanded="isSummaryPanelExpanded = $event"
           />
 
           <QuotationTable
@@ -52,7 +54,6 @@
             :vat-enabled-default="quotationVatEnabledDefault"
             :vat-note="vatContent.vat_note || vatContent['vat-note'] || interiorConfig?.vat_note || 'Thuế giá trị gia tăng (VAT 10%)'"
             @update:quote-details="updateTableQuoteDetails"
-            @update:summary="updateQuotationSummary"
           />
 
           <QuotationLeadForm
@@ -277,6 +278,7 @@ const buildingFloorArea = computed(() => {
 const estimateDetails = ref('')
 const tableQuoteDetails = ref('')
 const quotationSummary = ref<QuotationSummaryData>({ total: 0, vatEnabled: false })
+const isSummaryPanelExpanded = ref(false)
 const hasPassedEstimator = ref(false)
 const isInvestorFormVisible = ref(false)
 const isFooterVisible = ref(false)
@@ -289,6 +291,7 @@ const leadFormRef = ref<InstanceType<typeof QuotationLeadForm> | null>(null)
 const showQuotationStickyBar = computed(() =>
   isMobileViewport.value
   && hasPassedEstimator.value
+  && !isSummaryPanelExpanded.value
   && !isInvestorFormVisible.value
   && !isFooterVisible.value,
 )
