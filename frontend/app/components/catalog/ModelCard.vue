@@ -84,7 +84,7 @@ function onImgError(e: Event) {
   padding: 6px 9px;
   background: rgba(9, 9, 9, 0.78);
   color: var(--color-champagne);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
 }
 .model-overlay {
@@ -104,18 +104,18 @@ function onImgError(e: Event) {
 .model-category {
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   font-style: italic;
 }
 .model-copy strong {
   color: #fff;
-  font-size: clamp(12px, 1.25vw, 15px);
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.5;
 }
 .model-detail {
   color: rgba(255, 255, 255, .75);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   letter-spacing: .3px;
 }
 .model-detail > span {

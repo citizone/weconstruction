@@ -151,29 +151,29 @@ const messengerUrl = computed(() => {
 }
 
 .floating-contact i {
-  font-size: 20px;
+  font-size: var(--font-size-medium);
   line-height: 1;
 }
 
 .contact-phone i {
-  font-size: 19px;
+  font-size: var(--font-size-medium);
   transform: rotate(-10deg);
 }
 
 .zalo-text {
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 700;
   letter-spacing: -0.3px;
   color: #fff;
 }
 
 .contact-facebook i {
-  font-size: 21px;
+  font-size: var(--font-size-medium);
 }
 
 .contact-messenger i {
-  font-size: 20px;
+  font-size: var(--font-size-medium);
 }
 
 @media (max-width: 767px) {
@@ -189,7 +189,7 @@ const messengerUrl = computed(() => {
   }
 
   .floating-contact i {
-    font-size: 18px;
+    font-size: var(--font-size-medium);
   }
 
   .floating-contact svg {
@@ -198,7 +198,7 @@ const messengerUrl = computed(() => {
   }
 
   .zalo-text {
-    font-size: 9px;
+    font-size: var(--font-size-small);
   }
 }
 

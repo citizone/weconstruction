@@ -290,7 +290,7 @@ onBeforeUnmount(() => {
 .contact-form-heading h2 {
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: clamp(26px, 3.1vw, 60px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   line-height: 1.2;
 }
@@ -299,7 +299,7 @@ onBeforeUnmount(() => {
   max-width: 620px;
   margin-top: 10px;
   color: var(--color-muted);
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   line-height: 1.7;
 }
 
@@ -360,13 +360,13 @@ onBeforeUnmount(() => {
   }
 
   .contact-form-heading h2 {
-    font-size: clamp(21px, 6vw, 26px);
+    font-size: var(--font-size-large);
     line-height: 1.25;
   }
 
   .contact-form-heading p {
     margin-top: 7px;
-    font-size: 11px;
+    font-size: var(--font-size-small);
     line-height: 1.65;
     text-align: left;
   }
@@ -381,7 +381,7 @@ onBeforeUnmount(() => {
 
   :deep(.editorial-hero--compact h1) {
     color: #fff;
-    font-size: clamp(36px, 9vw, 46px);
+    font-size: var(--font-size-large);
     letter-spacing: -1.2px;
     text-align: left;
   }
@@ -389,7 +389,7 @@ onBeforeUnmount(() => {
   :deep(.editorial-breadcrumb) {
     gap: 7px;
     margin-bottom: 9px;
-    font-size: 10px;
+    font-size: var(--font-size-small);
     font-weight: 300;
     letter-spacing: 0;
     text-transform: none;
@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
   :deep(.editorial-breadcrumb > span[aria-hidden="true"]::after) {
     color: rgba(255, 255, 255, 0.72);
     content: "•";
-    font-size: 10px;
+    font-size: var(--font-size-small);
   }
 
   :deep(.editorial-breadcrumb [aria-current="page"]) {
@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
 
   :deep(.consultation-field label) {
     margin-bottom: 3px;
-    font-size: 10px;
+    font-size: var(--font-size-small);
   }
 
   :deep(.consultation-field-grid) {
@@ -431,7 +431,7 @@ onBeforeUnmount(() => {
   :deep(.consultation-field textarea) {
     min-height: 38px;
     padding: 7px 0;
-    font-size: 11px;
+    font-size: var(--font-size-small);
   }
 
   :deep(.consultation-field textarea) {
@@ -443,7 +443,7 @@ onBeforeUnmount(() => {
     margin-top: 2px;
     padding: 0 14px;
     border-radius: 2px;
-    font-size: 10px;
+    font-size: var(--font-size-small);
   }
 
   :deep(.contact-details) {
@@ -474,13 +474,13 @@ onBeforeUnmount(() => {
   :deep(.contact-details-list p) {
     gap: 2px;
     min-width: 0;
-    font-size: 11px;
+    font-size: var(--font-size-small);
     line-height: 1.45;
     overflow-wrap: anywhere;
   }
 
   :deep(.contact-details-list strong) {
-    font-size: 10px;
+    font-size: var(--font-size-small);
     letter-spacing: 0;
     text-transform: none;
   }

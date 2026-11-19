@@ -113,7 +113,7 @@ const handleFormSubmit = async () => {
 
 .form-group label {
   display: block;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   color: #334155;
   margin-bottom: 6px;
@@ -126,7 +126,7 @@ const handleFormSubmit = async () => {
   padding: 10px 14px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   box-sizing: border-box;
   outline: none;
   background-color: #ffffff;
@@ -152,7 +152,7 @@ const handleFormSubmit = async () => {
   color: #ffffff;
   border: none;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 700;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -169,7 +169,7 @@ const handleFormSubmit = async () => {
 
 .submit-msg {
   margin-top: 14px;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   padding: 12px;
   border-radius: 8px;
   text-align: center;

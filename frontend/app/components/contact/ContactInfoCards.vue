@@ -62,27 +62,27 @@ const emailSupport = computed(() => settings.value.email_support || 'chanh.pth76
 }
 
 .card-icon {
-  font-size: 24px;
+  font-size: var(--font-size-large);
   margin-bottom: 16px;
 }
 
 .contact-card h3 {
   color: var(--color-text);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   margin-bottom: 8px;
 }
 
 .contact-card p {
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.7;
 }
 
 .contact-card small {
   margin-top: 6px;
   color: var(--color-subtle);
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 
 .contact-link {

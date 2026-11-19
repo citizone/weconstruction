@@ -82,15 +82,7 @@
       :articles="visiblePosts"
     />
 
-    <section v-if="!isSpecializedService" class="estimator-section">
-      <div class="section-shell">
-        <header class="center-heading">
-          <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
-          <h2>{{ detailContent.estimateTitle }}</h2>
-        </header>
-        <HomeEstimateCalculator />
-      </div>
-    </section>
+
   </main>
   <main v-else class="service-detail-page">
     <section class="service-section">
@@ -109,7 +101,6 @@ import { setResponseStatus } from 'h3'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import HomeCompletedProjects from '~/components/home/HomeCompletedProjects.vue'
 import HomeServiceCards from '~/components/home/HomeServiceCards.vue'
-import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import ConstructionServiceSections from '~/components/services/ConstructionServiceSections.vue'
 import InteriorDesignServiceSections from '~/components/services/InteriorDesignServiceSections.vue'
@@ -377,7 +368,9 @@ if (import.meta.server && !serviceFound.value) {
 
 <style scoped>
 .service-detail-page {
-  --page-gutter: clamp(22px, 5.4vw, 78px);
+  --service-content-max: 1440px;
+  --service-content-gutter: clamp(20px, 5vw, 72px);
+  --page-gutter: var(--service-content-gutter);
   --home-gutter: var(--page-gutter);
   overflow: clip;
   background: var(--color-bg);
@@ -390,7 +383,7 @@ if (import.meta.server && !serviceFound.value) {
 
 .service-detail-page :deep(.service-detail-hero.editorial-hero--compact h1) {
   font-family: var(--font-heading);
-  font-size: var(--type-service-hero);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -0.6px;
   line-height: 1.15;
@@ -401,12 +394,26 @@ if (import.meta.server && !serviceFound.value) {
   font-weight: inherit;
 }
 
-.service-detail-page > .service-section >.section-shell>.section-heading {
+.service-detail-page > .service-section > .section-shell > .section-heading {
   justify-content: space-between;
 }
 
 .service-detail-page :deep(.completed-project-section) {
-  padding: 38px var(--home-gutter) 34px;
+  padding: 38px max(var(--service-content-gutter), calc((100% - var(--service-content-max)) / 2)) 34px;
+}
+
+.service-detail-page :deep(.services-section) {
+  padding-right: max(var(--service-content-gutter), calc((100% - var(--service-content-max)) / 2));
+  padding-left: max(var(--service-content-gutter), calc((100% - var(--service-content-max)) / 2));
+}
+
+.service-detail-page :deep(.services-section > .section-heading),
+.service-detail-page :deep(.services-section > .services-mobile-title),
+.service-detail-page :deep(.services-section > .services-section-intro),
+.service-detail-page :deep(.services-section > .service-grid) {
+  max-width: var(--service-content-max);
+  margin-right: auto;
+  margin-left: auto;
 }
 
 .service-section {
@@ -414,24 +421,23 @@ if (import.meta.server && !serviceFound.value) {
 }
 
 .section-shell {
-  width: min(1515px, calc(100% - var(--page-gutter) * 2));
+  width: min(var(--service-content-max), calc(100% - var(--service-content-gutter) - var(--service-content-gutter)));
   margin: 0 auto;
 }
 
 .section-kicker {
   margin: 0 0 14px;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.8px;
 }
 
-.service-section h2,
-.estimator-section h2 {
+.service-section h2 {
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.18;
 }
@@ -440,14 +446,14 @@ if (import.meta.server && !serviceFound.value) {
   max-width: 650px;
   margin: 16px 0 0;
   color: var(--color-muted);
-  font-size: var(--type-service-body);
+  font-size: var(--font-size-medium);
   font-weight: 400;
   line-height: 1.8;
 }
 
 .service-detail-page :deep(.section-lead),
 .service-detail-page :deep(.reason-card p) {
-  font-size: var(--type-service-body);
+  font-size: var(--font-size-medium);
   font-weight: 400;
 }
 
@@ -479,13 +485,13 @@ if (import.meta.server && !serviceFound.value) {
 
 .process-layout :deep(.process-timeline h3) {
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
 }
 
 .process-layout :deep(.process-timeline p) {
   max-width: 700px;
-  font-size: var(--type-service-body);
+  font-size: var(--font-size-medium);
   font-weight: 400;
 }
 
@@ -510,21 +516,6 @@ if (import.meta.server && !serviceFound.value) {
   background: #111;
 }
 
-.estimator-section {
-  padding: 40px 0 80px;
-  border-bottom: 1px solid rgba(197, 160, 89, .4);
-  background: #292929;
-}
-
-.estimator-section :deep(.home-estimate-section) {
-  width: 100%;
-  padding: 0;
-}
-
-.estimator-section :deep(.home-estimate-section > .section-heading) {
-  display: none;
-}
-
 .service-detail-page.construction-service-page :deep(.knowledge-section .section-heading) {
   display: flex;
   max-width: 760px;
@@ -540,10 +531,6 @@ if (import.meta.server && !serviceFound.value) {
   max-width: none;
   align-items: center;
   text-align: center;
-}
-
-.estimator-section :deep(.home-estimate-panel) {
-  margin: 0;
 }
 
 .featured-gallery-mobile,
@@ -576,16 +563,15 @@ if (import.meta.server && !serviceFound.value) {
 
 @media (max-width: 600px) {
   .section-shell {
-    width: calc(100% - 40px);
+    width: min(var(--service-content-max), calc(100% - var(--service-content-gutter) - var(--service-content-gutter)));
   }
 
   .service-section {
     padding: 50px 0;
   }
 
-  .service-section h2,
-  .estimator-section h2 {
-    font-size: var(--type-h2);
+  .service-section h2 {
+    font-size: var(--font-size-large);
   }
 
   .process-layout :deep(.process-timeline li) {
@@ -594,7 +580,7 @@ if (import.meta.server && !serviceFound.value) {
   }
 
   .process-layout :deep(.process-timeline h3) {
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
   }
 
   .section-heading {
@@ -604,7 +590,7 @@ if (import.meta.server && !serviceFound.value) {
   }
 
   .section-heading .section-lead {
-    font-size: var(--type-service-body);
+    font-size: var(--font-size-medium);
   }
 
   .featured-gallery {
@@ -626,7 +612,7 @@ if (import.meta.server && !serviceFound.value) {
   }
 
   .gallery-overlay strong {
-    font-size: 20px;
+    font-size: var(--font-size-medium);
   }
 
   .center-heading {
@@ -639,26 +625,23 @@ if (import.meta.server && !serviceFound.value) {
     padding: 18px;
   }
 
-  .estimator-section {
-    padding: 42px 0 58px;
-  }
-
-  .estimator-section :deep(.home-estimate-panel) {
-    padding: 20px 14px;
-  }
-
-  .estimator-section :deep(.home-estimate-controls) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .service-detail-page {
-    --page-gutter: 16px;
-    --home-gutter: 16px;
+    --service-content-gutter: 20px;
     background: #292929;
   }
 
+  .service-detail-page :deep(.completed-project-section) {
+    padding-right: var(--service-content-gutter);
+    padding-left: var(--service-content-gutter);
+  }
+
+  .service-detail-page :deep(.services-section) {
+    padding-right: var(--service-content-gutter);
+    padding-left: var(--service-content-gutter);
+  }
+
   .service-detail-page :deep(.service-detail-hero.editorial-hero--compact h1) {
-    font-size: var(--type-service-hero);
+    font-size: var(--font-size-large);
   }
 
   :deep(.editorial-hero--compact) {
@@ -671,7 +654,7 @@ if (import.meta.server && !serviceFound.value) {
 
   :deep(.editorial-hero--compact h1) {
     max-width: 100%;
-    font-size: 40px;
+    font-size: var(--font-size-large);
     font-weight: 400;
     letter-spacing: 0;
     line-height: 1.12;
@@ -679,20 +662,19 @@ if (import.meta.server && !serviceFound.value) {
 
   :deep(.editorial-hero--compact .editorial-breadcrumb) {
     gap: 7px;
-    font-size: 11px;
+    font-size: var(--font-size-small);
   }
 
   .section-shell {
-    width: calc(100% - 32px);
+    width: min(var(--service-content-max), calc(100% - var(--service-content-gutter) - var(--service-content-gutter)));
   }
 
   .service-section {
     padding: 44px 0;
   }
 
-  .service-section h2,
-  .estimator-section h2 {
-    font-size: var(--type-h2);
+  .service-section h2 {
+    font-size: var(--font-size-large);
     letter-spacing: 0;
   }
 
@@ -707,10 +689,10 @@ if (import.meta.server && !serviceFound.value) {
 
   :deep(.services-mobile-title) {
     display: block;
-    margin: 0 16px 10px;
+    margin: 0 0 10px;
     color: var(--color-text);
     font-family: var(--font-heading);
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
@@ -718,9 +700,9 @@ if (import.meta.server && !serviceFound.value) {
 
   .service-detail-page :deep(.services-section-intro) {
     display: block;
-    margin: 0 16px 22px;
+    margin: 0 0 22px;
     color: rgba(245, 242, 235, .76);
-    font-size: var(--type-service-body);
+    font-size: var(--font-size-medium);
     font-weight: 400;
     line-height: 1.75;
     text-align: center;
@@ -748,7 +730,7 @@ if (import.meta.server && !serviceFound.value) {
     background: transparent;
     color: var(--color-gold);
     font-family: var(--font-serif);
-    font-size: 42px;
+    font-size: var(--font-size-large);
     font-style: italic;
     letter-spacing: 0;
   }
@@ -767,7 +749,7 @@ if (import.meta.server && !serviceFound.value) {
   :deep(.services-section .service-copy h3) {
     margin: 0 0 7px;
     color: #fff;
-    font-size: 20px;
+    font-size: var(--font-size-medium);
     font-weight: 600;
     line-height: 1.25;
   }
@@ -777,7 +759,7 @@ if (import.meta.server && !serviceFound.value) {
     overflow: hidden;
     margin: 0;
     color: rgba(255, 255, 255, .88);
-    font-size: 12px;
+    font-size: var(--font-size-small);
     line-height: 1.65;
     line-clamp: 3;
     opacity: 1;
@@ -832,7 +814,7 @@ if (import.meta.server && !serviceFound.value) {
     border-radius: 50%;
     background: #292929;
     color: var(--color-gold);
-    font-size: 13px;
+    font-size: var(--font-size-small);
   }
 
   .process-layout :deep(.process-timeline li:first-child .process-number) {
@@ -844,7 +826,7 @@ if (import.meta.server && !serviceFound.value) {
   .process-layout :deep(.process-timeline h3) {
     color: var(--color-text);
     font-family: var(--font-heading);
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -857,7 +839,7 @@ if (import.meta.server && !serviceFound.value) {
     max-width: none;
     margin-top: 6px;
     color: rgba(245, 242, 235, .72);
-    font-size: var(--type-service-body);
+    font-size: var(--font-size-medium);
     font-weight: 400;
     line-height: 1.7;
   }
@@ -877,7 +859,7 @@ if (import.meta.server && !serviceFound.value) {
   .service-detail-page :deep(.completed-project-list h2) {
     grid-row: 1;
     margin: 0 0 18px;
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
     text-align: center;
   }
 
@@ -891,7 +873,7 @@ if (import.meta.server && !serviceFound.value) {
     grid-row: 3;
     margin: 13px 0 0;
     color: var(--color-text);
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
     font-weight: 600;
     text-align: center;
   }
@@ -943,7 +925,7 @@ if (import.meta.server && !serviceFound.value) {
     padding: 0 16px;
     border-color: var(--color-gold);
     color: var(--color-gold);
-    font-size: var(--type-cta);
+    font-size: var(--font-size-medium);
   }
 
   .service-detail-page :deep(.completed-project-note) {
@@ -963,7 +945,7 @@ if (import.meta.server && !serviceFound.value) {
   }
 
   :deep(.knowledge-section .section-heading h2) {
-    font-size: 25px;
+    font-size: var(--font-size-large);
   }
 
   :deep(.knowledge-section .section-heading .text-link) {
@@ -974,40 +956,10 @@ if (import.meta.server && !serviceFound.value) {
     padding: 0 10px;
     border: 1px solid var(--color-gold);
     color: var(--color-gold);
-    font-size: 10px;
+    font-size: var(--font-size-small);
     white-space: nowrap;
   }
 
-  .estimator-section {
-    background: #292929;
-  }
-
-  .estimator-section .section-kicker {
-    display: none;
-  }
-
-  .estimator-section :deep(.home-estimate-panel) {
-    border: 1px solid rgba(214, 179, 106, .22);
-    background: #161616;
-  }
-
-  .estimator-section :deep(.home-package-option) {
-    min-height: 44px;
-    border-color: rgba(245, 242, 235, .2);
-  }
-
-  .estimator-section :deep(.home-package-option.is-selected) {
-    border-color: var(--color-gold);
-  }
-
-  .estimator-section :deep(.home-estimate-summary) {
-    border: 1px solid rgba(245, 242, 235, .12);
-    background: #202020;
-  }
-
-  .estimator-section :deep(.home-estimate-cta) {
-    min-height: 48px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

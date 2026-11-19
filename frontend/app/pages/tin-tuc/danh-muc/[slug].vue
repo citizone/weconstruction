@@ -420,7 +420,7 @@ useHead({
 }
 
 .blog-page :deep(.editorial-hero--compact h1) {
-  font-size: clamp(38px, 5.5vw, 68px);
+  font-size: var(--font-size-large);
 }
 
 .blog-content {
@@ -433,7 +433,7 @@ useHead({
   max-width: 860px;
   margin-bottom: 32px;
   color: var(--color-muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.7;
 }
 
@@ -481,7 +481,7 @@ useHead({
   border: 0;
   background: transparent;
   color: rgba(245, 242, 235, .65);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   text-decoration: none;
   cursor: pointer;
   transition: color .2s ease;
@@ -524,7 +524,7 @@ useHead({
   outline: 0;
   background: transparent;
   color: #f5f2eb;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
 }
 
 .article-search input::placeholder {
@@ -584,7 +584,7 @@ useHead({
     gap: 7px 14px;
   }
   .category-tabs a {
-    font-size: 11px;
+    font-size: var(--font-size-small);
   }
 }
 </style>

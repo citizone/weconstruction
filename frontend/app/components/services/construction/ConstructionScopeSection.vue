@@ -97,7 +97,7 @@ const scopeRows = Array.from(
 <style scoped>
 .construction-section {
   position: relative;
-  padding: clamp(86px, 9vw, 136px) 0;
+  padding: clamp(32px, 3.5vw, 40px) 0;
   scroll-margin-top: 90px;
 }
 
@@ -108,22 +108,22 @@ const scopeRows = Array.from(
 }
 
 .scope-shell {
-  width: min(1440px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--service-content-gutter, 20px) - var(--service-content-gutter, 20px)));
   margin: 0 auto;
 }
 
 .section-intro {
   max-width: 760px;
-  margin-bottom: clamp(38px, 5vw, 64px);
+  margin-bottom: clamp(18px, 2vw, 28px);
 }
 
 .section-kicker {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 10px;
   color: var(--gold);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: .2em;
 }
@@ -145,7 +145,7 @@ p {
 .section-intro h2 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(44px, 5vw, 68px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -.035em;
   line-height: .98;
@@ -153,10 +153,10 @@ p {
 
 .section-lead {
   max-width: 640px;
-  margin-top: 22px;
+  margin-top: 16px;
   color: var(--muted);
-  font-size: 16px;
-  line-height: 1.75;
+  font-size: var(--font-size-medium);
+  line-height: 1.5;
 }
 
 .scope-switch {
@@ -164,7 +164,7 @@ p {
 }
 
 .scope-columns {
-  --scope-gap: clamp(30px, 6vw, 92px);
+  --scope-gap: clamp(24px, 3vw, 48px);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
@@ -187,22 +187,22 @@ p {
 .scope-column-heading {
   display: flex;
   align-items: baseline;
-  gap: 18px;
-  padding-bottom: 22px;
+  gap: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
 }
 
 .scope-column-index {
   color: rgba(212, 175, 106, .64);
   font-family: var(--font-editorial);
-  font-size: 58px;
+  font-size: var(--font-size-large);
   line-height: .8;
 }
 
 .scope-column-heading h3 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(28px, 3vw, 38px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   line-height: 1;
 }
@@ -216,7 +216,7 @@ p {
   column-gap: var(--scope-gap);
   width: 100%;
   min-width: 0;
-  padding: 18px 0 0;
+  padding: 10px 0 0;
   list-style: none;
 }
 
@@ -255,8 +255,8 @@ p {
   min-width: 0;
   box-sizing: border-box;
   grid-template-columns: 38px minmax(0, 1fr);
-  gap: 18px;
-  padding: 22px 0;
+  gap: 14px;
+  padding: 6px 0;
   border-bottom: 1px solid rgba(212, 175, 106, .12);
 }
 
@@ -276,7 +276,7 @@ p {
   border-radius: 50%;
   background: var(--surface);
   color: var(--gold-light);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   transition: background-color 350ms ease, color 350ms ease, transform 350ms ease, box-shadow 350ms ease;
 }
 
@@ -289,16 +289,16 @@ p {
 
 .scope-step h4 {
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   line-height: 1.45;
 }
 
 .scope-step p {
-  margin-top: 8px;
+  margin-top: 4px;
   color: var(--muted);
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: var(--font-size-medium);
+  line-height: 1.4;
 }
 
 .scope-divider {
@@ -326,36 +326,32 @@ p {
 
 @media (max-width: 767px) {
   .construction-section {
-    padding: 64px 0;
-  }
-
-  .scope-shell {
-    width: calc(100% - 40px);
+    padding: 20px 0;
   }
 
   .section-intro {
-    margin-bottom: 28px;
+    margin-bottom: 14px;
   }
 
   .section-intro h2 {
-    font-size: clamp(40px, 11vw, 50px);
+    font-size: var(--font-size-large);
   }
 
   .scope-switch {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    margin-bottom: 26px;
+    margin-bottom: 12px;
     padding: 4px;
     border: 1px solid rgba(212, 175, 106, .38);
     background: rgba(14, 14, 13, .68);
   }
 
   .scope-switch button {
-    min-height: 46px;
+    min-height: 40px;
     border: 0;
     background: transparent;
     color: var(--muted);
-    font-size: 15px;
+    font-size: var(--font-size-medium);
     font-weight: 600;
   }
 
@@ -375,6 +371,10 @@ p {
   }
 
   .scope-column.is-inactive {
+    display: none;
+  }
+
+  .scope-column-heading {
     display: none;
   }
 
@@ -401,11 +401,11 @@ p {
   }
 
   .scope-column-index {
-    font-size: 42px;
+    font-size: var(--font-size-large);
   }
 
   .scope-column-heading h3 {
-    font-size: 30px;
+    font-size: var(--font-size-large);
   }
 
   .scope-timeline::before {
@@ -418,20 +418,23 @@ p {
   }
 
   .scope-step {
+    display: grid;
     flex-basis: auto;
     width: 100%;
-    grid-template-columns: 34px minmax(0, 1fr);
-    gap: 14px;
-    padding: 18px 0;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 6px 0;
   }
 
   .scope-step-number {
-    width: 33px;
-    height: 33px;
+    width: 32px;
+    height: 32px;
   }
 
   .scope-step p {
-    font-size: 15px;
+    font-size: var(--font-size-small);
+    line-height: 1.4;
   }
 }
 

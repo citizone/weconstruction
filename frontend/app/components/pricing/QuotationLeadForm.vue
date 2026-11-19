@@ -176,14 +176,14 @@ async function submitInvestorForm() {
   flex: 0 0 auto;
   color: #d6b36a;
   font-family: var(--font-serif, serif);
-  font-size: 22px;
+  font-size: var(--font-size-medium);
   font-style: italic;
   font-weight: 700;
 }
 
 .section-title h2 {
   color: #ffffff;
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: var(--font-size-large);
   font-weight: 600;
   margin: 0;
 }
@@ -206,7 +206,7 @@ async function submitInvestorForm() {
 
 .quote-field label {
   color: #f0ede6;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   font-weight: 500;
 }
 
@@ -218,7 +218,7 @@ async function submitInvestorForm() {
   border-radius: 0;
   color: #ffffff;
   padding: 9px 12px;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   outline: none;
   transition: border-color 0.2s;
 }
@@ -234,7 +234,7 @@ async function submitInvestorForm() {
   background: #d5a91f;
   color: #101114;
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   border: none;
   border-radius: 0;
   padding: 0 24px;
@@ -272,7 +272,7 @@ async function submitInvestorForm() {
   background: rgba(46, 213, 115, 0.15);
   color: #2ed573;
   border: 1px solid rgba(46, 213, 115, 0.3);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
 }
 
 .form-status.is-error {

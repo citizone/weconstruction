@@ -86,7 +86,7 @@ const { t } = useI18n()
 .about-overview-copy h2 {
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: clamp(32px, 4vw, 60px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   letter-spacing: -1.6px;
   line-height: 1.15;
@@ -96,7 +96,7 @@ const { t } = useI18n()
   max-width: 1010px;
   margin: 14px auto 0;
   color: rgba(245, 242, 235, .78);
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   line-height: 1.75;
 }
 
@@ -129,21 +129,21 @@ const { t } = useI18n()
   align-items: center;
   gap: 10px;
   color: #fff;
-  font-size: clamp(28px, 3vw, 42px);
+  font-size: var(--font-size-large);
   font-weight: 700;
   line-height: 1.1;
 }
 
 .about-overview-stats dd i {
   color: var(--color-gold);
-  font-size: 32px;
+  font-size: var(--font-size-large);
   /* font-weight: 400; */
 }
 
 .about-overview-stats dt {
   margin-top: 8px;
   color: rgba(245, 242, 235, .88);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   letter-spacing: .08em;
   text-transform: uppercase;
 }

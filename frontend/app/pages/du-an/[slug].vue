@@ -233,7 +233,7 @@ useHead({
   margin: 0 auto;
   padding: 27px 0;
   color: var(--color-subtle);
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 .project-detail-page :deep(.app-breadcrumb a) {
   color: var(--color-muted);
@@ -256,7 +256,7 @@ useHead({
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.7px;
 }
@@ -268,7 +268,7 @@ useHead({
 .project-header h1 {
   margin-top: 18px;
   color: var(--color-text);
-  font-size: clamp(42px, 6.4vw, 78px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -2px;
   line-height: 1.08;
@@ -276,7 +276,7 @@ useHead({
 .project-location {
   margin-top: 18px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
 }
 .project-facts {
   display: flex;
@@ -284,7 +284,7 @@ useHead({
   gap: 9px 22px;
   margin-top: 17px;
   color: var(--color-subtle);
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 .project-cover {
   aspect-ratio: 1.6;
@@ -300,13 +300,13 @@ useHead({
   max-width: 760px;
   margin: clamp(42px, 7vw, 88px) auto 0;
   color: #d6d2ca;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   line-height: 2;
 }
 .project-description h2 {
   margin: 30px 0 12px;
   color: var(--color-text);
-  font-size: 24px;
+  font-size: var(--font-size-large);
   font-weight: 500;
   line-height: 1.3;
 }
@@ -316,7 +316,7 @@ useHead({
   border-left: 1px solid var(--color-gold);
   color: var(--color-champagne);
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: var(--font-size-medium);
 }
 .project-cta {
   margin-top: clamp(65px, 9vw, 115px);
@@ -325,7 +325,7 @@ useHead({
 }
 .project-cta h2 {
   margin-top: 17px;
-  font-size: clamp(32px, 4.5vw, 52px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   line-height: 1.18;
 }
@@ -340,7 +340,7 @@ useHead({
   gap: 15px;
   margin-top: 23px;
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;
@@ -355,13 +355,13 @@ useHead({
   margin: 0 auto;
   padding: 70px 0;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 .project-state h1 {
   margin-top: 17px;
   color: var(--color-text);
-  font-size: clamp(36px, 5vw, 58px);
+  font-size: var(--font-size-large);
   font-weight: 500;
 }
 .project-state > p:not(.eyebrow) {
@@ -373,7 +373,7 @@ useHead({
   border: 1px solid var(--color-gold);
   background: transparent;
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
   cursor: pointer;
 }
@@ -385,7 +385,7 @@ useHead({
     aspect-ratio: 1.1;
   }
   .project-description {
-    font-size: 13px;
+    font-size: var(--font-size-small);
   }
 }
 </style>

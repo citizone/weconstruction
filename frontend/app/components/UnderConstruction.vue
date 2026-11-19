@@ -67,7 +67,7 @@ const { t } = useI18n()
   border: 1px solid rgba(200, 169, 126, 0.3);
   padding: 6px 18px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -96,7 +96,7 @@ const { t } = useI18n()
 }
 
 .page-title {
-  font-size: clamp(28px, 4vw, 42px);
+  font-size: var(--font-size-large);
   font-weight: 700;
   color: var(--color-text);
   margin-bottom: 16px;
@@ -104,7 +104,7 @@ const { t } = useI18n()
 }
 
 .construction-notice {
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   color: var(--color-muted);
   max-width: 620px;
   margin: 0 auto;
@@ -129,7 +129,7 @@ const { t } = useI18n()
   color: var(--color-text);
   border: 1px solid var(--color-border);
   border-radius: 6px;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   text-decoration: none;
   transition: all 0.3s ease;
@@ -145,7 +145,7 @@ const { t } = useI18n()
   background: var(--color-gold);
   color: #121212;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   text-decoration: none;
   transition: all 0.3s ease;

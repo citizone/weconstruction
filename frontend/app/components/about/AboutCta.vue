@@ -35,7 +35,7 @@ const { t } = useI18n()
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.7px;
 }
@@ -49,7 +49,7 @@ const { t } = useI18n()
 .about-cta h2 {
   margin-top: 18px;
   color: var(--color-text);
-  font-size: clamp(36px, 4.4vw, 58px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -1.8px;
   line-height: 1.13;
@@ -70,7 +70,7 @@ const { t } = useI18n()
   padding: 0 24px;
   background: var(--color-gold);
   color: #100f0d;
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;
@@ -83,7 +83,7 @@ const { t } = useI18n()
 }
 
 .about-cta .button-gold span {
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 
 @media (max-width: 600px) {

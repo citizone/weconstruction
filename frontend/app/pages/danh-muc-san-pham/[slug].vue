@@ -493,7 +493,7 @@ useHead(() => ({
   padding-bottom: clamp(72px, 9vw, 120px);
   background: var(--color-bg);
   color: var(--color-text);
-  font-size: 18px;
+  font-size: var(--font-size-medium);
 }
 
 .page-state {
@@ -509,7 +509,7 @@ useHead(() => ({
   justify-content: center;
   gap: 10px;
   color: var(--color-gold);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.5px;
   text-transform: uppercase;
   margin-bottom: 16px;
@@ -523,7 +523,7 @@ useHead(() => ({
 
 .page-state h1 {
   font-family: var(--font-serif);
-  font-size: clamp(32px, 3.2vw, 48px);
+  font-size: var(--font-size-large);
   margin-bottom: 16px;
 }
 
@@ -538,7 +538,7 @@ useHead(() => ({
   gap: 8px;
   color: var(--color-gold);
   text-decoration: none;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   background: none;
   border: none;
   cursor: pointer;
@@ -553,7 +553,7 @@ useHead(() => ({
   margin-bottom: 24px;
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: clamp(26px, 3vw, 38px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   line-height: 1.25;
 }
@@ -586,7 +586,7 @@ useHead(() => ({
   height: 36px;
   place-items: center;
   color: var(--color-gold);
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   pointer-events: none;
 }
 

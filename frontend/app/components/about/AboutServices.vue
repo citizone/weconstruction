@@ -91,7 +91,7 @@ const services = computed(() => {
 .about-services :deep(.about-services-heading h2) {
   margin-top: 0;
   font-family: var(--font-serif);
-  font-size: clamp(30px, 3.5vw, 44px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   letter-spacing: -.8px;
 }
@@ -153,13 +153,13 @@ const services = computed(() => {
   top: 22px;
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: clamp(24px, 3vw, 36px);
+  font-size: var(--font-size-large);
   font-style: italic;
 }
 
 .about-service-card h3 {
   top: 65px;
-  font-size: clamp(15px, 1.5vw, 21px);
+  font-size: var(--font-size-medium);
   font-weight: 600;
   line-height: 1.3;
 }
@@ -179,7 +179,7 @@ const services = computed(() => {
     display: block;
     overflow: hidden;
     color: rgba(255, 255, 255, .9);
-    font-size: clamp(12px, 1vw, 15px);
+    font-size: var(--font-size-medium);
     line-height: 1.55;
     opacity: 0;
     transform: translateY(10px);
@@ -218,7 +218,7 @@ const services = computed(() => {
     top: 51px;
     right: 12px;
     left: 13px;
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 }
 
@@ -233,7 +233,7 @@ const services = computed(() => {
   }
 
   .about-services :deep(.about-services-heading h2) {
-    font-size: clamp(26px, 7.5vw, 32px);
+    font-size: var(--font-size-large);
   }
 
   .about-service-grid {
@@ -255,7 +255,7 @@ const services = computed(() => {
     right: 16px;
     bottom: 116px;
     left: 16px;
-    font-size: 44px;
+    font-size: var(--font-size-large);
   }
 
   .about-service-card h3 {
@@ -263,7 +263,7 @@ const services = computed(() => {
     right: 16px;
     bottom: 76px;
     left: 16px;
-    font-size: clamp(21px, 6vw, 25px);
+    font-size: var(--font-size-large);
     font-weight: 700;
     line-height: 1.2;
   }
@@ -277,7 +277,7 @@ const services = computed(() => {
     display: -webkit-box;
     overflow: hidden;
     color: rgba(255, 255, 255, .9);
-    font-size: 12px;
+    font-size: var(--font-size-small);
     line-height: 1.55;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;

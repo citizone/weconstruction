@@ -64,7 +64,7 @@ function formatArea(area: number): string {
 
 .estimate-summary-label {
   color: var(--color-subtle);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.2px;
 }
@@ -72,13 +72,13 @@ function formatArea(area: number): string {
 .estimate-building-type {
   margin-top: 7px;
   color: var(--color-text);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 
 .estimate-area {
   margin-top: 7px;
   color: var(--color-text);
-  font-size: 21px;
+  font-size: var(--font-size-medium);
 }
 
 .estimate-rule {
@@ -91,7 +91,7 @@ function formatArea(area: number): string {
   margin-top: 8px;
   color: var(--color-champagne);
   font-family: var(--font-serif);
-  font-size: clamp(27px, 3.4vw, 42px);
+  font-size: var(--font-size-large);
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -111,7 +111,7 @@ function formatArea(area: number): string {
   justify-content: space-between;
   gap: 12px;
   color: var(--color-muted);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   line-height: 1.6;
 }
 
@@ -129,7 +129,7 @@ function formatArea(area: number): string {
   border: 0;
   background: none;
   color: var(--color-muted);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1px;
   cursor: pointer;
@@ -150,7 +150,7 @@ function formatArea(area: number): string {
   padding: 0 15px;
   background: var(--color-gold);
   color: #100f0d;
-  font-size: 8px;
+  font-size: var(--font-size-small);
   font-weight: 700;
   letter-spacing: 1px;
   text-decoration: none;
@@ -169,7 +169,7 @@ function formatArea(area: number): string {
 .estimate-disclaimer {
   margin-top: 14px;
   color: var(--color-subtle);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   line-height: 1.7;
 }
 

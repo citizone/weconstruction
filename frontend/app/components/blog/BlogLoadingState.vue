@@ -25,7 +25,7 @@ defineProps<{
   margin-top: 8px;
   border-top: 1px solid var(--color-border);
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   letter-spacing: 0.3px;
 }
 

@@ -83,7 +83,7 @@ const { t } = useI18n()
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: var(--font-size-small);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-accent-gold, #c4a962);
@@ -97,7 +97,7 @@ const { t } = useI18n()
 }
 
 .feedback-title {
-  font-size: 20px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   color: #fff;
   margin: 0 0 10px;
@@ -105,7 +105,7 @@ const { t } = useI18n()
 }
 
 .feedback-desc {
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   color: var(--color-muted, #aaa7a0);
   max-width: 520px;
   line-height: 1.6;
@@ -138,7 +138,7 @@ const { t } = useI18n()
   align-items: center;
   gap: 8px;
   padding: 10px 22px;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border-radius: 4px;

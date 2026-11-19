@@ -128,7 +128,7 @@ const sectionMission = computed(() => {
   margin-bottom: 12px;
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: var(--font-size-medium);
   font-style: italic;
 }
 
@@ -141,7 +141,7 @@ const sectionMission = computed(() => {
 .about-story-copy h2 {
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: clamp(30px, 2.2vw, 34px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   letter-spacing: -.6px;
   line-height: 1.2;
@@ -151,7 +151,7 @@ const sectionMission = computed(() => {
 .about-story-copy > p:last-child {
   margin-top: 10px;
   color: rgba(245, 242, 235, .78);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   line-height: 1.75;
 }
 
@@ -181,18 +181,18 @@ const sectionMission = computed(() => {
   .about-story-kicker {
     gap: 10px;
     margin-bottom: 10px;
-    font-size: 15px;
+    font-size: var(--font-size-medium);
   }
 
   .about-story-copy h2 {
-    font-size: clamp(24px, 7vw, 29px);
+    font-size: var(--font-size-large);
     letter-spacing: -.4px;
     line-height: 1.22;
   }
 
   .about-story-copy > p:last-child {
     margin-top: 9px;
-    font-size: 13px;
+    font-size: var(--font-size-small);
     line-height: 1.72;
   }
 

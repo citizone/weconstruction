@@ -145,7 +145,7 @@ async function submit(): Promise<void> {
   margin-bottom: 7px;
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   font-weight: 400;
 }
 
@@ -165,7 +165,7 @@ async function submit(): Promise<void> {
   background: #141414;
   color: var(--color-text);
   font: inherit;
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 
 .footer-quick-contact input::placeholder {
@@ -190,7 +190,7 @@ async function submit(): Promise<void> {
   border: 1px solid var(--color-gold);
   background: var(--color-gold);
   color: #100f0d;
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   cursor: pointer;
 }
@@ -208,7 +208,7 @@ async function submit(): Promise<void> {
 .footer-form-error,
 .footer-form-status {
   color: #e3a394;
-  font-size: 9px;
+  font-size: var(--font-size-small);
   line-height: 1.4;
 }
 

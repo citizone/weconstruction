@@ -203,7 +203,7 @@ onMounted(() => {
   left: 14px;
   color: rgba(232, 199, 127, .82);
   font-family: var(--font-editorial, Georgia, serif);
-  font-size: 42px;
+  font-size: var(--font-size-large);
   line-height: 1;
   text-shadow: 0 1px 12px rgba(0, 0, 0, .35);
 }
@@ -219,7 +219,7 @@ onMounted(() => {
   align-self: flex-start;
   margin-bottom: 5px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -228,7 +228,7 @@ onMounted(() => {
 .article-card h3 {
   margin-top: 7px;
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.55;
 }
@@ -254,7 +254,7 @@ onMounted(() => {
   gap: 7px;
   margin: 0;
   color: #b7bbc0;
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.4;
 }
 
@@ -262,7 +262,7 @@ onMounted(() => {
   margin-left: auto;
   overflow: hidden;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -271,7 +271,7 @@ onMounted(() => {
 .article-meta-item {
   margin-left: auto;
   color: var(--color-muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.5;
   text-align: right;
 }
@@ -297,7 +297,7 @@ onMounted(() => {
   border-bottom: 1px solid rgba(245, 242, 235, .75);
   color: #f5f2eb;
   font-family: var(--font-serif);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 400;
   text-decoration: none;
   transition: gap 0.25s ease, color 0.25s ease, border-color 0.25s ease;
@@ -335,7 +335,7 @@ onMounted(() => {
     width: 70%;
   }
   .article-card .article-card-copy h3 a {
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
   }
   .article-card .text-link {
     display: none;

@@ -189,7 +189,7 @@ useHead({
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.7px;
 }
@@ -201,7 +201,7 @@ useHead({
 .projects-heading h2 {
   margin-top: 18px;
   color: var(--color-text);
-  font-size: clamp(36px, 4.4vw, 58px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -1.8px;
   line-height: 1.13;
@@ -214,7 +214,7 @@ useHead({
 .projects-heading > p {
   max-width: 350px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 .projects-grid {
@@ -226,12 +226,12 @@ useHead({
   padding: 48px 0;
   border-top: 1px solid var(--color-border);
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 .projects-state h3 {
   color: var(--color-text);
-  font-size: 20px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
 }
 .projects-state p {
@@ -245,7 +245,7 @@ useHead({
   border: 0;
   background: none;
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
   cursor: pointer;
 }

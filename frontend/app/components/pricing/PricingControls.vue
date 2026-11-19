@@ -153,7 +153,7 @@ function toggleAddon(id: string, checked: boolean): void {
 .calculator-fieldset legend {
   margin-bottom: 15px;
   color: var(--color-text);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.2px;
 }
@@ -161,7 +161,7 @@ function toggleAddon(id: string, checked: boolean): void {
 .calculator-fieldset legend span {
   margin-left: 8px;
   color: var(--color-subtle);
-  font-size: 7px;
+  font-size: var(--font-size-small);
 }
 
 .choice-list {
@@ -179,7 +179,7 @@ function toggleAddon(id: string, checked: boolean): void {
   align-items: flex-start;
   gap: 10px;
   color: #d6d2ca;
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.6;
   cursor: pointer;
 }
@@ -203,7 +203,7 @@ function toggleAddon(id: string, checked: boolean): void {
   display: block;
   margin-top: 3px;
   color: var(--color-subtle);
-  font-size: 9px;
+  font-size: var(--font-size-small);
 }
 
 .package-choice {
@@ -218,14 +218,14 @@ function toggleAddon(id: string, checked: boolean): void {
 
 .package-choice strong {
   color: var(--color-text);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   font-weight: 500;
 }
 
 .package-choice small {
   margin-top: 4px;
   color: var(--color-subtle);
-  font-size: 9px;
+  font-size: var(--font-size-small);
 }
 
 .calculator-field-row {
@@ -242,7 +242,7 @@ function toggleAddon(id: string, checked: boolean): void {
 
 .calculator-field label {
   color: var(--color-text);
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 
 .calculator-field input,
@@ -255,7 +255,7 @@ function toggleAddon(id: string, checked: boolean): void {
   outline: none;
   background: #10100f;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--font-size-small);
 }
 
 .calculator-field input:focus-visible,
@@ -265,13 +265,13 @@ function toggleAddon(id: string, checked: boolean): void {
 
 .calculator-field small {
   color: var(--color-subtle);
-  font-size: 9px;
+  font-size: var(--font-size-small);
 }
 
 .calculator-error {
   margin: -5px 0 20px;
   color: #e3a394;
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 
 @media (max-width: 820px) {

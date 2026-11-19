@@ -238,7 +238,7 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
 
 .section-shell {
   display: flex;
-  width: min(1320px, calc(100% - clamp(32px, 7vw, 112px) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--service-content-gutter, 20px) - var(--service-content-gutter, 20px)));
   align-items: flex-start;
   gap: clamp(36px, 7vw, 96px);
   margin: 0 auto;
@@ -264,7 +264,7 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
   gap: 14px;
   margin-bottom: 18px;
   color: var(--color-gold, #d4af6a);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: .16em;
 }
@@ -282,7 +282,7 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
   margin: 0;
   color: var(--color-text, #f2efe8);
   font-family: var(--font-editorial, var(--font-heading, Georgia, serif));
-  font-size: clamp(40px, 4.7vw, 62px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -.035em;
   line-height: 1.02;
@@ -307,14 +307,14 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
 .handbook-aside li::marker {
   color: var(--color-gold, #d4af6a);
   font-family: var(--font-editorial, Georgia, serif);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 
 .handbook-aside a {
   display: block;
   padding: 13px 0;
   color: var(--color-muted, #b3aea2);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.6;
   text-decoration: none;
   transition: color .2s ease, padding-left .2s ease;
@@ -354,7 +354,7 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
   padding: 18px 8px;
   color: var(--color-text, #f2efe8);
   font-family: var(--font-editorial, var(--font-heading, Georgia, serif));
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   line-height: 1.35;
   list-style: none;
@@ -378,7 +378,7 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
   flex: 0 0 38px;
   color: var(--color-gold, #d4af6a);
   font-family: var(--font-editorial, Georgia, serif);
-  font-size: 22px;
+  font-size: var(--font-size-medium);
   line-height: 1;
 }
 
@@ -429,7 +429,7 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
   padding: 0 0 0 clamp(18px, 3vw, 42px);
   border-left: 1px solid rgba(212, 175, 106, .48);
   color: var(--color-muted, #b3aea2);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.8;
 }
 
@@ -440,7 +440,7 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
 .accordion-content h3 {
   margin: 0 0 5px;
   color: var(--color-text, #f2efe8);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   line-height: 1.5;
 }
@@ -464,7 +464,7 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
   }
 
   .section-shell {
-    width: calc(100% - 40px);
+    width: min(var(--service-content-max, 1440px), calc(100% - var(--service-content-gutter, 20px) - var(--service-content-gutter, 20px)));
     flex-direction: column;
     gap: 30px;
   }
@@ -518,12 +518,12 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
     min-height: 70px;
     gap: 12px;
     padding: 14px 0;
-    font-size: 17px;
+    font-size: var(--font-size-medium);
   }
 
   .accordion-number {
     flex-basis: 30px;
-    font-size: 18px;
+    font-size: var(--font-size-medium);
   }
 
   .accordion-icon {
@@ -541,7 +541,7 @@ onBeforeUnmount(() => handbookObserver?.disconnect())
   .accordion-content {
     margin: 0 0 20px 42px;
     padding-left: 16px;
-    font-size: 15px;
+    font-size: var(--font-size-medium);
   }
 }
 

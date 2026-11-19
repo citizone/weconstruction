@@ -305,7 +305,7 @@ const heroImageMobile = computed(() => {
 
 .services-page :deep(.services-hero.editorial-hero--compact h1) {
   font-family: var(--font-heading);
-  font-size: var(--type-service-hero);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -0.6px;
   line-height: 1.15;
@@ -365,7 +365,7 @@ const heroImageMobile = computed(() => {
 
   :deep(.services-hero.editorial-hero--compact h1) {
     max-width: 360px;
-    font-size: var(--type-service-hero);
+    font-size: var(--font-size-large);
     letter-spacing: -0.6px;
     line-height: 1.12;
     text-align: left;
@@ -373,7 +373,7 @@ const heroImageMobile = computed(() => {
 
   :deep(.services-hero .editorial-breadcrumb) {
     gap: 8px;
-    font-size: 11px;
+    font-size: var(--font-size-small);
   }
 
   :deep(.projects-section) {
@@ -382,7 +382,7 @@ const heroImageMobile = computed(() => {
 
   :deep(.projects-section > h2) {
     margin: 0 16px 16px;
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
     letter-spacing: -.5px;
   }
 
@@ -408,11 +408,11 @@ const heroImageMobile = computed(() => {
 
   :deep(.projects-section .project-copy .card-kicker) {
     color: var(--color-gold);
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 
   :deep(.projects-section .project-copy h3) {
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
     font-weight: 600;
     line-height: 1.25;
   }
@@ -427,7 +427,7 @@ const heroImageMobile = computed(() => {
 
   :deep(.projects-section .project-slider-button span),
   :deep(.projects-section .project-slider-button i) {
-    font-size: 15px;
+    font-size: var(--font-size-medium);
   }
 
   :deep(.projects-section .project-slider-button-prev) {
@@ -444,7 +444,7 @@ const heroImageMobile = computed(() => {
     padding: 9px 16px;
     border-color: var(--color-gold);
     color: var(--color-gold) !important;
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 
   .services-articles-mobile {
@@ -468,7 +468,7 @@ const heroImageMobile = computed(() => {
 
   .services-articles-mobile :deep(.section-heading h2) {
     font-family: var(--font-heading);
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
     font-weight: 600;
     letter-spacing: -.5px;
     line-height: 1.2;
@@ -487,7 +487,7 @@ const heroImageMobile = computed(() => {
     padding: 0 10px;
     border: 1px solid var(--color-gold);
     color: var(--color-gold);
-    font-size: var(--type-cta);
+    font-size: var(--font-size-medium);
     font-weight: 600;
     letter-spacing: 0;
     text-decoration: none;
@@ -505,7 +505,7 @@ const heroImageMobile = computed(() => {
   }
 
   :deep(.services-estimate > .section-heading h2) {
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
     line-height: 1.2;
     text-align: center;
   }
@@ -527,7 +527,7 @@ const heroImageMobile = computed(() => {
 
   :deep(.services-estimate .home-estimate-field label),
   :deep(.services-estimate .home-estimate-controls .calculator-fieldset legend) {
-    font-size: 13px;
+    font-size: var(--font-size-small);
     font-weight: 500;
   }
 
@@ -536,13 +536,13 @@ const heroImageMobile = computed(() => {
     min-height: 48px;
     border-color: rgba(245, 242, 235, .24);
     background-color: #161616;
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 
   :deep(.services-estimate .home-package-option) {
     min-height: 48px;
     padding: 6px 4px;
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
 
   :deep(.services-estimate .home-estimate-summary) {
@@ -552,7 +552,7 @@ const heroImageMobile = computed(() => {
   }
 
   :deep(.services-estimate .home-estimate-summary h3) {
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
   }
 
   :deep(.services-estimate .home-estimate-total) {
@@ -562,7 +562,7 @@ const heroImageMobile = computed(() => {
 
   :deep(.services-estimate .home-estimate-total strong) {
     color: var(--color-gold);
-    font-size: clamp(28px, 8vw, 38px);
+    font-size: var(--font-size-large);
   }
 
   :deep(.services-estimate .home-estimate-total span) {
@@ -576,7 +576,7 @@ const heroImageMobile = computed(() => {
 
   :deep(.services-estimate .home-estimate-summary dl > div) {
     align-items: flex-start;
-    font-size: 12px;
+    font-size: var(--font-size-small);
     line-height: 1.45;
   }
 
@@ -590,14 +590,14 @@ const heroImageMobile = computed(() => {
     padding: 8px 12px;
     background: var(--color-gold);
     color: #100f0d !important;
-    font-size: 13px;
+    font-size: var(--font-size-small);
   }
 
   :deep(.services-estimate .services-estimate-disclaimer) {
     display: block;
     margin-top: 1px;
     color: var(--color-muted);
-    font-size: 11px;
+    font-size: var(--font-size-small);
     line-height: 1.6;
   }
 }

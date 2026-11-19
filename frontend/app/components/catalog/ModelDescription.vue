@@ -80,7 +80,7 @@ function onImageError(event: Event): void {
   align-items: center;
   gap: 10px;
   color: var(--color-gold);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.5px;
   text-transform: uppercase;
   margin-bottom: 18px;
@@ -108,7 +108,7 @@ function onImageError(event: Event): void {
 }
 
 .detail-feature-image figcaption {
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   color: rgba(245, 242, 235, .6);
   padding: 8px 0;
   font-style: italic;
@@ -130,7 +130,7 @@ function onImageError(event: Event): void {
 
 .documents h2 {
   font-family: var(--font-serif);
-  font-size: clamp(22px, 2vw, 28px);
+  font-size: var(--font-size-large);
   margin-bottom: 20px;
   color: var(--color-gold);
 }
@@ -157,7 +157,7 @@ function onImageError(event: Event): void {
 }
 
 .documents-note {
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   color: rgba(245, 242, 235, .55);
   font-style: italic;
   margin-bottom: 16px;

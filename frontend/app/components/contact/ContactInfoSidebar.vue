@@ -98,14 +98,14 @@ const { hotline, contactEmail, address, workingHours } = useSiteSettings()
   flex-direction: column;
   gap: 4px;
   margin: 0;
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   line-height: 1.5;
 }
 
 .contact-details-list strong {
   color: var(--color-gold, #c5a880);
   font-family: var(--font-serif);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   letter-spacing: .05em;
   text-transform: uppercase;

@@ -62,7 +62,7 @@ const { t } = useI18n()
   border: 1px solid rgba(217, 119, 6, 0.3);
   padding: 6px 16px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   margin-bottom: 24px;
 }
@@ -77,7 +77,7 @@ const { t } = useI18n()
 }
 
 .hero-title {
-  font-size: 48px;
+  font-size: var(--font-size-large);
   line-height: 1.2;
   font-weight: 800;
   margin-bottom: 20px;
@@ -91,7 +91,7 @@ const { t } = useI18n()
   max-width: 680px;
   margin: 0 auto 36px;
   color: #94a3b8;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   line-height: 1.6;
 }
 
@@ -110,7 +110,7 @@ const { t } = useI18n()
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   margin-bottom: 10px;
 }
 
@@ -127,7 +127,7 @@ const { t } = useI18n()
 }
 
 .status-tag {
-  font-size: 12px;
+  font-size: var(--font-size-small);
   padding: 2px 8px;
   border-radius: 4px;
   font-weight: 600;
@@ -151,7 +151,7 @@ const { t } = useI18n()
 }
 
 .api-endpoint code {
-  font-size: 12px;
+  font-size: var(--font-size-small);
   color: #cbd5e1;
   background: rgba(0, 0, 0, 0.3);
   padding: 3px 8px;
@@ -160,7 +160,7 @@ const { t } = useI18n()
 
 @media (max-width: 768px) {
   .hero-title {
-    font-size: 32px;
+    font-size: var(--font-size-large);
   }
 }
 </style>

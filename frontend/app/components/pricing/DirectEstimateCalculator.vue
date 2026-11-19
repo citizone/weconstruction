@@ -697,7 +697,7 @@ async function handleCtaClick() {
   flex: 0 0 auto;
   color: #d6b36a;
   font-family: var(--font-serif, serif);
-  font-size: 22px;
+  font-size: var(--font-size-medium);
   font-style: italic;
   font-weight: 700;
   padding-right: 16px;
@@ -706,7 +706,7 @@ async function handleCtaClick() {
 
 .section-title h2 {
   color: #ffffff;
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: var(--font-size-large);
   font-weight: 600;
   margin: 0;
 }
@@ -714,7 +714,7 @@ async function handleCtaClick() {
 .quote-intro-eyebrow {
   margin: -8px 0 8px 34px;
   color: #d6b36a;
-  font-size: 11px;
+  font-size: var(--font-size-small);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -755,7 +755,7 @@ async function handleCtaClick() {
 
 .quote-calc-field label {
   color: #f0ede6;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
 }
 
@@ -768,7 +768,7 @@ async function handleCtaClick() {
   border-radius: 0;
   padding: 0 12px;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   outline: none;
   transition: border-color .2s;
 }
@@ -829,13 +829,35 @@ async function handleCtaClick() {
   width: 100%;
 }
 
+.quote-basement-control > .quote-basement-depth {
+  flex: 1 1 80px;
+  min-width: 0;
+}
+
+.quote-basement-depth__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quote-basement-depth__field input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.quote-basement-depth__unit {
+  color: #b7bac2;
+  font-size: var(--font-size-medium);
+}
+
 .quote-checkbox-field {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
   color: #f0ede6;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   cursor: pointer;
 }
@@ -860,7 +882,7 @@ async function handleCtaClick() {
 
 .quote-floor-count-label {
   color: #f0ede6;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
 }
 
@@ -888,7 +910,7 @@ async function handleCtaClick() {
 .quote-summary-panel__meta,
 .quote-summary-panel__total {
   color: #d7dae2;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   text-transform: uppercase;
   letter-spacing: .08em;
 }
@@ -900,7 +922,7 @@ async function handleCtaClick() {
 .quote-summary-panel__value,
 .quote-summary-panel__total strong {
   font-family: var(--font-serif, serif);
-  font-size: clamp(28px, 3vw, 38px);
+  font-size: var(--font-size-large);
   font-weight: 700;
   color: #d6b36a;
   letter-spacing: .02em;
@@ -918,7 +940,7 @@ async function handleCtaClick() {
   align-items: center;
   gap: 10px;
   color: #f0ede6;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
 }
 
@@ -947,7 +969,7 @@ async function handleCtaClick() {
 .quote-floor-selector legend {
   margin-bottom: 14px;
   color: #f0ede6;
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
 }
 
@@ -977,7 +999,7 @@ async function handleCtaClick() {
 
 .quote-floor-mobile-field label {
   color: #f0ede6;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
 }
 
@@ -992,7 +1014,7 @@ async function handleCtaClick() {
   align-items: center;
   gap: 10px;
   color: #e8e5de;
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.4;
   cursor: pointer;
 }
@@ -1018,7 +1040,7 @@ async function handleCtaClick() {
 .quote-floor-empty {
   grid-column: 1 / -1;
   color: #898989;
-  font-size: 13px;
+  font-size: var(--font-size-small);
 }
 
 /* BẢNG DỰ TOÁN THEO PHONG CÁCH XHOME */
@@ -1035,14 +1057,14 @@ async function handleCtaClick() {
 .xhome-style-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
 }
 
 .xhome-style-table th {
   padding: 14px 18px;
   color: #b7bac2;
   font-weight: 600;
-  font-size: 12px;
+  font-size: var(--font-size-small);
   letter-spacing: .08em;
   text-transform: uppercase;
   border-bottom: 1px solid #3d331f;
@@ -1066,7 +1088,7 @@ async function handleCtaClick() {
 
 .total-area-row td {
   padding: 18px;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   font-weight: 700;
   color: #ffffff;
   border-top: 1px solid #5b4b28;
@@ -1075,7 +1097,7 @@ async function handleCtaClick() {
 }
 
 .total-area-row .total-value {
-  font-size: 18px;
+  font-size: var(--font-size-medium);
 }
 
 /* BANNER DỰ TOÁN NGÂN SÁCH */
@@ -1100,26 +1122,26 @@ async function handleCtaClick() {
 
 .formula-label {
   color: #a9a9a9;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   text-transform: uppercase;
   letter-spacing: .05em;
 }
 
 .formula-math {
   color: #ffffff;
-  font-size: 17px;
+  font-size: var(--font-size-medium);
 }
 
 .budget-total-amount {
   color: #d6b36a;
   font-family: var(--font-serif, serif);
-  font-size: clamp(24px, 3.5vw, 34px);
+  font-size: var(--font-size-large);
   font-weight: 700;
   letter-spacing: .02em;
 }
 
 .currency-unit {
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   font-weight: 400;
   color: #d6b36a;
 }
@@ -1127,7 +1149,7 @@ async function handleCtaClick() {
 .budget-note {
   margin-top: 14px;
   color: #8c909a;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.6;
   font-style: italic;
 }
@@ -1144,7 +1166,7 @@ async function handleCtaClick() {
   background: #d6b36a;
   color: #121212;
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   letter-spacing: .04em;
   text-transform: uppercase;
   border: none;
@@ -1202,7 +1224,7 @@ async function handleCtaClick() {
   }
 
   .section-number {
-    font-size: 18px;
+    font-size: var(--font-size-medium);
     padding-right: 8px;
   }
 
@@ -1228,7 +1250,7 @@ async function handleCtaClick() {
   }
 
   .budget-total-amount {
-    font-size: 26px;
+    font-size: var(--font-size-large);
   }
 }
 
@@ -1258,7 +1280,7 @@ async function handleCtaClick() {
   }
 
   .quote-summary-panel__value {
-    font-size: clamp(20px, 5vw, 26px);
+    font-size: var(--font-size-large);
     text-align: right;
     white-space: nowrap;
   }
@@ -1324,12 +1346,12 @@ async function handleCtaClick() {
 
   .quote-breakdown-section .section-number {
     padding-right: 10px;
-    font-size: 18px;
+    font-size: var(--font-size-medium);
   }
 
   .quote-breakdown-section .section-title h2 {
     max-width: 260px;
-    font-size: clamp(17px, 5vw, 20px);
+    font-size: var(--font-size-medium);
     line-height: 1.3;
   }
 
@@ -1376,7 +1398,7 @@ async function handleCtaClick() {
   .mobile-breakdown-row__name {
     min-width: 0;
     color: #ffffff;
-    font-size: 15px;
+    font-size: var(--font-size-medium);
     font-weight: 600;
     line-height: 1.4;
     overflow-wrap: break-word;
@@ -1389,7 +1411,7 @@ async function handleCtaClick() {
     border-radius: 999px;
     background: rgba(214, 179, 106, 0.15);
     color: #f0d99f;
-    font-size: 11px;
+    font-size: var(--font-size-small);
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
     white-space: nowrap;
@@ -1397,14 +1419,14 @@ async function handleCtaClick() {
 
   .mobile-breakdown-row__formula {
     color: #c9c9c9;
-    font-size: 13px;
+    font-size: var(--font-size-small);
     line-height: 1.4;
     white-space: nowrap;
   }
 
   .mobile-breakdown-row__converted {
     color: #d6b36a;
-    font-size: 16px;
+    font-size: var(--font-size-medium);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     text-align: right;
@@ -1423,14 +1445,14 @@ async function handleCtaClick() {
 
   .mobile-total-area__label {
     color: #ffffff;
-    font-size: 14px;
+    font-size: var(--font-size-medium);
     font-weight: 600;
     line-height: 1.4;
   }
 
   .mobile-total-area__value {
     color: #d6b36a;
-    font-size: clamp(24px, 7vw, 30px);
+    font-size: var(--font-size-large);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     white-space: nowrap;
@@ -1448,24 +1470,24 @@ async function handleCtaClick() {
   }
 
   .formula-label {
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
 
   .formula-math {
-    font-size: clamp(12px, 3.8vw, 15px);
+    font-size: var(--font-size-medium);
     white-space: nowrap;
   }
 
   .budget-total-amount {
     max-width: 100%;
-    font-size: clamp(24px, 7vw, 32px);
+    font-size: var(--font-size-large);
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
     white-space: nowrap;
   }
 
   .currency-unit {
-    font-size: 16px;
+    font-size: var(--font-size-medium);
   }
 
   .quote-check-card.quote-check-card--selector, .quote-check-card.quote-check-card--stacked {

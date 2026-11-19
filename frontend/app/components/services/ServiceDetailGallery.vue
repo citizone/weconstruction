@@ -127,7 +127,7 @@ function onImageError(event: Event): void {
 }
 
 .section-shell {
-  width: min(1515px, calc(100% - clamp(20px, 4vw, 64px) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--service-content-gutter, 20px) - var(--service-content-gutter, 20px)));
   margin: 0 auto;
 }
 
@@ -141,14 +141,14 @@ function onImageError(event: Event): void {
 
 .section-heading h2 {
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.2;
 }
 
 .section-kicker {
   color: var(--color-gold);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
@@ -157,7 +157,7 @@ function onImageError(event: Event): void {
   max-width: 430px;
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--type-service-lead);
+  font-size: var(--font-size-medium);
   line-height: 1.6;
 }
 
@@ -211,13 +211,13 @@ function onImageError(event: Event): void {
 
 .gallery-label {
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
 }
 
 .gallery-overlay strong {
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: var(--font-size-large);
   font-weight: 400;
 }
 
@@ -239,7 +239,7 @@ function onImageError(event: Event): void {
   bottom: 12px;
   left: 12px;
   font-family: var(--font-serif);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   text-shadow: 0 1px 5px #000;
 }
 
@@ -320,7 +320,7 @@ function onImageError(event: Event): void {
     padding: 0 12px;
     border: 1px solid var(--color-gold);
     color: var(--color-gold);
-    font-size: 11px;
+    font-size: var(--font-size-small);
     font-weight: 600;
     letter-spacing: 0;
     text-decoration: none;

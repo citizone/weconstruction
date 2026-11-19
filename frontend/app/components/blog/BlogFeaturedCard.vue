@@ -104,14 +104,14 @@ const { t } = useI18n()
   padding: 13px 17px;
   background: #090909;
   color: var(--color-champagne);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
 }
 
 .featured-copy h2 {
   margin-top: 17px;
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.28;
 }
@@ -129,7 +129,7 @@ const { t } = useI18n()
 .featured-copy > p:not(.article-meta) {
   margin-top: 14px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 
@@ -138,7 +138,7 @@ const { t } = useI18n()
   flex-wrap: wrap;
   gap: 10px 18px;
   color: var(--color-gold);
-  font-size: 7px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.15px;
 }
@@ -153,7 +153,7 @@ const { t } = useI18n()
   gap: 6px;
   margin-top: 24px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;

@@ -217,7 +217,7 @@ const {
 }
 .footer-mobile-contact-row :deep(.footer-quick-contact h2) {
   margin-bottom: 10px;
-  font-size: 24px;
+  font-size: var(--font-size-large);
 }
 .footer-mobile-contact-row :deep(.footer-quick-contact form) {
   gap: 10px;
@@ -225,14 +225,14 @@ const {
 .footer-mobile-contact-row :deep(.footer-quick-contact input) {
   min-height: 34px;
   padding: 6px 12px;
-  font-size: 13px;
+  font-size: var(--font-size-small);
 }
 .footer-mobile-contact-row :deep(.footer-quick-contact button) {
   min-height: 34px;
   justify-content: center;
   gap: 12px;
   font-family: var(--font-serif);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 400;
 }
 .footer-zalo-qr {
@@ -241,7 +241,7 @@ const {
   align-items: center;
   gap: 12px;
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   line-height: 1.4;
   text-decoration: none;
 }
@@ -280,7 +280,7 @@ const {
 .company-name {
   margin: 18px 0 14px;
   color: #e8d6ae;
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 0.45px;
   line-height: 1.65;
@@ -295,14 +295,14 @@ const {
   grid-template-columns: 14px minmax(0, 1fr);
   gap: 15px;
   color: var(--color-text);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   line-height: 1.65;
 }
 .contact-icon {
   width: 14px;
   margin-top: 2px;
   color: var(--color-gold);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   text-align: center;
 }
 .contact-list a {
@@ -316,7 +316,7 @@ const {
 .footer-column h2 {
   margin: 2px 0 4px;
   color: var(--color-gold);
-  font-size: 24px;
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: 0.25px;
 }
@@ -330,13 +330,13 @@ const {
 .footer-map-social h2 {
   margin: 2px 0 4px;
   color: var(--color-gold);
-  font-size: 24px;
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: 0.25px;
 }
 .footer-column a {
   color: var(--color-text);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   line-height: 1.5;
   text-decoration: none;
 }
@@ -391,7 +391,7 @@ const {
   border: 1px solid rgba(245, 242, 235, 0.45);
   border-radius: 50%;
   color: #eee;
-  font-size: 24px;
+  font-size: var(--font-size-large);
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -399,7 +399,7 @@ const {
     color 180ms ease;
 }
 .social-links svg {
-  font-size: 12px;
+  font-size: var(--font-size-small);
 }
 .social-links a:hover,
 .social-links a:focus-visible {
@@ -416,7 +416,7 @@ const {
   padding-top: 14px;
   border-top: 1px solid rgba(245, 242, 235, 0.12);
   color: #85827c;
-  font-size: 9px;
+  font-size: var(--font-size-small);
 }
 .footer-bottom a {
   color: inherit;
@@ -444,7 +444,7 @@ const {
     gap: 15px;
   }
   .footer-column a {
-    font-size: 18px;
+    font-size: var(--font-size-medium);
   }
   .footer-map-social {
     grid-column: 2 / 4;
@@ -497,7 +497,7 @@ const {
     justify-content: flex-start;
     gap: 12px;
     color: var(--color-text);
-    font-size: 9px;
+    font-size: var(--font-size-small);
     line-height: 1.4;
     text-decoration: none;
   }
@@ -531,14 +531,14 @@ const {
     grid-template-columns: 13px minmax(0, 1fr);
     align-items: start;
     gap: 7px;
-    font-size: 10px;
+    font-size: var(--font-size-small);
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
   .contact-icon {
     width: 13px;
     margin-top: 2px;
-    font-size: 10px;
+    font-size: var(--font-size-small);
   }
   .footer-column {
     min-width: 0;
@@ -547,11 +547,11 @@ const {
   .footer-column h2,
   .footer-map-social h2 {
     margin: 0 0 2px;
-    font-size: 12px;
+    font-size: var(--font-size-small);
     line-height: 1.4;
   }
   .footer-column a {
-    font-size: 11px;
+    font-size: var(--font-size-small);
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
@@ -570,14 +570,14 @@ const {
   .social-links a {
     width: 36px;
     height: 36px;
-    font-size: 17px;
+    font-size: var(--font-size-medium);
   }
   .footer-bottom {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
     padding-top: 10px;
-    font-size: 8px;
+    font-size: var(--font-size-small);
     line-height: 1.5;
   }
 }

@@ -360,7 +360,7 @@ useHead({
 }
 
 .news-demo-page :deep(.editorial-hero--compact h1) {
-  font-size: clamp(62px, 7vw, 96px);
+  font-size: var(--font-size-large);
 }
 
 .news-demo-content {
@@ -379,7 +379,7 @@ useHead({
   margin-bottom: 24px;
   color: #f5f2eb;
   font-family: var(--font-serif);
-  font-size: clamp(36px, 4vw, 58px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   letter-spacing: -1.5px;
   line-height: 1.12;
@@ -399,7 +399,7 @@ useHead({
   border: 0;
   background: transparent;
   color: rgba(245, 242, 235, .65);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   cursor: pointer;
   transition: color .2s ease;
 }
@@ -448,7 +448,7 @@ useHead({
 .filter-group legend {
   color: #f5f2eb;
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: var(--font-size-medium);
   font-weight: 400;
 }
 
@@ -457,7 +457,7 @@ useHead({
   border: 0;
   background: transparent;
   color: var(--color-champagne);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   cursor: pointer;
 }
 
@@ -481,7 +481,7 @@ useHead({
   align-items: center;
   gap: 10px;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   cursor: pointer;
 }
 
@@ -511,7 +511,7 @@ useHead({
 .news-demo-toolbar > p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
 }
 
 .news-demo-toolbar strong {
@@ -537,7 +537,7 @@ useHead({
   outline: 0;
   background: transparent;
   color: #f5f2eb;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
 }
 
 .article-search input::placeholder {
@@ -607,7 +607,7 @@ useHead({
   gap: 8px 14px;
   margin: 0;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1px;
 }
@@ -622,7 +622,7 @@ useHead({
   margin-top: 9px;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.5;
   -webkit-box-orient: vertical;
@@ -639,7 +639,7 @@ useHead({
   overflow: hidden;
   margin-top: 9px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -689,7 +689,7 @@ useHead({
   }
 
   .news-demo-page :deep(.editorial-hero--compact h1) {
-    font-size: clamp(48px, 13vw, 66px);
+    font-size: var(--font-size-large);
   }
 
   .news-demo-content {
@@ -698,7 +698,7 @@ useHead({
   }
 
   .news-demo-section h2 {
-    font-size: 38px;
+    font-size: var(--font-size-large);
   }
 
   .news-demo-layout {

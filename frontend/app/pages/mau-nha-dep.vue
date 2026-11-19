@@ -249,7 +249,7 @@ useHead({
   margin: 0 auto;
   padding: clamp(44px, 6vw, 72px) 24px 0;
   color: var(--color-muted);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   line-height: 1.9;
   text-align: center;
 }

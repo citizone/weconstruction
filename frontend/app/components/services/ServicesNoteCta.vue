@@ -27,7 +27,7 @@ const { t } = useI18n()
 .services-note > p {
   max-width: 580px;
   color: var(--color-text);
-  font-size: var(--type-service-body);
+  font-size: var(--font-size-medium);
   font-weight: 400;
   line-height: 1.8;
 }
@@ -40,7 +40,7 @@ const { t } = useI18n()
   padding: 0 24px;
   background: var(--color-gold);
   color: #100f0d;
-  font-size: var(--type-cta);
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: 0;
   text-decoration: none;
@@ -54,7 +54,7 @@ const { t } = useI18n()
 }
 
 .services-note .button-gold span {
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 
 @media (max-width: 760px) {

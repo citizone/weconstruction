@@ -55,7 +55,7 @@ const steps = computed(() => [
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -69,7 +69,7 @@ const steps = computed(() => [
 .consultation-section-heading h2 {
   margin-top: 18px;
   color: var(--color-text);
-  font-size: clamp(34px, 4.2vw, 56px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   line-height: 1.14;
   letter-spacing: -1.4px;
@@ -101,20 +101,20 @@ const steps = computed(() => [
   display: block;
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: var(--font-size-large);
 }
 
 .consultation-steps h3 {
   margin-top: 20px;
   color: var(--color-text);
-  font-size: 17px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
 }
 
 .consultation-steps p {
   margin-top: 10px;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.75;
 }
 

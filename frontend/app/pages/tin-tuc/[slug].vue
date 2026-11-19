@@ -609,7 +609,7 @@ function loadArticle(): void {
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.7px;
 }
@@ -623,7 +623,7 @@ function loadArticle(): void {
 .article-header h1 {
   margin-top: 16px;
   font-family: var(--font-heading);
-  font-size: var(--type-article-title);
+  font-size: var(--font-size-large);
   font-weight: 650;
   line-height: 1.15;
   letter-spacing: -.7px;
@@ -636,7 +636,7 @@ function loadArticle(): void {
   flex-wrap: wrap;
   gap: 10px 18px;
   color: var(--color-subtle);
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 
 .article-byline time {
@@ -670,14 +670,14 @@ function loadArticle(): void {
 
 .article-author-name {
   color: var(--color-text);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
 .article-author-expertise {
   margin-top: 4px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.6;
 }
 
@@ -714,7 +714,7 @@ function loadArticle(): void {
 .sidebar-heading {
   margin-bottom: 16px;
   color: var(--color-gold);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1px;
   line-height: 1.5;
@@ -730,7 +730,7 @@ function loadArticle(): void {
 .article-toc a {
   position: relative;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.55;
   text-decoration: none;
   transition: color .2s ease;
@@ -748,7 +748,7 @@ function loadArticle(): void {
 
 .article-toc a.is-nested {
   padding-left: 10px;
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 
 .article-toc a:hover,
@@ -762,21 +762,21 @@ function loadArticle(): void {
 
 .sidebar-empty {
   color: var(--color-subtle);
-  font-size: 12px;
+  font-size: var(--font-size-small);
 }
 
 .article-state {
   width: min(1515px, calc(100% - var(--page-gutter) * 2));
   margin: 60px auto;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 
 .article-not-found h1 {
   margin: 18px 0 10px;
   color: var(--color-text);
-  font-size: 28px;
+  font-size: var(--font-size-large);
 }
 
 .article-not-found .text-link {
@@ -785,7 +785,7 @@ function loadArticle(): void {
   gap: 6px;
   margin-top: 24px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;
@@ -797,7 +797,7 @@ function loadArticle(): void {
   border: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-champagne);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.2px;
   cursor: pointer;
@@ -867,7 +867,7 @@ function loadArticle(): void {
     border: 0;
     background: transparent;
     color: var(--color-gold);
-    font-size: 11px;
+    font-size: var(--font-size-small);
     font-weight: 600;
     letter-spacing: 1px;
     text-align: left;
@@ -881,7 +881,7 @@ function loadArticle(): void {
   }
 
   .article-toc-chevron {
-    font-size: 12px;
+    font-size: var(--font-size-small);
     line-height: 1;
     transition: transform .2s ease;
   }
@@ -919,7 +919,7 @@ function loadArticle(): void {
   }
 
   .article-header h1 {
-    font-size: var(--type-article-title);
+    font-size: var(--font-size-large);
   }
 
   .article-cover {

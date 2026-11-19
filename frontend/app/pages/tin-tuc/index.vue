@@ -637,7 +637,7 @@ watch(() => route.query.category_id, (categoryId) => {
 }
 
 .blog-page :deep(.editorial-hero--compact h1) {
-  font-size: clamp(62px, 7vw, 96px);
+  font-size: var(--font-size-large);
 }
 
 .blog-content {
@@ -667,7 +667,7 @@ watch(() => route.query.category_id, (categoryId) => {
   border: 0;
   background: transparent;
   color: var(--color-champagne);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   cursor: pointer;
 }
 
@@ -705,7 +705,7 @@ watch(() => route.query.category_id, (categoryId) => {
 
 .category-box-title {
   font-family: var(--font-serif);
-  font-size: clamp(20px, 2vw, 26px);
+  font-size: var(--font-size-large);
   line-height: 1.25;
 }
 
@@ -713,7 +713,7 @@ watch(() => route.query.category_id, (categoryId) => {
   display: -webkit-box;
   overflow: hidden;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.6;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -721,7 +721,7 @@ watch(() => route.query.category_id, (categoryId) => {
 
 .category-box-count {
   color: var(--color-champagne);
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 
 .categories-state {
@@ -744,7 +744,7 @@ watch(() => route.query.category_id, (categoryId) => {
   margin-bottom: 24px;
   color: #f5f2eb;
   font-family: var(--font-serif);
-  font-size: clamp(36px, 4vw, 58px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   letter-spacing: -1.5px;
   line-height: 1.12;
@@ -786,7 +786,7 @@ watch(() => route.query.category_id, (categoryId) => {
   border: 0;
   background: transparent;
   color: rgba(245, 242, 235, .65);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   line-height: 1.4;
   text-decoration: none;
   cursor: pointer;
@@ -826,7 +826,7 @@ watch(() => route.query.category_id, (categoryId) => {
   align-items: center;
   padding: 10px 14px;
   border: 1px solid rgba(245, 242, 235, .22);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   white-space: nowrap;
   transition:
     color .2s ease,
@@ -881,7 +881,7 @@ watch(() => route.query.category_id, (categoryId) => {
   outline: 0;
   background: transparent;
   color: #f5f2eb;
-  font-size: 18px;
+  font-size: var(--font-size-medium);
 }
 
 .article-search input::placeholder {
@@ -930,7 +930,7 @@ watch(() => route.query.category_id, (categoryId) => {
   border-bottom: 1px solid transparent;
   background: transparent;
   color: rgba(245, 242, 235, .7);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   cursor: pointer;
   transition: color .2s ease, border-color .2s ease;
 }
@@ -947,33 +947,33 @@ watch(() => route.query.category_id, (categoryId) => {
 }
 
 .pagination-arrow {
-  font-size: 20px !important;
+  font-size: var(--font-size-medium) !important;
   line-height: 1;
 }
 
 .pagination-ellipsis {
   color: rgba(245, 242, 235, .65);
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 
 .no-results {
   padding: 30px 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
 }
 
 .blog-state {
   padding: 42px 0;
   border-top: 1px solid rgba(223, 223, 223, .34);
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 
 .blog-state h2 {
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: 28px;
+  font-size: var(--font-size-large);
 }
 
 .blog-state button {
@@ -982,7 +982,7 @@ watch(() => route.query.category_id, (categoryId) => {
   border: 0;
   background: transparent;
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
   cursor: pointer;
 }
@@ -1038,7 +1038,7 @@ watch(() => route.query.category_id, (categoryId) => {
   }
 
   .blog-page :deep(.editorial-hero--compact h1) {
-    font-size: clamp(48px, 13vw, 66px);
+    font-size: var(--font-size-large);
   }
 
   .blog-content {
@@ -1061,12 +1061,12 @@ watch(() => route.query.category_id, (categoryId) => {
 
   .blog-section h2 {
     margin-bottom: 18px;
-    font-size: 38px;
+    font-size: var(--font-size-large);
   }
 
   .categories-toggle {
     margin-bottom: 18px;
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
 
   .article-grid {
@@ -1090,7 +1090,7 @@ watch(() => route.query.category_id, (categoryId) => {
 
   .category-tabs button {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: var(--font-size-small);
     white-space: nowrap;
   }
 

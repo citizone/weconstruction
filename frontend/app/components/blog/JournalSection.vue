@@ -225,7 +225,7 @@ function onImageError(event: Event): void {
   height: 36px;
   place-items: center;
   color: var(--color-gold);
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   pointer-events: none;
 }
 
@@ -282,7 +282,7 @@ function onImageError(event: Event): void {
   padding: 10px 14px;
   border: 1px solid rgba(245, 242, 235, 0.22);
   color: rgba(245, 242, 235, 0.72);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.4;
   text-decoration: none;
   transition: color 0.2s ease;
@@ -340,7 +340,7 @@ function onImageError(event: Event): void {
   overflow: hidden;
   padding: 0;
   margin-top: 6px;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   line-height: 1.5;
   line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -351,7 +351,7 @@ function onImageError(event: Event): void {
   max-width: 1515px;
   margin: 0 auto;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
 }
 
 .journal-section :deep(.section-heading) {

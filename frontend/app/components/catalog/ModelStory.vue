@@ -76,7 +76,7 @@ function onImageError(event: Event): void {
 
 .story-copy h2 {
   font-family: var(--font-serif);
-  font-size: clamp(28px, 2.6vw, 40px);
+  font-size: var(--font-size-large);
   margin-bottom: 24px;
   line-height: 1.2;
 }
@@ -93,7 +93,7 @@ function onImageError(event: Event): void {
   gap: 8px;
   color: var(--color-gold);
   text-decoration: none;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   margin-top: 10px;
 }
 

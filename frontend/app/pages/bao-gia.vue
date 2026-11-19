@@ -502,7 +502,7 @@ useHead(() => ({
   overflow: clip;
   background: #2b2b2b;
   color: #f5f2eb;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
 }
 
 .quote-content {
@@ -543,14 +543,14 @@ useHead(() => ({
   flex: 0 0 auto;
   color: #d6b36a;
   font-family: var(--font-serif, serif);
-  font-size: 22px;
+  font-size: var(--font-size-medium);
   font-style: italic;
   font-weight: 700;
 }
 
 .section-title h2 {
   color: #ffffff;
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: var(--font-size-large);
   font-weight: 600;
   margin: 0;
 }
@@ -558,7 +558,7 @@ useHead(() => ({
 .quote-intro-eyebrow {
   margin: -12px 0 8px 42px;
   color: #d6b36a;
-  font-size: 11px;
+  font-size: var(--font-size-small);
   letter-spacing: .12em;
   text-transform: uppercase;
 }

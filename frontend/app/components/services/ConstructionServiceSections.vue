@@ -385,7 +385,7 @@ const faqItems = [
 
 <style scoped>
 .construction-service-sections {
-  --construction-gutter: clamp(20px, 5.4vw, 78px);
+  --construction-gutter: var(--service-content-gutter, clamp(20px, 5vw, 72px));
   color: var(--color-text);
   background: #111;
 }
@@ -395,7 +395,7 @@ const faqItems = [
 }
 
 .construction-shell {
-  width: min(1515px, calc(100% - var(--construction-gutter) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--construction-gutter) - var(--construction-gutter)));
   margin: 0 auto;
 }
 
@@ -417,7 +417,7 @@ const faqItems = [
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.18;
 }
@@ -425,14 +425,14 @@ const faqItems = [
 .construction-section-heading > p:last-child,
 .standards-copy > p {
   color: var(--color-muted);
-  font-size: var(--type-service-body);
+  font-size: var(--font-size-medium);
   line-height: 1.8;
 }
 
 .eyebrow {
   margin: 0 0 14px;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -460,7 +460,7 @@ const faqItems = [
   margin: 0 0 28px;
   color: var(--color-champagne);
   font-family: var(--font-heading);
-  font-size: clamp(22px, 2.4vw, 30px);
+  font-size: var(--font-size-large);
   font-weight: 500;
 }
 
@@ -488,18 +488,18 @@ const faqItems = [
   color: var(--color-gold);
   content: counter(scope-item, decimal-leading-zero);
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: var(--font-size-medium);
 }
 
 .scope-card li strong {
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
 .scope-card li span {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.75;
 }
 
@@ -527,7 +527,7 @@ const faqItems = [
 
 .price-table thead th {
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -535,21 +535,21 @@ const faqItems = [
 
 .price-table tbody th {
   color: var(--color-text);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
 }
 
 .price-table td {
   color: var(--color-champagne);
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: var(--font-size-medium);
 }
 
 .mock-note {
   max-width: 980px;
   margin: 18px auto 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.7;
 }
 
@@ -585,20 +585,20 @@ const faqItems = [
 
 .standards-copy li > span {
   color: var(--color-gold);
-  font-size: 20px;
+  font-size: var(--font-size-medium);
 }
 
 .standards-copy h3 {
   margin: 0 0 6px;
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
 }
 
 .standards-copy li p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.75;
 }
 
@@ -636,14 +636,14 @@ const faqItems = [
 .certificate-placeholder span {
   color: var(--color-champagne);
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: var(--font-size-medium);
   letter-spacing: 3px;
 }
 
 .certificate-placeholder strong {
   max-width: 210px;
   color: var(--color-text);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   line-height: 1.6;
   letter-spacing: 1px;
 }
@@ -652,7 +652,7 @@ const faqItems = [
   padding: 4px 8px;
   border: 1px solid rgba(197, 160, 89, .5);
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.2px;
 }
 
@@ -661,7 +661,7 @@ const faqItems = [
   margin: 0 0 9px;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 17px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.4;
 }
@@ -670,7 +670,7 @@ const faqItems = [
 .capability-card p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.75;
 }
 
@@ -709,7 +709,7 @@ const faqItems = [
   display: block;
   margin-bottom: 10px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.3px;
 }
@@ -779,7 +779,7 @@ const faqItems = [
 
 .handbook-aside a {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.5;
   text-decoration: none;
 }
@@ -804,7 +804,7 @@ const faqItems = [
   gap: 20px;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.45;
   list-style: none;
@@ -847,7 +847,7 @@ details[open] > summary .accordion-icon::after {
 .faq-answer {
   padding: 0 34px 22px 0;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 
@@ -858,7 +858,7 @@ details[open] > summary .accordion-icon::after {
 .guide-content h3 {
   margin: 0 0 5px;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
@@ -872,7 +872,7 @@ details[open] > summary .accordion-icon::after {
 }
 
 .faq-item summary {
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 
 .faq-answer {
@@ -927,11 +927,11 @@ details[open] > summary .accordion-icon::after {
   }
 
   .price-table tbody th {
-    font-size: 13px;
+    font-size: var(--font-size-small);
   }
 
   .price-table td {
-    font-size: 15px;
+    font-size: var(--font-size-medium);
   }
 
   .certificate-card {
@@ -948,7 +948,7 @@ details[open] > summary .accordion-icon::after {
 
   .accordion-item summary {
     min-height: 64px;
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 }
 </style>

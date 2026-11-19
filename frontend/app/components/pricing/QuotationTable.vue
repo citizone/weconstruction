@@ -608,7 +608,7 @@ function normalizeGroupKey(group?: string) {
   border-right: 1px solid #5b4b28;
   color: #d6b36a;
   font-family: var(--font-serif, serif);
-  font-size: 24px;
+  font-size: var(--font-size-large);
   font-style: italic;
   font-weight: 700;
 }
@@ -616,7 +616,7 @@ function normalizeGroupKey(group?: string) {
 .section-title h2 {
   margin: 0;
   color: #fff;
-  font-size: clamp(20px, 2.2vw, 26px);
+  font-size: var(--font-size-large);
   font-weight: 600;
 }
 
@@ -646,7 +646,7 @@ function normalizeGroupKey(group?: string) {
 
 .table-scroll-indicator i {
   display: inline-block;
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   line-height: 20px;
 }
 
@@ -692,7 +692,7 @@ function normalizeGroupKey(group?: string) {
 .summary-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--font-size-small);
 }
 
 .estimate-table th,
@@ -708,7 +708,7 @@ function normalizeGroupKey(group?: string) {
 .summary-table thead th {
   background: #201d17;
   color: #f1eee8;
-  font-size: 12px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -741,7 +741,7 @@ function normalizeGroupKey(group?: string) {
 .estimate-table .group-row th {
   background: #211f1b;
   color: #f5f2eb;
-  font-size: 12px;
+  font-size: var(--font-size-small);
   text-align: left;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -800,7 +800,7 @@ function normalizeGroupKey(group?: string) {
 
 .item-label small {
   color: #8c8c8c;
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.4;
 }
 
@@ -851,7 +851,7 @@ function normalizeGroupKey(group?: string) {
   padding: 16px;
   border: 1px solid #3b321e;
   color: #f5f2eb;
-  font-size: 12px;
+  font-size: var(--font-size-small);
 }
 
 .quotation-total > div {
@@ -861,12 +861,12 @@ function normalizeGroupKey(group?: string) {
 
 .quotation-total small {
   color: #898989;
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 
 .quotation-total-value {
   color: #f5f2eb;
-  font-size: clamp(20px, 2.2vw, 26px);
+  font-size: var(--font-size-large);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -874,7 +874,7 @@ function normalizeGroupKey(group?: string) {
 .summary-area {
   margin: 0;
   color: #c9c9c9;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   text-align: right;
   white-space: nowrap;
 }
@@ -889,7 +889,7 @@ function normalizeGroupKey(group?: string) {
   padding: 18px;
   border: 1px solid #353535;
   color: #b7bac2;
-  font-size: 13px;
+  font-size: var(--font-size-small);
 }
 
 .interior-note-banner {
@@ -901,13 +901,13 @@ function normalizeGroupKey(group?: string) {
   border: 1px solid rgba(214, 179, 106, 0.3);
   background: rgba(214, 179, 106, 0.05);
   color: #dfdbd2;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.5;
 }
 
 .interior-note-banner i {
   color: #d6b36a;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   margin-top: 2px;
   flex-shrink: 0;
 }
@@ -920,7 +920,7 @@ function normalizeGroupKey(group?: string) {
 .subtotal-row td {
   border-top: 1px dashed #5b4b28 !important;
   color: #a0a0a0;
-  font-size: 13px;
+  font-size: var(--font-size-small);
 }
 
 .vat-row td {
@@ -935,7 +935,7 @@ function normalizeGroupKey(group?: string) {
 .vat-note-line {
   display: block;
   color: #898989;
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 
 .vat-selector-card {
@@ -967,7 +967,7 @@ function normalizeGroupKey(group?: string) {
 
 .vat-checkbox-text strong {
   color: #f5f2eb;
-  font-size: 13px;
+  font-size: var(--font-size-small);
 }
 
 .vat-status-badge {
@@ -975,7 +975,7 @@ function normalizeGroupKey(group?: string) {
   border: 1px solid #5b4b28;
   border-radius: 4px;
   color: #a0a0a0;
-  font-size: 11px;
+  font-size: var(--font-size-small);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -1101,7 +1101,7 @@ function normalizeGroupKey(group?: string) {
 
   .item-label strong {
     color: #f5f2eb;
-    font-size: 15px;
+    font-size: var(--font-size-medium);
   }
 
   .estimate-table tbody tr[data-estimate-item] .item-label span > small {
@@ -1112,7 +1112,7 @@ function normalizeGroupKey(group?: string) {
     display: block;
     flex: 0 0 auto;
     color: #c9c9c9;
-    font-size: 12px;
+    font-size: var(--font-size-small);
     white-space: nowrap;
   }
 
@@ -1148,7 +1148,7 @@ function normalizeGroupKey(group?: string) {
     display: block;
     margin: 0 0 12px;
     color: #c9c9c9;
-    font-size: 13px;
+    font-size: var(--font-size-small);
     line-height: 1.5;
   }
 
@@ -1156,7 +1156,7 @@ function normalizeGroupKey(group?: string) {
     display: block;
     margin: 0 0 12px;
     color: #c9c9c9;
-    font-size: 13px;
+    font-size: var(--font-size-small);
     line-height: 1.5;
   }
 
@@ -1173,7 +1173,7 @@ function normalizeGroupKey(group?: string) {
     justify-items: start;
     gap: 6px;
     color: #f5f2eb;
-    font-size: 13px;
+    font-size: var(--font-size-small);
   }
 
   .estimate-item-row__area-field .area-input {
@@ -1184,7 +1184,7 @@ function normalizeGroupKey(group?: string) {
     padding: 8px;
     border-color: #626262;
     border-radius: 4px;
-    font-size: 16px;
+    font-size: var(--font-size-medium);
   }
 
   .estimate-item-row__area-field .area-input:focus {
@@ -1198,13 +1198,13 @@ function normalizeGroupKey(group?: string) {
     justify-items: end;
     gap: 4px;
     color: #c9c9c9;
-    font-size: 13px;
+    font-size: var(--font-size-small);
     text-align: right;
   }
 
   .estimate-item-row__total strong {
     color: #d6b36a;
-    font-size: 17px;
+    font-size: var(--font-size-medium);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -1214,7 +1214,7 @@ function normalizeGroupKey(group?: string) {
     grid-column: 1 / -1;
     margin: 0;
     color: #c9c9c9;
-    font-size: 12px;
+    font-size: var(--font-size-small);
     font-variant-numeric: tabular-nums;
   }
 

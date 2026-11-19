@@ -40,12 +40,12 @@ function formatIndex(index: number): string {
 .process-number {
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 27px;
+  font-size: var(--font-size-large);
   line-height: 1;
 }
 .process-timeline h3 {
   color: var(--color-text);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   margin: 0;
 }
@@ -53,7 +53,7 @@ function formatIndex(index: number): string {
   max-width: 560px;
   margin-top: 9px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
   margin-bottom: 0;
 }

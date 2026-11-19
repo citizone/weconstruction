@@ -44,7 +44,7 @@ const { t } = useI18n()
   padding: 0;
   margin: 0;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }

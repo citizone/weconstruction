@@ -50,7 +50,7 @@ const { t } = useI18n()
 .about-portfolio-copy h2 {
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: clamp(32px, 4vw, 56px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   letter-spacing: -1.6px;
   line-height: 1.15;
@@ -63,12 +63,12 @@ const { t } = useI18n()
 .about-portfolio-copy p {
   margin-top: 20px;
   color: rgba(245, 242, 235, .78);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   line-height: 1.75;
 }
 
 .about-portfolio-copy p:first-of-type {
-  font-size: 18px;
+  font-size: var(--font-size-medium);
 }
 
 .about-portfolio-copy .text-link {
@@ -77,7 +77,7 @@ const { t } = useI18n()
   gap: 8px;
   margin-top: 32px;
   color: var(--color-gold);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   letter-spacing: .08em;
   text-decoration: none;
   text-transform: uppercase;
@@ -113,19 +113,19 @@ const { t } = useI18n()
   }
 
   .about-portfolio-copy h2 {
-    font-size: clamp(29px, 8vw, 35px);
+    font-size: var(--font-size-large);
     letter-spacing: -.7px;
     line-height: 1.18;
   }
 
   .about-portfolio-copy p {
     margin-top: 12px;
-    font-size: 13px;
+    font-size: var(--font-size-small);
     line-height: 1.7;
   }
 
   .about-portfolio-copy p:first-of-type {
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 
   .about-portfolio-description-secondary {
@@ -137,7 +137,7 @@ const { t } = useI18n()
     margin-top: 20px;
     padding-bottom: 4px;
     border-bottom: 1px solid currentColor;
-    font-size: 12px;
+    font-size: var(--font-size-small);
     letter-spacing: 0;
     text-decoration: none;
   }
