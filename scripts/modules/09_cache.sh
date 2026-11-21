@@ -408,8 +408,3 @@ menu_cache_optimization() {
         read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
     done
 }
-        echo ""
-        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
-    done
-}
-
