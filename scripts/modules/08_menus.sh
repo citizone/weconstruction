@@ -172,10 +172,11 @@ menu_backend() {
         echo -e " [6] 🧶 Chạy Yarn Backend (yarn / yarn dev...)"
         echo -e " [7] 👑 Thiết Lập Chuẩn Backend CMS (Key -> Migrate -> Seed -> Publish Assets)"
         echo -e " [8] 📜 Xem logs Cron Jobs (backend_cron)"
-        echo -e " [9] 🖼️  Tối ưu WebP, Đồng bộ hình ảnh vào Media Gallery & Git Push (sync-media)"
+        echo -e " [9] 🖼️  Đồng bộ hình ảnh 2 chiều Backend ⇄ Frontend (Admin tải ảnh ➔ Frontend có ngay)"
+        echo -e " [10] ⚡ Đồng bộ toàn diện: Đồng bộ ảnh + Xóa Cache + Làm ấm Cache Frontend"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
-        read -rp "👉 Chọn thao tác [0-9]: " sub
+        read -rp "👉 Chọn thao tác [0-10]: " sub
         sub="${sub//$'\r'/}"
         case "${sub// /}" in
             1) ensure_backend_running; do_service_cmd "backend" "restart"; do_service_cmd "backend_cron" "restart" ;;
@@ -187,6 +188,7 @@ menu_backend() {
             7) do_cms_standard_setup ;;
             8) do_cron_logs ;;
             9) do_sync_frontend_media ;;
+            10) do_sync_and_refresh_all ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
         esac
@@ -208,9 +210,11 @@ menu_frontend() {
         echo -e " [5] 💻 Chạy Nuxt Dev Server trên Host (npm run dev / pnpm dev)"
         echo -e " [6] 🧶 Chạy Yarn Frontend (yarn dev / yarn add / yarn install)"
         echo -e " [7] ⚡ Quản lý Cache & Làm ấm sẵn toàn bộ trang (Warm-Up)"
+        echo -e " [8] 🖼️  Đồng bộ hình ảnh 2 chiều Backend ⇄ Frontend (sync-images)"
+        echo -e " [9] ⚡ Đồng bộ toàn diện: Đồng bộ ảnh + Xóa Cache + Làm ấm Cache Frontend"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}------------------------------------------------------------------------${NC}"
-        read -rp "👉 Chọn thao tác [0-7]: " sub
+        read -rp "👉 Chọn thao tác [0-9]: " sub
         sub="${sub//$'\r'/}"
         case "${sub// /}" in
             1) do_service_cmd "frontend" "build" ;;
@@ -220,6 +224,8 @@ menu_frontend() {
             5) do_frontend_npm "dev" ;;
             6) do_frontend_yarn ;;
             7) menu_cache_optimization ;;
+            8) do_sync_frontend_media ;;
+            9) do_sync_and_refresh_all ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
         esac
@@ -314,9 +320,11 @@ show_menu() {
         echo -e " [10] 🔀 Đồng bộ nhánh develop sang main (Giống 100%)"
         echo -e " [11] 💻 LOCALHOST DEV STACK (Backend, Frontend, API, Swagger, phpMyAdmin)"
         echo -e " [12] ⚡ TỐI ƯU TỐC ĐỘ & CACHE WARM-UP (Xóa Cache, Chuẩn Bị Sẵn Toàn Bộ Trang)"
+        echo -e " [13] 🖼️  ĐỒNG BỘ HÌNH ẢNH 2 CHIỀU BACKEND ⇄ FRONTEND (Admin tải ảnh ➔ Frontend có ngay)"
+        echo -e " [14] ⚡ CLEAR CACHE & UPDATE TOÀN BỘ (Đồng bộ ảnh ⇄ Xóa Cache ➔ Làm ấm Cache)"
         echo -e " [0] ❌ Thoát"
         echo -e "${BLUE}========================================================================${NC}"
-        read -rp "👉 Chọn nhóm chức năng [0-12]: " group_choice
+        read -rp "👉 Chọn nhóm chức năng [0-14]: " group_choice
         group_choice="${group_choice//$'\r'/}"
         group_choice="${group_choice// /}"
 
@@ -333,6 +341,8 @@ show_menu() {
             10) do_sync_to_main ;;
             11|dev|local) menu_local_dev ;;
             12|cache|warm) menu_cache_optimization ;;
+            13|sync-images|sync-img|sync-media) do_sync_frontend_media ;;
+            14|refresh-all|sync-all|sync-cache) do_sync_and_refresh_all ;;
             0)
                 echo -e "${GREEN}Tạm biệt!${NC}"
                 exit 0

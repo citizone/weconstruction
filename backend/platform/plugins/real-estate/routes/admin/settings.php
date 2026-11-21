@@ -167,6 +167,18 @@ Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function
         'permission' => 'real-estate.settings',
     ]);
 
+    Route::post('frontend/clear-cache', [
+        'as' => 'frontend.clear-cache',
+        'uses' => 'Settings\FrontendSettingController@clearCache',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::post('frontend/purge-and-warmup', [
+        'as' => 'frontend.purge-and-warmup',
+        'uses' => 'Settings\FrontendSettingController@purgeAndWarmup',
+        'permission' => 'real-estate.settings',
+    ]);
+
     Route::get('seo', [
         'as' => 'seo',
         'uses' => 'Settings\SeoSettingController@edit',

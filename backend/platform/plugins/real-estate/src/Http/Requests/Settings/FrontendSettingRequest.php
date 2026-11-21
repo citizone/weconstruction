@@ -9,6 +9,7 @@ class FrontendSettingRequest extends Request
     public function rules(): array
     {
         return [
+            'weconstruction_auto_cache_refresh' => ['nullable', 'boolean'],
             'weconstruction_hotline' => ['nullable', 'string', 'max:60'],
             'weconstruction_phone_secondary' => ['nullable', 'string', 'max:60'],
             'weconstruction_contact_email' => ['nullable', 'email', 'max:120'],

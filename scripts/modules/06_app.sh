@@ -84,15 +84,18 @@ do_backend_yarn() {
     fi
 }
 
-# Đồng bộ toàn bộ hình ảnh Frontend vào Botble Media Gallery (Docker)
+# Đồng bộ 2 chiều toàn bộ hình ảnh giữa Backend Storage và Frontend (Docker/Host)
 do_sync_frontend_media() {
     ensure_backend_running
     echo -e "${BLUE}========================================================================${NC}"
-    echo -e "${CYAN}🖼️  ĐỒNG BỘ & TỐI ƯU HÌNH ẢNH WEBP FRONTEND -> BACKEND CMS (DOCKER)     ${NC}"
+    echo -e "${CYAN}🖼️  ĐỒNG BỘ 2 CHIỀU HÌNH ẢNH WEBP BACKEND (ADMIN) ⇄ FRONTEND (DOCKER)    ${NC}"
     echo -e "${BLUE}========================================================================${NC}"
 
     local frontend_img_dir="$DIR/frontend/public/images"
+    local frontend_storage_dir="$DIR/frontend/public/storage"
     local backend_pub_dir="$DIR/backend/storage/app/public"
+
+    mkdir -p "$frontend_img_dir" "$frontend_storage_dir" "$backend_pub_dir"
 
     echo -e "${YELLOW}→ [1/7] Dọn dẹp thumbnail rác và chuyển đổi ảnh mới sang chuẩn WebP...${NC}"
     # Xóa sạch các file thumbnail rác đa tầng hoặc cache thumbnail cũ
@@ -114,7 +117,7 @@ do_sync_frontend_media() {
             fi
             local webp="${f%.*}.webp"
             if [ ! -f "$webp" ] || [ "$f" -nt "$webp" ]; then
-                echo -e "   → Tối ưu WebP: $base..."
+                echo -e "   → Tối ưu WebP (Frontend): $base..."
                 if command -v cwebp >/dev/null 2>&1; then
                     cwebp -q 82 "$f" -o "$webp" >/dev/null 2>&1 || true
                 fi
@@ -130,6 +133,14 @@ do_sync_frontend_media() {
             '/var/www/html/storage/app/public/about',
             '/var/www/html/storage/app/public/services',
             '/var/www/html/storage/app/public/logo',
+            '/var/www/html/storage/app/public/projects',
+            '/var/www/html/storage/app/public/properties',
+            '/var/www/html/storage/app/public/baiviet',
+            '/var/www/html/storage/app/public/news',
+            '/var/www/html/storage/app/public/testimonials',
+            '/var/www/html/storage/app/public/mau-nha',
+            '/var/www/html/storage/app/public/icons',
+            '/var/www/html/storage/app/public/qr-zl',
         ];
         foreach (\$dirs as \$dir) {
             if (!is_dir(\$dir)) continue;
@@ -154,20 +165,40 @@ do_sync_frontend_media() {
         }
     " 2>/dev/null || true
 
-    echo -e "${YELLOW}→ [2/7] Sao chép & phân loại hình ảnh vào thư mục Backend Storage...${NC}"
+    echo -e "${YELLOW}→ [2/7] Đồng bộ 2 chiều: Backend Admin Storage ⇄ Frontend Images & Storage...${NC}"
     if [ -d "$frontend_img_dir" ] && [ -d "$backend_pub_dir" ]; then
-        mkdir -p "$backend_pub_dir/logo" "$backend_pub_dir/banners" "$backend_pub_dir/about" "$backend_pub_dir/services"
-        cp -u "$frontend_img_dir"/*.* "$backend_pub_dir/" 2>/dev/null || cp "$frontend_img_dir"/*.* "$backend_pub_dir/" 2>/dev/null || true
-        # Logo & Favicon
+        mkdir -p "$backend_pub_dir/logo" "$backend_pub_dir/banners" "$backend_pub_dir/about" "$backend_pub_dir/services" \
+                 "$backend_pub_dir/mau-nha" "$backend_pub_dir/icons" "$backend_pub_dir/qr-zl" "$backend_pub_dir/projects" \
+                 "$backend_pub_dir/properties" "$backend_pub_dir/baiviet" "$backend_pub_dir/news" "$backend_pub_dir/testimonials"
+
+        mkdir -p "$frontend_img_dir/logo" "$frontend_img_dir/banners" "$frontend_img_dir/about" "$frontend_img_dir/services" \
+                 "$frontend_img_dir/mau-nha" "$frontend_img_dir/icons" "$frontend_img_dir/qr-zl" "$frontend_img_dir/projects" \
+                 "$frontend_img_dir/properties" "$frontend_img_dir/baiviet" "$frontend_img_dir/news" "$frontend_img_dir/testimonials"
+
+        # 2.1 Sao chép từ Backend Admin sang Frontend (cả file và subdirectories)
+        cp -u -R "$backend_pub_dir"/* "$frontend_img_dir/" 2>/dev/null || true
+        cp -u -R "$backend_pub_dir"/* "$frontend_storage_dir/" 2>/dev/null || true
+
+        # 2.2 Sao chép từ Frontend sang Backend
+        cp -u -R "$frontend_img_dir"/* "$backend_pub_dir/" 2>/dev/null || true
+
+        # Logo & Favicon phân loại
         cp -u "$frontend_img_dir"/logo.* "$frontend_img_dir"/favicon.* "$backend_pub_dir/logo/" 2>/dev/null || true
+        cp -u "$backend_pub_dir"/logo/*.* "$frontend_img_dir/logo/" 2>/dev/null || true
+
         # Banners & Hero
         cp -u "$frontend_img_dir"/bg-3.* "$frontend_img_dir"/pg*.* "$frontend_img_dir"/image-slider-1.* "$backend_pub_dir/banners/" 2>/dev/null || true
+        cp -u "$backend_pub_dir"/banners/*.* "$frontend_img_dir/banners/" 2>/dev/null || true
+
         # About
         cp -u "$frontend_img_dir"/imae-home-1.* "$frontend_img_dir"/image-1.* "$frontend_img_dir"/image-2.* "$backend_pub_dir/about/" 2>/dev/null || true
+        cp -u "$backend_pub_dir"/about/*.* "$frontend_img_dir/about/" 2>/dev/null || true
+
         # Services
         cp -u "$frontend_img_dir"/image-3.* "$frontend_img_dir"/image-4.* "$frontend_img_dir"/image-5.* "$frontend_img_dir"/image-6.* "$frontend_img_dir"/image-7.* "$backend_pub_dir/services/" 2>/dev/null || true
-        # Sao chép ngược lại các file webp từ backend về frontend nếu chưa có
-        cp -u "$backend_pub_dir"/*.webp "$frontend_img_dir/" 2>/dev/null || true
+        cp -u "$backend_pub_dir"/services/*.* "$frontend_img_dir/services/" 2>/dev/null || true
+
+        echo -e "${GREEN}✓ Đã đồng bộ toàn bộ file ảnh và cấu trúc thư mục giữa Backend & Frontend!${NC}"
     fi
 
     echo -e "${YELLOW}→ [3/7] Đảm bảo liên kết storage symbolic link (storage:link) & quyền ghi 777...${NC}"

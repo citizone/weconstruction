@@ -7,6 +7,7 @@ use Botble\Base\Supports\Breadcrumb;
 use Botble\Media\Facades\RvMedia;
 use Botble\RealEstate\Forms\Settings\FrontendSettingForm;
 use Botble\RealEstate\Http\Requests\Settings\FrontendSettingRequest;
+use Botble\RealEstate\Services\FrontendCacheService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
@@ -54,131 +55,57 @@ class FrontendSettingController extends BaseSettingController
 
         unset($data['metrics']);
 
-        return $this->performUpdate($data);
+        $res = $this->performUpdate($data);
+
+        // Tự động xóa cache cũ trên frontend và warm-up render cache mới
+        if ((bool) setting('weconstruction_auto_cache_refresh', 1)) {
+            try {
+                FrontendCacheService::purgeAndWarmup();
+            } catch (\Throwable) {
+            }
+        }
+
+        return $res;
     }
 
+    /**
+     * Nút 1: Clear cache Backend tới Frontend
+     */
+    public function clearCache(Request $request): BaseHttpResponse
+    {
+        try {
+            FrontendCacheService::purgeBackendCache();
+            $frontendPurged = FrontendCacheService::purgeFrontendCache();
+
+            $msg = 'Đã xóa sạch toàn bộ Cache Backend và Frontend thành công!';
+            if (! $frontendPurged) {
+                $msg .= ' (Lưu ý: Không thể kết nối trực tiếp đến Frontend container, cache backend đã được làm sạch).';
+            }
+
+            return $this
+                ->httpResponse()
+                ->setMessage($msg);
+        } catch (\Throwable $e) {
+            return $this
+                ->httpResponse()
+                ->setError()
+                ->setMessage('Có lỗi khi xóa cache: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Nút 2: Đồng bộ hình ảnh 2 chiều Backend ⇄ Frontend
+     */
     public function syncMedia(Request $request): BaseHttpResponse
     {
         try {
-            $frontendImgDir = base_path('../frontend/public/images');
-            $storagePath = storage_path('app/public');
+            $stats = FrontendCacheService::syncImagesBidirectional();
 
-            // 1. Quét đệ quy và chuyển đổi tất cả hình ảnh PNG/JPG mới sang WebP
-            if (File::isDirectory($frontendImgDir)) {
-                $allFiles = File::allFiles($frontendImgDir);
-                foreach ($allFiles as $file) {
-                    $fn = $file->getFilename();
-                    if (preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)/i', $fn)) {
-                        continue;
-                    }
-                    $ext = strtolower($file->getExtension());
-                    if (! in_array($ext, ['png', 'jpg', 'jpeg'])) {
-                        continue;
-                    }
-                    $webpPath = $file->getPath() . '/' . pathinfo($fn, PATHINFO_FILENAME) . '.webp';
-                    if (! File::exists($webpPath) || $file->getMTime() > File::lastModified($webpPath)) {
-                        $this->convertToWebp($file->getRealPath(), $webpPath, $ext);
-                    }
-                }
-
-                // 2. Phân loại & đồng bộ vào backend storage
-                $targetDirs = [
-                    $storagePath,
-                    $storagePath . '/logo',
-                    $storagePath . '/banners',
-                    $storagePath . '/about',
-                    $storagePath . '/services',
-                    $storagePath . '/mau-nha',
-                    $storagePath . '/icons',
-                    $storagePath . '/qr-zl',
-                    $storagePath . '/projects',
-                    $storagePath . '/properties',
-                ];
-                foreach ($targetDirs as $td) {
-                    File::ensureDirectoryExists($td, 0777);
-                    @chmod($td, 0777);
-                }
-
-                $safeCopy = function (string $src, string $dst): void {
-                    try {
-                        if (File::exists($dst) && ! is_writable($dst)) {
-                            @chmod($dst, 0666);
-                        }
-                        @copy($src, $dst);
-                        @chmod($dst, 0666);
-                    } catch (\Throwable) {
-                    }
-                };
-
-                foreach ($allFiles as $file) {
-                    $fn = $file->getFilename();
-                    if (preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)/i', $fn)) {
-                        continue;
-                    }
-
-                    $realPath = $file->getRealPath();
-                    $relPath = str_replace('\\', '/', substr($realPath, strlen(realpath($frontendImgDir)) + 1));
-
-                    // Lưu vào storage root
-                    $safeCopy($realPath, $storagePath . '/' . $fn);
-
-                    // Phân loại vào subfolder tương ứng
-                    if (str_starts_with($relPath, 'mau-nha-detail/')) {
-                        $safeCopy($realPath, $storagePath . '/mau-nha/' . $fn);
-                    } elseif (str_starts_with($relPath, 'icons/')) {
-                        $safeCopy($realPath, $storagePath . '/icons/' . $fn);
-                    } elseif (str_starts_with($relPath, 'qr-zl/')) {
-                        $safeCopy($realPath, $storagePath . '/qr-zl/' . $fn);
-                    }
-
-                    if (str_starts_with($fn, 'logo.') || str_starts_with($fn, 'favicon.')) {
-                        $safeCopy($realPath, $storagePath . '/logo/' . $fn);
-                    }
-                    if (str_starts_with($fn, 'bg-3.') || str_starts_with($fn, 'pg') || str_starts_with($fn, 'image-slider-1.')) {
-                        $safeCopy($realPath, $storagePath . '/banners/' . $fn);
-                    }
-                    if (str_starts_with($fn, 'imae-home-1.') || str_starts_with($fn, 'image-1.') || str_starts_with($fn, 'image-2.')) {
-                        $safeCopy($realPath, $storagePath . '/about/' . $fn);
-                    }
-                    if (preg_match('/^image-[3-7]\./', $fn)) {
-                        $safeCopy($realPath, $storagePath . '/services/' . $fn);
-                    }
-                }
+            $msg = 'Đã đồng bộ hình ảnh 2 chiều Backend ⇄ Frontend và tối ưu WebP thành công!';
+            if ($stats['converted_webp'] > 0) {
+                $msg .= " (Tối ưu {$stats['converted_webp']} ảnh WebP)";
             }
-
-            // Dọn dẹp file thumbnail rác đa tầng trên đĩa nếu có
-            if (File::isDirectory($storagePath)) {
-                foreach (File::allFiles($storagePath) as $storageFile) {
-                    if (preg_match('/(-\d+x\d+){2,}/i', $storageFile->getFilename())) {
-                        @File::delete($storageFile->getRealPath());
-                    }
-                }
-            }
-
-            // 3. Chạy lệnh Artisan đồng bộ media và cập nhật CSDL settings
-            Artisan::call('cms:real-estate:sync-media');
-            Artisan::call('optimize:clear');
-
-            // 4. Tự động commit và đẩy lên Git develop nếu có repo
-            $gitPushed = false;
-            try {
-                $repoDir = base_path('..');
-                if (File::isDirectory($repoDir . '/.git')) {
-                    // Loại bỏ bất kỳ file thumbnail nào khỏi git cache
-                    shell_exec("cd {$repoDir} && git rm --cached -r backend/storage/app/public/*-*x*.* 2>/dev/null || true");
-                    $status = shell_exec("cd {$repoDir} && git status -s 2>&1");
-                    if ($status && trim((string) $status) !== '') {
-                        shell_exec("cd {$repoDir} && git add .gitignore frontend/public/images backend/storage/app/public backend/platform/plugins/real-estate frontend/app 2>&1");
-                        shell_exec("cd {$repoDir} && git commit -m \"chore(media): auto convert webp and sync media to backend\" 2>&1");
-                        shell_exec("cd {$repoDir} && git push origin develop 2>&1");
-                        $gitPushed = true;
-                    }
-                }
-            } catch (\Throwable) {
-            }
-
-            $msg = trans('plugins/real-estate::real-estate.sync_media.success');
-            if ($gitPushed) {
+            if ($stats['git_pushed']) {
                 $msg .= trans('plugins/real-estate::real-estate.sync_media.git_pushed');
             }
 
@@ -193,25 +120,25 @@ class FrontendSettingController extends BaseSettingController
         }
     }
 
-    protected function convertToWebp(string $source, string $destination, string $ext): bool
+    /**
+     * Nút 3: Xóa cache cũ & Render lại Cache mới (Purge & Warm-Up)
+     */
+    public function purgeAndWarmup(Request $request): BaseHttpResponse
     {
-        if (function_exists('imagewebp')) {
-            $im = $ext === 'png' ? @imagecreatefrompng($source) : @imagecreatefromjpeg($source);
-            if ($im) {
-                imagepalettetotruecolor($im);
-                imagealphablending($im, true);
-                imagesavealpha($im, true);
-                imagewebp($im, $destination, 82);
-                imagedestroy($im);
+        try {
+            $results = FrontendCacheService::purgeAndWarmup();
+            $warmedCount = count(array_filter($results, fn ($r) => ($r['code'] ?? 0) >= 200 && ($r['code'] ?? 0) < 400));
 
-                return true;
-            }
+            $msg = "Đã xóa sạch cache và nạp sẵn cache mới (Warm-Up {$warmedCount} trang/API) thành công cho Frontend!";
+
+            return $this
+                ->httpResponse()
+                ->setMessage($msg);
+        } catch (\Throwable $e) {
+            return $this
+                ->httpResponse()
+                ->setError()
+                ->setMessage('Có lỗi khi làm mới cache: ' . $e->getMessage());
         }
-
-        $escapedSrc = escapeshellarg($source);
-        $escapedDst = escapeshellarg($destination);
-        exec("cwebp -q 82 {$escapedSrc} -o {$escapedDst} 2>&1", $out, $ret);
-
-        return $ret === 0;
     }
 }

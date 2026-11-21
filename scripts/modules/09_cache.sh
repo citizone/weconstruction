@@ -256,6 +256,37 @@ do_cache_refresh_all() {
     do_cache_warmup
 }
 
+# 3.1 Quy trình đồng nhất toàn diện: Đồng bộ ảnh 2 chiều + Xóa Cache + Làm ấm toàn bộ
+do_sync_and_refresh_all() {
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${CYAN}⚡ ĐỒNG BỘ TOÀN DIỆN: ĐỒNG BỘ ẢNH ⇄ XÓA CACHE ➔ LÀM ẤM CACHE TOÀN TRANG${NC}"
+    echo -e "${BLUE}========================================================================${NC}"
+    echo -e "${YELLOW}→ Quy trình chuẩn đồng nhất từ Backend (Admin) sang Frontend (Web)!${NC}"
+    echo ""
+
+    # Bước 1: Đồng bộ hình ảnh 2 chiều Backend ⇄ Frontend
+    echo -e "${CYAN}▶️ BƯỚC 1/3: ĐỒNG BỘ HÌNH ẢNH 2 CHIỀU & TỐI ƯU WEBP...${NC}"
+    do_sync_frontend_media
+
+    # Bước 2: Xóa sạch toàn diện mọi tầng cache
+    echo ""
+    echo -e "${CYAN}▶️ BƯỚC 2/3: XÓA SẠCH MỌI TẦNG CACHE HỆ THỐNG...${NC}"
+    do_cache_purge_all
+
+    echo ""
+    echo -e "${YELLOW}⏳ Đang đợi 3 giây để Frontend và Backend ổn định bộ nhớ...${NC}"
+    sleep 3
+
+    # Bước 3: Làm ấm trước toàn bộ các trang & API
+    echo -e "${CYAN}▶️ BƯỚC 3/3: LÀM ẤM TRƯỚC TOÀN BỘ CÁC TRANG & RESTFUL API...${NC}"
+    do_cache_warmup
+
+    echo ""
+    echo -e "${GREEN}========================================================================${NC}"
+    echo -e "${GREEN}🎉 HOÀN TẤT ĐỒNG BỘ ẢNH, XÓA CACHE & TỐI ƯU TỐC ĐỘ TOÀN DIỆN THÀNH CÔNG!${NC}"
+    echo -e "${GREEN}========================================================================${NC}"
+}
+
 # 4. Đo tốc độ phản hồi các trang (Benchmark Response Time)
 do_cache_benchmark() {
     local base_url
@@ -337,38 +368,46 @@ menu_cache_optimization() {
         echo -e "${BLUE}========================================================================${NC}"
         echo -e "${CYAN}  ⚡ TỐI ƯU TỐC ĐỘ & QUẢN LÝ BỘ NHỚ ĐỆM (CACHE WARM-UP & PURGE)        ${NC}"
         echo -e "${BLUE}========================================================================${NC}"
-        echo -e " [1] 🚀 Quy trình trọn gói khi có Code mới (Xóa Cache -> Chuẩn bị lại toàn bộ)"
-        echo -e " [2] 🔥 Làm ấm trước Cache (Warm-Up - Nạp sẵn mọi trang & API vào RAM)"
-        echo -e " [3] 🧹 Xóa sạch toàn diện tất cả Cache (Frontend Nitro, Backend, Redis, Nginx)"
-        echo -e " [4] 🎨 Xóa riêng Cache Frontend (Nitro / Nuxt Cache)"
-        echo -e " [5] ⚡ Xóa riêng Cache Backend (Laravel optimize:clear)"
-        echo -e " [6] ⏱️  Kiểm tra đo tốc độ phản hồi các trang (Benchmark Response Time ms)"
-        echo -e " [7] 📡 Gửi IndexNow thông báo bài viết & trang mới tới Search Engines"
+        echo -e " [1] ⚡ QUY TRÌNH TOÀN DIỆN (Đồng bộ ảnh ⇄ Xóa sạch cache ➔ Làm ấm toàn bộ)"
+        echo -e " [2] 🚀 Quy trình trọn gói khi có Code mới (Xóa Cache -> Chuẩn bị lại toàn bộ)"
+        echo -e " [3] 🔥 Làm ấm trước Cache (Warm-Up - Nạp sẵn mọi trang & API vào RAM)"
+        echo -e " [4] 🧹 Xóa sạch toàn diện tất cả Cache (Frontend Nitro, Backend, Redis, Nginx)"
+        echo -e " [5] 🎨 Xóa riêng Cache Frontend (Nitro / Nuxt Cache)"
+        echo -e " [6] ⚡ Xóa riêng Cache Backend (Laravel optimize:clear)"
+        echo -e " [7] 🖼️  Đồng bộ hình ảnh 2 chiều Backend (Admin) ⇄ Frontend"
+        echo -e " [8] ⏱️  Kiểm tra đo tốc độ phản hồi các trang (Benchmark Response Time ms)"
+        echo -e " [9] 📡 Gửi IndexNow thông báo bài viết & trang mới tới Search Engines"
         echo -e " [0] ↩️  Quay lại menu chính"
         echo -e "${BLUE}========================================================================${NC}"
-        read -rp "👉 Chọn thao tác [0-7]: " opt
+        read -rp "👉 Chọn thao tác [0-9]: " opt
         opt="${opt//$'\r'/}"
         case "${opt// /}" in
-            1) do_cache_refresh_all ;;
-            2) do_cache_warmup ;;
-            3) do_cache_purge_all ;;
-            4)
+            1) do_sync_and_refresh_all ;;
+            2) do_cache_refresh_all ;;
+            3) do_cache_warmup ;;
+            4) do_cache_purge_all ;;
+            5)
                 echo -e "${YELLOW}🧹 Đang xóa cache riêng Frontend...${NC}"
                 local bu="$(get_frontend_base_url)"
                 curl -s -k -X POST "$bu/api-proxy/purge-cache" -o /dev/null 2>/dev/null || true
                 $COMPOSE restart frontend 2>/dev/null || true
                 echo -e "${GREEN}✓ Đã xóa cache và khởi động lại Frontend!${NC}"
                 ;;
-            5)
+            6)
                 echo -e "${YELLOW}🧹 Đang xóa cache riêng Backend Laravel...${NC}"
                 $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
                 echo -e "${GREEN}✓ Đã xóa sạch cache Backend!${NC}"
                 ;;
-            6) do_cache_benchmark ;;
-            7) do_indexnow_submit ;;
+            7) do_sync_frontend_media ;;
+            8) do_cache_benchmark ;;
+            9) do_indexnow_submit ;;
             0) return 0 ;;
             *) echo -e "${RED}Lựa chọn không hợp lệ!${NC}" ;;
         esac
+        echo ""
+        read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
+    done
+}
         echo ""
         read -rp "👉 Nhấn [Enter] để tiếp tục..." _d
     done

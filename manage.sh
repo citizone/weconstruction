@@ -81,8 +81,9 @@
 #   bash manage.sh git-push            -> Commit & push nhanh lên git
 #   bash manage.sh git-pull            -> Kéo code mới nhất từ git
 #   bash manage.sh smart-pull          -> Fetch & Pull develop -> Tự nhận diện code đổi -> Tự chạy lại Docker
-#   bash manage.sh sync-media          -> Tối ưu WebP, đồng bộ hình ảnh vào Media Gallery CMS & Git Push
-#   bash manage.sh sync-main           -> Đồng bộ 100% mã nguồn nhánh develop sang main
+#   bash manage.sh sync-media / sync-images -> Tối ưu WebP, đồng bộ 2 chiều hình ảnh Backend ⇄ Frontend & Git Push
+#   bash manage.sh refresh-all / sync-all   -> Đồng bộ ảnh + Xóa sạch cache + Làm ấm toàn bộ các trang & API
+#   bash manage.sh sync-main                -> Đồng bộ 100% mã nguồn nhánh develop sang main
 # ==============================================================================
 
 set -e

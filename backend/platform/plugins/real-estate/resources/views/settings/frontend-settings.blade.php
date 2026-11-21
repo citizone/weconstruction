@@ -35,23 +35,98 @@
         :title="$formOptions['section_title'] ?? ''"
         :description="$formOptions['section_description'] ?? ''"
     >
-        {{-- Action Bar: Đồng bộ ảnh WebP, Media Gallery & Git Push --}}
-        <div class="card mb-4 border-info shadow-sm">
-            <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <div>
-                    <h4 class="card-title text-info mb-1 d-flex align-items-center gap-2">
-                        <i class="ti ti-photo-check fs-2"></i>
-                        <span>{{ trans('plugins/real-estate::real-estate.sync_media.title') }}</span>
-                    </h4>
-                    <p class="text-muted mb-0 small">
-                        {{ trans('plugins/real-estate::real-estate.sync_media.description') }}
-                    </p>
+        {{-- Action Bar: Điều Khiển Cache, Đồng Bộ Ảnh & Render Cache Tự Động --}}
+        <div class="card mb-4 border-primary shadow-sm">
+            <div class="card-header bg-primary bg-opacity-10 py-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h4 class="card-title text-primary mb-1 d-flex align-items-center gap-2">
+                            <i class="ti ti-server-cog fs-2"></i>
+                            <span>BỘ ĐIỀU KHIỂN ĐỒNG NHẤT VÀ TỐI ƯU TỐC ĐỘ (BACKEND ⇄ FRONTEND)</span>
+                        </h4>
+                        <p class="text-muted mb-0 small">
+                            Quản lý làm sạch cache tức thì, đồng bộ hình ảnh 2 chiều giữa Admin và Website Nuxt 3, tự động render cache mới để tối ưu tốc độ 0s delay.
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fs-7 d-flex align-items-center gap-1">
+                            <i class="ti ti-bolt"></i> Auto Cache Invalidation Active
+                        </span>
+                    </div>
                 </div>
-                <div>
-                    <button type="button" class="btn btn-info d-flex align-items-center gap-2 px-3 py-2" id="btn-sync-frontend-media">
-                        <i class="ti ti-refresh" id="icon-sync-media"></i>
-                        <span id="text-sync-media">{{ trans('plugins/real-estate::real-estate.sync_media.button') }}</span>
-                    </button>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 align-items-stretch">
+                    {{-- Nút 1: Clear Cache Backend tới Frontend --}}
+                    <div class="col-12 col-md-4">
+                        <div class="card h-100 border-warning-subtle bg-warning-subtle bg-opacity-10 shadow-none p-3 d-flex flex-column justify-content-between">
+                            <div>
+                                <h5 class="text-warning-emphasis mb-1 d-flex align-items-center gap-2">
+                                    <i class="ti ti-trash fs-3"></i>
+                                    <span>1. Clear Cache Hệ Thống</span>
+                                </h5>
+                                <p class="text-muted small mb-3">
+                                    Xóa sạch cache Laravel Backend, Redis, Nginx và bộ nhớ Nitro Frontend để nạp lại dữ liệu tươi mới.
+                                </p>
+                            </div>
+                            <button type="button" class="btn btn-warning w-100 d-flex align-items-center justify-content-center gap-2 py-2" id="btn-clear-cache-system">
+                                <i class="ti ti-trash" id="icon-clear-cache"></i>
+                                <span id="text-clear-cache">Clear Cache Backend ➔ Frontend</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Nút 2: Đồng bộ hình ảnh Backend & Frontend --}}
+                    <div class="col-12 col-md-4">
+                        <div class="card h-100 border-info-subtle bg-info-subtle bg-opacity-10 shadow-none p-3 d-flex flex-column justify-content-between">
+                            <div>
+                                <h5 class="text-info-emphasis mb-1 d-flex align-items-center gap-2">
+                                    <i class="ti ti-photo-share fs-3"></i>
+                                    <span>2. Đồng Bộ Hình Ảnh 2 Chiều</span>
+                                </h5>
+                                <p class="text-muted small mb-3">
+                                    Đồng bộ toàn bộ ảnh từ Admin sang Frontend & ngược lại, tự động tối ưu WebP, dọn dẹp thumbnail rác và đẩy lên Git develop.
+                                </p>
+                            </div>
+                            <button type="button" class="btn btn-info w-100 d-flex align-items-center justify-content-center gap-2 py-2" id="btn-sync-frontend-media">
+                                <i class="ti ti-refresh" id="icon-sync-media"></i>
+                                <span id="text-sync-media">Đồng bộ hình ảnh Backend ⇄ Frontend</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- Nút 3: Xóa cache cũ & Render lại Cache mới --}}
+                    <div class="col-12 col-md-4">
+                        <div class="card h-100 border-success-subtle bg-success-subtle bg-opacity-10 shadow-none p-3 d-flex flex-column justify-content-between">
+                            <div>
+                                <h5 class="text-success-emphasis mb-1 d-flex align-items-center gap-2">
+                                    <i class="ti ti-rocket fs-3"></i>
+                                    <span>3. Xóa & Render Cache Mới</span>
+                                </h5>
+                                <p class="text-muted small mb-3">
+                                    Xóa cache cũ và chạy cURL nạp trước (Warm-up) sẵn toàn bộ các trang, hình ảnh & API để website chạy cực nhanh.
+                                </p>
+                            </div>
+                            <button type="button" class="btn btn-success w-100 d-flex align-items-center justify-content-center gap-2 py-2" id="btn-purge-warmup-cache">
+                                <i class="ti ti-bolt" id="icon-warmup-cache"></i>
+                                <span id="text-warmup-cache">Xóa & Render Cache Mới (Warm-up)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Tùy chọn Tự động Xóa Cache & Render khi có nội dung mới --}}
+                <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="ti ti-sparkles text-primary fs-3"></i>
+                        <div>
+                            <span class="fw-semibold text-dark">Chế độ tự động hóa Frontend:</span>
+                            <span class="text-muted small ms-1">Khi tải hình ảnh mới hoặc cập nhật nội dung (bài viết, dự án, thông tin liên hệ), hệ thống sẽ tự xóa cache cũ và render sẵn cache mới cho Frontend.</span>
+                        </div>
+                    </div>
+                    <div style="min-width: 220px;">
+                        {!! $form->getField('weconstruction_auto_cache_refresh')->render() !!}
+                    </div>
                 </div>
             </div>
         </div>
@@ -757,21 +832,23 @@
                 });
             }
 
-            // Sync Media AJAX Handler
-            const syncMediaBtn = document.getElementById('btn-sync-frontend-media');
-            if (syncMediaBtn) {
-                syncMediaBtn.addEventListener('click', function (e) {
+            // Helper gọi AJAX an toàn cho các nút điều khiển
+            function handleAjaxAction(btnId, iconId, textId, url, loadingText, defaultText, reloadAfter = false) {
+                const btn = document.getElementById(btnId);
+                if (!btn) return;
+
+                btn.addEventListener('click', function (e) {
                     e.preventDefault();
-                    if (syncMediaBtn.disabled) return;
+                    if (btn.disabled) return;
 
-                    const icon = document.getElementById('icon-sync-media');
-                    const text = document.getElementById('text-sync-media');
+                    const icon = document.getElementById(iconId);
+                    const text = document.getElementById(textId);
 
-                    syncMediaBtn.disabled = true;
+                    btn.disabled = true;
                     if (icon) icon.classList.add('ti-spin');
-                    if (text) text.textContent = '{{ trans('plugins/real-estate::real-estate.sync_media.syncing') }}';
+                    if (text) text.textContent = loadingText;
 
-                    fetch('{{ route('real-estate.settings.frontend.sync-media') }}', {
+                    fetch(url, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -782,9 +859,9 @@
                     })
                     .then(response => response.json())
                     .then(data => {
-                        syncMediaBtn.disabled = false;
+                        btn.disabled = false;
                         if (icon) icon.classList.remove('ti-spin');
-                        if (text) text.textContent = '{{ trans('plugins/real-estate::real-estate.sync_media.button') }}';
+                        if (text) text.textContent = defaultText;
 
                         if (data.error) {
                             if (window.Botble && Botble.showError) {
@@ -798,15 +875,17 @@
                             } else {
                                 alert(data.message);
                             }
-                            setTimeout(() => window.location.reload(), 1500);
+                            if (reloadAfter) {
+                                setTimeout(() => window.location.reload(), 1500);
+                            }
                         }
                     })
                     .catch(err => {
-                        syncMediaBtn.disabled = false;
+                        btn.disabled = false;
                         if (icon) icon.classList.remove('ti-spin');
-                        if (text) text.textContent = '{{ trans('plugins/real-estate::real-estate.sync_media.button') }}';
+                        if (text) text.textContent = defaultText;
 
-                        const errMsg = err?.message || '{{ trans('plugins/real-estate::real-estate.sync_media.default_error') }}';
+                        const errMsg = err?.message || 'Có lỗi xảy ra khi thực hiện thao tác!';
                         if (window.Botble && Botble.showError) {
                             Botble.showError(errMsg);
                         } else {
@@ -815,6 +894,37 @@
                     });
                 });
             }
+
+            // 1. Clear Cache Backend tới Frontend
+            handleAjaxAction(
+                'btn-clear-cache-system',
+                'icon-clear-cache',
+                'text-clear-cache',
+                '{{ route('real-estate.settings.frontend.clear-cache') }}',
+                'Đang xóa toàn bộ cache...',
+                'Clear Cache Backend ➔ Frontend'
+            );
+
+            // 2. Đồng bộ hình ảnh 2 chiều Backend ⇄ Frontend
+            handleAjaxAction(
+                'btn-sync-frontend-media',
+                'icon-sync-media',
+                'text-sync-media',
+                '{{ route('real-estate.settings.frontend.sync-media') }}',
+                'Đang đồng bộ 2 chiều & WebP...',
+                'Đồng bộ hình ảnh Backend ⇄ Frontend',
+                true
+            );
+
+            // 3. Xóa cache cũ & Render lại Cache mới (Warm-Up)
+            handleAjaxAction(
+                'btn-purge-warmup-cache',
+                'icon-warmup-cache',
+                'text-warmup-cache',
+                '{{ route('real-estate.settings.frontend.purge-and-warmup') }}',
+                'Đang xóa cache & render trang mới...',
+                'Xóa & Render Cache Mới (Warm-up)'
+            );
         });
     </script>
 @endpush

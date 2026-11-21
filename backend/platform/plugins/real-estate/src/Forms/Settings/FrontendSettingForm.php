@@ -5,11 +5,13 @@ namespace Botble\RealEstate\Forms\Settings;
 use Botble\Base\Forms\FieldOptions\HiddenFieldOption;
 use Botble\Base\Forms\FieldOptions\MediaFileFieldOption;
 use Botble\Base\Forms\FieldOptions\MediaImageFieldOption;
+use Botble\Base\Forms\FieldOptions\OnOffFieldOption;
 use Botble\Base\Forms\FieldOptions\TextareaFieldOption;
 use Botble\Base\Forms\FieldOptions\TextFieldOption;
 use Botble\Base\Forms\Fields\HiddenField;
 use Botble\Base\Forms\Fields\MediaFileField;
 use Botble\Base\Forms\Fields\MediaImageField;
+use Botble\Base\Forms\Fields\OnOffField;
 use Botble\Base\Forms\Fields\TextareaField;
 use Botble\Base\Forms\Fields\TextField;
 use Botble\RealEstate\Http\Requests\Settings\FrontendSettingRequest;
@@ -26,6 +28,14 @@ class FrontendSettingForm extends SettingForm
             ->setSectionTitle(trans('plugins/real-estate::real-estate.frontend_settings'))
             ->setSectionDescription(trans('plugins/real-estate::real-estate.frontend_settings_description'))
             ->setValidatorClass(FrontendSettingRequest::class)
+            ->add(
+                'weconstruction_auto_cache_refresh',
+                OnOffField::class,
+                OnOffFieldOption::make()
+                    ->label('Tự động xóa cache & làm ấm Frontend khi cập nhật nội dung/hình ảnh mới')
+                    ->defaultValue(true)
+                    ->value(setting('weconstruction_auto_cache_refresh', true))
+            )
             ->add(
                 'weconstruction_hotline',
                 TextField::class,

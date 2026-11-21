@@ -18,6 +18,15 @@ class FrontendSettingController extends SettingController
 
     public function update(FrontendSettingRequest $request): BaseHttpResponse
     {
-        return $this->performUpdate($request->validated());
+        $response = $this->performUpdate($request->validated());
+
+        try {
+            if (class_exists(\Botble\RealEstate\Services\FrontendCacheService::class)) {
+                \Botble\RealEstate\Services\FrontendCacheService::purgeAndWarmup();
+            }
+        } catch (\Throwable) {
+        }
+
+        return $response;
     }
 }

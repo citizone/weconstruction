@@ -70,10 +70,19 @@ export default defineEventHandler(async (event) => {
   const path = getRouterParam(event, 'path')
   const method = getMethod(event)
 
-  // API endpoint nội bộ để xóa cache từ manage.sh
+  // API endpoint nội bộ để xóa cache từ manage.sh hoặc Backend Admin
   if (path === 'purge-cache') {
     proxyServerCache.clear()
-    return { success: true, message: 'Server API proxy cache cleared successfully' }
+    try {
+      const storage = useStorage()
+      const cacheKeys = await storage.getKeys('cache')
+      for (const k of cacheKeys) {
+        await storage.removeItem(k)
+      }
+    } catch {
+      // Bỏ qua nếu môi trường không khởi tạo Nitro storage
+    }
+    return { success: true, message: 'Server API proxy và Nitro cache đã được xóa sạch hoàn toàn' }
   }
 
   if (!path || path.split('/').some(segment => segment === '.' || segment === '..')) {

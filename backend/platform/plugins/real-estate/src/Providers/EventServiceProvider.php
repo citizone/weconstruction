@@ -2,12 +2,16 @@
 
 namespace Botble\RealEstate\Providers;
 
+use Botble\Base\Events\CreatedContentEvent;
+use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
+use Botble\Media\Events\MediaFileUploaded;
 use Botble\RealEstate\Events\PaymentCompleted;
 use Botble\RealEstate\Events\PropertyCreated;
 use Botble\RealEstate\Events\PropertyDeleted;
 use Botble\RealEstate\Events\PropertyUpdated;
 use Botble\RealEstate\Listeners\AddSitemapListener;
+use Botble\RealEstate\Listeners\AutoPurgeAndWarmFrontendCacheListener;
 use Botble\RealEstate\Listeners\SendWebhookWhenPropertyCreated;
 use Botble\RealEstate\Listeners\SendWebhookWhenPropertyDeleted;
 use Botble\RealEstate\Listeners\SendWebhookWhenPropertyImagesAdded;
@@ -20,8 +24,18 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
 class EventServiceProvider extends ServiceProvider
 {
     protected $listen = [
+        CreatedContentEvent::class => [
+            AutoPurgeAndWarmFrontendCacheListener::class,
+        ],
         UpdatedContentEvent::class => [
             UpdatedContentListener::class,
+            AutoPurgeAndWarmFrontendCacheListener::class,
+        ],
+        DeletedContentEvent::class => [
+            AutoPurgeAndWarmFrontendCacheListener::class,
+        ],
+        MediaFileUploaded::class => [
+            AutoPurgeAndWarmFrontendCacheListener::class,
         ],
         RenderingSiteMapEvent::class => [
             AddSitemapListener::class,

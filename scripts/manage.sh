@@ -316,8 +316,11 @@ case "${1:-}" in
     smart-pull|pull-smart|smart-update|fetch-pull)
         do_git_fetch_pull_smart_update
         ;;
-    sync-media|media-sync|sync-frontend-media)
+    sync-media|media-sync|sync-frontend-media|sync-images|sync-img|images-sync)
         do_sync_frontend_media
+        ;;
+    refresh-all|sync-all|cache-sync|sync-cache|update-all-cache)
+        do_sync_and_refresh_all
         ;;
     sync-main|main-sync|develop-to-main|sync-to-main)
         shift
