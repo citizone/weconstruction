@@ -290,7 +290,7 @@ function changePage(page: number): void {
 
 .section-kicker {
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -306,7 +306,7 @@ function changePage(page: number): void {
   margin-top: 9px;
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: clamp(30px, 4vw, 46px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   line-height: 1.2;
 }
@@ -315,7 +315,7 @@ function changePage(page: number): void {
   max-width: 650px;
   margin: 14px auto 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.7;
 }
 
@@ -349,7 +349,7 @@ function changePage(page: number): void {
   height: 36px;
   place-items: center;
   color: var(--color-gold);
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   pointer-events: none;
 }
 
@@ -412,7 +412,7 @@ function changePage(page: number): void {
   border: 1px solid rgba(245, 242, 235, .22);
   background: transparent;
   color: rgba(245, 242, 235, .72);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.4;
   white-space: nowrap;
   cursor: pointer;
@@ -500,16 +500,16 @@ function changePage(page: number): void {
   border-bottom: 1px solid transparent;
   background: transparent;
   color: inherit;
-  font-size: 11px;
+  font-size: var(--font-size-small);
   cursor: pointer;
 }
 
-.page-control { font-size: 20px; }
+.page-control { font-size: var(--font-size-medium); }
 .page-control:disabled { color: #62605b; cursor: default; }
 .page-number:hover,
 .page-number.is-active { border-bottom-color: var(--color-gold); color: var(--color-gold); }
 .page-ellipsis,
-.page-total { color: var(--color-muted); font-size: 11px; }
+.page-total { color: var(--color-muted); font-size: var(--font-size-small); }
 
 @media (max-width: 900px) {
   .category-tabs { justify-content: flex-start; scrollbar-width: none; }
@@ -547,7 +547,7 @@ function changePage(page: number): void {
     width: auto;
     padding-left: 12px;
     color: var(--color-gold);
-    font-size: 9px;
+    font-size: var(--font-size-small);
     white-space: nowrap;
   }
 
@@ -570,7 +570,7 @@ function changePage(page: number): void {
   }
 
   .category-tabs-scroll-hint i {
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 }
 

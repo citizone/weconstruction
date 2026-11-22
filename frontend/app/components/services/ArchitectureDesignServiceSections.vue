@@ -361,7 +361,7 @@ const architectureFaq = {
 
 <style scoped>
 .architecture-design-sections {
-  --architecture-gutter: clamp(20px, 5.4vw, 78px);
+  --architecture-gutter: var(--service-content-gutter, clamp(20px, 5vw, 72px));
   color: var(--color-text);
   background: #111;
 }
@@ -371,14 +371,14 @@ const architectureFaq = {
 }
 
 .architecture-shell {
-  width: min(1515px, calc(100% - var(--architecture-gutter) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--architecture-gutter) - var(--architecture-gutter)));
   margin: 0 auto;
 }
 
 .architecture-eyebrow {
   margin: 0 0 14px;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -402,7 +402,7 @@ const architectureFaq = {
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.18;
 }
@@ -413,7 +413,7 @@ const architectureFaq = {
 .process-card p,
 .cta-content > div > p:last-child {
   color: var(--color-muted);
-  font-size: var(--type-service-body);
+  font-size: var(--font-size-medium);
   line-height: 1.8;
 }
 
@@ -463,7 +463,7 @@ const architectureFaq = {
 .filter-label {
   min-width: 110px;
   color: rgba(245, 242, 235, .55);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
@@ -474,7 +474,7 @@ const architectureFaq = {
   background: transparent;
   color: rgba(245, 242, 235, .76);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   cursor: pointer;
   transition: color .2s ease, border-color .2s ease, background-color .2s ease;
 }
@@ -535,7 +535,7 @@ const architectureFaq = {
 .design-card-caption > span,
 .design-card-caption small {
   color: rgba(245, 242, 235, .72);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   letter-spacing: .8px;
   text-transform: uppercase;
 }
@@ -544,7 +544,7 @@ const architectureFaq = {
   margin: 7px 0;
   color: #fff;
   font-family: var(--font-heading);
-  font-size: 17px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.35;
 }
@@ -552,7 +552,7 @@ const architectureFaq = {
 .design-note {
   margin: 14px 0 0;
   color: rgba(245, 242, 235, .55);
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 
 .design-empty-state {
@@ -596,7 +596,7 @@ const architectureFaq = {
   margin-top: 14px;
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: var(--font-size-large);
 }
 
 .dossier-grid h3,
@@ -604,7 +604,7 @@ const architectureFaq = {
   margin: 8px 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.4;
 }
@@ -612,7 +612,7 @@ const architectureFaq = {
 .dossier-grid p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.65;
 }
 
@@ -641,12 +641,12 @@ const architectureFaq = {
 .process-step-number {
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: var(--font-size-large);
 }
 
 .process-card p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-size-small);
 }
 
 .cta-content {
@@ -673,7 +673,7 @@ const architectureFaq = {
   padding: 0 22px;
   border: 1px solid var(--color-gold);
   color: var(--color-champagne);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: .08em;
   text-decoration: none;
@@ -702,7 +702,7 @@ const architectureFaq = {
 
 @media (max-width: 640px) {
   .architecture-shell {
-    width: calc(100% - 40px);
+    width: min(var(--service-content-max, 1440px), calc(100% - var(--service-content-gutter, 20px) - var(--service-content-gutter, 20px)));
   }
 
   .architecture-section {
@@ -739,7 +739,7 @@ const architectureFaq = {
   }
 
   .design-card-caption h3 {
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 
   .dossier-grid,

@@ -37,7 +37,7 @@ const { t } = useI18n()
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -51,7 +51,7 @@ const { t } = useI18n()
 .consultation-closing h2 {
   margin-top: 18px;
   color: var(--color-text);
-  font-size: clamp(34px, 4.2vw, 56px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   line-height: 1.14;
   letter-spacing: -1.4px;
@@ -68,7 +68,7 @@ const { t } = useI18n()
   max-width: 520px;
   margin-top: 16px;
   color: var(--color-muted);
-  font-size: clamp(14px, 1.2vw, 16px);
+  font-size: var(--font-size-medium);
   line-height: 1.8;
 }
 
@@ -80,7 +80,7 @@ const { t } = useI18n()
   padding: 0 28px;
   background: var(--color-gold);
   color: #0b0b0a;
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.4px;
   text-decoration: none;

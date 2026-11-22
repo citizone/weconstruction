@@ -82,13 +82,13 @@ useHead({
 <style scoped>
 .process-page { --page-gutter: clamp(22px,5.4vw,78px); overflow: clip; background: var(--color-bg); color: var(--color-text); }
 .process-content { display: grid; grid-template-columns: minmax(240px,.72fr) minmax(0,1.28fr); gap: clamp(45px,9vw,125px); width: min(1280px,calc(100% - var(--page-gutter)*2)); margin: 0 auto; padding: clamp(85px,10vw,140px) 0; }
-.eyebrow { display: flex; align-items: center; gap: 12px; color: var(--color-gold); font-size: 9px; font-weight: 600; letter-spacing: 1.7px; }
+.eyebrow { display: flex; align-items: center; gap: 12px; color: var(--color-gold); font-size: var(--font-size-small); font-weight: 600; letter-spacing: 1.7px; }
 .eyebrow > span { width: 30px; height: 1px; background: currentColor; }
-.process-heading h2 { margin-top: 18px; color: var(--color-text); font-size: clamp(36px,4.4vw,58px); font-weight: 500; letter-spacing: -1.8px; line-height: 1.13; }
+.process-heading h2 { margin-top: 18px; color: var(--color-text); font-size: var(--font-size-large); font-weight: 500; letter-spacing: -1.8px; line-height: 1.13; }
 .process-heading h2 em { color: var(--color-champagne); font-family: var(--font-serif); font-weight: 400; }
-.process-heading > p:last-child { max-width: 390px; margin-top: 19px; color: var(--color-muted); font-size: 12px; line-height: 1.9; }
+.process-heading > p:last-child { max-width: 390px; margin-top: 19px; color: var(--color-muted); font-size: var(--font-size-small); line-height: 1.9; }
 .process-end { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 35px max(var(--page-gutter),calc((100vw - 1280px)/2)); border-top: 1px solid var(--color-border); background: #141414; }
-.process-end > p { color: var(--color-text); font-size: 16px; }
+.process-end > p { color: var(--color-text); font-size: var(--font-size-medium); }
 @media(max-width:760px) { .process-content { grid-template-columns: 1fr; gap: 35px; } }
 @media(max-width:600px) { .process-end { align-items: flex-start; flex-direction: column; } }
 </style>

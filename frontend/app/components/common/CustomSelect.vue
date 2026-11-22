@@ -57,7 +57,7 @@ function updateValue(event: Event): void {
   background: #141414;
   color: #f5f2eb;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   appearance: none;
   cursor: pointer;
 }

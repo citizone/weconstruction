@@ -66,7 +66,7 @@ function onImgError(e: Event) {
   color: #ffffff;
   padding: 4px 10px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   backdrop-filter: blur(4px);
 }
@@ -79,14 +79,14 @@ function onImgError(e: Event) {
 }
 
 .card-title {
-  font-size: 17px;
+  font-size: var(--font-size-medium);
   font-weight: 700;
   color: #0f172a;
   margin-bottom: 8px;
 }
 
 .card-desc {
-  font-size: 13px;
+  font-size: var(--font-size-small);
   color: #64748b;
   line-height: 1.5;
   margin-top: auto;

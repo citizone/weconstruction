@@ -322,7 +322,7 @@ onBeforeUnmount(() => {
 .pricing-package-price {
   color: var(--color-champagne);
   font-family: var(--font-heading);
-  font-size: clamp(20px, 2.2vw, 30px);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.25;
 }
@@ -335,7 +335,7 @@ onBeforeUnmount(() => {
 .pricing-note {
   margin: 18px 0 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.7;
 }
 
@@ -405,7 +405,7 @@ onBeforeUnmount(() => {
   right: 8px;
   bottom: 8px;
   left: 8px;
-  font-size: 10px;
+  font-size: var(--font-size-small);
   text-align: left;
 }
 

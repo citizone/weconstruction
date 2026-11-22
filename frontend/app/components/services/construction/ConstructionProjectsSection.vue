@@ -87,7 +87,7 @@ function toggleFilter(kind: ProjectKind): void {
 }
 
 .projects-shell {
-  width: min(1440px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--service-content-gutter, 20px) - var(--service-content-gutter, 20px)));
   margin: 0 auto;
 }
 
@@ -105,7 +105,7 @@ function toggleFilter(kind: ProjectKind): void {
   gap: 14px;
   margin-bottom: 18px;
   color: var(--gold);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: .2em;
 }
@@ -125,7 +125,7 @@ h3 {
 .projects-heading h2 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(44px, 5vw, 68px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -.035em;
   line-height: .98;
@@ -139,7 +139,7 @@ h3 {
   padding: 0 17px;
   border: 1px solid rgba(212, 175, 106, .7);
   color: var(--gold-light);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   text-decoration: none;
   transition: background-color 300ms ease, color 300ms ease, gap 300ms ease;
 }
@@ -164,7 +164,7 @@ h3 {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: .14em;
   cursor: pointer;
@@ -207,7 +207,7 @@ h3 {
   min-height: 23px;
   align-items: center;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 
 .project-grid :deep(.article-category) {
@@ -216,7 +216,7 @@ h3 {
   padding: 4px 8px;
   border: 1px solid rgba(212, 175, 106, .55);
   color: var(--gold-light);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: .12em;
 }
@@ -225,7 +225,7 @@ h3 {
   overflow: hidden;
   max-width: 60%;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -233,7 +233,7 @@ h3 {
 .project-grid :deep(.article-card h3) {
   margin-top: 13px;
   font-family: var(--font-editorial);
-  font-size: clamp(21px, 2vw, 28px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   line-height: 1.18;
 }
@@ -250,7 +250,7 @@ h3 {
   border-bottom: 0;
   color: var(--gold-light);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 
 .project-grid :deep(.article-card .text-link:hover) {
@@ -270,10 +270,6 @@ h3 {
     padding: 64px 0;
   }
 
-  .projects-shell {
-    width: calc(100% - 40px);
-  }
-
   .projects-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -281,7 +277,7 @@ h3 {
   }
 
   .projects-heading h2 {
-    font-size: clamp(40px, 11vw, 50px);
+    font-size: var(--font-size-large);
   }
 
   .view-all-link {
@@ -308,7 +304,7 @@ h3 {
   }
 
   .project-grid :deep(.article-card h3) {
-    font-size: 28px;
+    font-size: var(--font-size-large);
   }
 }
 

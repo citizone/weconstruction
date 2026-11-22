@@ -113,13 +113,13 @@ onBeforeUnmount(() => {
 
 .quotation-sticky-bar__label {
   color: #c9c9c9;
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.3;
 }
 
 .quotation-sticky-bar__amount {
   color: var(--color-gold, #d6b36a);
-  font-size: clamp(18px, 5.5vw, 22px);
+  font-size: var(--font-size-medium);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   line-height: 1.25;
@@ -153,7 +153,7 @@ onBeforeUnmount(() => {
   background: var(--color-gold, #d6b36a);
   color: #121212;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -178,7 +178,7 @@ onBeforeUnmount(() => {
   .quotation-sticky-bar__button {
     padding-right: 10px;
     padding-left: 10px;
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
 }
 

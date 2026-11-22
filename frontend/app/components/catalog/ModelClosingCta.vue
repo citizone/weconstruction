@@ -90,7 +90,7 @@ function onImageError(event: Event): void {
   align-items: center;
   gap: 10px;
   color: var(--color-gold);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.5px;
   text-transform: uppercase;
   margin-bottom: 12px;
@@ -104,7 +104,7 @@ function onImageError(event: Event): void {
 
 .cta-copy h2 {
   font-family: var(--font-serif);
-  font-size: clamp(30px, 3vw, 46px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   line-height: 1.2;
   margin-bottom: 14px;
@@ -137,7 +137,7 @@ function onImageError(event: Event): void {
   color: #1a1a1a;
   text-decoration: none;
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   border-radius: 2px;
   transition: opacity .2s;
 }
@@ -154,7 +154,7 @@ function onImageError(event: Event): void {
   border: 1px solid rgba(245, 242, 235, .3);
   color: #fff;
   text-decoration: none;
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   border-radius: 2px;
   transition: all .2s;
 }

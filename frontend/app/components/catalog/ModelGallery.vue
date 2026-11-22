@@ -288,7 +288,7 @@ function onImageError(event: Event): void {
   place-items: center;
   background: linear-gradient(transparent, rgba(20, 20, 20, .9));
   color: var(--color-champagne);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   pointer-events: none;
 }
 

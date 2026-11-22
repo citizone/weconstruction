@@ -29,12 +29,12 @@ defineProps<{
 }
 
 .service-icon {
-  font-size: 36px;
+  font-size: var(--font-size-large);
   margin-bottom: 16px;
 }
 
 .service-card h3 {
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   font-weight: 700;
   margin-bottom: 10px;
   color: #0f172a;
@@ -42,7 +42,7 @@ defineProps<{
 
 .service-card p {
   color: #64748b;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   line-height: 1.6;
 }
 </style>

@@ -75,7 +75,7 @@ function onImgError(e: Event) {
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.1px;
   text-transform: uppercase;
@@ -119,11 +119,11 @@ function onImgError(e: Event) {
 
 .related-copy time {
   color: var(--color-subtle);
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 
 .related-title {
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.55;
 }
 
@@ -133,7 +133,7 @@ function onImgError(e: Event) {
 
 .article-categories a {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.5;
   text-decoration: none;
   transition: color 0.2s ease;
@@ -145,7 +145,7 @@ function onImgError(e: Event) {
 
 .back-to-blog {
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;

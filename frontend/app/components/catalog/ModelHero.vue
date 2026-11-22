@@ -67,7 +67,7 @@ function onImageError(event: Event): void {
 }
 
 .product-hero :deep(.app-breadcrumb .breadcrumb-list) {
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   text-transform: none;
 }
 
@@ -80,7 +80,7 @@ function onImageError(event: Event): void {
 
 .hero-copy h1 {
   font-family: var(--font-serif);
-  font-size: clamp(36px, 3.4vw, 56px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   line-height: 1.14;
 }
@@ -97,7 +97,7 @@ function onImageError(event: Event): void {
 
 .hero-fact span {
   display: block;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--color-gold);
@@ -105,7 +105,7 @@ function onImageError(event: Event): void {
 }
 
 .hero-fact strong {
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   color: #fff;
 }
@@ -116,7 +116,7 @@ function onImageError(event: Event): void {
   gap: 8px;
   color: var(--color-gold);
   text-decoration: none;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   transition: opacity .2s;
 }
 

@@ -33,7 +33,7 @@ const { t } = useI18n()
 
 .information-section h2 {
   font-family: var(--font-serif);
-  font-size: clamp(24px, 2.2vw, 32px);
+  font-size: var(--font-size-large);
   margin-bottom: 28px;
 }
 
@@ -54,13 +54,13 @@ const { t } = useI18n()
 
 .information-row dt {
   color: var(--color-gold);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   letter-spacing: .5px;
 }
 
 .information-row dd {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   text-align: right;
   color: #fff;

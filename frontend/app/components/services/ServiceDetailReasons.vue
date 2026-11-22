@@ -47,7 +47,7 @@ defineProps<{
 }
 
 .section-shell {
-  width: min(1515px, calc(100% - clamp(20px, 4vw, 64px) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--service-content-gutter, 20px) - var(--service-content-gutter, 20px)));
   margin: 0 auto;
 }
 
@@ -63,14 +63,14 @@ defineProps<{
 .center-heading .section-kicker {
   margin-bottom: 10px;
   color: var(--color-gold);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
 
 .center-heading h2 {
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -104,21 +104,21 @@ defineProps<{
   border: 1px solid rgba(197, 160, 89, .55);
   border-radius: 50%;
   color: var(--color-gold);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
 }
 
 .reason-card h3 {
   margin: 7px 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
 }
 
 .reason-card p {
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--type-service-body);
+  font-size: var(--font-size-medium);
   font-weight: 400;
   line-height: 1.7;
 }

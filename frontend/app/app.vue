@@ -192,18 +192,9 @@ onMounted(() => {
      --font-sans: "PWCentraNo2", "PWC-Medium", Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
      --font-heading: "PWCentraNo2", "PWC-Bold", "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
      --font-serif: "PWSerif", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif; */
-  --type-home-hero: 64px;
-  --type-service-hero: 48px;
-  --type-article-title: 38px;
-  --type-h2: 32px;
-  --type-h3: 24px;
-  --type-h4: 20px;
-  --type-service-body: 18px;
-  --type-article-body: 18px;
-  --type-nav: 15px;
-  --type-nav-mobile: 16px;
-  --type-cta: 16px;
-  --type-caption: 14px;
+  --font-size-large: 2rem;
+  --font-size-medium: 1rem;
+  --font-size-small: .75rem;
 }
 
 .font-pair-be-vietnam-inter {
@@ -243,26 +234,14 @@ body.construction-landing-shell .we-app {
   background-color: var(--bg);
 }
 
-@media (max-width: 820px) {
-  :root {
-    --type-home-hero: 36px;
-    --type-service-hero: 32px;
-    --type-article-title: 30px;
-    --type-h2: 26px;
-    --type-h3: 20px;
-    --type-h4: 18px;
-    --type-service-body: 16px;
-    --type-article-body: 16px;
-    --type-nav: 16px;
-    --type-cta: 16px;
-    --type-caption: 13px;
-  }
-}
-
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+small {
+  font-size: var(--font-size-small);
 }
 
 html {
@@ -284,15 +263,15 @@ h4 {
 }
 
 h2 {
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
 }
 
 h3 {
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
 }
 
 h4 {
-  font-size: var(--type-h4);
+  font-size: var(--font-size-medium);
 }
 
 button,

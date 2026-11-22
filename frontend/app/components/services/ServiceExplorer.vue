@@ -431,7 +431,7 @@ function onServiceImageError(event: Event): void {
   .desktop-service-accordion-number {
     color: #73777e;
     font-family: var(--font-serif);
-    font-size: clamp(24px, 2.2vw, 32px);
+    font-size: var(--font-size-large);
     font-style: italic;
     line-height: 1;
     transition: color .3s ease;
@@ -440,7 +440,7 @@ function onServiceImageError(event: Event): void {
   .desktop-service-accordion-title {
     color: #fff;
     font-family: var(--font-heading);
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
     font-weight: 600;
     line-height: 1.2;
     transition: color .3s ease;
@@ -492,7 +492,7 @@ function onServiceImageError(event: Event): void {
   .desktop-service-accordion-panel p {
     margin: 0;
     color: rgba(255, 255, 255, .82);
-    font-size: 14px;
+    font-size: var(--font-size-medium);
     line-height: 1.6;
     text-align: justify;
   }
@@ -506,14 +506,14 @@ function onServiceImageError(event: Event): void {
     border-bottom: 1px solid rgba(255, 255, 255, .65);
     color: #fff;
     font-family: var(--font-serif);
-    font-size: 16px;
+    font-size: var(--font-size-medium);
     line-height: 1;
     text-decoration: none;
   }
 
   .desktop-service-accordion-link span {
     font-family: sans-serif;
-    font-size: 20px;
+    font-size: var(--font-size-medium);
     line-height: .8;
   }
 
@@ -609,14 +609,14 @@ function onServiceImageError(event: Event): void {
   .service-accordion-number {
     color: var(--color-gold);
     font-family: var(--font-serif);
-    font-size: 23px;
+    font-size: var(--font-size-large);
     font-style: italic;
     line-height: 1;
     transition: color .25s ease;
   }
 
   .service-accordion-title {
-    font-size: 15px;
+    font-size: var(--font-size-medium);
     font-weight: 500;
     line-height: 1.35;
     transition: color .25s ease;
@@ -670,7 +670,7 @@ function onServiceImageError(event: Event): void {
     max-height: 120px;
     overflow: hidden;
     color: rgba(245, 242, 235, .8);
-    font-size: 13px;
+    font-size: var(--font-size-small);
     line-height: 1.7;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 5;
@@ -684,7 +684,7 @@ function onServiceImageError(event: Event): void {
     margin-top: 6px;
     color: var(--color-gold);
     font-family: var(--font-serif);
-    font-size: 14px;
+    font-size: var(--font-size-medium);
     text-decoration: underline;
     text-underline-offset: 4px;
   }

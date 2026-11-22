@@ -99,7 +99,7 @@ function onImgError(e: Event) {
   top: 14px;
   left: 14px;
   padding: 6px 9px;
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
 }
 .project-open {
@@ -108,7 +108,7 @@ function onImgError(e: Event) {
   width: 34px;
   height: 34px;
   border: 1px solid rgba(245, 242, 235, 0.45);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 .project-image:focus-visible,
 .project-copy a:focus-visible {
@@ -120,13 +120,13 @@ function onImgError(e: Event) {
 }
 .project-copy > p {
   color: var(--color-gold);
-  font-size: 7px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.25px;
 }
 .project-copy h3 {
   margin-top: 8px;
-  font-size: 19px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
 }
 .project-copy h3 a {
@@ -137,7 +137,7 @@ function onImgError(e: Event) {
   display: inline-block;
   margin: 9px 12px 0 0;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 @media (max-width: 650px) {
   .project-image {

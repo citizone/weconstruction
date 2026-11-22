@@ -229,7 +229,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.8px;
   line-height: 1.5;
@@ -258,7 +258,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   margin-top: 18px;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -0.5px;
   line-height: 1.13;
@@ -279,7 +279,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .body-copy {
   max-width: 440px;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.9;
 }
 
@@ -291,7 +291,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(214, 179, 106, 0.6);
   color: var(--color-champagne) !important;
-  font-size: var(--type-cta);
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: 1.35px;
   text-decoration: none;
@@ -305,7 +305,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   color: var(--color-gold-hover) !important;
 }
 .text-link span {
-  font-size: 14px;
+  font-size: var(--font-size-medium);
 }
 
 .button-gold,
@@ -316,7 +316,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   justify-content: center;
   gap: 22px;
   padding: 0 21px;
-  font-size: var(--type-cta);
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: 1.3px;
   text-decoration: none;
@@ -334,7 +334,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   background: var(--color-gold-hover);
 }
 .button-line span {
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 .button-line {
   border: 1px solid rgba(245, 242, 235, 0.42);
@@ -443,7 +443,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .hero-content h1 {
   color: #f5f2eb;
-  font-size: clamp(44px, 5.2vw, 76px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -3.3px;
   line-height: 1.02;
@@ -459,7 +459,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   max-width: 475px;
   margin-top: 23px;
   color: rgba(245, 242, 235, 0.75);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   font-weight: 550;
   line-height: 1.85;
   white-space: normal;
@@ -473,7 +473,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .hero-trust {
   margin-top: 28px;
   color: rgba(245, 242, 235, 0.6);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   letter-spacing: 0.2px;
 }
 .hero-trust i {
@@ -489,7 +489,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   display: flex;
   justify-content: space-between;
   color: rgba(245, 242, 235, 0.58);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.5px;
 }
 
@@ -521,7 +521,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .trust-item strong {
   color: var(--color-gold);
-  font-size: clamp(27px, 3vw, 39px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -1px;
   line-height: 1.1;
@@ -529,7 +529,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .trust-item span {
   margin-top: 8px;
   color: var(--color-muted);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.35px;
 }
 .metric-note {
@@ -537,7 +537,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   right: var(--home-gutter);
   bottom: 10px;
   color: #77746f;
-  font-size: 8px;
+  font-size: var(--font-size-small);
 }
 
 /* Introduction */
@@ -572,7 +572,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding: 14px 18px;
   background: #141414;
   color: #e8d6ae;
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.2px;
 }
 .image-index i {
@@ -585,7 +585,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .intro-copy h2 {
   margin-bottom: 22px;
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
 }
 .intro-copy .body-copy {
   margin-bottom: 28px;
@@ -603,12 +603,12 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .value-item span {
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
 }
 .value-item strong {
   color: #e9e5dc;
-  font-size: 12px;
+  font-size: var(--font-size-small);
   font-weight: 500;
 }
 
@@ -697,7 +697,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding: 6px 9px;
   background: rgba(9, 9, 9, 0.7);
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
 }
 .service-copy {
@@ -713,7 +713,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .card-kicker {
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.35px;
 }
@@ -721,13 +721,13 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   margin: 9px 0 0;
   color: #fff;
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
 }
 .service-detail {
   margin: 10px 0 0;
   color: rgba(255, 255, 255, 0.86);
-  font-size: var(--type-service-body);
+  font-size: var(--font-size-medium);
   font-weight: 400;
   line-height: 1.8;
   opacity: 0;
@@ -836,13 +836,13 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   margin-top: 8px;
   color: #fff;
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
 }
 .project-detail {
   margin-top: 10px;
   color: rgba(255, 255, 255, 0.86);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   line-height: 1.7;
   opacity: 0;
   transform: translateY(10px);
@@ -861,7 +861,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   place-items: center;
   border-bottom: 1px solid var(--color-gold);
   color: var(--color-champagne);
-  font-size: 17px;
+  font-size: var(--font-size-medium);
   opacity: 0;
   transform: translateY(8px);
   transition:
@@ -880,7 +880,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   transform: translateY(0);
 }
 .project-card-1 .project-copy h3 {
-  font-size: 24px;
+  font-size: var(--font-size-large);
 }
 /* .project-card-4 .project-copy { padding-top: 30px; } */
 
@@ -896,7 +896,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   margin: 0 auto 48px;
 }
 .benefits-heading h2 {
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
 }
 .benefit-grid {
   display: grid;
@@ -921,7 +921,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   height: 40px;
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 17px;
+  font-size: var(--font-size-medium);
 }
 .benefit-mark i {
   position: absolute;
@@ -934,13 +934,13 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .benefit-item h3 {
   margin: 31px 0 10px;
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
 }
 .benefit-item p {
   max-width: 245px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 
@@ -969,33 +969,33 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .recommended-label {
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.5px;
 }
 .price-card h3 {
   margin-top: 14px;
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
 }
 .price-description {
   min-height: 48px;
   margin-top: 8px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.7;
 }
 .price-placeholder {
   margin-top: 23px;
   color: var(--color-champagne);
   font-family: var(--font-serif);
-  font-size: 23px;
+  font-size: var(--font-size-large);
 }
 .price-unit {
   margin-top: 4px;
   color: var(--color-subtle);
-  font-size: 9px;
+  font-size: var(--font-size-small);
 }
 .price-card ul {
   display: grid;
@@ -1010,7 +1010,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   position: relative;
   padding-left: 17px;
   color: #d0ccc4;
-  font-size: 10px;
+  font-size: var(--font-size-small);
   line-height: 1.55;
 }
 .price-card li::before {
@@ -1022,7 +1022,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .finish-level {
   margin-top: auto;
   color: var(--color-muted);
-  font-size: 9px;
+  font-size: var(--font-size-small);
 }
 .price-cta {
   display: flex;
@@ -1032,14 +1032,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding-top: 14px;
   border-top: 1px solid rgba(214, 179, 106, 0.3);
   color: var(--color-champagne) !important;
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.3px;
   text-decoration: none;
 }
 .pricing-disclaimer {
   margin-top: 18px;
   color: var(--color-subtle);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   line-height: 1.7;
 }
 
@@ -1062,7 +1062,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   display: block;
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 31px;
+  font-size: var(--font-size-large);
   line-height: 1;
 }
 .step-rule {
@@ -1087,7 +1087,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   max-width: 200px;
   color: #e8e4dc;
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
 }
 
@@ -1132,17 +1132,17 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .collection-copy small {
   color: var(--color-champagne);
-  font-size: 7px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.35px;
 }
 .collection-copy strong {
   color: #f5f2eb;
-  font-size: clamp(15px, 1.7vw, 22px);
+  font-size: var(--font-size-medium);
   font-weight: 600;
 }
 .collection-copy > span {
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
   opacity: 0;
   transform: translateY(10px);
@@ -1153,7 +1153,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .collection-copy i {
   margin-left: 7px;
   color: var(--color-gold);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   font-style: normal;
 }
 .collection-card:hover .collection-copy,
@@ -1175,7 +1175,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding-top: 100px;
 }
 .stories-copy h2 {
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
 }
 .stories-copy .body-copy {
   margin: 21px 0 25px;
@@ -1185,7 +1185,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding: 9px 0;
   border-top: 1px solid rgba(214, 179, 106, 0.45);
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.3px;
 }
 .media-pair {
@@ -1218,7 +1218,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding: 7px 9px;
   background: rgba(9, 9, 9, 0.74);
   color: #e8d6ae;
-  font-size: 7px;
+  font-size: var(--font-size-small);
   letter-spacing: 1px;
 }
 .play-mark {
@@ -1233,7 +1233,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   border: 1px solid rgba(245, 242, 235, 0.75);
   border-radius: 50%;
   color: #fff;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   transform: translate(-50%, -50%);
 }
 .media-caption {
@@ -1243,7 +1243,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   left: 14px;
   color: #fff;
   font-family: var(--font-serif);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
 }
 
 /* Journal */
@@ -1290,7 +1290,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   place-items: center;
   background: rgba(214, 179, 106, 0.9);
   color: #090909;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   border-radius: 2px;
   opacity: 0.85;
   transition: opacity 0.2s;
@@ -1304,14 +1304,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   align-items: center;
   gap: 10px;
   margin-top: 12px;
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 .journal-date {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: #a0a0a0;
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 .journal-date-icon {
   stroke: #c5a47e;
@@ -1319,14 +1319,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .journal-category {
   color: #c5a47e;
-  font-size: 10px;
+  font-size: var(--font-size-small);
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
 .journal-card h3 {
   margin-top: 8px;
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.45;
   min-height: 40px;
@@ -1351,7 +1351,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   min-height: 38px;
   margin-top: 6px;
   color: #8e8e8e;
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -1362,7 +1362,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   margin-top: auto;
   padding-top: 10px;
   color: #c5a47e !important;
-  font-size: 12px;
+  font-size: var(--font-size-small);
   font-weight: 500;
   text-decoration: none;
   align-items: center;
@@ -1372,7 +1372,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   opacity: 0.8;
 }
 .read-link span {
-  font-size: 14px;
+  font-size: var(--font-size-medium);
 }
 
 /* Consultation */
@@ -1402,13 +1402,13 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   margin: 0 auto;
 }
 .consultation-copy h2 {
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
 }
 .consultation-copy > p:not(.eyebrow) {
   max-width: 370px;
   margin-top: 20px;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 .contact-placeholders {
@@ -1421,14 +1421,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .contact-placeholders span {
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.2px;
 }
 .contact-placeholders strong {
   display: block;
   margin-top: 6px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -1455,18 +1455,18 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .form-heading span {
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
 }
 .form-heading p {
   color: #e9e5dc;
-  font-size: 9px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.2px;
 }
 .consultation-form label {
   display: block;
   margin: 0 0 7px;
   color: #dfdcd4;
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 .consultation-form label i {
   color: var(--color-gold);
@@ -1484,7 +1484,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   outline: none;
   background: rgba(255, 255, 255, 0.025);
   color: var(--color-text);
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 .consultation-form input::placeholder,
 .consultation-form textarea::placeholder {
@@ -1519,7 +1519,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .demo-message {
   margin-top: 12px;
   color: var(--color-subtle);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   line-height: 1.6;
 }
 .demo-message {
@@ -1559,10 +1559,10 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     left: 32px;
   }
   .hero-content-top h1 {
-    font-size: clamp(48px, 8vw, 78px);
+    font-size: var(--font-size-large);
   }
   .hero-description {
-    font-size: 13px;
+    font-size: var(--font-size-small);
   }
   .section-heading {
     align-items: flex-start;
@@ -1656,26 +1656,26 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     left: 22px;
   }
   .hero-eyebrow {
-    font-size: 8px;
+    font-size: var(--font-size-small);
   }
   #projects .projects-cta {
-    font-size: 13px;
+    font-size: var(--font-size-small);
     min-height: 40px;
   }
   .hero-content-top h1 {
-    font-size: clamp(36px, 9vw, 52px);
+    font-size: var(--font-size-large);
     letter-spacing: -1.8px;
     line-height: 1.04;
   }
   .hero-description {
     max-width: 410px;
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
   .hero-intro-button {
     min-height: 45px;
     gap: 13px;
     padding: 0 14px;
-    font-size: 8px;
+    font-size: var(--font-size-small);
   }
   .hero-actions {
     gap: 9px;
@@ -1686,18 +1686,18 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     min-height: 45px;
     gap: 13px;
     padding: 0 14px;
-    font-size: 8px;
+    font-size: var(--font-size-small);
   }
   .hero-trust {
     max-width: 310px;
-    font-size: 9px;
+    font-size: var(--font-size-small);
     line-height: 1.8;
   }
   .hero-caption {
     right: 22px;
     bottom: 25px;
     left: 22px;
-    font-size: 7px;
+    font-size: var(--font-size-small);
   }
   .trust-inner {
     grid-template-columns: 1fr 1fr;
@@ -1713,16 +1713,16 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     border-left: 0;
   }
   .trust-item strong {
-    font-size: 29px;
+    font-size: var(--font-size-large);
   }
   .trust-item span {
-    font-size: 7px;
+    font-size: var(--font-size-small);
   }
   .metric-note {
     right: 22px;
     bottom: 12px;
     left: 22px;
-    font-size: 7px;
+    font-size: var(--font-size-small);
   }
   .section-heading {
     margin-bottom: 30px;
@@ -1733,15 +1733,15 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   .stories-copy h2,
   .consultation-copy h2 {
     margin-top: 14px;
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
     letter-spacing: -0.5px;
   }
   .section-intro,
   .body-copy {
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
   .eyebrow {
-    font-size: 8px;
+    font-size: var(--font-size-small);
     letter-spacing: 1.4px;
   }
   .intro-section {
@@ -1769,10 +1769,10 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     padding: 25px 21px 20px;
   }
   .service-copy h3 {
-    font-size: 20px;
+    font-size: var(--font-size-medium);
   }
   .service-detail {
-    font-size: 11px;
+    font-size: var(--font-size-small);
   }
   .projects-heading-side .text-link {
     margin-top: 16px;
@@ -1804,7 +1804,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   }
   .project-copy h3,
   .project-card-1 .project-copy h3 {
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
   }
   .project-view {
     right: 15px;
@@ -1832,10 +1832,10 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   }
   .benefit-item h3 {
     margin-top: 25px;
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
   }
   .benefit-item p {
-    font-size: 10px;
+    font-size: var(--font-size-small);
   }
   .pricing-grid {
     grid-template-columns: 1fr;
@@ -1857,13 +1857,13 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     padding-right: 12px;
   }
   .step-number {
-    font-size: 27px;
+    font-size: var(--font-size-large);
   }
   .step-rule {
     margin: 13px 0;
   }
   .process-step h3 {
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
   }
   .collection-grid {
     gap: 10px;
@@ -1878,14 +1878,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     gap: 7px;
   }
   .collection-copy small {
-    font-size: 6px;
+    font-size: var(--font-size-small);
     letter-spacing: 0.8px;
   }
   .collection-copy strong {
-    font-size: 15px;
+    font-size: var(--font-size-medium);
   }
   .collection-copy > span {
-    font-size: 8px;
+    font-size: var(--font-size-small);
   }
   .stories-section {
     padding-top: 76px;
@@ -1901,25 +1901,25 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     top: 8px;
     left: 8px;
     padding: 6px;
-    font-size: 6px;
+    font-size: var(--font-size-small);
   }
   .media-caption {
     right: 8px;
     bottom: 9px;
     left: 8px;
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
   .play-mark {
     width: 39px;
     height: 39px;
-    font-size: 10px;
+    font-size: var(--font-size-small);
   }
   .journal-grid {
     grid-template-columns: 1fr;
     gap: 30px;
   }
   .journal-card h3 {
-    font-size: 16px;
+    font-size: var(--font-size-medium);
   }
   .journal-card > p {
     min-height: 0;
@@ -1935,7 +1935,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     gap: 32px;
   }
   .consultation-copy > p:not(.eyebrow) {
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
   .contact-placeholders {
     grid-template-columns: repeat(3, 1fr);
@@ -1943,10 +1943,10 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     margin-top: 28px;
   }
   .contact-placeholders span {
-    font-size: 6px;
+    font-size: var(--font-size-small);
   }
   .contact-placeholders strong {
-    font-size: 8px;
+    font-size: var(--font-size-small);
   }
   .consultation-form {
     padding: 22px 17px;
@@ -2071,7 +2071,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .hero-content-top h1 {
   max-width: 1050px;
   font-family: var(--font-heading);
-  font-size: var(--type-home-hero);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -1.5px;
   line-height: 0.98;
@@ -2217,7 +2217,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   }
 
   .hero-content-top h1 {
-    font-size: var(--type-home-hero);
+    font-size: var(--font-size-large);
     font-weight: 600;
     letter-spacing: -0.8px;
     line-height: 1.04;
@@ -2225,7 +2225,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 
   .hero-description {
     max-width: 410px;
-    font-size: 13px;
+    font-size: var(--font-size-small);
     line-height: 1.6;
   }
 
@@ -2233,7 +2233,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     min-height: 45px;
     gap: 13px;
     padding: 0 14px;
-    font-size: var(--type-cta);
+    font-size: var(--font-size-medium);
   }
 }
 
@@ -2283,7 +2283,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .benefits-heading h2 {
   margin-top: 13px;
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -0.5px;
 }
@@ -2315,12 +2315,12 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .benefit-item h3 {
   margin-top: 23px;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
 }
 .benefit-item p {
   max-width: 100%;
-  font-size: 24px;
+  font-size: var(--font-size-large);
 }
 
 .services-section {
@@ -2342,7 +2342,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .journal-section .section-heading h2,
 .home-estimate-section .section-heading h2 {
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -0.5px;
 }
@@ -2360,7 +2360,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding: 24px 20px 22px;
 }
 .service-copy h3 {
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
 }
 
 .project-copy h3,
@@ -2369,13 +2369,13 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .price-card h3,
 .process-step h3,
 .journal-card h3 {
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
 }
 .service-number {
   color: var(--color-gold);
   background: transparent;
   font-family: var(--font-serif);
-  font-size: 38px;
+  font-size: var(--font-size-large);
 }
 .service-image::after {
   background: linear-gradient(
@@ -2408,7 +2408,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   margin: 0 0 14px;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -0.5px;
   line-height: 1.12;
@@ -2447,7 +2447,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   display: grid;
   min-width: 0;
   gap: 3px;
-  font-size: 18px;
+  font-size: var(--font-size-medium);
 }
 .completed-project-item-title,
 .completed-project-item-detail {
@@ -2487,7 +2487,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   border: 1px solid #c9a24a;
   color: #c9a24a;
   font-family: var(--font-serif);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   text-decoration: none;
   transition:
     background 0.2s,
@@ -2552,7 +2552,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   bottom: 9px;
   left: clamp(28px, 5.4vw, 78px);
   color: rgba(245, 242, 235, 0.72);
-  font-size: 8px;
+  font-size: var(--font-size-small);
 }
 
 .projects-section {
@@ -2570,7 +2570,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   margin: 0 20px 13px;
   color: #f5f3ef;
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -0.5px;
   line-height: 1.2;
@@ -2686,7 +2686,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .projects-section .project-copy .card-kicker {
   color: #c9a24a;
   font-family: var(--font-serif);
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   font-style: italic;
   font-weight: 400;
   letter-spacing: 0;
@@ -2698,7 +2698,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   overflow: hidden;
   color: #fff;
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.4;
   -webkit-box-orient: vertical;
@@ -2732,11 +2732,11 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   line-height: 1;
 }
 .project-slider-button i {
-  font-size: 16px;
+  font-size: var(--font-size-medium);
 }
 .project-slider-button:hover,
 .project-slider-button:focus-visible {
@@ -2767,7 +2767,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   border: 1px solid rgba(201, 162, 74, 0.75);
   color: #c9a24a !important;
   font-family: var(--font-serif);
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   line-height: 1;
   text-decoration: none;
   transition:
@@ -2806,7 +2806,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   }
   .projects-section > h2 {
     margin-bottom: 12px;
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
   }
   .project-slider-track {
     gap: 22px;
@@ -2816,7 +2816,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     height: 48px;
   }
   .project-slider-button span {
-    font-size: 20px;
+    font-size: var(--font-size-medium);
   }
   .project-slider-button-prev {
     left: 12px;
@@ -2830,10 +2830,10 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     left: 12px;
   }
   .projects-section .project-copy .card-kicker {
-    font-size: 10px;
+    font-size: var(--font-size-small);
   }
   .projects-section .project-copy h3 {
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
   }
 }
 
@@ -2862,14 +2862,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .journal-meta {
   margin-top: 13px;
-  font-size: 7px;
+  font-size: var(--font-size-small);
 }
 .journal-card h3 {
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
 }
 .journal-card > p {
   min-height: 52px;
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 
 .home-estimate-section {
@@ -2886,7 +2886,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   margin-top: 0;
   color: #f5f2eb;
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -0.5px;
   line-height: 1.1;
@@ -2943,7 +2943,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .home-estimate-field label,
 .home-estimate-controls .calculator-fieldset legend {
   color: #f0efed;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
 }
 .home-estimate-field input,
@@ -2958,7 +2958,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   background: #151515;
   color: #eaeaea;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
 }
 .home-estimate-input-wrap {
   position: relative;
@@ -2972,7 +2972,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   top: 50%;
   right: 14px;
   color: rgba(245, 242, 235, 0.62);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   pointer-events: none;
   transform: translateY(-50%);
 }
@@ -3012,7 +3012,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   border-radius: 1px;
   background: #151515;
   color: #eaeaea;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   text-align: center;
   cursor: pointer;
@@ -3046,7 +3046,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .home-estimate-summary h3 {
   color: #f5f2eb;
   font-family: var(--font-heading);
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
 }
 .home-estimate-total {
@@ -3059,14 +3059,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .home-estimate-total strong {
   font-family: var(--font-serif);
-  font-size: clamp(34px, 3.2vw, 48px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.15;
 }
 .home-estimate-total span {
   color: #d6a52d;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
 }
 .home-estimate-summary dl {
   display: grid;
@@ -3080,7 +3080,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   display: flex;
   justify-content: space-between;
   gap: 14px;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
 }
 .home-estimate-summary dt {
   color: #a5a5a5;
@@ -3093,7 +3093,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .home-estimate-disclaimer {
   margin-top: 16px;
   color: #a5a5a5;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.7;
 }
 .home-estimate-cta {
@@ -3107,7 +3107,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   border-radius: 1px;
   background: #d6a52d;
   color: #fff !important;
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   text-decoration: none;
   text-align: center;
@@ -3125,7 +3125,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .home-estimate-mock-note {
   margin-top: 8px;
   color: #86837d;
-  font-size: 10px;
+  font-size: var(--font-size-small);
   line-height: 1.5;
 }
 .completed-project-selected-title {
@@ -3161,7 +3161,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     padding-left: 28px;
   }
   .completed-project-list h2 {
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
   }
   .completed-project-item {
     gap: 8px;
@@ -3212,7 +3212,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   .projects-section .section-heading h2,
   .journal-section .section-heading h2,
   .home-estimate-section .section-heading h2 {
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
   }
   .service-grid {
     grid-template-columns: 1fr;
@@ -3225,7 +3225,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     padding: 20px;
   }
   .service-copy h3 {
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
   }
   .services-section .service-copy .text-link {
     display: none;
@@ -3238,7 +3238,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   }
   .completed-project-list h2 {
     margin-bottom: 12px;
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
   }
   .completed-project-items {
     height: 190px;
@@ -3260,7 +3260,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     bottom: 10px;
     left: 42px;
     right: 42px;
-    font-size: 7px;
+    font-size: var(--font-size-small);
   }
   .projects-section {
     padding-top: 34px;
@@ -3273,13 +3273,13 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   }
   .project-copy h3,
   .project-card-1 .project-copy h3 {
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
   }
   .journal-grid {
     gap: 26px 12px;
   }
   .journal-card h3 {
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
   }
   .journal-card > p {
     min-height: 0;
@@ -3299,14 +3299,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   }
   .home-estimate-field label,
   .home-estimate-controls .calculator-fieldset legend {
-    font-size: var(--type-service-body);
+    font-size: var(--font-size-medium);
   }
   .home-estimate-field input,
   .home-estimate-field select {
     min-height: 46px;
     padding: 0 12px;
     border-radius: 1px;
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
   .home-estimate-field select {
     padding-right: 32px;
@@ -3320,24 +3320,24 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     min-height: 46px;
     padding: 6px 3px;
     border-radius: 1px;
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
   .home-estimate-summary {
     padding: 22px 17px;
   }
   .home-estimate-summary dl > div {
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
   .home-estimate-total strong {
-    font-size: clamp(32px, 9vw, 44px);
+    font-size: var(--font-size-large);
   }
   .home-estimate-disclaimer {
-    font-size: 12px;
+    font-size: var(--font-size-small);
   }
   .home-estimate-cta {
     min-height: 56px;
     padding: 0 18px;
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 }
 
@@ -3357,7 +3357,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   }
 
   .home-estimate-section > .section-heading h2 {
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
     letter-spacing: -0.5px;
     text-align: center;
   }
@@ -3380,7 +3380,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 
   .home-estimate-field label,
   .home-estimate-controls .calculator-fieldset legend {
-    font-size: 14px;
+    font-size: var(--font-size-medium);
     font-weight: 600;
   }
 
@@ -3389,7 +3389,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     min-height: 42px;
     padding-left: 14px;
     border-color: #555b64;
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 
   .home-estimate-field select {
@@ -3412,7 +3412,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     min-height: 42px;
     padding: 7px 5px;
     border-color: #555b64;
-    font-size: 13px;
+    font-size: var(--font-size-small);
     font-weight: 400;
   }
 
@@ -3441,7 +3441,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 
   .home-estimate-panel .home-estimate-summary.is-sticky h3 {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--font-size-medium);
   }
 
   .home-estimate-panel .home-estimate-summary.is-sticky .home-estimate-total {
@@ -3451,7 +3451,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   }
 
   .home-estimate-panel .home-estimate-summary.is-sticky .home-estimate-total strong {
-    font-size: clamp(22px, 6vw, 30px);
+    font-size: var(--font-size-large);
   }
 
   .home-estimate-panel .home-estimate-summary.is-sticky dl,
@@ -3461,7 +3461,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 
   .home-estimate-disclaimer {
     grid-column: 1 / -1;
-    font-size: 12px;
+    font-size: var(--font-size-small);
     line-height: 1.55;
   }
 }
@@ -3481,7 +3481,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   .completed-project-list h2 {
     order: 1;
     margin: 0 0 22px;
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
     text-align: left;
   }
 
@@ -3507,7 +3507,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     order: 3;
     margin: 20px 10px 22px;
     color: #f5f2eb;
-    font-size: 19px;
+    font-size: var(--font-size-medium);
     font-weight: 650;
     line-height: 1.45;
     text-align: center;
@@ -3618,7 +3618,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     max-width: 215px;
     margin: 0;
     font-family: var(--font-heading);
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
     font-weight: 600;
     letter-spacing: -0.5px;
     line-height: 1.08;
@@ -3641,7 +3641,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     padding: 0 10px;
     border: 1px solid rgba(214, 179, 106, 0.72);
     color: var(--color-champagne) !important;
-    font-size: 10px;
+    font-size: var(--font-size-small);
     font-weight: 500;
     letter-spacing: 0;
     white-space: nowrap;
@@ -3696,7 +3696,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   .journal-date {
     gap: 5px;
     color: rgba(245, 242, 235, 0.58);
-    font-size: 10px;
+    font-size: var(--font-size-small);
     white-space: nowrap;
   }
 
@@ -3717,7 +3717,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     min-width: 0;
     min-height: 0;
     margin: 0;
-    font-size: var(--type-h3);
+    font-size: var(--font-size-large);
     font-weight: 600;
     line-height: 1.45;
   }
@@ -3747,7 +3747,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     margin-top: 12px;
     color: #f5f2eb;
     font-family: var(--font-heading);
-    font-size: var(--type-h2);
+    font-size: var(--font-size-large);
     font-weight: 600;
     letter-spacing: -0.5px;
     line-height: 1.1;
@@ -3787,7 +3787,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   .benefit-item p {
     max-width: none;
     color: rgba(245, 242, 235, 0.86);
-    font-size: 13px;
+    font-size: var(--font-size-small);
     line-height: 1.55;
   }
 }
@@ -3838,7 +3838,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   height: 30px;
   justify-self: center;
   color: currentColor;
-  font-size: 26px;
+  font-size: var(--font-size-large);
   transition: color 0.3s ease, transform 0.3s ease;
 }
 
@@ -3850,7 +3850,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .benefits-showcase-item-title {
   color: inherit;
   font-family: var(--font-heading);
-  font-size: clamp(16px, 1.5vw, 21px);
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.3;
   transition: color 0.3s ease, font-weight 0.3s ease, transform 0.3s ease;
@@ -3858,7 +3858,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 
 .benefits-showcase-item-description {
   color: rgba(245, 242, 235, 0.68);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.55;
   transition: color 0.3s ease;
 }

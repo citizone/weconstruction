@@ -68,7 +68,7 @@ const valueOutlineIcons = [
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: clamp(30px, 3.5vw, 60px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   letter-spacing: -1px;
   line-height: 1.2;
@@ -109,7 +109,7 @@ const valueOutlineIcons = [
   height: 42px;
   align-items: center;
   color: rgba(245, 242, 235, .9);
-  font-size: 32px;
+  font-size: var(--font-size-large);
 }
 
 .about-value-icon-mobile {
@@ -120,7 +120,7 @@ const valueOutlineIcons = [
   max-width: 340px;
   margin-top: 12px;
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   font-weight: 400;
   line-height: 1.55;
 }
@@ -129,7 +129,7 @@ const valueOutlineIcons = [
   max-width: 330px;
   margin-top: 10px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 
@@ -171,7 +171,7 @@ const valueOutlineIcons = [
 
   .section-heading h2 {
     padding: 0;
-    font-size: clamp(26px, 7.5vw, 32px);
+    font-size: var(--font-size-large);
     letter-spacing: -.5px;
   }
 
@@ -195,7 +195,7 @@ const valueOutlineIcons = [
     height: 48px;
     flex: 0 0 24px;
     align-items: center;
-    font-size: 19px;
+    font-size: var(--font-size-medium);
     min-width: 50px;
     max-width: 30%;
     margin-left: 15px;
@@ -207,7 +207,7 @@ const valueOutlineIcons = [
 
   .about-value-icon-mobile {
     display: inline-flex;
-    font-size: 38px;
+    font-size: var(--font-size-large);
   }
 
   .about-value-list li:nth-last-child(-n + 2) {
@@ -223,7 +223,7 @@ const valueOutlineIcons = [
     overflow: hidden;
     max-width: none;
     margin-top: 0;
-    font-size: 13px;
+    font-size: var(--font-size-small);
     line-height: 1.45;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;

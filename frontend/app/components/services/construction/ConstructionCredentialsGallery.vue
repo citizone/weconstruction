@@ -144,7 +144,7 @@ function selectImage(index: number): void {
 }
 
 .portfolio-shell {
-  width: min(1440px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--service-content-gutter, 20px) - var(--service-content-gutter, 20px)));
   margin: 0 auto;
 }
 
@@ -170,7 +170,7 @@ function selectImage(index: number): void {
   gap: 14px;
   margin-bottom: 18px;
   color: var(--gold);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: .2em;
 }
@@ -192,7 +192,7 @@ p {
 .gallery-heading h2 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(44px, 5vw, 68px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -.035em;
   line-height: .98;
@@ -202,7 +202,7 @@ p {
 .gallery-lead {
   max-width: 470px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.75;
 }
 
@@ -266,14 +266,14 @@ p {
 .document-brand {
   color: var(--gold-light);
   font-family: var(--font-editorial);
-  font-size: 22px;
+  font-size: var(--font-size-medium);
   letter-spacing: .08em;
 }
 
 .document-kicker {
   margin-top: 25px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   letter-spacing: .14em;
 }
 
@@ -293,14 +293,14 @@ p {
   margin-top: auto;
   border: 1px dashed rgba(212, 175, 106, .58);
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   letter-spacing: .1em;
 }
 
 .document-placeholder-tag {
   margin-top: 8px;
   color: var(--gold-light);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   letter-spacing: .12em;
 }
 
@@ -326,14 +326,14 @@ p {
 .credential-index {
   color: rgba(212, 175, 106, .7);
   font-family: var(--font-editorial);
-  font-size: 36px;
+  font-size: var(--font-size-large);
 }
 
 .credential-copy h3 {
   margin-top: 12px;
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(24px, 2.4vw, 33px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   line-height: 1.15;
 }
@@ -341,7 +341,7 @@ p {
 .credential-copy p {
   margin-top: 12px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.7;
 }
 
@@ -405,7 +405,7 @@ p {
   left: 16px;
   color: rgba(232, 199, 127, .7);
   font-family: var(--font-editorial);
-  font-size: clamp(68px, 9vw, 112px);
+  font-size: var(--font-size-large);
   line-height: .85;
   pointer-events: none;
 }
@@ -436,7 +436,7 @@ p {
 
 .editorial-caption > p {
   color: var(--gold-light);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: .17em;
   opacity: 0;
@@ -454,7 +454,7 @@ p {
   margin-top: 8px;
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(23px, 2.6vw, 34px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   line-height: 1.1;
 }
@@ -464,7 +464,7 @@ p {
   max-height: 0;
   overflow: hidden;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.6;
   opacity: 0;
   transition: max-height 350ms ease, opacity 350ms ease, margin 350ms ease;
@@ -484,7 +484,7 @@ p {
 .gallery-note {
   margin-top: 30px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.65;
 }
 
@@ -507,10 +507,6 @@ p {
     padding: 64px 0;
   }
 
-  .portfolio-shell {
-    width: calc(100% - 40px);
-  }
-
   .portfolio-heading,
   .gallery-heading {
     display: block;
@@ -519,7 +515,7 @@ p {
 
   .portfolio-heading h2,
   .gallery-heading h2 {
-    font-size: clamp(40px, 11vw, 50px);
+    font-size: var(--font-size-large);
   }
 
   .portfolio-lead,
@@ -542,7 +538,7 @@ p {
   }
 
   .credential-copy h3 {
-    font-size: 25px;
+    font-size: var(--font-size-large);
   }
 
   .editorial-gallery {

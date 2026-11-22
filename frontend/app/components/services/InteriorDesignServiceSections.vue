@@ -435,7 +435,7 @@ const interiorFaq = {
 
 <style scoped>
 .interior-design-sections {
-  --interior-gutter: clamp(20px, 5.4vw, 78px);
+  --interior-gutter: var(--service-content-gutter, clamp(20px, 5vw, 72px));
   color: var(--color-text);
   background: #111;
 }
@@ -445,14 +445,14 @@ const interiorFaq = {
 }
 
 .interior-shell {
-  width: min(1515px, calc(100% - var(--interior-gutter) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--interior-gutter) - var(--interior-gutter)));
   margin: 0 auto;
 }
 
 .interior-eyebrow {
   margin: 0 0 14px;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -472,7 +472,7 @@ const interiorFaq = {
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.18;
 }
@@ -482,7 +482,7 @@ const interiorFaq = {
 .dossier-heading > p:last-child,
 .cta-content > div > p:last-child {
   color: var(--color-muted);
-  font-size: var(--type-service-body);
+  font-size: var(--font-size-medium);
   font-weight: 400;
   line-height: 1.8;
 }
@@ -537,7 +537,7 @@ const interiorFaq = {
 .filter-label {
   min-width: 110px;
   color: rgba(245, 242, 235, .55);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
@@ -548,7 +548,7 @@ const interiorFaq = {
   background: transparent;
   color: rgba(245, 242, 235, .76);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-small);
   cursor: pointer;
   transition: color .2s ease, border-color .2s ease, background-color .2s ease;
 }
@@ -611,7 +611,7 @@ const interiorFaq = {
 .design-card-caption > span,
 .design-card-caption small {
   color: rgba(245, 242, 235, .72);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   letter-spacing: .8px;
   text-transform: uppercase;
 }
@@ -620,7 +620,7 @@ const interiorFaq = {
   margin: 7px 0;
   color: #fff;
   font-family: var(--font-heading);
-  font-size: 17px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.35;
 }
@@ -628,7 +628,7 @@ const interiorFaq = {
 .design-note {
   margin: 14px 0 0;
   color: rgba(245, 242, 235, .55);
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 
 .dossier-section {
@@ -669,14 +669,14 @@ const interiorFaq = {
   margin-top: 14px;
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: var(--font-size-large);
 }
 
 .dossier-grid h3 {
   margin: 8px 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.4;
 }
@@ -684,7 +684,7 @@ const interiorFaq = {
 .dossier-grid p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   line-height: 1.65;
 }
 
@@ -748,7 +748,7 @@ const interiorFaq = {
   border: 1px solid var(--color-gold);
   border-radius: 50%;
   color: var(--color-champagne);
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 600;
 }
 
@@ -756,7 +756,7 @@ const interiorFaq = {
   margin: 22px 0 12px;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.4;
 }
@@ -764,7 +764,7 @@ const interiorFaq = {
 .process-card p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 
@@ -796,7 +796,7 @@ const interiorFaq = {
   padding: 0 25px;
   background: var(--color-gold);
   color: #111;
-  font-size: 11px;
+  font-size: var(--font-size-small);
   font-weight: 700;
   letter-spacing: 1px;
   text-decoration: none;
@@ -863,7 +863,7 @@ const interiorFaq = {
 
 @media (max-width: 540px) {
   .interior-design-sections {
-    --interior-gutter: 16px;
+    --interior-gutter: var(--service-content-gutter, 20px);
   }
 
   .interior-section {
@@ -882,7 +882,7 @@ const interiorFaq = {
   .filter-option {
     min-height: 34px;
     padding: 0 11px;
-    font-size: 11px;
+    font-size: var(--font-size-small);
   }
 
   .design-gallery {
@@ -896,12 +896,12 @@ const interiorFaq = {
   }
 
   .design-card-caption h3 {
-    font-size: 13px;
+    font-size: var(--font-size-small);
   }
 
   .design-card-caption > span,
   .design-card-caption small {
-    font-size: 8px;
+    font-size: var(--font-size-small);
   }
 
   .dossier-grid {

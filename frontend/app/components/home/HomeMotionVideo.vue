@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
   gap: 12px;
   margin-bottom: 14px;
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.8px;
   line-height: 1.5;
@@ -188,7 +188,7 @@ onBeforeUnmount(() => {
   margin: 0;
   color: #f5f2eb;
   font-family: var(--font-heading);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -0.5px;
   line-height: 1.13;
@@ -199,7 +199,7 @@ onBeforeUnmount(() => {
   max-width: 520px;
   margin-top: 16px;
   color: rgba(245, 242, 235, 0.86);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.8;
 }
 
@@ -231,9 +231,9 @@ onBeforeUnmount(() => {
       linear-gradient(0deg, rgba(9, 9, 9, 0.92) 0%, rgba(9, 9, 9, 0.62) 45%, rgba(9, 9, 9, 0.14) 100%);
   }
 
-  .work-motion > .work-motion-eyebrow { margin-bottom: 12px; font-size: 8px; }
-  .work-motion-copy h2 { font-size: var(--type-h2); letter-spacing: -0.5px; }
-  .work-motion-description { max-width: 430px; margin-top: 12px; font-size: 11px; line-height: 1.7; }
+  .work-motion > .work-motion-eyebrow { margin-bottom: 12px; font-size: var(--font-size-small); }
+  .work-motion-copy h2 { font-size: var(--font-size-large); letter-spacing: -0.5px; }
+  .work-motion-description { max-width: 430px; margin-top: 12px; font-size: var(--font-size-small); line-height: 1.7; }
 }
 
 @media (prefers-reduced-motion: reduce) {

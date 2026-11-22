@@ -115,7 +115,7 @@ function goToPage(page: number) {
   background: rgba(255, 255, 255, 0.03);
   color: #fff;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-medium);
   letter-spacing: 0.05em;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -144,7 +144,7 @@ function goToPage(page: number) {
 }
 
 .pagination-arrow {
-  font-size: 18px;
+  font-size: var(--font-size-medium);
   line-height: 1;
 }
 
@@ -175,7 +175,7 @@ function goToPage(page: number) {
   border-radius: 0;
   background: transparent;
   color: var(--color-text);
-  font-size: 11px;
+  font-size: var(--font-size-small);
   letter-spacing: normal;
   transition: color 180ms ease, border-color 180ms ease;
 }
@@ -194,14 +194,14 @@ function goToPage(page: number) {
 }
 
 .app-pagination.is-compact .pagination-arrow {
-  font-size: 20px;
+  font-size: var(--font-size-medium);
 }
 
 .app-pagination.is-compact .pagination-ellipsis {
   min-width: auto;
   height: 34px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: var(--font-size-small);
 }
 
 @media (max-width: 640px) {
@@ -213,7 +213,7 @@ function goToPage(page: number) {
     min-width: 38px;
     height: 38px;
     padding: 0 8px;
-    font-size: 13px;
+    font-size: var(--font-size-small);
   }
 }
 </style>

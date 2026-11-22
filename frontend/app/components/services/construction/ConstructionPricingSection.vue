@@ -62,7 +62,7 @@ const content = constructionServiceContent.pricing
 <style scoped>
 .construction-section {
   position: relative;
-  padding: clamp(86px, 9vw, 136px) 0;
+  padding: clamp(60px, 6.5vw, 96px) 0;
   scroll-margin-top: 90px;
 }
 
@@ -74,7 +74,7 @@ const content = constructionServiceContent.pricing
 }
 
 .pricing-shell {
-  width: min(1440px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--service-content-gutter, 20px) - var(--service-content-gutter, 20px)));
   margin: 0 auto;
 }
 
@@ -83,7 +83,7 @@ const content = constructionServiceContent.pricing
   grid-template-columns: minmax(0, 1fr) minmax(240px, .68fr);
   align-items: end;
   column-gap: 48px;
-  margin-bottom: 48px;
+  margin-bottom: clamp(28px, 4vw, 40px);
 }
 
 .section-kicker {
@@ -93,7 +93,7 @@ const content = constructionServiceContent.pricing
   gap: 14px;
   margin-bottom: 18px;
   color: var(--gold);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: .2em;
 }
@@ -108,7 +108,7 @@ const content = constructionServiceContent.pricing
 .pricing-header h2 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(44px, 5vw, 68px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -.035em;
   line-height: .98;
@@ -118,24 +118,24 @@ const content = constructionServiceContent.pricing
   max-width: 470px;
   justify-self: end;
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.75;
 }
 
 .price-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .price-card {
   position: relative;
   display: flex;
-  min-height: 285px;
+  min-height: 205px;
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  padding: clamp(24px, 3vw, 38px);
+  padding: clamp(18px, 2vw, 28px);
   border: 1px solid rgba(212, 175, 106, .24);
   background:
     linear-gradient(135deg, rgba(212, 175, 106, .055), transparent 52%),
@@ -144,7 +144,7 @@ const content = constructionServiceContent.pricing
 }
 
 .price-card:nth-child(n + 3) {
-  min-height: 220px;
+  min-height: 190px;
 }
 
 .price-card:hover,
@@ -163,13 +163,13 @@ const content = constructionServiceContent.pricing
 .price-card-index {
   color: rgba(212, 175, 106, .55);
   font-family: var(--font-editorial);
-  font-size: 74px;
+  font-size: var(--font-size-large);
   line-height: .8;
 }
 
 .price-card-top svg {
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
   stroke: var(--gold);
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -180,30 +180,30 @@ const content = constructionServiceContent.pricing
 .price-card-copy h3 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(27px, 3vw, 38px);
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.05;
 }
 
 .price-amount {
-  margin-top: 12px;
+  margin-top: 8px;
   color: var(--gold-light);
   font-family: var(--font-editorial);
-  font-size: clamp(25px, 3.4vw, 42px);
+  font-size: var(--font-size-medium);
   font-weight: 500;
   line-height: 1.15;
 }
 
 .price-link {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 40px;
   align-items: center;
   gap: 12px;
-  margin-top: 18px;
-  padding: 0 15px;
+  margin-top: 12px;
+  padding: 0 12px;
   border: 1px solid rgba(212, 175, 106, .66);
   color: var(--gold-light);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   text-decoration: none;
   transition: background-color 300ms ease, color 300ms ease, gap 300ms ease;
 }
@@ -243,7 +243,7 @@ const content = constructionServiceContent.pricing
   border: 1px solid rgba(212, 175, 106, .16);
   background: rgba(31, 30, 27, .7);
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.65;
 }
 
@@ -256,26 +256,28 @@ const content = constructionServiceContent.pricing
   border-radius: 50%;
   color: var(--gold-light);
   font-family: var(--font-editorial);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-style: italic;
+}
+
+@media (max-width: 1023px) {
+  .price-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 767px) {
   .construction-section {
-    padding: 64px 0;
-  }
-
-  .pricing-shell {
-    width: calc(100% - 40px);
+    padding: 48px 0;
   }
 
   .pricing-header {
     display: block;
-    margin-bottom: 30px;
+    margin-bottom: 24px;
   }
 
   .pricing-header h2 {
-    font-size: clamp(40px, 11vw, 50px);
+    font-size: var(--font-size-large);
   }
 
   .pricing-header > p:last-child {
@@ -284,25 +286,42 @@ const content = constructionServiceContent.pricing
 
   .price-grid {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 10px;
   }
 
   .price-card,
   .price-card:nth-child(n + 3) {
-    min-height: 205px;
-    padding: 24px;
+    min-height: 156px;
+    padding: 18px;
   }
 
   .price-card-index {
-    font-size: 58px;
+    font-size: var(--font-size-large);
+  }
+
+  .price-card-top svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .price-card-copy {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .price-card-copy h3 {
+    font-size: var(--font-size-medium);
   }
 
   .price-amount {
-    font-size: clamp(28px, 8vw, 36px);
+    font-size: var(--font-size-medium);
+    padding-left: 10px;
   }
 
   .price-note {
-    padding: 15px;
+    margin-top: 16px;
+    padding: 13px;
   }
 }
 

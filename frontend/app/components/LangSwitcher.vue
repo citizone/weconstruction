@@ -44,7 +44,7 @@ const { locale, setLocale } = useI18n()
 .lang-btn {
   background: none;
   border: none;
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 700;
   letter-spacing: 0.8px;
   color: #aaa7a0;
@@ -64,7 +64,7 @@ const { locale, setLocale } = useI18n()
 }
 
 .divider {
-  font-size: 10px;
+  font-size: var(--font-size-small);
   color: rgba(214, 179, 106, 0.3);
 }
 </style>

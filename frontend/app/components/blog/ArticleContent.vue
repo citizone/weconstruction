@@ -65,14 +65,14 @@ function onImgError(e: Event) {
   flex-direction: column;
   gap: 22px;
   color: var(--color-muted);
-  font-size: var(--type-article-body);
+  font-size: var(--font-size-medium);
   font-weight: 400;
   line-height: 1.8;
 }
 
 .article-lead {
   color: var(--color-text);
-  font-size: var(--type-article-body);
+  font-size: var(--font-size-medium);
   font-weight: 400;
   line-height: 1.8;
   padding-bottom: 8px;
@@ -83,18 +83,18 @@ function onImgError(e: Event) {
 .article-body h4 {
   margin-top: 18px;
   color: var(--color-text);
-  font-size: var(--type-h2);
+  font-size: var(--font-size-large);
   font-weight: 600;
   line-height: 1.35;
 }
 
 .article-body h3 {
-  font-size: var(--type-h3);
+  font-size: var(--font-size-large);
   font-weight: 600;
 }
 
 .article-body h4 {
-  font-size: var(--type-h4);
+  font-size: var(--font-size-medium);
   font-weight: 600;
 }
 
@@ -122,7 +122,7 @@ function onImgError(e: Event) {
   color: var(--color-champagne);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   line-height: 1.8;
 }
 
@@ -151,7 +151,7 @@ function onImgError(e: Event) {
 .article-inline-image figcaption {
   margin-top: 8px;
   color: var(--color-subtle);
-  font-size: var(--type-caption);
+  font-size: var(--font-size-small);
   font-weight: 400;
 }
 
@@ -170,7 +170,7 @@ function onImgError(e: Event) {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-champagne);
-  font-size: var(--type-cta);
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;

@@ -86,7 +86,7 @@ function onImageError(event: Event): void {
   display: grid;
   grid-template-columns: minmax(270px, .75fr) minmax(0, 1.25fr);
   gap: clamp(50px, 8vw, 128px);
-  width: min(1320px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  width: min(var(--service-content-max, 1440px), calc(100% - var(--service-content-gutter, 20px) - var(--service-content-gutter, 20px)));
   margin: 0 auto;
 }
 
@@ -101,7 +101,7 @@ function onImageError(event: Event): void {
   gap: 14px;
   margin-bottom: 18px;
   color: var(--gold);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: .2em;
 }
@@ -123,7 +123,7 @@ p {
   max-width: 470px;
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(44px, 5vw, 66px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -.035em;
   line-height: .96;
@@ -176,7 +176,7 @@ p {
   bottom: 14px;
   color: rgba(232, 199, 127, .75);
   font-family: var(--font-editorial);
-  font-size: 68px;
+  font-size: var(--font-size-large);
   line-height: 1;
 }
 
@@ -187,7 +187,7 @@ p {
 .standards-lead {
   margin-bottom: 34px;
   color: var(--text);
-  font-size: clamp(18px, 2vw, 22px);
+  font-size: var(--font-size-medium);
   line-height: 1.65;
 }
 
@@ -204,7 +204,7 @@ p {
   padding-top: 7px;
   color: var(--gold);
   font-family: var(--font-editorial);
-  font-size: 22px;
+  font-size: var(--font-size-medium);
 }
 
 .standard-icon {
@@ -228,7 +228,7 @@ p {
 .standard-card h3 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: 25px;
+  font-size: var(--font-size-large);
   font-weight: 500;
   line-height: 1.2;
 }
@@ -236,7 +236,7 @@ p {
 .standard-card p {
   margin-top: 9px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--font-size-medium);
   line-height: 1.7;
 }
 
@@ -247,7 +247,7 @@ p {
   border-left: 2px solid var(--gold);
   background: linear-gradient(90deg, rgba(212, 175, 106, .09), transparent);
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-style: italic;
   line-height: 1.75;
 }
@@ -266,7 +266,6 @@ p {
 
   .standards-shell {
     display: block;
-    width: calc(100% - 40px);
   }
 
   .standards-visual-sticky {
@@ -274,7 +273,7 @@ p {
   }
 
   .standards-visual h2 {
-    font-size: clamp(40px, 11vw, 50px);
+    font-size: var(--font-size-large);
   }
 
   .standards-image {
@@ -294,13 +293,13 @@ p {
   }
 
   .standard-card h3 {
-    font-size: 22px;
+    font-size: var(--font-size-medium);
   }
 
   .standards-quote {
     padding-right: 16px;
     padding-left: 20px;
-    font-size: 15px;
+    font-size: var(--font-size-medium);
   }
 }
 

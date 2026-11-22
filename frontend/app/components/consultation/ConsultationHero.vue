@@ -89,7 +89,7 @@ const { t } = useI18n()
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -105,7 +105,7 @@ const { t } = useI18n()
   max-width: 900px;
   margin-top: 20px;
   color: var(--color-text);
-  font-size: clamp(38px, 5.2vw, 76px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -1.8px;
@@ -122,7 +122,7 @@ const { t } = useI18n()
   max-width: 580px;
   margin-top: 22px;
   color: #c7c2b6;
-  font-size: clamp(14px, 1.4vw, 17px);
+  font-size: var(--font-size-medium);
   line-height: 1.8;
 }
 
@@ -140,7 +140,7 @@ const { t } = useI18n()
   align-items: center;
   gap: 12px;
   padding: 0 26px;
-  font-size: 10px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.4px;
   text-decoration: none;
@@ -177,7 +177,7 @@ const { t } = useI18n()
   display: flex;
   gap: 16px;
   color: rgba(255, 255, 255, 0.4);
-  font-size: 8px;
+  font-size: var(--font-size-small);
   letter-spacing: 1.4px;
 }
 

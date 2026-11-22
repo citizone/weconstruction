@@ -20,6 +20,15 @@
     <ConstructionStandardsSection class="construction-reveal-target" />
     <ConstructionCredentialsGallery class="construction-reveal-target" />
     <ConstructionProjectsSection class="construction-reveal-target" />
+    <section class="estimator-section construction-reveal-target">
+      <div class="estimator-shell">
+        <header class="estimator-heading">
+          <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
+          <h2>{{ pageData.serviceDetailPage.estimateTitle }}</h2>
+        </header>
+        <HomeEstimateCalculator />
+      </div>
+    </section>
     <ConstructionAccordionSections class="construction-reveal-target" />
 
     <JournalSection
@@ -59,6 +68,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
+import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import ConstructionAccordionSections from '~/components/services/construction/ConstructionAccordionSections.vue'
 import ConstructionCredentialsGallery from '~/components/services/construction/ConstructionCredentialsGallery.vue'
@@ -240,6 +250,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .construction-landing {
+  --service-content-max: 1440px;
+  --service-content-gutter: clamp(20px, 5vw, 72px);
   position: relative;
   overflow: clip;
   background: var(--bg);
@@ -279,7 +291,7 @@ onBeforeUnmount(() => {
 
 .construction-landing :deep(.service-detail-hero.editorial-hero--compact h1) {
   font-family: var(--font-heading);
-  font-size: var(--type-service-hero);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -.6px;
   line-height: 1.15;
@@ -287,7 +299,7 @@ onBeforeUnmount(() => {
 
 .construction-landing :deep(.service-detail-hero.editorial-hero--compact h1) {
   font-family: var(--font-heading);
-  font-size: var(--type-service-hero);
+  font-size: var(--font-size-large);
   font-weight: 600;
   letter-spacing: -.6px;
   line-height: 1.15;
@@ -303,7 +315,7 @@ onBeforeUnmount(() => {
   border: 1px solid transparent;
   background: linear-gradient(110deg, var(--gold-light), var(--gold));
   color: #14120e;
-  font-size: 15px;
+  font-size: var(--font-size-medium);
   font-weight: 700;
   text-decoration: none;
   transition: gap 300ms ease, box-shadow 300ms ease, background 300ms ease;
@@ -316,7 +328,7 @@ onBeforeUnmount(() => {
 }
 
 .transition-cta span {
-  font-size: 18px;
+  font-size: var(--font-size-medium);
 }
 
 .contact-transition {
@@ -351,7 +363,7 @@ onBeforeUnmount(() => {
 .contact-transition-content {
   position: relative;
   z-index: 1;
-  width: min(920px, calc(100% - 40px));
+  width: min(920px, calc(100% - var(--service-content-gutter) - var(--service-content-gutter)));
   padding: 70px 0;
   text-align: center;
 }
@@ -364,7 +376,7 @@ onBeforeUnmount(() => {
 .contact-transition-content h2 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(48px, 7vw, 88px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -.04em;
   line-height: .95;
@@ -383,7 +395,7 @@ onBeforeUnmount(() => {
 }
 
 .construction-landing :deep(.knowledge-shell) {
-  width: min(1440px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  width: min(var(--service-content-max), calc(100% - var(--service-content-gutter) - var(--service-content-gutter)));
   margin: 0 auto;
 }
 
@@ -395,7 +407,7 @@ onBeforeUnmount(() => {
 .construction-landing :deep(.knowledge-section .section-heading h2) {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(42px, 5vw, 64px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   line-height: 1;
 }
@@ -425,7 +437,7 @@ onBeforeUnmount(() => {
 .construction-landing :deep(.knowledge-section .journal-card h3 a) {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: 23px;
+  font-size: var(--font-size-large);
   font-weight: 500;
   line-height: 1.2;
 }
@@ -440,6 +452,45 @@ onBeforeUnmount(() => {
   color: var(--gold-light);
 }
 
+.estimator-section {
+  padding: clamp(56px, 6vw, 88px) 0;
+  border-bottom: 1px solid rgba(197, 160, 89, .4);
+  background: #292929;
+  scroll-margin-top: 90px;
+}
+
+.estimator-shell {
+  width: min(var(--service-content-max), calc(100% - var(--service-content-gutter) - var(--service-content-gutter)));
+  margin: 0 auto;
+}
+
+.estimator-heading {
+  margin: 0 auto 30px;
+  text-align: center;
+}
+
+.estimator-heading h2 {
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-large);
+  font-weight: 600;
+  line-height: 1.18;
+}
+
+.estimator-section :deep(.home-estimate-section) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.estimator-section :deep(.home-estimate-section > .section-heading) {
+  display: none;
+}
+
+.estimator-section :deep(.home-estimate-panel) {
+  margin: 0;
+}
+
 @media (max-width: 1279px) {
   .construction-landing :deep(.knowledge-section .journal-grid) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -452,19 +503,15 @@ onBeforeUnmount(() => {
   }
 
   .contact-transition-content {
-    width: calc(100% - 40px);
+    width: calc(100% - var(--service-content-gutter) - var(--service-content-gutter));
   }
 
   .contact-transition-content h2 {
-    font-size: clamp(42px, 12vw, 62px);
+    font-size: var(--font-size-large);
   }
 
   .construction-landing :deep(.knowledge-section) {
     padding: 64px 0;
-  }
-
-  .construction-landing :deep(.knowledge-shell) {
-    width: calc(100% - 40px);
   }
 
   .construction-landing :deep(.knowledge-section .section-heading) {
@@ -473,12 +520,20 @@ onBeforeUnmount(() => {
   }
 
   .construction-landing :deep(.knowledge-section .section-heading h2) {
-    font-size: clamp(38px, 10vw, 48px);
+    font-size: var(--font-size-large);
   }
 
   .construction-landing :deep(.knowledge-section .journal-grid) {
     grid-template-columns: 1fr;
     gap: 26px;
+  }
+
+  .estimator-section {
+    padding: 48px 0;
+  }
+
+  .estimator-heading {
+    margin-bottom: 24px;
   }
 }
 
@@ -493,7 +548,7 @@ onBeforeUnmount(() => {
 
   .construction-landing :deep(.service-detail-hero.editorial-hero--compact h1) {
     max-width: 100%;
-    font-size: 40px;
+    font-size: var(--font-size-large);
     font-weight: 400;
     letter-spacing: 0;
     line-height: 1.12;
@@ -502,7 +557,7 @@ onBeforeUnmount(() => {
   .construction-landing :deep(.service-detail-hero.editorial-hero--compact .editorial-breadcrumb) {
     gap: 7px;
     margin-bottom: 10px;
-    font-size: 15px;
+    font-size: var(--font-size-medium);
   }
 }
 
@@ -512,12 +567,12 @@ onBeforeUnmount(() => {
 .construction-landing :deep(.knowledge-section .journal-meta),
 .construction-landing :deep(.knowledge-section .read-link),
 .construction-landing :deep(.knowledge-section .journal-category-nav a) {
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 
 :global(body.construction-landing-shell .nav-item),
 :global(body.construction-landing-shell .submenu-item) {
-  font-size: 15px;
+  font-size: var(--font-size-medium);
 }
 
 :global(body.construction-landing-shell .footer-quick-contact input),
@@ -529,11 +584,7 @@ onBeforeUnmount(() => {
 :global(body.construction-landing-shell .footer-column a),
 :global(body.construction-landing-shell .footer-map-social h2),
 :global(body.construction-landing-shell .footer-bottom) {
-  font-size: 15px;
-}
-
-:global(body.construction-landing-shell) {
-  --type-caption: 15px;
+  font-size: var(--font-size-medium);
 }
 
 @media (prefers-reduced-motion: reduce) {

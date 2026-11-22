@@ -140,7 +140,7 @@ function onImgError(e: Event) {
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: var(--font-size-small);
   font-weight: 600;
   letter-spacing: 1.7px;
 }
@@ -151,7 +151,7 @@ function onImgError(e: Event) {
   max-width: 900px;
   margin-top: 22px;
   color: var(--color-text);
-  font-size: clamp(46px, 6.6vw, 82px);
+  font-size: var(--font-size-large);
   font-weight: 500;
   letter-spacing: -2.4px;
   line-height: 1.07;
@@ -172,7 +172,7 @@ function onImgError(e: Event) {
   max-width: 560px;
   margin-top: 20px;
   color: rgba(245,242,235,.82);
-  font-size: 13px;
+  font-size: var(--font-size-small);
   line-height: 1.9;
 }
 
@@ -185,7 +185,7 @@ function onImgError(e: Event) {
   padding: 0 18px;
   background: var(--color-gold);
   color: #100f0d;
-  font-size: var(--type-cta);
+  font-size: var(--font-size-medium);
   font-weight: 600;
   letter-spacing: 0;
   text-decoration: none;
@@ -194,7 +194,7 @@ function onImgError(e: Event) {
 
 .editorial-hero-cta:hover { gap: 21px; background: var(--color-gold-hover); }
 .editorial-hero-cta:focus-visible { outline: 2px solid var(--color-champagne); outline-offset: 4px; }
-.editorial-hero-caption { position: absolute; right: clamp(22px,5.4vw,78px); bottom: 22px; color: rgba(245,242,235,.65); font-size: var(--type-caption); font-weight: 400; letter-spacing: 0; }
+.editorial-hero-caption { position: absolute; right: clamp(22px,5.4vw,78px); bottom: 22px; color: rgba(245,242,235,.65); font-size: var(--font-size-small); font-weight: 400; letter-spacing: 0; }
 
 .editorial-hero--compact {
   min-height: clamp(440px, 42vw, 640px);
@@ -218,7 +218,7 @@ function onImgError(e: Event) {
   gap: 10px;
   margin-bottom: 12px;
   color: rgba(255, 255, 255, .86);
-  font-size: 12px;
+  font-size: var(--font-size-small);
   line-height: 1.5;
 }
 
@@ -231,7 +231,7 @@ function onImgError(e: Event) {
 }
 
 .editorial-breadcrumb a .fa-house {
-  font-size: 10px;
+  font-size: var(--font-size-small);
 }
 
 .editorial-breadcrumb a:hover,
@@ -245,7 +245,7 @@ function onImgError(e: Event) {
   max-width: 1000px;
   margin-top: 0;
   font-family: var(--font-serif);
-  font-size: clamp(48px, 6vw, 82px);
+  font-size: var(--font-size-large);
   font-weight: 400;
   letter-spacing: -2.2px;
   line-height: 1.08;
@@ -254,8 +254,8 @@ function onImgError(e: Event) {
 @media (max-width: 600px) {
   .editorial-hero { min-height: min(650px, 78svh); }
   .editorial-hero-copy { padding-bottom: 70px; }
-  .editorial-hero h1 { font-size: clamp(40px, 10vw, 58px); letter-spacing: -1.8px; }
-  .editorial-hero-description { font-size: 12px; }
+  .editorial-hero h1 { font-size: var(--font-size-large); letter-spacing: -1.8px; }
+  .editorial-hero-description { font-size: var(--font-size-small); }
   .editorial-hero-title-desktop { display: none; }
   .editorial-hero-title-mobile { display: block; }
 
@@ -268,12 +268,12 @@ function onImgError(e: Event) {
   }
 
   .editorial-hero--compact h1 {
-    font-size: clamp(40px, 10vw, 58px);
+    font-size: var(--font-size-large);
     letter-spacing: -1.5px;
     text-wrap: balance;
   }
 
-  .editorial-breadcrumb { margin-bottom: 10px; font-size: 11px; }
+  .editorial-breadcrumb { margin-bottom: 10px; font-size: var(--font-size-small); }
 
 }
 
