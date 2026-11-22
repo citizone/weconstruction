@@ -353,6 +353,7 @@ function handleRequestQuote(data: EstimateSummaryData) {
     `- Số tầng: ${data.selectedFloors.join(', ') || 'Chưa chọn'} (${data.floors} tầng)\n` +
     `- Gác lửng: ${data.mezzanineName || 'Không có'}\n` +
     `- Tầng hầm: ${data.basementName || 'Không có'}\n` +
+    (data.basementDepth ? `- Độ sâu tầng hầm: ${data.basementDepth} m\n` : '') +
     `- Móng nhà: ${data.foundationName || 'Tiêu chuẩn'}\n` +
     `- Mái nhà: ${data.roofName || 'Tiêu chuẩn'}\n` +
     `- Sân: ${data.yardName || 'Không có'}\n` +
