@@ -1,6 +1,5 @@
 <template>
   <section
-    ref="quoteCalcSection"
     class="quote-section quote-calc-section"
     aria-labelledby="calc-section-title"
   >
@@ -334,14 +333,14 @@ const emit = defineEmits<{
   (e: 'update:landArea', value: number): void
   (e: 'update:floors', value: number): void
   (e: 'update:totalCost', value: number): void
+  (e: 'update:summary', value: { total: number; vatEnabled: boolean }): void
+  (e: 'update:summary-expanded', value: boolean): void
   (e: 'request-quote', data: EstimateSummaryData): void
 }>()
 
 const calcLandArea = ref<number>(props.landArea || 80)
-const quoteCalcSection = ref<HTMLElement | null>(null)
 const quoteSummaryPanel = ref<HTMLElement | null>(null)
 const isSummaryExpanded = ref(false)
-const summaryPanelCollapsedHeight = 80
 const calcFoundation = ref(50)
 const selectedFloorCount = ref(Math.max(1, Math.min(5, Number(props.floors) || 2)))
 const calcFloors = ref<number>(selectedFloorCount.value)
@@ -363,32 +362,92 @@ const vatPercent = ref(
 )
 const designStyle = ref('neo-classical')
 
+let summaryPanelExpandedHeight = 0
+let summaryPanelDocumentTop = 0
+
+watch(isSummaryExpanded, value => emit('update:summary-expanded', value), { immediate: true })
+
+function measureExpandedSummaryPanel(panel: HTMLElement) {
+  const width = panel.getBoundingClientRect().width
+  const measurement = panel.cloneNode(true) as HTMLElement
+  Object.assign(measurement.style, {
+    position: 'absolute',
+    top: '0',
+    bottom: 'auto',
+    left: '-10000px',
+    width: `${width}px`,
+    height: 'fit-content',
+    visibility: 'hidden',
+    pointerEvents: 'none',
+    transition: 'none',
+  })
+  measurement.classList.add('is-expanded')
+  panel.parentElement?.appendChild(measurement)
+  const height = measurement.getBoundingClientRect().height
+  measurement.remove()
+  return height
+}
+
+function measureSummaryPanelDocumentTop(panel: HTMLElement) {
+  const previousPosition = panel.style.position
+  panel.style.position = 'static'
+  const documentTop = panel.getBoundingClientRect().top + window.scrollY
+  panel.style.position = previousPosition
+  return documentTop
+}
+
 function updateSummaryPanelState() {
-  const section = quoteCalcSection.value
-  if (!section || !window.matchMedia('(max-width: 639.98px)').matches) {
+  const panel = quoteSummaryPanel.value
+  if (!panel) {
+    console.error('[Pricing calculator] Summary panel was not found.')
+    return
+  }
+
+  if (!window.matchMedia('(max-width: 639.98px)').matches) {
     isSummaryExpanded.value = false
     return
   }
 
-  const sectionBottom = section.getBoundingClientRect().bottom
-  const panelExpansion = isSummaryExpanded.value
-    ? (quoteSummaryPanel.value?.getBoundingClientRect().height ?? summaryPanelCollapsedHeight)
-      - summaryPanelCollapsedHeight
-    : 0
-  const sectionBottomWithoutExpansion = sectionBottom - panelExpansion
-  isSummaryExpanded.value = sectionBottomWithoutExpansion <= window.innerHeight
-    && sectionBottomWithoutExpansion > 0
+  if (summaryPanelExpandedHeight <= 0) {
+    summaryPanelExpandedHeight = measureExpandedSummaryPanel(panel)
+    if (summaryPanelExpandedHeight <= 0) {
+      console.error('[Pricing calculator] Could not measure the expanded summary panel.')
+      return
+    }
+  }
+
+  const expandedPanelTop = summaryPanelDocumentTop - window.scrollY
+  const visibleHeight = Math.max(
+    0,
+    Math.min(window.innerHeight, expandedPanelTop + summaryPanelExpandedHeight)
+      - Math.max(0, expandedPanelTop),
+  )
+  isSummaryExpanded.value = visibleHeight / summaryPanelExpandedHeight >= 0.3
+}
+
+function handleSummaryPanelResize() {
+  const panel = quoteSummaryPanel.value
+  if (!panel) return
+
+  if (window.matchMedia('(max-width: 639.98px)').matches) {
+    summaryPanelExpandedHeight = measureExpandedSummaryPanel(panel)
+    summaryPanelDocumentTop = measureSummaryPanelDocumentTop(panel)
+  } else {
+    summaryPanelExpandedHeight = 0
+    isSummaryExpanded.value = false
+  }
+  updateSummaryPanelState()
 }
 
 onMounted(() => {
-  updateSummaryPanelState()
   window.addEventListener('scroll', updateSummaryPanelState, { passive: true })
-  window.addEventListener('resize', updateSummaryPanelState)
+  window.addEventListener('resize', handleSummaryPanelResize, { passive: true })
+  handleSummaryPanelResize()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', updateSummaryPanelState)
-  window.removeEventListener('resize', updateSummaryPanelState)
+  window.removeEventListener('resize', handleSummaryPanelResize)
 })
 
 const designStyleOptions: SelectOption[] = [
@@ -639,6 +698,11 @@ const vatAmount = computed(() => {
 
 watch(totalEstimatedCost, (val) => emit('update:totalCost', Number(val) || 0))
 onMounted(() => emit('update:totalCost', Number(totalEstimatedCost.value) || 0))
+watch(
+  [grandTotalWithVat, isVatEnabled],
+  ([total, vatEnabled]) => emit('update:summary', { total, vatEnabled }),
+  { immediate: true },
+)
 
 const ctaButtonText = computed(() => {
   const custom = props.content?.cta_label || props.quotationConfig?.cta_text
