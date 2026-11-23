@@ -24,7 +24,7 @@
         </NuxtLink>
       </div>
 
-      <BlogLoadingState v-else-if="loading" :label="t('blog_page.loading')" />
+      <BlogLoadingState v-else-if="loading && !posts.length" :label="t('blog_page.loading')" />
       <div v-else-if="errorMessage" class="blog-state" role="alert">
         <p>{{ errorMessage }}</p>
         <button type="button" @click="loadPosts(1)">
@@ -32,7 +32,13 @@
         </button>
       </div>
 
-      <section v-else class="blog-section all-articles-section" aria-labelledby="category-articles-heading">
+      <section
+        v-else
+        ref="allArticlesSection"
+        class="blog-section all-articles-section"
+        aria-labelledby="category-articles-heading"
+        :aria-busy="loading"
+      >
         <div class="category-header">
           <h2 id="category-articles-heading" class="visually-hidden">
             {{ currentCategory?.name }}
@@ -99,7 +105,7 @@
           :page-count="pageCount"
           :loading="loading"
           :aria-label="t('blog_page.pagination_label')"
-          @change="loadPosts"
+          @change="handlePageChange"
         />
       </section>
     </div>
@@ -107,7 +113,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { setResponseStatus } from 'h3'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
@@ -183,6 +189,7 @@ const pageCount = ref(1)
 const pageSize = 16
 const searchInput = ref('')
 const searchQuery = ref('')
+const allArticlesSection = ref<HTMLElement | null>(null)
 
 function truncateText(value: string, maxLength: number): string {
   const clean = value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
@@ -261,6 +268,16 @@ async function loadPosts(targetPage = 1): Promise<void> {
   } finally {
     loading.value = false
   }
+}
+
+async function handlePageChange(targetPage: number): Promise<void> {
+  await loadPosts(targetPage)
+  await nextTick()
+
+  allArticlesSection.value?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start',
+  })
 }
 
 // Initial SSR load
@@ -437,6 +454,10 @@ useHead({
   line-height: 1.7;
 }
 
+.all-articles-section {
+  scroll-margin-top: 100px;
+}
+
 .blog-state {
   display: grid;
   min-height: 300px;
@@ -453,17 +474,14 @@ useHead({
 
 .article-toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 40px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--color-border);
+  margin: 7px 0 23px;
 }
 
 .category-tabs-wrap {
-  display: flex;
+  position: relative;
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -473,39 +491,71 @@ useHead({
   flex-wrap: wrap;
   align-items: center;
   gap: 7px 21px;
+  min-width: 0;
 }
 
 .category-tabs a {
   position: relative;
-  padding: 4px 0 8px;
-  border: 0;
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 28px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid rgba(245, 242, 235, .22);
   background: transparent;
   color: rgba(245, 242, 235, .65);
-  font-size: 13px;
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  transition: color .2s ease;
+  transition:
+    color .2s ease,
+    transform .28s cubic-bezier(.22, 1, .36, 1),
+    box-shadow .28s ease,
+    background-color .2s ease,
+    border-color .2s ease;
 }
 
 .category-tabs a::after {
   position: absolute;
   right: 100%;
-  bottom: 1px;
+  bottom: 0;
   left: 0;
   height: 1px;
-  background: var(--color-champagne);
+  background: var(--color-gold);
   content: '';
   transition: right .2s ease;
 }
 
 .category-tabs a:hover,
+.category-tabs a:focus-visible,
 .category-tabs a.is-active {
-  color: var(--color-champagne);
+  color: var(--color-gold);
 }
 
 .category-tabs a:hover::after,
 .category-tabs a.is-active::after {
   right: 0;
+}
+
+.category-tabs a:hover,
+.category-tabs a:focus-visible {
+  background: rgba(214, 179, 106, .06);
+}
+
+.category-tabs a.is-active {
+  background: rgba(214, 179, 106, .09);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .category-tabs a:hover,
+  .category-tabs a:focus-visible {
+    z-index: 1;
+    border-color: rgba(214, 179, 106, .65);
+    box-shadow: -1px 6px 11px rgba(0, 0, 0, .34), 0 3px 8px rgba(214, 179, 106, .12);
+    transform: perspective(600px) translate3d(2px, -5px, 8px) rotateX(2deg) rotateY(-4deg);
+  }
 }
 
 .article-search {
@@ -576,15 +626,53 @@ useHead({
   }
 }
 
+@media (max-width: 900px) {
+  .article-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+
+  .category-tabs-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .article-search {
+    width: min(360px, 100%);
+    flex-basis: auto;
+  }
+}
+
 @media (max-width: 600px) {
   .article-grid {
     grid-template-columns: 1fr;
   }
+
   .category-tabs {
-    gap: 7px 14px;
+    gap: 7px 16px;
   }
-  .category-tabs a {
-    font-size: 11px;
+
+  .category-tabs-wrap {
+    margin-left: calc(var(--page-gutter) * -1);
+    margin-right: calc(var(--page-gutter) * -1);
+    background: var(--blog-surface);
+  }
+
+  .category-tabs {
+    padding: 0 var(--page-gutter);
+  }
+
+  .article-search {
+    width: min(360px, 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-tabs a,
+  .category-tabs a::after,
+  .article-search button {
+    transition: none;
   }
 }
 </style>
