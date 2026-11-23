@@ -52,7 +52,7 @@
         </div>
       </section> -->
 
-      <BlogLoadingState v-if="loading" :label="t('blog_page.loading')" />
+      <BlogLoadingState v-if="loading && !posts.length" :label="t('blog_page.loading')" />
       <div v-else-if="errorMessage" class="blog-state" role="alert">
         <p>{{ errorMessage }}</p>
         <button type="button" @click="loadPosts()">
@@ -72,7 +72,12 @@
           </div>
         </section>
 
-        <section class="blog-section all-articles-section" aria-labelledby="all-articles-heading">
+        <section
+          ref="allArticlesSection"
+          class="blog-section all-articles-section"
+          aria-labelledby="all-articles-heading"
+          :aria-busy="loading"
+        >
           <h2 id="all-articles-heading">{{ archiveContent.title || t('blog_page.all_articles') }}</h2>
           <div class="article-toolbar">
             <div v-if="categoriesFilterEnabled" class="category-tabs-wrap">
@@ -130,7 +135,7 @@
             :page-count="pageCount"
             :loading="loading"
             :aria-label="t('blog_page.pagination_label')"
-            @change="loadPosts"
+            @change="handlePageChange"
           />
         </section>
 
@@ -157,7 +162,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
@@ -302,6 +307,7 @@ const pageCount = ref(1)
 const selectedCategory = ref(typeof route.query.category_id === 'string' ? route.query.category_id : '')
 const searchInput = ref('')
 const searchQuery = ref('')
+const allArticlesSection = ref<HTMLElement | null>(null)
 onMounted(() => {
   if (errorMessage.value && !posts.value.length) {
     void loadPosts()
@@ -499,6 +505,16 @@ async function loadPosts(targetPage = 1): Promise<void> {
   } finally {
     loading.value = false
   }
+}
+
+async function handlePageChange(targetPage: number): Promise<void> {
+  await loadPosts(targetPage)
+  await nextTick()
+
+  allArticlesSection.value?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start',
+  })
 }
 
 function selectCategory(categoryId: number | string): void {
@@ -763,6 +779,10 @@ watch(() => route.query.category_id, (categoryId) => {
   justify-content: space-between;
   gap: 24px;
   margin: 7px 0 23px;
+}
+
+.all-articles-section {
+  scroll-margin-top: 100px;
 }
 
 .category-tabs {
