@@ -68,6 +68,12 @@ function onImgError(e: Event) {
   display: flex;
   flex-direction: column;
   gap: 34px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.article-sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebar-heading {
@@ -155,6 +161,16 @@ function onImgError(e: Event) {
 .back-to-blog:hover {
   color: var(--color-gold);
   transform: translateX(-3px);
+}
+
+@media (min-width: 901px) {
+  .article-sidebar {
+    position: sticky;
+    top: 105px;
+    align-self: start;
+    max-height: calc(100vh - 130px);
+    overflow-y: auto;
+  }
 }
 
 </style>

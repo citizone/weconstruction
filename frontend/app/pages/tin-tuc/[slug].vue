@@ -18,21 +18,68 @@
       </button>
     </section>
     <article v-else-if="post" class="article-content">
-      <div class="article-layout">
-        <aside class="article-toc article-toc-desktop" :aria-label="t('article_detail.toc_title')">
-          <p class="sidebar-heading">{{ t('article_detail.toc_title') }}</p>
-          <nav v-if="tableOfContents.length" :aria-label="t('article_detail.toc_title')">
-            <a
-              v-for="item in tableOfContents"
-              :key="item.id"
-              :href="`#${item.id}`"
-              :class="{ 'is-active': activeTocId === item.id, 'is-nested': item.level > 2 }"
-              @click.prevent="scrollToHeading(item.id)"
+      <div class="article-layout" :class="{ 'is-toc-collapsed': isTocCollapsed }">
+        <aside
+          class="article-toc article-toc-desktop"
+          :class="{ 'is-collapsed': isTocCollapsed }"
+          :aria-label="t('article_detail.toc_title')"
+        >
+          <div
+            class="article-toc-heading"
+            :class="{ 'is-hint-dismissed': isTocHintDismissed }"
+            @mouseenter="onTocHintMouseEnter"
+            @mouseleave="onTocHintMouseLeave"
+            @focusin="onTocHintFocusIn"
+            @focusout="onTocHintFocusOut"
+          >
+            <button
+              class="article-toc-toggle sidebar-heading"
+              type="button"
+              aria-controls="article-toc-desktop-list"
+              aria-describedby="article-toc-toggle-tooltip"
+              :aria-expanded="!isTocCollapsed"
+              :aria-label="isTocCollapsed ? t('article_detail.toc_title') : undefined"
+              @click="toggleTocCollapsed"
             >
-              {{ item.title }}
-            </a>
-          </nav>
-          <p v-else class="sidebar-empty">{{ t('article_detail.toc_empty') }}</p>
+              <span>{{ t('article_detail.toc_title') }}</span>
+              <i class="article-toc-chevron fa-solid fa-chevron-down" :class="{ 'is-collapsed': isTocCollapsed }" aria-hidden="true"></i>
+            </button>
+            <div id="article-toc-toggle-tooltip" class="article-toc-toggle-popover" role="tooltip">
+              {{ t(isTocCollapsed ? 'article_detail.toc_expand_hint' : 'article_detail.toc_collapse_hint') }}
+            </div>
+          </div>
+          <div id="article-toc-desktop-list" v-show="!isTocCollapsed">
+            <nav v-if="tableOfContents.length" :aria-label="t('article_detail.toc_title')">
+              <div
+                v-for="item in visibleTableOfContents"
+                :key="item.id"
+                class="article-toc-item"
+                :class="{ 'is-nested': item.level > 2, 'is-deep': item.level > 3 }"
+              >
+                <a
+                  :href="`#${item.id}`"
+                  :class="{ 'is-active': activeTocId === item.id, 'is-nested': item.level > 2 }"
+                  @click.prevent="scrollToHeading(item.id)"
+                >
+                  {{ item.title }}
+                </a>
+                <div class="article-toc-popover" role="tooltip">
+                  {{ item.title }}
+                </div>
+                <button
+                  v-if="item.hasChildren"
+                  class="article-toc-item-toggle"
+                  type="button"
+                  :aria-expanded="expandedTocIds.includes(item.id)"
+                  :aria-label="t(expandedTocIds.includes(item.id) ? 'article_detail.toc_collapse_item' : 'article_detail.toc_expand_item', { title: item.title })"
+                  @click="toggleTocItem(item.id)"
+                >
+                  <i class="fa-solid fa-chevron-down" :class="{ 'is-collapsed': !expandedTocIds.includes(item.id) }" aria-hidden="true"></i>
+                </button>
+              </div>
+            </nav>
+            <p v-else class="sidebar-empty">{{ t('article_detail.toc_empty') }}</p>
+          </div>
         </aside>
 
         <div class="article-main">
@@ -42,9 +89,9 @@
             <div class="article-byline">
               <time v-if="post.date" :datetime="post.date">{{ formatDate(post.date) }}</time>
               <span v-if="post.isFeatured" class="article-featured-label">{{ t('blog_page.featured_label') }}</span>
-              <span v-if="post.authorName">{{ t('article_detail.author_label') }} {{ post.authorName }}</span>
+              <span v-if="post.authorName" class="author">{{ t('article_detail.author_label') }} {{ post.authorName }}</span>
             </div>
-            <section v-if="post.authorName || post.authorExpertise || post.authorAvatar" class="article-author" :aria-label="t('article_detail.author_profile')">
+            <!-- <section v-if="post.authorName || post.authorExpertise || post.authorAvatar" class="article-author" :aria-label="t('article_detail.author_profile')">
               <img
                 v-if="post.authorAvatar"
                 :src="post.authorAvatar"
@@ -58,7 +105,7 @@
                 <p v-if="post.authorName" class="article-author-name">{{ post.authorName }}</p>
                 <p v-if="post.authorExpertise" class="article-author-expertise">{{ post.authorExpertise }}</p>
               </div>
-            </section>
+            </section> -->
           </header>
 
           <aside class="article-toc article-toc-mobile" :aria-label="t('article_detail.toc_title')">
@@ -74,15 +121,30 @@
             </button>
             <div id="article-toc-list" v-show="!isTocCollapsed" class="article-toc-content">
               <nav v-if="tableOfContents.length" :aria-label="t('article_detail.toc_title')">
-              <a
-                v-for="item in tableOfContents"
-                :key="item.id"
-                :href="`#${item.id}`"
-                :class="{ 'is-active': activeTocId === item.id, 'is-nested': item.level > 2 }"
-                @click.prevent="scrollToHeading(item.id)"
-              >
-                {{ item.title }}
-              </a>
+                <div
+                  v-for="item in visibleTableOfContents"
+                  :key="item.id"
+                  class="article-toc-item"
+                  :class="{ 'is-nested': item.level > 2, 'is-deep': item.level > 3 }"
+                >
+                  <a
+                    :href="`#${item.id}`"
+                    :class="{ 'is-active': activeTocId === item.id, 'is-nested': item.level > 2 }"
+                    @click.prevent="scrollToHeading(item.id)"
+                  >
+                    {{ item.title }}
+                  </a>
+                  <button
+                    v-if="item.hasChildren"
+                    class="article-toc-item-toggle"
+                    type="button"
+                    :aria-expanded="expandedTocIds.includes(item.id)"
+                    :aria-label="t(expandedTocIds.includes(item.id) ? 'article_detail.toc_collapse_item' : 'article_detail.toc_expand_item', { title: item.title })"
+                    @click="toggleTocItem(item.id)"
+                  >
+                    <i class="fa-solid fa-chevron-down" :class="{ 'is-collapsed': !expandedTocIds.includes(item.id) }" aria-hidden="true"></i>
+                  </button>
+                </div>
               </nav>
               <p v-else class="sidebar-empty">{{ t('article_detail.toc_empty') }}</p>
             </div>
@@ -185,6 +247,10 @@ if (legacyTarget) {
 }
 const activeTocId = ref('')
 const isTocCollapsed = ref(false)
+const isTocHintDismissed = ref(false)
+const isTocHintHovered = ref(false)
+const isTocHintFocused = ref(false)
+const expandedTocIds = ref<string[]>([])
 let tocObserver: IntersectionObserver | undefined
 const errorMessage = ref('')
 
@@ -367,6 +433,51 @@ const tableOfContents = computed(() => contentBlocks.value.flatMap((block, index
   if (block.kind !== 'heading') return []
   return [{ id: headingIds.value[index], title: block.text, level: block.level || 2 }]
 }))
+
+const tocItems = computed(() => {
+  const items: Array<{
+    id: string
+    title: string
+    level: number
+    parentId: string | null
+    hasChildren: boolean
+  }> = []
+  const parentStack: typeof items = []
+
+  tableOfContents.value.forEach((heading) => {
+    while (parentStack.length && parentStack[parentStack.length - 1].level >= heading.level) {
+      parentStack.pop()
+    }
+
+    const parent = parentStack[parentStack.length - 1]
+    const item = { ...heading, parentId: parent?.id ?? null, hasChildren: false }
+    if (parent) parent.hasChildren = true
+    items.push(item)
+    parentStack.push(item)
+  })
+
+  return items
+})
+
+const visibleTableOfContents = computed(() => {
+  const expandedIds = new Set(expandedTocIds.value)
+  const itemsById = new Map(tocItems.value.map(item => [item.id, item]))
+
+  return tocItems.value.filter((item) => {
+    let parentId = item.parentId
+    while (parentId) {
+      if (!expandedIds.has(parentId)) return false
+      parentId = itemsById.get(parentId)?.parentId ?? null
+    }
+    return true
+  })
+})
+
+function toggleTocItem(id: string): void {
+  const index = expandedTocIds.value.indexOf(id)
+  if (index === -1) expandedTocIds.value.push(id)
+  else expandedTocIds.value.splice(index, 1)
+}
 
 const matchedSeo = computed(() => {
   const current = slug.value.replace(/^\/|\/$/g, '')
@@ -576,12 +687,37 @@ function loadArticle(): void {
   reloadArticle()
 }
 
+function toggleTocCollapsed(): void {
+  isTocHintDismissed.value = true
+  isTocCollapsed.value = !isTocCollapsed.value
+}
+
+function onTocHintMouseEnter(): void {
+  isTocHintHovered.value = true
+  isTocHintDismissed.value = false
+}
+
+function onTocHintMouseLeave(): void {
+  isTocHintHovered.value = false
+  if (!isTocHintFocused.value) isTocHintDismissed.value = false
+}
+
+function onTocHintFocusIn(): void {
+  isTocHintFocused.value = true
+  isTocHintDismissed.value = false
+}
+
+function onTocHintFocusOut(): void {
+  isTocHintFocused.value = false
+  if (!isTocHintHovered.value) isTocHintDismissed.value = false
+}
+
 </script>
 
 <style scoped>
 .article-page {
   --page-gutter: clamp(22px, 5.4vw, 78px);
-  overflow: hidden;
+  overflow-x: clip;
   background: #292929;
   color: var(--color-text);
   padding: 110px 0 100px;
@@ -602,6 +738,10 @@ function loadArticle(): void {
   grid-template-columns: minmax(150px, .72fr) minmax(0, 2.35fr) minmax(220px, 1fr);
   gap: clamp(24px, 3vw, 54px);
   align-items: start;
+}
+
+.article-layout.is-toc-collapsed {
+  grid-template-columns: 38px minmax(0, 1fr) minmax(220px, 23%);
 }
 
 .eyebrow {
@@ -637,10 +777,15 @@ function loadArticle(): void {
   gap: 10px 18px;
   color: var(--color-subtle);
   font-size: 11px;
+  align-items: center;
 }
 
 .article-byline time {
   color: var(--color-gold);
+}
+
+.article-byline > .author {
+  font-size: 16px;
 }
 
 .article-featured-label {
@@ -707,8 +852,103 @@ function loadArticle(): void {
   position: sticky;
   top: 105px;
   min-width: 0;
+  overflow: visible;
   padding-left: 16px;
   border-left: 1px solid rgba(245, 242, 235, .2);
+}
+
+.article-toc-desktop > #article-toc-desktop-list {
+  max-height: calc(100vh - 170px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.article-toc-desktop > #article-toc-desktop-list::-webkit-scrollbar {
+  display: none;
+}
+
+.article-toc-heading {
+  position: relative;
+}
+
+.article-toc-heading:hover,
+.article-toc-heading:focus-within {
+  z-index: 3;
+}
+
+.article-toc-toggle-popover {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 6px);
+  left: 0;
+  visibility: hidden;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 48px));
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid rgba(245, 242, 235, .18);
+  border-radius: 6px;
+  background: #1b1b1b;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.5;
+  text-transform: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease, visibility .15s ease;
+}
+
+.article-toc-heading:hover .article-toc-toggle-popover,
+.article-toc-heading:focus-within .article-toc-toggle-popover {
+  visibility: visible;
+  opacity: 1;
+}
+
+.article-toc-heading.is-hint-dismissed .article-toc-toggle-popover {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.article-toc-desktop .article-toc-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.article-toc-desktop.is-collapsed {
+  padding-left: 0;
+}
+
+.article-toc-desktop.is-collapsed .article-toc-toggle {
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+.article-toc-desktop.is-collapsed .article-toc-toggle span {
+  display: none;
+}
+
+.article-toc-chevron {
+  flex: 0 0 auto;
+  font-size: 10px;
+  line-height: 1;
+  transition: transform .2s ease;
+}
+
+.article-toc-chevron.is-collapsed {
+  transform: rotate(-90deg);
 }
 
 .sidebar-heading {
@@ -727,13 +967,92 @@ function loadArticle(): void {
   gap: 12px;
 }
 
+.article-toc-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.article-toc-desktop .article-toc-item:hover,
+.article-toc-desktop .article-toc-item:focus-within {
+  z-index: 1;
+}
+
+.article-toc-popover {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  left: 0;
+  visibility: hidden;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid rgba(245, 242, 235, .18);
+  border-radius: 6px;
+  background: #1b1b1b;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  color: var(--color-text);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease, visibility .15s ease;
+}
+
+.article-toc-desktop .article-toc-item:hover .article-toc-popover,
+.article-toc-desktop .article-toc-item:focus-within .article-toc-popover {
+  visibility: visible;
+  opacity: 1;
+}
+
+.article-toc-item.is-nested {
+  margin-left: 10px;
+}
+
+.article-toc-item.is-deep {
+  margin-left: 20px;
+}
+
+.article-toc-item-toggle {
+  display: grid;
+  width: 14px;
+  height: 19px;
+  flex: 0 0 14px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-gold);
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.article-toc-item-toggle i {
+  transition: transform .2s ease;
+}
+
+.article-toc-item-toggle i.is-collapsed {
+  transform: rotate(-90deg);
+}
+
 .article-toc a {
   position: relative;
+  flex: 1;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   text-decoration: none;
   transition: color .2s ease;
+}
+
+.article-toc-desktop .article-toc-item > a {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .article-toc a::before {
@@ -758,6 +1077,11 @@ function loadArticle(): void {
 
 .article-toc a.is-active::before {
   background: var(--color-gold);
+}
+
+.article-toc-item-toggle:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
 }
 
 .sidebar-empty {
@@ -814,6 +1138,14 @@ function loadArticle(): void {
     gap: 28px;
   }
 
+  .article-layout.is-toc-collapsed {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+
+  .article-layout.is-toc-collapsed > .article-sidebar {
+    width: 71%;
+  }
+
   .article-sidebar {
     grid-column: 2;
     padding-top: 26px;
@@ -850,6 +1182,8 @@ function loadArticle(): void {
     position: static;
     order: 1;
     width: 100%;
+    max-height: none;
+    overflow: visible;
     margin: 22px 0 0;
     padding: 0;
     border: 1px solid rgba(245, 242, 235, .16);
@@ -916,6 +1250,10 @@ function loadArticle(): void {
     width: 100%;
     padding-top: 26px;
     border-top: 1px solid var(--color-border);
+  }
+
+  .article-layout.is-toc-collapsed > .article-sidebar {
+    width: 100%;
   }
 
   .article-header h1 {
