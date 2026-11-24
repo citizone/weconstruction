@@ -8,7 +8,9 @@ const allowedQueryParams = [
   'tag_id',
   'keyword',
   'featured',
-  'is_featured'
+  'is_featured',
+  'order_by',
+  'order',
 ]
 
 function normalizeApiBase(base: string): string {
