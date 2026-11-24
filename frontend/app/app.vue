@@ -184,7 +184,7 @@ onMounted(() => {
   --color-gold-hover: #e7c986;
   --color-champagne: #e8d6ae;
   --color-text: #f5f2eb;
-  --color-muted: #aaa7a0;
+  --color-muted: #e4e1e1;
   --color-subtle: #77746f;
   --color-border: rgba(214, 179, 106, 0.2);
   /* Typography mac dinh ban dau: Be Vietnam Pro + Inter */
