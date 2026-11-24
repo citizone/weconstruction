@@ -114,20 +114,46 @@
             </template>
           </div>
         </div>
+
+        <div class="nav-entry nav-hotline-entry">
+          <a
+            :href="phoneTelLink"
+            class="header-hotline-btn"
+            :aria-label="`Gọi Hotline: ${formattedHotline}`"
+            @click="closeMobileMenu"
+          >
+            <span class="hotline-icon-badge">
+              <i class="fa-solid fa-phone hotline-icon" aria-hidden="true"></i>
+            </span>
+            <div class="hotline-text-wrap">
+              <span class="hotline-label">HOTLINE 24/7</span>
+              <span class="hotline-number">{{ formattedHotline }}</span>
+            </div>
+          </a>
+        </div>
       </nav>
 
-      <button
-        class="mobile-toggle"
-        :class="{ 'is-active': isMobileMenuOpen }"
-        :aria-expanded="isMobileMenuOpen"
-        aria-controls="primary-navigation"
-        :aria-label="isMobileMenuOpen ? t('common.close_nav') : t('common.open_nav')"
-        @click="toggleMobileMenu"
-      >
-        <span class="bar"></span>
-        <span class="bar"></span>
-        <span class="bar"></span>
-      </button>
+      <div class="mobile-actions">
+        <a
+          :href="phoneTelLink"
+          class="mobile-quick-call"
+          :aria-label="`Gọi Hotline: ${formattedHotline}`"
+        >
+          <i class="fa-solid fa-phone" aria-hidden="true"></i>
+        </a>
+        <button
+          class="mobile-toggle"
+          :class="{ 'is-active': isMobileMenuOpen }"
+          :aria-expanded="isMobileMenuOpen"
+          aria-controls="primary-navigation"
+          :aria-label="isMobileMenuOpen ? t('common.close_nav') : t('common.open_nav')"
+          @click="toggleMobileMenu"
+        >
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </button>
+      </div>
     </div>
   </header>
 </template>
@@ -143,8 +169,19 @@ import { usePostCategories } from '~/composables/usePostCategories'
 import { useApi } from '~/composables/useApi'
 
 const { t } = useI18n()
-const { logo, settings, headerNav } = useSiteSettings()
+const { logo, settings, headerNav, hotline } = useSiteSettings()
 const { fetchApi } = useApi()
+
+const formattedHotline = computed(() => {
+  const raw = hotline.value || '0961616150'
+  const digits = raw.replace(/\D/g, '')
+  if (digits.length === 10) {
+    return digits.replace(/(\d{4})(\d{3})(\d{3})/, '$1 $2 $3')
+  }
+  return raw
+})
+
+const phoneTelLink = computed(() => `tel:${(hotline.value || '0961616150').replace(/\s+/g, '')}`)
 const serviceHighlights = useServiceHighlights()
 const { categories: houseModelCategories } = await useHouseModelCategories()
 const { categories: postCategories } = await usePostCategories()
@@ -342,6 +379,107 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 .submenu-item:hover, .submenu-item:focus-visible { background: rgba(214, 179, 106, 0.1); color: #e8d6ae; }
 .submenu-all { border-top: 1px solid rgba(245, 242, 235, 0.12); color: #e8d6ae; }
 .mobile-toggle { display: none; }
+.mobile-actions { display: none; }
+
+.nav-hotline-entry {
+  margin-left: clamp(14px, 1.8vw, 24px);
+}
+
+.header-hotline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 18px 6px 8px;
+  background: linear-gradient(135deg, rgba(214, 179, 106, 0.15) 0%, rgba(181, 142, 63, 0.25) 100%);
+  border: 1.5px solid #d6b36a;
+  border-radius: 999px;
+  text-decoration: none;
+  color: #f5f2eb;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 0 15px rgba(214, 179, 106, 0.2);
+  white-space: nowrap;
+}
+
+.header-hotline-btn:hover,
+.header-hotline-btn:focus-visible {
+  background: linear-gradient(135deg, #d6b36a 0%, #c49945 100%);
+  color: #111;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(214, 179, 106, 0.45);
+}
+
+.hotline-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #d6b36a;
+  color: #111;
+  font-size: 14px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease, background 0.3s ease;
+  animation: hotline-wiggle 3s ease-in-out infinite;
+}
+
+.header-hotline-btn:hover .hotline-icon-badge,
+.header-hotline-btn:focus-visible .hotline-icon-badge {
+  background: #111;
+  color: #d6b36a;
+  transform: scale(1.08);
+}
+
+@keyframes hotline-wiggle {
+  0%, 75%, 100% {
+    transform: rotate(0deg);
+  }
+  80% {
+    transform: rotate(15deg);
+  }
+  85% {
+    transform: rotate(-15deg);
+  }
+  90% {
+    transform: rotate(10deg);
+  }
+  95% {
+    transform: rotate(-10deg);
+  }
+}
+
+.hotline-text-wrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.hotline-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #d6b36a;
+  transition: color 0.3s ease;
+}
+
+.header-hotline-btn:hover .hotline-label,
+.header-hotline-btn:focus-visible .hotline-label {
+  color: rgba(17, 17, 17, 0.75);
+}
+
+.hotline-number {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  transition: color 0.3s ease;
+}
+
+.header-hotline-btn:hover .hotline-number,
+.header-hotline-btn:focus-visible .hotline-number {
+  color: #111111;
+}
 
 @media (min-width: 993px) {
   .nav-submenu .submenu-all { display: none; }
@@ -355,6 +493,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   .site-header-home .nav-container { min-height: 74px; }
   .brand-logo { width: 138px; height: auto; }
   .nav-container { grid-template-columns: minmax(0, 1fr) auto; min-height: 74px; }
+  .mobile-actions { display: flex; align-items: center; gap: 12px; }
+  .mobile-quick-call { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #d6b36a 0%, #b89146 100%); color: #111; font-size: 15px; text-decoration: none; box-shadow: 0 0 12px rgba(214, 179, 106, 0.4); animation: hotline-wiggle 3s ease-in-out infinite; }
+  .nav-hotline-entry { margin-left: 0; margin-top: 14px; width: 100%; }
+  .header-hotline-btn { width: 100%; justify-content: center; padding: 10px 18px; }
   .mobile-toggle { z-index: 32; display: flex; width: 38px; height: 38px; flex-direction: column; justify-content: space-between; padding: 11px 9px; border: 1px solid rgba(245, 242, 235, 0.35); background: transparent; color: #f5f2eb; cursor: pointer; }
   .mobile-toggle .bar { width: 100%; height: 1px; background: currentColor; transition: transform 0.2s, opacity 0.2s; }
   .mobile-toggle.is-active .bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
