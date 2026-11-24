@@ -62,7 +62,9 @@ RUN mkdir -p /var/www/html/storage/logs \
              /var/www/html/storage/framework/views \
              /var/www/html/storage/app/public \
              /var/www/html/bootstrap/cache \
-    && chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache
+             /var/www/frontend/public/images \
+             /var/www/frontend/public/storage \
+    && chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache /var/www/frontend
 
 # Copy backend application source
 COPY --chown=www-data:www-data backend /var/www/html

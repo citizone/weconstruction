@@ -27,6 +27,9 @@ services:
       NUXT_PUBLIC_GTAG_ID: ${NUXT_PUBLIC_GTAG_ID:-G-1JMDD7P3N3}
       KEY_API: ${KEY_API:-NhNtFVfBbYu0LHeRQKj8W0NyE9bZSTz7}
       BACKEND_API_INTERNAL_URL: ${BACKEND_API_INTERNAL_URL:-http://backend:80/api}
+    volumes:
+      - ./frontend/public/images:/app/.output/public/images
+      - ./frontend/public/storage:/app/.output/public/storage
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     networks:

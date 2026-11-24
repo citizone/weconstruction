@@ -25,6 +25,13 @@ chmod -R 775 /var/lib/nginx /run/nginx 2>/dev/null || true
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 chmod -R 777 /var/www/html/storage /var/www/html/bootstrap/cache 2>/dev/null || true
 
+# Ensure frontend public directories exist and have proper permissions for 2-way image sync
+mkdir -p /var/www/frontend/public/images /var/www/frontend/public/storage 2>/dev/null || true
+if [ -d "/var/www/frontend" ]; then
+    chown -R www-data:www-data /var/www/frontend 2>/dev/null || true
+    chmod -R 777 /var/www/frontend 2>/dev/null || true
+fi
+
 # Ensure .env exists and is writable by PHP (www-data)
 if [ ! -f "/var/www/html/.env" ]; then
     if [ -f "/var/www/html/.env.example" ]; then

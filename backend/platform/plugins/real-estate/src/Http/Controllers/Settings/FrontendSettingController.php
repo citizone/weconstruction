@@ -141,4 +141,28 @@ class FrontendSettingController extends BaseSettingController
                 ->setMessage('Có lỗi khi làm mới cache: ' . $e->getMessage());
         }
     }
+
+    /**
+     * Nút 4: Quy trình Trọn Gói All-in-One: Đồng bộ ảnh + Xóa Cache + Warm-Up
+     */
+    public function refreshAll(Request $request): BaseHttpResponse
+    {
+        try {
+            $res = FrontendCacheService::syncAndRefreshAll();
+            $sync = $res['sync'] ?? [];
+            $warmed = $res['warmed_count'] ?? 0;
+            $webpCount = $sync['converted_webp'] ?? 0;
+
+            $msg = "Quy trình trọn gói hoàn tất thành công! Đã đồng bộ hình ảnh 2 chiều (tối ưu {$webpCount} ảnh WebP), xóa sạch mọi tầng cache và làm ấm sẵn {$warmed} trang/API với độ trễ 0s!";
+
+            return $this
+                ->httpResponse()
+                ->setMessage($msg);
+        } catch (\Throwable $e) {
+            return $this
+                ->httpResponse()
+                ->setError()
+                ->setMessage('Có lỗi khi thực hiện quy trình trọn gói: ' . $e->getMessage());
+        }
+    }
 }

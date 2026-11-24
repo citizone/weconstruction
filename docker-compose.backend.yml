@@ -25,6 +25,7 @@ services:
       CMS_ENABLE_SYSTEM_UPDATER: "false"
     volumes:
       - ./backend:/var/www/html
+      - ./frontend:/var/www/frontend
     depends_on:
       mysql:
         condition: service_started
@@ -61,6 +62,7 @@ services:
       CMS_ENABLE_SYSTEM_UPDATER: "false"
     volumes:
       - ./backend:/var/www/html
+      - ./frontend:/var/www/frontend
       - ./docker/cron/crontab:/etc/crontabs/root:ro
     entrypoint: ["crond", "-f", "-l", "2"]
     depends_on:

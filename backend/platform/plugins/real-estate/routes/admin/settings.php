@@ -179,6 +179,12 @@ Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function
         'permission' => 'real-estate.settings',
     ]);
 
+    Route::post('frontend/refresh-all', [
+        'as' => 'frontend.refresh-all',
+        'uses' => 'Settings\FrontendSettingController@refreshAll',
+        'permission' => 'real-estate.settings',
+    ]);
+
     Route::get('seo', [
         'as' => 'seo',
         'uses' => 'Settings\SeoSettingController@edit',

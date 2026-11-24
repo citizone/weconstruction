@@ -115,6 +115,25 @@
                     </div>
                 </div>
 
+                {{-- Nút Master All-in-One: Đồng bộ toàn diện như manage.sh refresh-all --}}
+                <div class="mt-3 p-3 rounded border border-primary bg-primary bg-opacity-10 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-2 bg-primary text-white rounded-circle">
+                            <i class="ti ti-sparkles fs-2"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-primary mb-1 fw-bold">Quy trình Trọn Gói Master All-in-One (Không cần gõ lệnh trên VPS)</h5>
+                            <p class="text-muted mb-0 small">
+                                Tự động thực hiện chuỗi: Đồng bộ ảnh 2 chiều ➔ Tối ưu chuẩn WebP ➔ Xóa sạch mọi tầng Cache (Backend, Redis, Nginx, Frontend) ➔ Nạp sẵn (Warm-up) toàn bộ Website tốc độ 0s delay.
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary px-4 py-2 fs-6 fw-bold shadow-sm d-flex align-items-center gap-2" id="btn-refresh-all-cache">
+                        <i class="ti ti-rotate-clockwise-2" id="icon-refresh-all"></i>
+                        <span id="text-refresh-all">⚡ Đồng Bộ & Làm Mới Toàn Bộ (All-in-One)</span>
+                    </button>
+                </div>
+
                 {{-- Tùy chọn Tự động Xóa Cache & Render khi có nội dung mới --}}
                 <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <div class="d-flex align-items-center gap-2">
@@ -924,6 +943,17 @@
                 '{{ route('real-estate.settings.frontend.purge-and-warmup') }}',
                 'Đang xóa cache & render trang mới...',
                 'Xóa & Render Cache Mới (Warm-up)'
+            );
+
+            // 4. Quy trình Trọn Gói Master All-in-One
+            handleAjaxAction(
+                'btn-refresh-all-cache',
+                'icon-refresh-all',
+                'text-refresh-all',
+                '{{ route('real-estate.settings.frontend.refresh-all') }}',
+                'Đang chạy toàn bộ quy trình All-in-One...',
+                '⚡ Đồng Bộ & Làm Mới Toàn Bộ (All-in-One)',
+                true
             );
         });
     </script>

@@ -184,12 +184,75 @@ class FrontendCacheService
     }
 
     /**
+     * Helper tìm đường dẫn thư mục frontend linh hoạt và an toàn (Docker & Host)
+     */
+    protected static function resolveFrontendDir(string $sub = 'images'): ?string
+    {
+        $candidates = [
+            '/var/www/frontend/public/' . $sub,
+            base_path('../frontend/public/' . $sub),
+            '/var/www/html/../frontend/public/' . $sub,
+        ];
+
+        foreach ($candidates as $dir) {
+            if (File::isDirectory($dir)) {
+                return realpath($dir) ?: $dir;
+            }
+        }
+
+        $parentCandidates = [
+            '/var/www/frontend/public',
+            base_path('../frontend/public'),
+            '/var/www/frontend',
+        ];
+
+        foreach ($parentCandidates as $p) {
+            if (File::isDirectory($p)) {
+                $target = rtrim($p, '/') . '/' . ltrim($sub, '/');
+                try {
+                    @File::ensureDirectoryExists($target, 0777);
+                } catch (\Throwable) {
+                    try {
+                        @mkdir($target, 0777, true);
+                    } catch (\Throwable) {
+                    }
+                }
+                if (File::isDirectory($target)) {
+                    return realpath($target) ?: $target;
+                }
+            }
+        }
+
+        return base_path('../frontend/public/' . $sub);
+    }
+
+    /**
+     * Quy trình trọn gói Master All-in-One: Đồng bộ ảnh 2 chiều + Xóa sạch Cache + Warm-Up
+     */
+    public static function syncAndRefreshAll(): array
+    {
+        $syncStats = self::syncImagesBidirectional();
+        self::purgeBackendCache();
+        $frontendPurged = self::purgeFrontendCache();
+        $warmupResults = self::warmupFrontendCache();
+
+        $warmedCount = count(array_filter($warmupResults, fn ($r) => ($r['code'] ?? 0) >= 200 && ($r['code'] ?? 0) < 400));
+
+        return [
+            'sync' => $syncStats,
+            'frontend_purged' => $frontendPurged,
+            'warmed_count' => $warmedCount,
+            'warmup_results' => $warmupResults,
+        ];
+    }
+
+    /**
      * 4. Đồng bộ hình ảnh 2 chiều Backend (Storage Admin) ⇄ Frontend
      */
     public static function syncImagesBidirectional(): array
     {
-        $frontendImgDir = base_path('../frontend/public/images');
-        $frontendStorageDir = base_path('../frontend/public/storage');
+        $frontendImgDir = self::resolveFrontendDir('images');
+        $frontendStorageDir = self::resolveFrontendDir('storage');
         $backendStoragePath = storage_path('app/public');
 
         $stats = [
@@ -199,7 +262,7 @@ class FrontendCacheService
             'git_pushed' => false,
         ];
 
-        // Đảm bảo các thư mục tồn tại và có quyền ghi
+        // Đảm bảo các thư mục tồn tại và có quyền ghi (không bao giờ văng lỗi Permission denied)
         $subDirs = [
             '',
             '/logo',
@@ -217,11 +280,20 @@ class FrontendCacheService
             '/users',
         ];
 
-        foreach ([$backendStoragePath, $frontendImgDir, $frontendStorageDir] as $baseDir) {
+        $targetDirs = array_filter([$backendStoragePath, $frontendImgDir, $frontendStorageDir]);
+
+        foreach ($targetDirs as $baseDir) {
             foreach ($subDirs as $sd) {
                 $full = $baseDir . $sd;
                 if (! File::isDirectory($full)) {
-                    File::ensureDirectoryExists($full, 0777);
+                    try {
+                        @File::ensureDirectoryExists($full, 0777);
+                    } catch (\Throwable) {
+                        try {
+                            @mkdir($full, 0777, true);
+                        } catch (\Throwable) {
+                        }
+                    }
                 }
                 @chmod($full, 0777);
             }
@@ -229,17 +301,28 @@ class FrontendCacheService
 
         $safeCopy = function (string $src, string $dst) {
             try {
+                if (! File::exists($src)) {
+                    return false;
+                }
                 $dir = dirname($dst);
                 if (! File::isDirectory($dir)) {
-                    File::ensureDirectoryExists($dir, 0777);
+                    try {
+                        @File::ensureDirectoryExists($dir, 0777);
+                    } catch (\Throwable) {
+                        try {
+                            @mkdir($dir, 0777, true);
+                        } catch (\Throwable) {
+                        }
+                    }
                 }
                 if (File::exists($dst) && ! is_writable($dst)) {
                     @chmod($dst, 0666);
                 }
                 if (! File::exists($dst) || File::lastModified($src) > File::lastModified($dst)) {
-                    @copy($src, $dst);
-                    @chmod($dst, 0666);
-                    return true;
+                    if (@copy($src, $dst)) {
+                        @chmod($dst, 0666);
+                        return true;
+                    }
                 }
             } catch (\Throwable) {
             }
@@ -247,7 +330,7 @@ class FrontendCacheService
         };
 
         // BƯỚC 1: Quét Backend Storage -> Sao chép sang Frontend
-        if (File::isDirectory($backendStoragePath)) {
+        if (File::isDirectory($backendStoragePath) && $frontendImgDir) {
             $backendFiles = File::allFiles($backendStoragePath);
             foreach ($backendFiles as $file) {
                 $fn = $file->getFilename();
@@ -360,18 +443,30 @@ class FrontendCacheService
                 return;
             }
 
-            $frontendImgDir = base_path('../frontend/public/images');
-            $frontendStorageDir = base_path('../frontend/public/storage');
+            $frontendImgDir = self::resolveFrontendDir('images');
+            $frontendStorageDir = self::resolveFrontendDir('storage');
+
+            if (! $frontendImgDir) {
+                return;
+            }
 
             $fn = basename($fullSource);
             $ext = strtolower(pathinfo($fn, PATHINFO_EXTENSION));
 
             // Copy sang frontend
             $dest1 = $frontendImgDir . '/' . ltrim($mediaPath, '/');
-            $dest2 = $frontendStorageDir . '/' . ltrim($mediaPath, '/');
+            $dest2 = $frontendStorageDir ? ($frontendStorageDir . '/' . ltrim($mediaPath, '/')) : null;
 
-            foreach ([$dest1, $dest2] as $dst) {
-                File::ensureDirectoryExists(dirname($dst), 0777);
+            $dests = array_filter([$dest1, $dest2]);
+            foreach ($dests as $dst) {
+                try {
+                    @File::ensureDirectoryExists(dirname($dst), 0777);
+                } catch (\Throwable) {
+                    try {
+                        @mkdir(dirname($dst), 0777, true);
+                    } catch (\Throwable) {
+                    }
+                }
                 @copy($fullSource, $dst);
                 @chmod($dst, 0666);
             }
@@ -382,7 +477,9 @@ class FrontendCacheService
                 self::convertToWebp($fullSource, $webpDest, $ext);
                 if (File::exists($webpDest)) {
                     @copy($webpDest, dirname($dest1) . '/' . pathinfo($fn, PATHINFO_FILENAME) . '.webp');
-                    @copy($webpDest, dirname($dest2) . '/' . pathinfo($fn, PATHINFO_FILENAME) . '.webp');
+                    if ($dest2) {
+                        @copy($webpDest, dirname($dest2) . '/' . pathinfo($fn, PATHINFO_FILENAME) . '.webp');
+                    }
                 }
             }
 
