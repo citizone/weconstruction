@@ -17,6 +17,7 @@ return [
         'slug' => 'Slug',
         'slug_help' => 'Chỉ dùng chữ thường, số và dấu gạch ngang.',
         'sections' => 'Sections',
+        'select_category' => 'Chọn danh mục',
         'status' => 'Trạng thái',
         'status_draft' => 'Bản nháp',
         'status_published' => 'Đã xuất bản',

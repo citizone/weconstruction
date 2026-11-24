@@ -8,6 +8,29 @@
         </div>
     </div>
 
+    @if ($pages->isNotEmpty())
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-body p-2">
+                <ul class="nav nav-pills flex-wrap gap-1">
+                    <li class="nav-item">
+                        <a href="{{ route('real-estate.settings.frontend-pages') }}" class="nav-link py-2 px-3 active fw-bold">
+                            <i class="ti ti-list me-1"></i>
+                            {{ trans('plugins/real-estate::real-estate.frontend_pages.all_pages') }}
+                        </a>
+                    </li>
+                    @foreach ($pages as $p)
+                        <li class="nav-item">
+                            <a href="{{ route('real-estate.settings.frontend-pages.edit', $p->slug) }}" class="nav-link py-2 px-3">
+                                <i class="ti ti-file me-1"></i>
+                                {{ $p->name }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
     @if (session('success_msg'))
         <div class="alert alert-success">{{ session('success_msg') }}</div>
     @endif

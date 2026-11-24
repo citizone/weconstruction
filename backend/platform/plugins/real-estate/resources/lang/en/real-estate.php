@@ -17,6 +17,7 @@ return [
         'slug' => 'Slug',
         'slug_help' => 'Use lowercase letters, numbers, and hyphens only.',
         'sections' => 'Sections',
+        'select_category' => 'Select category',
         'status' => 'Status',
         'status_draft' => 'Draft',
         'status_published' => 'Published',

@@ -11,6 +11,29 @@
         </a>
     </div>
 
+    @if (!empty($pages) && $pages->isNotEmpty())
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-body p-2">
+                <ul class="nav nav-pills flex-wrap gap-1">
+                    <li class="nav-item">
+                        <a href="{{ route('real-estate.settings.frontend-pages') }}" class="nav-link py-2 px-3">
+                            <i class="ti ti-list me-1"></i>
+                            {{ trans('plugins/real-estate::real-estate.frontend_pages.all_pages') }}
+                        </a>
+                    </li>
+                    @foreach ($pages as $p)
+                        <li class="nav-item">
+                            <a href="{{ route('real-estate.settings.frontend-pages.edit', $p->slug) }}" class="nav-link py-2 px-3 {{ $page->slug === $p->slug ? 'active fw-bold' : '' }}">
+                                <i class="ti ti-file me-1"></i>
+                                {{ $p->name }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
     @if (session('success_msg'))
         <div class="alert alert-success">{{ session('success_msg') }}</div>
     @endif
@@ -253,6 +276,37 @@
                                                 </div>
                                             @elseif ($field['type'] === 'textarea')
                                                 <textarea class="form-control" data-visual-field data-field-type="text" data-field-key="{{ $field['key'] }}" rows="3">{{ $field['value'] }}</textarea>
+                                            @elseif ($field['type'] === 'category')
+                                                <select class="form-select" data-visual-field data-field-type="select" data-field-key="{{ $field['key'] }}">
+                                                    <option value="">-- {{ trans('plugins/real-estate::real-estate.frontend_pages.select_category') ?? 'Chọn danh mục' }} --</option>
+                                                    @if (!empty($reCategories) && $reCategories->isNotEmpty())
+                                                        <optgroup label="Danh mục Mẫu Nhà / Dự Án / BĐS">
+                                                            @foreach ($reCategories as $rcat)
+                                                                <option value="{{ $rcat->id }}" @selected((string)$field['value'] === (string)$rcat->id || (string)$field['value'] === $rcat->name)>
+                                                                    {{ $rcat->name }} (ID: {{ $rcat->id }})
+                                                                </option>
+                                                            @endforeach
+                                                        </optgroup>
+                                                    @endif
+                                                    @if (!empty($blogCategories) && $blogCategories->isNotEmpty())
+                                                        <optgroup label="Danh mục Bài Viết / Tin Tức">
+                                                            @foreach ($blogCategories as $bcat)
+                                                                <option value="{{ $bcat->id }}" @selected((string)$field['value'] === (string)$bcat->id || (string)$field['value'] === $bcat->name)>
+                                                                    {{ $bcat->name }} (ID: {{ $bcat->id }})
+                                                                </option>
+                                                            @endforeach
+                                                        </optgroup>
+                                                    @endif
+                                                    <optgroup label="Danh mục Giai đoạn Dịch vụ Chuẩn">
+                                                        <option value="01" @selected((string)$field['value'] === '01')>01 / Ý TƯỞNG & THIẾT KẾ KIẾN TRÚC</option>
+                                                        <option value="02" @selected((string)$field['value'] === '02')>02 / KẾT CẤU & THI CÔNG PHẦN THÔ</option>
+                                                        <option value="03" @selected((string)$field['value'] === '03')>03 / HOÀN THIỆN & XÂY NHÀ TRỌN GÓI</option>
+                                                        <option value="04" @selected((string)$field['value'] === '04')>04 / QUẢN LÝ DỰ ÁN & GIÁM SÁT</option>
+                                                    </optgroup>
+                                                    @if ($field['value'] !== '' && $field['value'] !== null && !in_array((string)$field['value'], ['01', '02', '03', '04']) && (!$reCategories || !$reCategories->contains('id', $field['value'])) && (!$blogCategories || !$blogCategories->contains('id', $field['value'])))
+                                                        <option value="{{ $field['value'] }}" selected>{{ $field['value'] }} (Giá trị hiện tại)</option>
+                                                    @endif
+                                                </select>
                                             @else
                                                 <input class="form-control" type="text" data-visual-field data-field-type="text" data-field-key="{{ $field['key'] }}" value="{{ $field['value'] }}">
                                             @endif
@@ -315,6 +369,37 @@
                                                                 <div data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="image">
                                                                     {!! Form::mediaImage('obj_media_' . $section->id . '_' . $objArray['key'] . '_' . $itemIdx . '_' . $subStrKey, is_string($subVal) ? $subVal : '') !!}
                                                                 </div>
+                                                            @elseif (\Botble\RealEstate\Supports\FrontendPageHelper::isCategoryKey($subStrKey))
+                                                                <select class="form-select form-select-sm" data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="select">
+                                                                    <option value="">-- {{ trans('plugins/real-estate::real-estate.frontend_pages.select_category') ?? 'Chọn danh mục' }} --</option>
+                                                                    @if (!empty($reCategories) && $reCategories->isNotEmpty())
+                                                                        <optgroup label="Danh mục Mẫu Nhà / Dự Án / BĐS">
+                                                                            @foreach ($reCategories as $rcat)
+                                                                                <option value="{{ $rcat->id }}" @selected((string)$subVal === (string)$rcat->id || (string)$subVal === $rcat->name)>
+                                                                                    {{ $rcat->name }} (ID: {{ $rcat->id }})
+                                                                                </option>
+                                                                            @endforeach
+                                                                        </optgroup>
+                                                                    @endif
+                                                                    @if (!empty($blogCategories) && $blogCategories->isNotEmpty())
+                                                                        <optgroup label="Danh mục Bài Viết / Tin Tức">
+                                                                            @foreach ($blogCategories as $bcat)
+                                                                                <option value="{{ $bcat->id }}" @selected((string)$subVal === (string)$bcat->id || (string)$subVal === $bcat->name)>
+                                                                                    {{ $bcat->name }} (ID: {{ $bcat->id }})
+                                                                                </option>
+                                                                            @endforeach
+                                                                        </optgroup>
+                                                                    @endif
+                                                                    <optgroup label="Danh mục Giai đoạn Dịch vụ Chuẩn">
+                                                                        <option value="01" @selected((string)$subVal === '01')>01 / Ý TƯỞNG & THIẾT KẾ KIẾN TRÚC</option>
+                                                                        <option value="02" @selected((string)$subVal === '02')>02 / KẾT CẤU & THI CÔNG PHẦN THÔ</option>
+                                                                        <option value="03" @selected((string)$subVal === '03')>03 / HOÀN THIỆN & XÂY NHÀ TRỌN GÓI</option>
+                                                                        <option value="04" @selected((string)$subVal === '04')>04 / QUẢN LÝ DỰ ÁN & GIÁM SÁT</option>
+                                                                    </optgroup>
+                                                                    @if ($subVal !== '' && $subVal !== null && !in_array((string)$subVal, ['01', '02', '03', '04']) && (!$reCategories || !$reCategories->contains('id', $subVal)) && (!$blogCategories || !$blogCategories->contains('id', $subVal)))
+                                                                        <option value="{{ $subVal }}" selected>{{ $subVal }} (Giá trị hiện tại)</option>
+                                                                    @endif
+                                                                </select>
                                                             @else
                                                                 <input class="form-control form-control-sm" type="text" data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="text" value="{{ is_scalar($subVal) ? $subVal : '' }}">
                                                             @endif
@@ -423,7 +508,11 @@
                         const val = videoUrlInput?.value || videoMediaInput?.value || '';
                         content[key] = val;
                     } else {
-                        content[key] = wrapper.value;
+                        let val = wrapper.value;
+                        if (val !== undefined && val !== '' && !isNaN(val) && (key.endsWith('_id') || key === 'category_id')) {
+                            val = Number.isInteger(Number(val)) ? parseInt(val, 10) : Number(val);
+                        }
+                        content[key] = val;
                     }
                 });
 
@@ -450,7 +539,11 @@
                             if (subType === 'image') {
                                 rowData[subKey] = subField.querySelector('.image-data')?.value || '';
                             } else {
-                                rowData[subKey] = subField.value;
+                                let val = subField.value;
+                                if (val !== undefined && val !== '' && !isNaN(val) && (subKey.endsWith('_id') || subKey === 'category_id')) {
+                                    val = Number.isInteger(Number(val)) ? parseInt(val, 10) : Number(val);
+                                }
+                                rowData[subKey] = val;
                             }
                         });
                         rows.push(rowData);

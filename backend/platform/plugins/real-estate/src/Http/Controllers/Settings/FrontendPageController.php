@@ -5,6 +5,7 @@ namespace Botble\RealEstate\Http\Controllers\Settings;
 use Botble\Base\Http\Controllers\BaseController;
 use Botble\RealEstate\Models\FrontendPage;
 use Botble\RealEstate\Models\FrontendPageSection;
+use Botble\RealEstate\Services\FrontendCacheService;
 use Botble\RealEstate\Supports\FrontendPageHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,8 +24,23 @@ class FrontendPageController extends BaseController
     public function edit(string $slug): View
     {
         $page = FrontendPage::query()->where('slug', $slug)->with('sections')->firstOrFail();
+        $pages = FrontendPage::query()->orderBy('name')->get(['slug', 'name']);
 
-        return view('plugins/real-estate::settings.frontend-pages.edit', compact('page'));
+        $reCategories = collect();
+        try {
+            $reCategories = \Botble\RealEstate\Models\Category::query()->orderBy('name')->get(['id', 'name']);
+        } catch (\Throwable) {
+        }
+
+        $blogCategories = collect();
+        if (class_exists(\Botble\Blog\Models\Category::class)) {
+            try {
+                $blogCategories = \Botble\Blog\Models\Category::query()->orderBy('name')->get(['id', 'name']);
+            } catch (\Throwable) {
+            }
+        }
+
+        return view('plugins/real-estate::settings.frontend-pages.edit', compact('page', 'pages', 'reCategories', 'blogCategories'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -71,6 +87,12 @@ class FrontendPageController extends BaseController
             'seo' => array_merge($page->seo ?? [], $validated['seo']),
         ]);
 
+        try {
+            FrontendCacheService::purgeBackendCache();
+            FrontendCacheService::purgeFrontendCache();
+        } catch (\Throwable) {
+        }
+
         return redirect()
             ->route('real-estate.settings.frontend-pages.edit', $page->slug)
             ->with('success_msg', trans('plugins/real-estate::real-estate.frontend_pages.saved'));
@@ -102,6 +124,12 @@ class FrontendPageController extends BaseController
             'content' => $content,
             'status' => 'published',
         ]);
+
+        try {
+            FrontendCacheService::purgeBackendCache();
+            FrontendCacheService::purgeFrontendCache();
+        } catch (\Throwable) {
+        }
 
         return redirect()
             ->route('real-estate.settings.frontend-pages.edit', $page->slug)
@@ -139,6 +167,12 @@ class FrontendPageController extends BaseController
             'content' => $content,
         ]);
 
+        try {
+            FrontendCacheService::purgeBackendCache();
+            FrontendCacheService::purgeFrontendCache();
+        } catch (\Throwable) {
+        }
+
         return redirect()
             ->route('real-estate.settings.frontend-pages.edit', $page->slug)
             ->with('success_msg', trans('plugins/real-estate::real-estate.frontend_pages.section_saved'));
@@ -148,6 +182,12 @@ class FrontendPageController extends BaseController
     {
         $page = FrontendPage::query()->where('slug', $slug)->firstOrFail();
         $page->sections()->findOrFail($section)->delete();
+
+        try {
+            FrontendCacheService::purgeBackendCache();
+            FrontendCacheService::purgeFrontendCache();
+        } catch (\Throwable) {
+        }
 
         return redirect()
             ->route('real-estate.settings.frontend-pages.edit', $page->slug)
@@ -161,6 +201,12 @@ class FrontendPageController extends BaseController
         abort_if($page->slug === 'home', 422, trans('plugins/real-estate::real-estate.frontend_pages.home_cannot_delete'));
 
         $page->delete();
+
+        try {
+            FrontendCacheService::purgeBackendCache();
+            FrontendCacheService::purgeFrontendCache();
+        } catch (\Throwable) {
+        }
 
         return redirect()
             ->route('real-estate.settings.frontend-pages')

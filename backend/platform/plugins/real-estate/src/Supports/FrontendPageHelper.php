@@ -41,6 +41,14 @@ class FrontendPageHelper
     }
 
     /**
+     * Check if a field key represents a category identifier or classification.
+     */
+    public static function isCategoryKey(string $key): bool
+    {
+        return (bool) preg_match('/(?:^|_)(?:category|category_id|cat_id|re_category_id)$/i', $key);
+    }
+
+    /**
      * Check if a field key represents an image.
      */
     public static function isImageKey(string $key): bool
@@ -150,7 +158,9 @@ class FrontendPageHelper
                 }
             } else {
                 $type = 'text';
-                if (self::isImageKey($strKey)) {
+                if (self::isCategoryKey($strKey)) {
+                    $type = 'category';
+                } elseif (self::isImageKey($strKey)) {
                     $type = 'image';
                 } elseif (self::isVideoKey($strKey)) {
                     $type = 'video';
