@@ -26,6 +26,8 @@ class PostController extends BaseApiController
      *
      * @queryParam per_page integer The number of items to return per page (default: 10).
      * @queryParam page integer The page number to retrieve (default: 1).
+     * @queryParam order_by string The post field to sort by (created_at, updated_at, id).
+     * @queryParam order string The sort direction (asc or desc).
      *
      * @response 200 {
      *   "error": false,
@@ -50,16 +52,26 @@ class PostController extends BaseApiController
      */
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'order_by' => 'sometimes|in:created_at,updated_at,id',
+            'order' => 'sometimes|in:asc,desc',
+        ]);
+
         $conditions = ['status' => BaseStatusEnum::PUBLISHED];
 
         if ($request->boolean('is_featured')) {
             $conditions['is_featured'] = true;
         }
 
+        $hasOrdering = isset($validated['order_by']) || isset($validated['order']);
+
         $data = $this->postRepository
             ->advancedGet([
                 'with' => ['tags', 'categories', 'author', 'slugable'],
                 'condition' => $conditions,
+                'order_by' => $hasOrdering
+                    ? [($validated['order_by'] ?? 'created_at') => ($validated['order'] ?? 'desc')]
+                    : [],
                 'paginate' => [
                     'per_page' => $request->integer('per_page', 10),
                     'current_paged' => $request->integer('page', 1),

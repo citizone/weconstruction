@@ -397,6 +397,8 @@ const { data: initialArchive } = await useAsyncData<BlogArchiveData>(
     const params: Record<string, string | number> = {
       per_page: pageSize.value,
       page: 1,
+      order_by: 'created_at',
+      order: 'desc',
     }
     if (initialCategoryId) params.category_id = initialCategoryId
 
@@ -470,6 +472,8 @@ async function loadPosts(targetPage = 1): Promise<void> {
   const params: Record<string, string | number> = {
     per_page: pageSize.value,
     page: targetPage,
+    order_by: 'created_at',
+    order: 'desc',
   }
   if (selectedCategory.value) params.category_id = selectedCategory.value
   if (searchQuery.value) params.keyword = searchQuery.value
