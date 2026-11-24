@@ -9,7 +9,7 @@
         <div class="contact-placeholders">
           <span>{{ t('common.hotline_val', 'HOTLINE') }} <strong><a :href="`tel:${sanitizePhoneLink(settings.hotline)}`">{{ settings.hotline }}</a></strong></span>
           <span>{{ t('common.zalo_val', 'ZALO') }} <strong><a :href="`https://zalo.me/${sanitizePhoneLink(settings.hotline)}`" target="_blank" rel="noopener">{{ settings.hotline }}</a></strong></span>
-          <span>{{ t('common.email_val', 'EMAIL') }} <strong><a :href="`mailto:${settings.email}`">{{ settings.email }}</a></strong></span>
+          <span>{{ t('common.email_val', 'EMAIL') }} <strong><a :href="`mailto:${settings.contact_email || settings.email_support}`">{{ settings.contact_email || settings.email_support }}</a></strong></span>
           <span>{{ t('common.hq_val', 'TRỤ SỞ') }} <strong>{{ settings.address }}</strong></span>
         </div>
       </div>

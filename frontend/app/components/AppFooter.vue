@@ -18,26 +18,26 @@
         <ul class="contact-list">
           <li>
             <i class="fa-solid fa-house contact-icon" aria-hidden="true"></i>
-            <span>{{ t("footer.address_label") }} {{ t("footer.address_val") }}</span>
+            <span>{{ t("footer.address_label") }} {{ address || t("footer.address_val") }}</span>
           </li>
           <li>
             <i class="fa-solid fa-phone contact-icon" aria-hidden="true"></i>
             <span>
               {{ t("footer.hotline_label") }}
-              <a :href="'tel:' + t('footer.phone_val').replace(/\s+/g, '')" :aria-label="t('footer.phone_val')">{{ t("footer.phone_val") }}</a>
+              <a :href="'tel:' + (hotline || t('footer.phone_val')).replace(/\s+/g, '')" :aria-label="hotline || t('footer.phone_val')">{{ hotline || t("footer.phone_val") }}</a>
             </span>
           </li>
           <li>
             <i class="fa-solid fa-envelope contact-icon" aria-hidden="true"></i>
             <span>
               {{ t("footer.email_label") }}
-              <a :href="'mailto:' + t('footer.email_val')" :aria-label="t('footer.email_label')">{{ t("footer.email_val") }}</a>
+              <a :href="'mailto:' + (contactEmail || t('footer.email_val'))" :aria-label="t('footer.email_label')">{{ contactEmail || t("footer.email_val") }}</a>
             </span>
           </li>
           <li>
             <i class="fa-regular fa-clock contact-icon" aria-hidden="true"></i>
             <span>
-              {{ t("footer.working_hours_label") }} {{ t("footer.working_hours_val") }}
+              {{ t("footer.working_hours_label") }} {{ workingHours || t("footer.working_hours_val") }}
             </span>
           </li>
         </ul>
@@ -116,7 +116,7 @@
           >
             <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
           </a>
-          <a :href="'mailto:' + t('footer.email_val')" :aria-label="t('footer.email_label')">
+          <a :href="'mailto:' + (contactEmail || t('footer.email_val'))" :aria-label="t('footer.email_label')">
             <i class="fa-regular fa-envelope" aria-hidden="true"></i>
           </a>
         </div>
@@ -169,6 +169,10 @@ const {
   socialTiktok,
   logo,
   logoDark,
+  hotline,
+  contactEmail,
+  address,
+  workingHours,
 } = useSiteSettings();
 </script>
 

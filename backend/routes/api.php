@@ -91,12 +91,12 @@ Route::prefix('v1')->group(function () {
     Route::get('menus', [ContentApiController::class, 'getMenus'])->name('api.menus.index');
     Route::get('sliders', [ContentApiController::class, 'getSliders'])->name('api.sliders.index');
     Route::get('testimonials', [ContentApiController::class, 'getTestimonials'])->name('api.testimonials.index');
-    Route::get('settings', [ContentApiController::class, 'getSettings'])->name('api.settings.index');
+    Route::get('settings', [\Botble\RealEstate\Http\Controllers\API\SettingController::class, 'index'])->name('api.settings.index');
     Route::get('settings/analytics', [\Botble\RealEstate\Http\Controllers\API\SettingController::class, 'getAnalyticsSetting'])->name('api.settings.analytics');
     Route::put('settings/analytics', [\Botble\RealEstate\Http\Controllers\API\SettingController::class, 'updateAnalyticsSetting'])->name('api.settings.analytics.update');
     Route::post('settings/analytics', [\Botble\RealEstate\Http\Controllers\API\SettingController::class, 'updateAnalyticsSetting'])->name('api.settings.analytics.store');
-    Route::get('frontend-config', [ContentApiController::class, 'getSettings'])->name('api.frontend.config');
-    Route::get('frontend/config', [ContentApiController::class, 'getSettings'])->name('api.frontend.config_nested');
+    Route::get('frontend-config', [\Botble\RealEstate\Http\Controllers\API\SettingController::class, 'index'])->name('api.frontend.config');
+    Route::get('frontend/config', [\Botble\RealEstate\Http\Controllers\API\SettingController::class, 'index'])->name('api.frontend.config_nested');
 
     // 4. TIẾP NHẬN TƯ VẤN & LIÊN HỆ TỪ KHÁCH HÀNG (Inquiry Submissions)
     Route::post('contacts', [ContentApiController::class, 'submitContact'])->name('api.contacts.store');

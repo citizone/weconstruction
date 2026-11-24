@@ -52,7 +52,10 @@ const {
   ahrefsEnabled,
   ahrefsSrc,
   generalSettings,
-  settings
+  settings,
+  hotline,
+  contactEmail,
+  socialZalo
 } = useSiteSettings()
 
 useHead(() => {
@@ -79,13 +82,13 @@ useHead(() => {
     logo: ogImage.value || 'https://wecons.vn/images/logo.png',
     image: ogImage.value || 'https://wecons.vn/images/logo.png',
     description: siteDescription.value,
-    telephone: gs.company_telephone || '+84903006985',
+    telephone: gs.company_telephone || hotline.value || '+84961616150',
     faxNumber: gs.company_fax || '+842839208137',
-    email: gs.company_email || 'info@wecons.vn',
+    email: gs.company_email || contactEmail.value || 'cskh@wecons.vn',
     priceRange: '$$$',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: gs.company_street_address || 'Tầng 3, 14B-C Cống Quỳnh, Phường Nguyễn Cư Trinh',
+      streetAddress: gs.company_street_address || '148-C Cống Quỳnh, Phường Cầu Ông Lãnh',
       addressLocality: gs.company_address_locality || 'Quận 1',
       addressRegion: gs.company_address_region || 'Thành phố Hồ Chí Minh',
       postalCode: gs.company_postal_code || '700000',
@@ -99,14 +102,14 @@ useHead(() => {
     contactPoint: [
       {
         '@type': 'ContactPoint',
-        telephone: gs.company_telephone || '+84903006985',
+        telephone: gs.company_telephone || hotline.value || '+84961616150',
         contactType: 'customer service',
         areaServed: 'VN',
         availableLanguage: ['vi', 'en']
       }
     ],
     sameAs: sameAsList.length ? sameAsList : [
-      'https://zalo.me/0903006985'
+      socialZalo.value || 'https://zalo.me/0961616150'
     ]
   }
 

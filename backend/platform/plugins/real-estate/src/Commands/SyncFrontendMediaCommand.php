@@ -56,7 +56,10 @@ class SyncFrontendMediaCommand extends Command
             );
 
             if (! $storageDisk->exists($folderSlug)) {
-                $storageDisk->makeDirectory($folderSlug);
+                try {
+                    @$storageDisk->makeDirectory($folderSlug);
+                } catch (\Throwable) {
+                }
             }
 
             $files = $storageDisk->files($folderSlug);
@@ -198,10 +201,16 @@ class SyncFrontendMediaCommand extends Command
         // Replace any 600x600 dummy placeholder files in projects & properties on disk
         $projectsDir = $storageDisk->path('projects');
         $propertiesDir = $storageDisk->path('properties');
-        File::ensureDirectoryExists($projectsDir, 0777);
-        File::ensureDirectoryExists($propertiesDir, 0777);
-        @chmod($projectsDir, 0777);
-        @chmod($propertiesDir, 0777);
+        try {
+            @File::ensureDirectoryExists($projectsDir, 0777);
+            @chmod($projectsDir, 0777);
+        } catch (\Throwable) {
+        }
+        try {
+            @File::ensureDirectoryExists($propertiesDir, 0777);
+            @chmod($propertiesDir, 0777);
+        } catch (\Throwable) {
+        }
 
         for ($i = 1; $i <= 20; $i++) {
             $poolImg = $realImagesPool[($i - 1) % count($realImagesPool)];
