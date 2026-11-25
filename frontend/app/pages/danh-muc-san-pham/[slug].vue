@@ -21,6 +21,7 @@
         :model="model"
         :breadcrumb-items="breadcrumbItems"
         :hero-facts="heroFacts"
+        :info-rows="detailRows"
         :consultation-link="consultationLink"
       />
 
@@ -31,14 +32,14 @@
         :consultation-link="consultationLink"
       />
 
+      <!--
       <ModelGallery
         :images="galleryImages.slice(0, 5)"
         :fallback-image="model.image"
       />
+      -->
 
-      <ModelInfoTable
-        :rows="detailRows"
-      />
+      <!-- <ModelInfoTable :rows="detailRows" /> -->
 
       <ModelDescription
         :detail-fallback="descriptionDetailFallback"
@@ -47,6 +48,11 @@
         :description-blocks="descriptionBlocks"
         :architecture-documents="architectureDocuments"
         :closing-paragraphs="closingParagraphs"
+      />
+
+      <ModelGallery
+        :images="galleryImages.slice(0, 5)"
+        :fallback-image="model.image"
       />
 
       <ModelClosingCta
@@ -409,9 +415,15 @@ const detailRows = computed(() => {
     { label: t('product_detail.project_name'), value: model.value.projectName },
     { label: t('product_detail.type'), value: model.value.type || model.value.category },
     { label: t('product_detail.year'), value: model.value.year },
+    { label: t('product_detail.floors'), value: model.value.floors },
     { label: t('product_detail.style'), value: model.value.style },
     { label: t('product_detail.interior_area'), value: model.value.area },
     { label: t('product_detail.materials'), value: model.value.materials },
+    { label: t('product_detail.location'), value: model.value.location },
+    { label: 'Phong cách hoàn thiện', value: model.value.heroStyle && model.value.heroStyle !== model.value.style ? model.value.heroStyle : '' },
+    { label: 'Danh mục', value: model.value.category && model.value.category !== model.value.type ? model.value.category : '' },
+    { label: 'Tiêu chuẩn thi công', value: model.value.materials ? 'Gói vật tư chất lượng cao' : '' },
+    { label: 'Đơn vị thực hiện', value: 'WECONS – Tổng thầu thiết kế & thi công' },
   ].filter(row => Boolean(row.value))
 })
 

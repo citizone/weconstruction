@@ -11,6 +11,12 @@
               <strong>{{ fact.value }}</strong>
             </div>
           </div>
+          <dl v-if="infoRows.length" class="hero-info-table">
+            <div v-for="row in infoRows" :key="row.label" class="hero-info-row">
+              <dt>{{ row.label }}</dt>
+              <dd>{{ row.value }}</dd>
+            </div>
+          </dl>
           <NuxtLink class="text-link" :to="consultationLink">
             {{ t('product_detail.cta_consult_estimate') }} <span aria-hidden="true">›</span>
           </NuxtLink>
@@ -39,6 +45,7 @@ defineProps<{
   model: DetailModel
   breadcrumbItems: Array<{ label: string; to?: string }>
   heroFacts: Array<{ label: string; value: string }>
+  infoRows?: Array<{ label: string; value: string }>
   consultationLink: { path: string; hash?: string; query?: Record<string, string> }
 }>()
 
@@ -89,7 +96,7 @@ function onImageError(event: Event): void {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin: 32px 0 28px;
+  margin: 32px 0 0;
   padding: 20px 0;
   border-top: 1px solid rgba(245, 242, 235, .16);
   border-bottom: 1px solid rgba(245, 242, 235, .16);
@@ -108,6 +115,38 @@ function onImageError(event: Event): void {
   font-size: 18px;
   font-weight: 500;
   color: #fff;
+}
+
+.hero-info-table {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(16px, 3vw, 32px);
+  margin: 0 0 28px;
+  padding: 0;
+}
+
+.hero-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(245, 242, 235, .08);
+}
+
+.hero-info-row dt {
+  color: var(--color-gold);
+  font-size: 13px;
+  letter-spacing: .5px;
+  flex-shrink: 0;
+}
+
+.hero-info-row dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: right;
+  color: rgba(245, 242, 235, .9);
 }
 
 .text-link {
@@ -143,6 +182,10 @@ function onImageError(event: Event): void {
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 32px;
+  }
+
+  .hero-info-table {
+    grid-template-columns: 1fr;
   }
 }
 </style>
