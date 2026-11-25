@@ -9,7 +9,9 @@
       >
         {{ block.text }}
       </component>
-      <blockquote v-else-if="block.kind === 'quote'">{{ block.text }}</blockquote>
+      <blockquote v-else-if="block.kind === 'quote'">
+        <template v-for="(segment, segmentIndex) in block.segments || [{ text: block.text }]" :key="segmentIndex"><a v-if="segment.href" :href="segment.href">{{ segment.text }}</a><template v-else>{{ segment.text }}</template></template>
+      </blockquote>
       <div v-else-if="block.kind === 'video'" class="article-video">
         <iframe
           :src="block.text"

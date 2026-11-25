@@ -76,16 +76,20 @@ function pushArticleImage(blocks: ArticleBlock[], imageTag: string, caption = ''
   })
 }
 
-function toPlainText(value: string): string {
+function cleanInlineText(value: string): string {
   return decodeEntities(
     value
       .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/<\/(?:p|div|li|h[1-6]|blockquote)>/gi, '\n')
       .replace(/<[^>]+>/g, ' ')
-      .replace(/[ \t]+/g, ' ')
-      .replace(/ *\n */g, '\n')
-  ).trim()
+  )
+    .replace(/[ \t\u00A0]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+}
+
+function toPlainText(value: string): string {
+  return cleanInlineText(value).trim()
 }
 
 function toInlineSegments(value: string): Array<{ text: string; href?: string }> {
@@ -93,12 +97,29 @@ function toInlineSegments(value: string): Array<{ text: string; href?: string }>
   const links = /<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi
   let match: RegExpExecArray | null
   let cursor = 0
+  let prevLinkHadTrailingSpace = false
 
   while ((match = links.exec(value))) {
-    const before = toPlainText(value.slice(cursor, match.index))
+    const rawBefore = value.slice(cursor, match.index)
+    let before = cleanInlineText(rawBefore)
+
+    if (cursor === 0) {
+      before = before.replace(/^[ \t\r\n]+/, '')
+    } else if (prevLinkHadTrailingSpace && !before.startsWith(' ')) {
+      before = ' ' + before
+    }
+
+    const rawLinkText = match[2] || ''
+    const linkHadLeadingSpace = /^[ \t\r\n\u00A0]|&nbsp;/i.test(rawLinkText)
+    prevLinkHadTrailingSpace = /[ \t\r\n\u00A0]$|&nbsp;$/i.test(rawLinkText)
+
+    if ((linkHadLeadingSpace || before.endsWith(':')) && before && !before.endsWith(' ')) {
+      before = before + ' '
+    }
+
     if (before) segments.push({ text: before })
 
-    const text = toPlainText(match[2] || '')
+    const text = toPlainText(rawLinkText)
     const href = decodeEntities(getAttribute(match[1] || '', 'href')).trim()
     if (text) {
       const safeHref = /^(https?:|mailto:|tel:|\/|#)/i.test(href) ? href : ''
@@ -107,7 +128,17 @@ function toInlineSegments(value: string): Array<{ text: string; href?: string }>
     cursor = match.index + match[0].length
   }
 
-  const trailing = toPlainText(value.slice(cursor))
+  const rawTrailing = value.slice(cursor)
+  let trailing = cleanInlineText(rawTrailing)
+  if (cursor === 0) {
+    trailing = trailing.trim()
+  } else {
+    if (prevLinkHadTrailingSpace && !trailing.startsWith(' ')) {
+      trailing = ' ' + trailing
+    }
+    trailing = trailing.replace(/[ \t\r\n]+$/, '')
+  }
+
   if (trailing) segments.push({ text: trailing })
   return segments
 }
