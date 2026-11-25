@@ -97,7 +97,7 @@ const scopeRows = Array.from(
 <style scoped>
 .construction-section {
   position: relative;
-  padding: clamp(86px, 9vw, 136px) 0;
+  padding: clamp(60px, 6vw, 96px) 0;
   scroll-margin-top: 90px;
 }
 
@@ -108,22 +108,22 @@ const scopeRows = Array.from(
 }
 
 .scope-shell {
-  width: min(1440px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  width: min(1040px, 70vw, calc(100% - clamp(24px, 4vw, 48px) * 2));
   margin: 0 auto;
 }
 
 .section-intro {
-  max-width: 760px;
-  margin-bottom: clamp(38px, 5vw, 64px);
+  max-width: 640px;
+  margin-bottom: clamp(28px, 4vw, 44px);
 }
 
 .section-kicker {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 14px;
   color: var(--gold);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: .2em;
 }
@@ -145,18 +145,18 @@ p {
 .section-intro h2 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(44px, 5vw, 68px);
+  font-size: clamp(34px, 3.8vw, 48px);
   font-weight: 500;
-  letter-spacing: -.035em;
-  line-height: .98;
+  letter-spacing: -.03em;
+  line-height: 1.05;
 }
 
 .section-lead {
-  max-width: 640px;
-  margin-top: 22px;
+  max-width: 540px;
+  margin-top: 14px;
   color: var(--muted);
-  font-size: 16px;
-  line-height: 1.75;
+  font-size: 15px;
+  line-height: 1.65;
 }
 
 .scope-switch {
@@ -164,7 +164,7 @@ p {
 }
 
 .scope-columns {
-  --scope-gap: clamp(30px, 6vw, 92px);
+  --scope-gap: clamp(24px, 3.5vw, 54px);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
@@ -187,24 +187,24 @@ p {
 .scope-column-heading {
   display: flex;
   align-items: baseline;
-  gap: 18px;
-  padding-bottom: 22px;
+  gap: 14px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
 }
 
 .scope-column-index {
   color: rgba(212, 175, 106, .64);
   font-family: var(--font-editorial);
-  font-size: 58px;
+  font-size: 44px;
   line-height: .8;
 }
 
 .scope-column-heading h3 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(28px, 3vw, 38px);
+  font-size: clamp(22px, 2.2vw, 30px);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.1;
 }
 
 .scope-timeline {
@@ -254,9 +254,9 @@ p {
   flex: 1 1 0;
   min-width: 0;
   box-sizing: border-box;
-  grid-template-columns: 38px minmax(0, 1fr);
-  gap: 18px;
-  padding: 22px 0;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 0;
   border-bottom: 1px solid rgba(212, 175, 106, .12);
 }
 
@@ -269,14 +269,14 @@ p {
 .scope-step-number {
   z-index: 1;
   display: grid;
-  width: 37px;
-  height: 37px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border: 1px solid rgba(212, 175, 106, .56);
   border-radius: 50%;
   background: var(--surface);
   color: var(--gold-light);
-  font-size: 15px;
+  font-size: 13px;
   transition: background-color 350ms ease, color 350ms ease, transform 350ms ease, box-shadow 350ms ease;
 }
 
@@ -289,16 +289,16 @@ p {
 
 .scope-step h4 {
   color: var(--text);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .scope-step p {
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--muted);
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .scope-divider {
