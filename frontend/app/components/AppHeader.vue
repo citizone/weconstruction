@@ -126,7 +126,7 @@
               <i class="fa-solid fa-phone hotline-icon" aria-hidden="true"></i>
             </span>
             <div class="hotline-text-wrap">
-              <span class="hotline-label">HOTLINE 24/7</span>
+              <span class="hotline-label">HOTLINE</span>
               <span class="hotline-number">{{ formattedHotline }}</span>
             </div>
           </a>
