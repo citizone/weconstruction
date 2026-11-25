@@ -20,6 +20,17 @@
     <ConstructionStandardsSection class="construction-reveal-target" />
     <ConstructionCredentialsGallery class="construction-reveal-target" />
     <ConstructionProjectsSection class="construction-reveal-target" />
+
+    <section class="estimator-section construction-reveal-target" aria-labelledby="construction-estimate-title">
+      <div class="section-shell">
+        <header class="center-heading">
+          <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
+          <h2 id="construction-estimate-title">{{ pageData.serviceDetailPage.estimateTitle }}</h2>
+        </header>
+        <HomeEstimateCalculator />
+      </div>
+    </section>
+
     <ConstructionAccordionSections class="construction-reveal-target" />
 
     <JournalSection
@@ -58,6 +69,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
+import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import ConstructionAccordionSections from '~/components/services/construction/ConstructionAccordionSections.vue'
@@ -275,6 +287,52 @@ onBeforeUnmount(() => {
 .construction-landing.motion-ready :deep(.construction-reveal-target.is-visible) {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+}
+
+.estimator-section {
+  padding: clamp(48px, 6vw, 80px) 0;
+  border-block: 1px solid rgba(212, 175, 106, .22);
+  background: var(--surface);
+}
+
+.estimator-section .section-shell {
+  width: min(1515px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  margin: 0 auto;
+}
+
+.center-heading {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.center-heading .section-kicker {
+  margin-bottom: 14px;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+}
+
+.center-heading h2 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-editorial);
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.estimator-section :deep(.home-estimate-section) {
+  width: 100%;
+  padding: 0;
+}
+
+.estimator-section :deep(.home-estimate-section > .section-heading) {
+  display: none;
+}
+
+.estimator-section :deep(.home-estimate-panel) {
+  margin: 0;
 }
 
 .construction-landing :deep(.service-detail-hero.editorial-hero--compact h1) {

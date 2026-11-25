@@ -97,7 +97,7 @@ const scopeRows = Array.from(
 <style scoped>
 .construction-section {
   position: relative;
-  padding: clamp(60px, 6vw, 96px) 0;
+  padding: clamp(44px, 5vw, 72px) 0;
   scroll-margin-top: 90px;
 }
 
@@ -113,8 +113,8 @@ const scopeRows = Array.from(
 }
 
 .section-intro {
-  max-width: 640px;
-  margin-bottom: clamp(28px, 4vw, 44px);
+  max-width: 100%;
+  margin-bottom: clamp(20px, 3vw, 34px);
 }
 
 .section-kicker {
@@ -170,6 +170,9 @@ p {
   grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
   column-gap: var(--scope-gap);
   row-gap: 0;
+  max-height: 66.67vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .scope-column {
@@ -216,7 +219,7 @@ p {
   column-gap: var(--scope-gap);
   width: 100%;
   min-width: 0;
-  padding: 18px 0 0;
+  padding: 10px 0 0;
   list-style: none;
 }
 
@@ -254,9 +257,9 @@ p {
   flex: 1 1 0;
   min-width: 0;
   box-sizing: border-box;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 14px;
-  padding: 16px 0;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
   border-bottom: 1px solid rgba(212, 175, 106, .12);
 }
 
@@ -269,14 +272,14 @@ p {
 .scope-step-number {
   z-index: 1;
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   place-items: center;
   border: 1px solid rgba(212, 175, 106, .56);
   border-radius: 50%;
   background: var(--surface);
   color: var(--gold-light);
-  font-size: 13px;
+  font-size: 12px;
   transition: background-color 350ms ease, color 350ms ease, transform 350ms ease, box-shadow 350ms ease;
 }
 
@@ -289,16 +292,16 @@ p {
 
 .scope-step h4 {
   color: var(--text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.3;
 }
 
 .scope-step p {
-  margin-top: 6px;
+  margin-top: 4px;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .scope-divider {
@@ -325,8 +328,12 @@ p {
 }
 
 @media (max-width: 767px) {
+  .section-intro {
+    max-width: 640px;
+  }
+
   .construction-section {
-    padding: 64px 0;
+    padding: 52px 0;
   }
 
   .scope-shell {
@@ -344,7 +351,7 @@ p {
   .scope-switch {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    margin-bottom: 26px;
+    margin-bottom: 20px;
     padding: 4px;
     border: 1px solid rgba(212, 175, 106, .38);
     background: rgba(14, 14, 13, .68);
@@ -366,6 +373,8 @@ p {
 
   .scope-columns {
     display: block;
+    max-height: none;
+    overflow: visible;
   }
 
   .scope-column {
@@ -422,7 +431,7 @@ p {
     width: 100%;
     grid-template-columns: 34px minmax(0, 1fr);
     gap: 14px;
-    padding: 18px 0;
+    padding: 14px 0;
   }
 
   .scope-step-number {

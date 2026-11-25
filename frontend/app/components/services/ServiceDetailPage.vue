@@ -82,7 +82,7 @@
       :articles="visiblePosts"
     />
 
-    <section v-if="!isSpecializedService" class="estimator-section">
+    <section v-if="!isSpecializedService && slug !== 'cai-tao-nha'" class="estimator-section">
       <div class="section-shell">
         <header class="center-heading">
           <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
