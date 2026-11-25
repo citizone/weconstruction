@@ -154,12 +154,13 @@ import homeData from '~/data/homeContent.json'
 
 defineProps<{ contactUrl: string }>()
 
-const propertyTypes = [
+const propertyTypes: Array<{ value: string; label: string; categories: string[] }> = [
+  { value: 'all', label: 'Tất cả', categories: [] },
   { value: 'townhouse', label: 'Nhà phố', categories: ['nha-pho'] },
   { value: 'villa', label: 'Biệt thự', categories: ['biet-thu'] },
   { value: 'building', label: 'Tòa nhà', categories: ['van-phong', 'nha-hang-ca-phe'] },
   { value: 'resort', label: 'Resort', categories: ['hotel-resort'] },
-] as const
+]
 
 const designStyles = [
   { value: 'all', label: 'Tất cả phong cách', keywords: [] },
@@ -168,11 +169,11 @@ const designStyles = [
   { value: 'garden', label: 'Sân vườn & nghỉ dưỡng', keywords: ['vườn', 'xanh', 'nghỉ dưỡng', 'resort'] },
 ] as const
 
-const selectedPropertyType = ref<(typeof propertyTypes)[number]['value']>('townhouse')
+const selectedPropertyType = ref<string>('all')
 const selectedStyle = ref<(typeof designStyles)[number]['value']>('all')
 
 const selectedPropertyTypeLabel = computed(() =>
-  propertyTypes.find(type => type.value === selectedPropertyType.value)?.label || 'Nhà phố',
+  propertyTypes.find(type => type.value === selectedPropertyType.value)?.label || 'Tất cả',
 )
 const selectedStyleLabel = computed(() =>
   designStyles.find(style => style.value === selectedStyle.value)?.label || 'Tất cả phong cách',
@@ -181,15 +182,17 @@ const selectedStyleLabel = computed(() =>
 const designSamples = computed(() => {
   const type = propertyTypes.find(item => item.value === selectedPropertyType.value) || propertyTypes[0]
   const style = designStyles.find(item => item.value === selectedStyle.value) || designStyles[0]
-  const typeSamples = homeData.designs.filter(sample =>
-    type.categories.some(category => sample.categorySlug.startsWith(category)),
-  )
-  if (style.value === 'all') return typeSamples.slice(0, 4)
+  const typeSamples = type.value === 'all'
+    ? homeData.designs
+    : homeData.designs.filter(sample =>
+        type.categories.some(category => sample.categorySlug.startsWith(category)),
+      )
+  if (style.value === 'all') return typeSamples.slice(0, 6)
 
   return typeSamples.filter((sample) => {
     const searchableText = `${sample.title} ${sample.category}`.toLocaleLowerCase()
     return style.keywords.some(keyword => searchableText.includes(keyword))
-  }).slice(0, 4)
+  }).slice(0, 6)
 })
 
 const dossierItems = [
