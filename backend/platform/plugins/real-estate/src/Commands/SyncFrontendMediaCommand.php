@@ -28,6 +28,23 @@ class SyncFrontendMediaCommand extends Command
                         ->orWhere('url', 'LIKE', '%-autox%');
                 })
                 ->delete();
+
+            // Purge duplicate .webp records if original image (jpg/jpeg/png) is also registered
+            $webpFiles = MediaFile::query()->where('url', 'LIKE', '%.webp')->get();
+            foreach ($webpFiles as $webpFile) {
+                $base = substr($webpFile->url, 0, -5);
+                $hasOriginal = MediaFile::query()
+                    ->where('id', '!=', $webpFile->id)
+                    ->where(function ($q) use ($base) {
+                        $q->where('url', $base . '.jpg')
+                            ->orWhere('url', $base . '.jpeg')
+                            ->orWhere('url', $base . '.png');
+                    })
+                    ->exists();
+                if ($hasOriginal) {
+                    $webpFile->delete();
+                }
+            }
         } catch (\Throwable) {
         }
 
@@ -77,6 +94,16 @@ class SyncFrontendMediaCommand extends Command
                     continue;
                 }
 
+                // Nếu là file webp và đã có file ảnh gốc (jpg/jpeg/png) thì bỏ qua, tránh tạo duplicate trong Media Gallery
+                if ($ext === 'webp') {
+                    $baseWithoutExt = substr($filePath, 0, -5);
+                    if ($storageDisk->exists($baseWithoutExt . '.jpg') ||
+                        $storageDisk->exists($baseWithoutExt . '.jpeg') ||
+                        $storageDisk->exists($baseWithoutExt . '.png')) {
+                        continue;
+                    }
+                }
+
                 $fileName = pathinfo($filePath, PATHINFO_FILENAME);
                 $mimeType = File::mimeType($storageDisk->path($filePath)) ?: "image/{$ext}";
                 $fileSize = $storageDisk->size($filePath);
@@ -111,6 +138,16 @@ class SyncFrontendMediaCommand extends Command
             $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
             if (! in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif', 'ico'])) {
                 continue;
+            }
+
+            // Nếu là file webp và đã có file ảnh gốc (jpg/jpeg/png) thì bỏ qua
+            if ($ext === 'webp') {
+                $baseWithoutExt = substr($filePath, 0, -5);
+                if ($storageDisk->exists($baseWithoutExt . '.jpg') ||
+                    $storageDisk->exists($baseWithoutExt . '.jpeg') ||
+                    $storageDisk->exists($baseWithoutExt . '.png')) {
+                    continue;
+                }
             }
 
             $fileName = pathinfo($filePath, PATHINFO_FILENAME);

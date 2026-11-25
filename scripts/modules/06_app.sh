@@ -104,6 +104,11 @@ do_sync_frontend_media() {
     find "$backend_pub_dir" -type f -name "*-400xauto*" -delete 2>/dev/null || true
     find "$backend_pub_dir" -type f -name "*-640xauto*" -delete 2>/dev/null || true
     find "$backend_pub_dir" -type f -name "*-autox610*" -delete 2>/dev/null || true
+    find "$frontend_storage_dir" -type f -name "*-150x150*" -delete 2>/dev/null || true
+    find "$frontend_storage_dir" -type f -name "*-1024xauto*" -delete 2>/dev/null || true
+    find "$frontend_storage_dir" -type f -name "*-400xauto*" -delete 2>/dev/null || true
+    find "$frontend_storage_dir" -type f -name "*-640xauto*" -delete 2>/dev/null || true
+    find "$frontend_storage_dir" -type f -name "*-autox610*" -delete 2>/dev/null || true
 
     $COMPOSE exec -T backend which cwebp >/dev/null 2>&1 || $COMPOSE exec -T backend apk add --no-cache libwebp-tools 2>/dev/null || true
 
@@ -116,57 +121,52 @@ do_sync_frontend_media() {
                 continue
             fi
             local webp="${f%.*}.webp"
-            if [ ! -f "$webp" ] || [ "$f" -nt "$webp" ]; then
-                echo -e "   → Tối ưu WebP (Frontend): $base..."
-                if command -v cwebp >/dev/null 2>&1; then
-                    cwebp -q 82 "$f" -o "$webp" >/dev/null 2>&1 || true
-                fi
+            # Kiểm tra trước: nếu đã có webp tương ứng thì bỏ qua, chỉ giữ 1 gốc và 1 webp
+            if [ -f "$webp" ]; then
+                continue
+            fi
+            echo -e "   → Tối ưu WebP (Frontend): $base..."
+            if command -v cwebp >/dev/null 2>&1; then
+                cwebp -q 82 "$f" -o "$webp" >/dev/null 2>&1 || true
             fi
         done
     fi
 
-    # Convert trong backend storage nếu có file png/jpg mới (bỏ qua thumbnail)
+    # Convert trong backend storage nếu có file png/jpg mới (bỏ qua thumbnail và file đã có webp)
     $COMPOSE exec -T backend php -r "
-        \$dirs = [
-            '/var/www/html/storage/app/public',
-            '/var/www/html/storage/app/public/banners',
-            '/var/www/html/storage/app/public/about',
-            '/var/www/html/storage/app/public/services',
-            '/var/www/html/storage/app/public/logo',
-            '/var/www/html/storage/app/public/projects',
-            '/var/www/html/storage/app/public/properties',
-            '/var/www/html/storage/app/public/baiviet',
-            '/var/www/html/storage/app/public/news',
-            '/var/www/html/storage/app/public/testimonials',
-            '/var/www/html/storage/app/public/mau-nha',
-            '/var/www/html/storage/app/public/icons',
-            '/var/www/html/storage/app/public/qr-zl',
-        ];
-        foreach (\$dirs as \$dir) {
-            if (!is_dir(\$dir)) continue;
-            foreach (glob(\$dir . '/*.{png,jpg,jpeg}', GLOB_BRACE) as \$f) {
-                \$base = basename(\$f);
+        \$baseDir = '/var/www/html/storage/app/public';
+        if (is_dir(\$baseDir)) {
+            \$iterator = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator(\$baseDir, RecursiveDirectoryIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::SELF_FIRST
+            );
+            foreach (\$iterator as \$item) {
+                if (!\$item->isFile()) continue;
+                \$f = \$item->getPathname();
+                \$ext = strtolower(\$item->getExtension());
+                if (!in_array(\$ext, ['png', 'jpg', 'jpeg'])) continue;
+                \$base = \$item->getBasename();
                 if (\$base === 'logo.png') continue;
                 if (preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)/i', \$base)) continue;
 
                 \$w = preg_replace('/\.(png|jpg|jpeg)$/i', '.webp', \$f);
-                if (!file_exists(\$w) || filemtime(\$f) > filemtime(\$w)) {
-                    \$ext = strtolower(pathinfo(\$f, PATHINFO_EXTENSION));
-                    \$im = \$ext === 'png' ? @imagecreatefrompng(\$f) : @imagecreatefromjpeg(\$f);
-                    if (\$im && function_exists('imagewebp')) {
-                        imagepalettetotruecolor(\$im);
-                        imagealphablending(\$im, true);
-                        imagesavealpha(\$im, true);
-                        imagewebp(\$im, \$w, 82);
-                        imagedestroy(\$im);
-                    }
+                // Kiểm tra trước: nếu đã có webp tương ứng thì bỏ qua, chỉ giữ 1 gốc và 1 webp
+                if (file_exists(\$w)) continue;
+
+                \$im = \$ext === 'png' ? @imagecreatefrompng(\$f) : @imagecreatefromjpeg(\$f);
+                if (\$im && function_exists('imagewebp')) {
+                    imagepalettetotruecolor(\$im);
+                    imagealphablending(\$im, true);
+                    imagesavealpha(\$im, true);
+                    imagewebp(\$im, \$w, 82);
+                    imagedestroy(\$im);
                 }
             }
         }
     " 2>/dev/null || true
 
-    echo -e "${YELLOW}→ [2/7] Đồng bộ 2 chiều: Backend Admin Storage ⇄ Frontend Images & Storage...${NC}"
-    if [ -d "$frontend_img_dir" ] && [ -d "$backend_pub_dir" ]; then
+    echo -e "${YELLOW}→ [2/7] Đồng bộ 2 chiều: Backend Admin Storage ⇄ Frontend Storage...${NC}"
+    if [ -d "$frontend_storage_dir" ] && [ -d "$backend_pub_dir" ]; then
         mkdir -p "$backend_pub_dir/logo" "$backend_pub_dir/banners" "$backend_pub_dir/about" "$backend_pub_dir/services" \
                  "$backend_pub_dir/mau-nha" "$backend_pub_dir/icons" "$backend_pub_dir/qr-zl" "$backend_pub_dir/projects" \
                  "$backend_pub_dir/properties" "$backend_pub_dir/baiviet" "$backend_pub_dir/news" "$backend_pub_dir/testimonials"
@@ -175,28 +175,25 @@ do_sync_frontend_media() {
                  "$frontend_img_dir/mau-nha" "$frontend_img_dir/icons" "$frontend_img_dir/qr-zl" "$frontend_img_dir/projects" \
                  "$frontend_img_dir/properties" "$frontend_img_dir/baiviet" "$frontend_img_dir/news" "$frontend_img_dir/testimonials"
 
-        # 2.1 Sao chép từ Backend Admin sang Frontend (cả file và subdirectories)
-        cp -u -R "$backend_pub_dir"/* "$frontend_img_dir/" 2>/dev/null || true
+        # 2.1 Đồng bộ 2 chiều giữa Backend Admin Storage và Frontend Storage (nơi phục vụ ảnh upload)
         cp -u -R "$backend_pub_dir"/* "$frontend_storage_dir/" 2>/dev/null || true
+        cp -u -R "$frontend_storage_dir"/* "$backend_pub_dir/" 2>/dev/null || true
 
-        # 2.2 Sao chép từ Frontend sang Backend
-        cp -u -R "$frontend_img_dir"/* "$backend_pub_dir/" 2>/dev/null || true
+        # 2.2 Đồng bộ các thư mục theme giao diện tĩnh giữa Frontend Images và Backend Storage
+        for sub in logo banners about services mau-nha icons qr-zl; do
+            if [ -d "$frontend_img_dir/$sub" ]; then
+                mkdir -p "$backend_pub_dir/$sub"
+                cp -u "$frontend_img_dir/$sub"/*.* "$backend_pub_dir/$sub/" 2>/dev/null || true
+            fi
+            if [ -d "$backend_pub_dir/$sub" ]; then
+                mkdir -p "$frontend_img_dir/$sub"
+                cp -u "$backend_pub_dir/$sub"/*.* "$frontend_img_dir/$sub/" 2>/dev/null || true
+            fi
+        done
 
         # Logo & Favicon phân loại
         cp -u "$frontend_img_dir"/logo.* "$frontend_img_dir"/favicon.* "$backend_pub_dir/logo/" 2>/dev/null || true
         cp -u "$backend_pub_dir"/logo/*.* "$frontend_img_dir/logo/" 2>/dev/null || true
-
-        # Banners & Hero
-        cp -u "$frontend_img_dir"/bg-3.* "$frontend_img_dir"/pg*.* "$frontend_img_dir"/image-slider-1.* "$backend_pub_dir/banners/" 2>/dev/null || true
-        cp -u "$backend_pub_dir"/banners/*.* "$frontend_img_dir/banners/" 2>/dev/null || true
-
-        # About
-        cp -u "$frontend_img_dir"/imae-home-1.* "$frontend_img_dir"/image-1.* "$frontend_img_dir"/image-2.* "$backend_pub_dir/about/" 2>/dev/null || true
-        cp -u "$backend_pub_dir"/about/*.* "$frontend_img_dir/about/" 2>/dev/null || true
-
-        # Services
-        cp -u "$frontend_img_dir"/image-3.* "$frontend_img_dir"/image-4.* "$frontend_img_dir"/image-5.* "$frontend_img_dir"/image-6.* "$frontend_img_dir"/image-7.* "$backend_pub_dir/services/" 2>/dev/null || true
-        cp -u "$backend_pub_dir"/services/*.* "$frontend_img_dir/services/" 2>/dev/null || true
 
         echo -e "${GREEN}✓ Đã đồng bộ toàn bộ file ảnh và cấu trúc thư mục giữa Backend & Frontend!${NC}"
     fi

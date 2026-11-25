@@ -64,15 +64,27 @@ function Invoke-SyncMedia {
 
     New-Item -ItemType Directory -Force -Path $feImg, $feStorage, $bePub | Out-Null
 
-    Write-Host "→ [1/4] Sao chép hình ảnh từ Backend sang Frontend..." -ForegroundColor Yellow
+    Write-Host "→ [1/4] Sao chép hình ảnh 2 chiều giữa Backend và Frontend Storage..." -ForegroundColor Yellow
     if (Test-Path $bePub) {
-        Copy-Item -Path "$bePub\*" -Destination $feImg -Recurse -Force -ErrorAction SilentlyContinue
         Copy-Item -Path "$bePub\*" -Destination $feStorage -Recurse -Force -ErrorAction SilentlyContinue
     }
+    if (Test-Path $feStorage) {
+        Copy-Item -Path "$feStorage\*" -Destination $bePub -Recurse -Force -ErrorAction SilentlyContinue
+    }
 
-    Write-Host "→ [2/4] Sao chép hình ảnh từ Frontend sang Backend..." -ForegroundColor Yellow
-    if (Test-Path $feImg) {
-        Copy-Item -Path "$feImg\*" -Destination $bePub -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host "→ [2/4] Đồng bộ các thư mục theme tĩnh (logo, banners, about, services, v.v.)..." -ForegroundColor Yellow
+    $themeFolders = @("logo", "banners", "about", "services", "mau-nha", "icons", "qr-zl")
+    foreach ($folder in $themeFolders) {
+        $srcTheme = "$feImg\$folder"
+        $dstTheme = "$bePub\$folder"
+        if (Test-Path $srcTheme) {
+            New-Item -ItemType Directory -Force -Path $dstTheme | Out-Null
+            Copy-Item -Path "$srcTheme\*" -Destination $dstTheme -Force -ErrorAction SilentlyContinue
+        }
+        if (Test-Path $dstTheme) {
+            New-Item -ItemType Directory -Force -Path $srcTheme | Out-Null
+            Copy-Item -Path "$dstTheme\*" -Destination $srcTheme -Force -ErrorAction SilentlyContinue
+        }
     }
 
     Write-Host "→ [3/4] Cập nhật liên kết Storage trong Backend container..." -ForegroundColor Yellow
