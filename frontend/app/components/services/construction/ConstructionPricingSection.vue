@@ -125,17 +125,19 @@ const content = constructionServiceContent.pricing
 .price-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 1080px;
   gap: 16px;
+  margin: 0 auto;
 }
 
 .price-card {
   position: relative;
   display: flex;
-  min-height: 285px;
+  min-height: 240px;
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  padding: clamp(24px, 3vw, 38px);
+  padding: clamp(20px, 2.4vw, 32px);
   border: 1px solid rgba(212, 175, 106, .24);
   background:
     linear-gradient(135deg, rgba(212, 175, 106, .055), transparent 52%),
@@ -144,7 +146,7 @@ const content = constructionServiceContent.pricing
 }
 
 .price-card:nth-child(n + 3) {
-  min-height: 220px;
+  min-height: 190px;
 }
 
 .price-card:hover,
@@ -163,13 +165,13 @@ const content = constructionServiceContent.pricing
 .price-card-index {
   color: rgba(212, 175, 106, .55);
   font-family: var(--font-editorial);
-  font-size: 74px;
+  font-size: 62px;
   line-height: .8;
 }
 
 .price-card-top svg {
-  width: 54px;
-  height: 54px;
+  width: 46px;
+  height: 46px;
   stroke: var(--gold);
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -180,7 +182,7 @@ const content = constructionServiceContent.pricing
 .price-card-copy h3 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(27px, 3vw, 38px);
+  font-size: clamp(24px, 2.6vw, 32px);
   font-weight: 500;
   line-height: 1.05;
 }
@@ -189,7 +191,7 @@ const content = constructionServiceContent.pricing
   margin-top: 12px;
   color: var(--gold-light);
   font-family: var(--font-editorial);
-  font-size: clamp(25px, 3.4vw, 42px);
+  font-size: clamp(22px, 2.8vw, 36px);
   font-weight: 500;
   line-height: 1.15;
 }
@@ -289,16 +291,16 @@ const content = constructionServiceContent.pricing
 
   .price-card,
   .price-card:nth-child(n + 3) {
-    min-height: 205px;
-    padding: 24px;
+    min-height: 185px;
+    padding: 20px;
   }
 
   .price-card-index {
-    font-size: 58px;
+    font-size: 50px;
   }
 
   .price-amount {
-    font-size: clamp(28px, 8vw, 36px);
+    font-size: clamp(26px, 7vw, 34px);
   }
 
   .price-note {

@@ -72,7 +72,7 @@ function onImageError(event: Event): void {
 <style scoped>
 .construction-section {
   position: relative;
-  padding: clamp(86px, 9vw, 136px) 0;
+  padding: clamp(48px, 5vw, 76px) 0;
   scroll-margin-top: 90px;
 }
 
@@ -85,8 +85,8 @@ function onImageError(event: Event): void {
 .standards-shell {
   display: grid;
   grid-template-columns: minmax(270px, .75fr) minmax(0, 1.25fr);
-  gap: clamp(50px, 8vw, 128px);
-  width: min(1320px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  gap: clamp(40px, 6vw, 96px);
+  width: min(1160px, calc(100% - clamp(28px, 7vw, 112px) * 2));
   margin: 0 auto;
 }
 
@@ -123,7 +123,7 @@ p {
   max-width: 470px;
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: clamp(44px, 5vw, 66px);
+  font-size: clamp(40px, 4.5vw, 58px);
   font-weight: 500;
   letter-spacing: -.035em;
   line-height: .96;
@@ -133,13 +133,13 @@ p {
   display: block;
   width: 64px;
   height: 1px;
-  margin: 28px 0;
+  margin: 22px 0;
   background: var(--gold);
 }
 
 .standards-image {
   position: relative;
-  width: min(100%, 370px);
+  width: min(100%, 320px);
   aspect-ratio: .79;
   margin: 0;
   overflow: hidden;
@@ -176,27 +176,27 @@ p {
   bottom: 14px;
   color: rgba(232, 199, 127, .75);
   font-family: var(--font-editorial);
-  font-size: 68px;
+  font-size: 56px;
   line-height: 1;
 }
 
 .standards-content {
-  padding-top: 16px;
+  padding-top: 10px;
 }
 
 .standards-lead {
-  margin-bottom: 34px;
+  margin-bottom: 24px;
   color: var(--text);
-  font-size: clamp(18px, 2vw, 22px);
-  line-height: 1.65;
+  font-size: clamp(16px, 1.8vw, 20px);
+  line-height: 1.55;
 }
 
 .standard-card {
   display: grid;
-  grid-template-columns: 38px 44px minmax(0, 1fr);
+  grid-template-columns: 32px 38px minmax(0, 1fr);
   align-items: start;
-  gap: 18px;
-  padding: 23px 0;
+  gap: 14px;
+  padding: 16px 0;
   border-top: 1px solid rgba(212, 175, 106, .22);
 }
 
@@ -204,21 +204,21 @@ p {
   padding-top: 7px;
   color: var(--gold);
   font-family: var(--font-editorial);
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .standard-icon {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   border: 1px solid rgba(212, 175, 106, .45);
   border-radius: 50%;
 }
 
 .standard-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   stroke: var(--gold-light);
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -228,22 +228,22 @@ p {
 .standard-card h3 {
   color: var(--text);
   font-family: var(--font-editorial);
-  font-size: 25px;
+  font-size: 22px;
   font-weight: 500;
   line-height: 1.2;
 }
 
 .standard-card p {
-  margin-top: 9px;
+  margin-top: 6px;
   color: var(--muted);
-  font-size: 16px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .standards-quote {
   position: relative;
-  margin-top: 26px;
-  padding: 22px 24px 22px 28px;
+  margin-top: 20px;
+  padding: 18px 20px 18px 24px;
   border-left: 2px solid var(--gold);
   background: linear-gradient(90deg, rgba(212, 175, 106, .09), transparent);
   color: var(--text);
@@ -255,13 +255,13 @@ p {
 @media (max-width: 1023px) {
   .standards-shell {
     grid-template-columns: minmax(230px, .7fr) minmax(0, 1.3fr);
-    gap: 40px;
+    gap: 32px;
   }
 }
 
 @media (max-width: 767px) {
   .construction-section {
-    padding: 64px 0;
+    padding: 52px 0;
   }
 
   .standards-shell {
@@ -278,14 +278,14 @@ p {
   }
 
   .standards-image {
-    width: min(70%, 300px);
-    margin: 26px 0 34px auto;
+    width: min(70%, 280px);
+    margin: 22px 0 28px auto;
   }
 
   .standard-card {
     grid-template-columns: 32px 38px minmax(0, 1fr);
     gap: 12px;
-    padding: 20px 0;
+    padding: 14px 0;
   }
 
   .standard-icon {
@@ -294,12 +294,15 @@ p {
   }
 
   .standard-card h3 {
-    font-size: 22px;
+    font-size: 20px;
+  }
+
+  .standard-card p {
+    font-size: 14px;
   }
 
   .standards-quote {
-    padding-right: 16px;
-    padding-left: 20px;
+    padding: 16px 16px 16px 20px;
     font-size: 15px;
   }
 }
