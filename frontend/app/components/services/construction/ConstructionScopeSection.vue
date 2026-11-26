@@ -170,9 +170,6 @@ p {
   grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
   column-gap: var(--scope-gap);
   row-gap: 0;
-  max-height: 66.67vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .scope-column {

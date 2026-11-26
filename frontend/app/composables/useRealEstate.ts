@@ -133,6 +133,10 @@ export const useRealEstate = () => {
     return await fetchApi(`projects/${idOrSlug}`)
   }
 
+  const getProjectPage = async (idOrSlug: string | number) => {
+    return await fetchApi(`pages/projects/${idOrSlug}`)
+  }
+
   const getProjectById = async (id: number) => {
     return await fetchApi(`projects/id/${id}`)
   }
@@ -360,6 +364,7 @@ export const useRealEstate = () => {
     // Projects
     getProjects,
     getProject,
+    getProjectPage,
     getProjectById,
     searchProjects,
     getProjectFilters,
