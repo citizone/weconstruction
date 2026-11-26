@@ -3,16 +3,6 @@
     <div class="content-shell">
       <AppBreadcrumb :items="breadcrumbItems" class="hero-breadcrumb-mobile" />
       <div class="hero-grid">
-        <figure class="model-hero-visual">
-          <img
-            :src="model.image"
-            :alt="model.imageAlt"
-            width="1200"
-            height="820"
-            fetchpriority="high"
-            @error="onImageError"
-          >
-        </figure>
         <div class="hero-copy">
           <AppBreadcrumb :items="breadcrumbItems" class="hero-breadcrumb-desktop" />
           <h1>{{ model.title }}</h1>
@@ -32,6 +22,10 @@
             {{ t('product_detail.cta_consult_estimate') }} <span aria-hidden="true">›</span>
           </NuxtLink>
         </div>
+        <figure class="model-hero-visual">
+          <img :src="model.image" :alt="model.imageAlt" width="1200" height="820" fetchpriority="high"
+            @error="onImageError">
+        </figure>
       </div>
     </div>
   </section>
@@ -74,6 +68,7 @@ function onImageError(event: Event): void {
 .hero-breadcrumb-mobile {
   display: none;
 }
+
 .hero-breadcrumb-desktop {
   display: block;
 }
@@ -196,6 +191,7 @@ function onImageError(event: Event): void {
 }
 
 @media (max-width: 900px) {
+
   /* mobile: image lên trước, copy xuống dưới */
   .hero-grid {
     display: flex;
@@ -212,6 +208,7 @@ function onImageError(event: Event): void {
   .hero-breadcrumb-mobile {
     display: block;
   }
+
   .hero-breadcrumb-desktop {
     display: none;
   }
