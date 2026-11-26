@@ -483,29 +483,29 @@ const closingParagraphs = computed(() => localizedList(
 
 const heroFacts = computed(() => {
   if (!model.value) return []
+  // Chỉ show year + area + location — không lặp lại với bảng dưới
   return [
+    model.value.year ? { label: t('product_detail.year'), value: model.value.year } : null,
     model.value.area ? { label: t('product_detail.area'), value: model.value.area } : null,
-    model.value.floors ? { label: t('product_detail.floors'), value: model.value.floors } : null,
-    model.value.heroStyle || model.value.style || model.value.category
-      ? { label: t('product_detail.style'), value: model.value.heroStyle || model.value.style || model.value.category }
-      : null,
+    model.value.location ? { label: t('product_detail.location'), value: model.value.location } : null,
   ].filter((fact): fact is { label: string; value: string } => Boolean(fact))
 })
 
 const detailRows = computed(() => {
   if (!model.value) return []
+  // style: ưu tiên customField 'Phong cách', không fallback sang category
+  const styleVal = model.value.style || model.value.heroStyle || ''
+  // type: loại hình dự án (project_type), không dùng danh mục
+  const typeVal = model.value.type || ''
+  // category chỉ hiện khi khác type
+  const categoryVal = model.value.category && model.value.category !== typeVal ? model.value.category : ''
   return [
     { label: t('product_detail.project_name'), value: model.value.projectName },
-    { label: t('product_detail.type'), value: model.value.type || model.value.category },
-    { label: t('product_detail.year'), value: model.value.year },
+    { label: t('product_detail.type'), value: typeVal || model.value.category },
     { label: t('product_detail.floors'), value: model.value.floors },
-    { label: t('product_detail.style'), value: model.value.style },
-    { label: t('product_detail.interior_area'), value: model.value.area },
+    { label: t('product_detail.style'), value: styleVal },
     { label: t('product_detail.materials'), value: model.value.materials },
-    { label: t('product_detail.location'), value: model.value.location },
-    { label: 'Phong cách hoàn thiện', value: model.value.heroStyle && model.value.heroStyle !== model.value.style ? model.value.heroStyle : '' },
-    { label: 'Danh mục', value: model.value.category && model.value.category !== model.value.type ? model.value.category : '' },
-    { label: 'Tiêu chuẩn thi công', value: model.value.materials ? 'Gói vật tư chất lượng cao' : '' },
+    { label: 'Danh mục', value: categoryVal },
     { label: 'Đơn vị thực hiện', value: 'WECONS – Tổng thầu thiết kế & thi công' },
   ].filter(row => Boolean(row.value))
 })

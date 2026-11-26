@@ -1,26 +1,8 @@
 <template>
   <section class="product-hero">
     <div class="content-shell">
+      <AppBreadcrumb :items="breadcrumbItems" class="hero-breadcrumb-mobile" />
       <div class="hero-grid">
-        <div class="hero-copy">
-          <AppBreadcrumb :items="breadcrumbItems" />
-          <h1>{{ model.title }}</h1>
-          <div v-if="heroFacts.length" class="hero-facts">
-            <div v-for="fact in heroFacts" :key="fact.label" class="hero-fact">
-              <span>{{ fact.label }}</span>
-              <strong>{{ fact.value }}</strong>
-            </div>
-          </div>
-          <dl v-if="infoRows.length" class="hero-info-table">
-            <div v-for="row in infoRows" :key="row.label" class="hero-info-row">
-              <dt>{{ row.label }}</dt>
-              <dd>{{ row.value }}</dd>
-            </div>
-          </dl>
-          <NuxtLink class="text-link" :to="consultationLink">
-            {{ t('product_detail.cta_consult_estimate') }} <span aria-hidden="true">›</span>
-          </NuxtLink>
-        </div>
         <figure class="model-hero-visual">
           <img
             :src="model.image"
@@ -31,6 +13,25 @@
             @error="onImageError"
           >
         </figure>
+        <div class="hero-copy">
+          <AppBreadcrumb :items="breadcrumbItems" class="hero-breadcrumb-desktop" />
+          <h1>{{ model.title }}</h1>
+          <div v-if="heroFacts.length" class="hero-facts">
+            <div v-for="fact in heroFacts" :key="fact.label" class="hero-fact">
+              <span>{{ fact.label }}</span>
+              <strong>{{ fact.value }}</strong>
+            </div>
+          </div>
+          <dl v-if="infoRows && infoRows.length" class="hero-info-table">
+            <div v-for="row in infoRows" :key="row.label" class="hero-info-row">
+              <dt>{{ row.label }}</dt>
+              <dd>{{ row.value }}</dd>
+            </div>
+          </dl>
+          <NuxtLink class="text-link" :to="consultationLink">
+            {{ t('product_detail.cta_consult_estimate') }} <span aria-hidden="true">›</span>
+          </NuxtLink>
+        </div>
       </div>
     </div>
   </section>
@@ -69,6 +70,14 @@ function onImageError(event: Event): void {
   margin: 0 auto;
 }
 
+/* breadcrumb mobile: hiện trước grid (trên ảnh) */
+.hero-breadcrumb-mobile {
+  display: none;
+}
+.hero-breadcrumb-desktop {
+  display: block;
+}
+
 .product-hero :deep(.app-breadcrumb) {
   margin-bottom: clamp(20px, 3vw, 36px);
 }
@@ -78,9 +87,10 @@ function onImageError(event: Event): void {
   text-transform: none;
 }
 
+/* desktop: image trái, copy phải */
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
   align-items: center;
   gap: clamp(34px, 6vw, 78px);
 }
@@ -104,7 +114,7 @@ function onImageError(event: Event): void {
 
 .hero-fact span {
   display: block;
-  font-size: 13px;
+  font-size: 11px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--color-gold);
@@ -112,16 +122,17 @@ function onImageError(event: Event): void {
 }
 
 .hero-fact strong {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 500;
   color: #fff;
+  word-break: break-word;
 }
 
 .hero-info-table {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 clamp(16px, 3vw, 32px);
-  margin: 0 0 28px;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 20px 0 28px;
   padding: 0;
 }
 
@@ -130,20 +141,21 @@ function onImageError(event: Event): void {
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  padding: 10px 0;
+  padding: 9px 0;
   border-bottom: 1px solid rgba(245, 242, 235, .08);
 }
 
 .hero-info-row dt {
   color: var(--color-gold);
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: .5px;
   flex-shrink: 0;
+  min-width: 100px;
 }
 
 .hero-info-row dd {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   text-align: right;
   color: rgba(245, 242, 235, .9);
@@ -163,29 +175,59 @@ function onImageError(event: Event): void {
   opacity: .8;
 }
 
+/* figure: overflow hidden để tránh vỡ góc */
 .model-hero-visual {
   position: relative;
   overflow: hidden;
   border-radius: 4px;
   margin: 0;
+  /* giữ tỉ lệ cố định, không bị vỡ góc */
+  aspect-ratio: 4 / 3;
 }
 
 .model-hero-visual img {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1200 / 820;
+  height: 100%;
   object-fit: cover;
+  object-position: center;
+  /* tránh subpixel gap */
+  vertical-align: top;
 }
 
 @media (max-width: 900px) {
+  /* mobile: image lên trước, copy xuống dưới */
   .hero-grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
   }
 
-  .hero-info-table {
-    grid-template-columns: 1fr;
+  .model-hero-visual {
+    order: -1;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .hero-breadcrumb-mobile {
+    display: block;
+  }
+  .hero-breadcrumb-desktop {
+    display: none;
+  }
+
+  .hero-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-info-row {
+    padding: 8px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-facts {
+    grid-template-columns: 1fr 1fr;
   }
 }
 </style>
