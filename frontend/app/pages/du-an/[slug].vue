@@ -161,7 +161,7 @@ interface ProjectApiResponse {
 const route = useRoute()
 const { t, locale } = useI18n()
 const { siteUrl } = useNavigation()
-const { getProject, getProjects } = useRealEstate()
+const { getProject, getProjectPage, getProjects } = useRealEstate()
 const slug = computed(() => String(route.params.slug || ''))
 
 const {
@@ -194,14 +194,25 @@ const localDetailGallery = Array.from({ length: 8 }, (_, index) => `/images/mau-
 
 const { data: response, pending, error, refresh } = await useAsyncData<ProjectApiResponse | null>(
   () => `project-detail-${slug.value}`,
-  () => slug.value ? getProject(slug.value) as Promise<ProjectApiResponse> : Promise.resolve(null),
+  async () => {
+    if (!slug.value) return null
+    const pageResponse = await getProjectPage(slug.value) as ProjectApiResponse
+    return pageResponse.success
+      ? pageResponse
+      : getProject(slug.value) as Promise<ProjectApiResponse>
+  },
   { watch: [slug], default: () => null },
 )
 
-const apiProject = computed<Record<string, any> | null>(() => {
+const apiProjectPage = computed<Record<string, any> | null>(() => {
   const result = response.value
   if (!result?.success || !result.data) return null
-  const project = result.data.data || result.data
+  const projectData = result.data.data || result.data
+  return Array.isArray(projectData) ? null : projectData
+})
+
+const apiProject = computed<Record<string, any> | null>(() => {
+  const project = apiProjectPage.value?.project || apiProjectPage.value
   return Array.isArray(project) ? null : project
 })
 
@@ -211,10 +222,14 @@ const { data: relatedProjectsResponse } = await useAsyncData(
 )
 
 const allProjectsList = computed<HomeImageItem[]>(() => {
-  const list = relatedProjectsResponse.value?.data
+  const apiRelatedProjects = apiProjectPage.value?.related_projects
+  const list = Array.isArray(apiRelatedProjects) && apiRelatedProjects.length
+    ? apiRelatedProjects
+    : relatedProjectsResponse.value?.data
   if (Array.isArray(list) && list.length) {
     return list.map((item: any) => {
-      const raw = (typeof item.image === 'string' ? item.image : (item.image?.url || item.image?.thumb || item.images?.[0] || '')).trim()
+      const imageValues = Array.isArray(item.images) ? item.images : Object.values(item.images || {})
+      const raw = getImage(item.image || item.thumbnail || item.feature_image || imageValues[0])
       const image = (!raw || /600x600|resido\.local/i.test(raw)) ? '/images/pg.webp' : raw
       const categoryNames = item.categories?.map((c: any) => c.name).filter(Boolean) as string[] || (item.category?.name ? [item.category.name] : [])
       return {
@@ -246,9 +261,10 @@ function normalizeProjectToDetailModel(item: Record<string, any>): DetailModel {
     .filter(block => block.kind === 'image')
     .map(block => block.text)
     .filter(Boolean)
-  const apiImages = Array.isArray(item.images) ? item.images.map(getImage).filter(Boolean) : []
+  const apiImageValues = Array.isArray(item.images) ? item.images : Object.values(item.images || {})
+  const apiImages = apiImageValues.map(getImage).filter(Boolean)
   const images = [...new Set([...apiImages, ...contentImages])]
-  const image = getImage(item.image || item.thumbnail || item.feature_image)
+  const image = getImage(item.image || item.thumbnail || item.feature_image || item.floor_plans?.image)
     || images[0]
     || localDetailGallery[0]
     || '/images/pg.webp'
@@ -483,6 +499,36 @@ const closingParagraphs = computed(() => localizedList(
 
 const heroFacts = computed(() => {
   if (!model.value) return []
+  if (apiProject.value) {
+    const projectData = apiProject.value
+    const statusValue = getString(projectData.status?.value || projectData.status).toLowerCase()
+    const statusLabel = statusValue === 'selling'
+      ? t('project_detail.status_selling')
+      : statusValue === 'upcoming'
+        ? t('project_detail.status_upcoming')
+        : statusValue === 'sold'
+          ? t('project_detail.status_sold')
+          : getString(projectData.status)
+    const numberFormat = new Intl.NumberFormat(locale.value === 'vi' ? 'vi-VN' : 'en-US')
+    const priceFrom = projectData.price_from
+    const priceTo = projectData.price_to
+    const prices = priceFrom === null || priceFrom === undefined || priceTo === null || priceTo === undefined
+      ? []
+      : [Number(priceFrom), Number(priceTo)]
+    const priceRange = prices.length === 2 && prices.every(Number.isFinite)
+      ? prices.sort((first, second) => first - second).map(price => numberFormat.format(price)).join(' – ')
+      : ''
+
+    return [
+      { label: t('project_detail.categories'), value: model.value.category },
+      { label: t('project_detail.blocks'), value: getString(projectData.number_block) },
+      { label: t('product_detail.floors'), value: getString(projectData.number_floor) },
+      { label: t('project_detail.units'), value: getString(projectData.number_flat) },
+      { label: t('project_detail.price_range'), value: priceRange },
+      { label: t('project_detail.status'), value: statusLabel },
+    ].map(fact => ({ ...fact, value: fact.value || '—' }))
+  }
+
   // Chỉ show year + area + location — không lặp lại với bảng dưới
   return [
     model.value.year ? { label: t('product_detail.year'), value: model.value.year } : null,
@@ -493,6 +539,33 @@ const heroFacts = computed(() => {
 
 const detailRows = computed(() => {
   if (!model.value) return []
+  if (apiProject.value) {
+    const projectData = apiProject.value
+    const floorPlans = projectData.floor_plans || {}
+    const features = Array.isArray(projectData.features)
+      ? projectData.features.map((feature: any) => getString(feature?.name || feature)).filter(Boolean).join(', ')
+      : ''
+    const facilities = Array.isArray(projectData.facilities)
+      ? projectData.facilities.map((facility: any) => {
+          const name = getString(facility?.name || facility)
+          const distance = getString(facility?.pivot?.distance)
+          return name && distance ? `${name} (${distance})` : name
+        }).filter(Boolean).join(', ')
+      : ''
+    const investor = getString(projectData.investor?.name || projectData.investor)
+
+    return [
+      { label: t('product_detail.location'), value: model.value.location },
+      { label: t('project_detail.finish_date'), value: formatProjectDate(projectData.date_finish) },
+      { label: t('project_detail.sale_date'), value: formatProjectDate(projectData.date_sell) },
+      { label: t('project_detail.investor'), value: investor },
+      { label: t('project_detail.bedrooms'), value: getString(floorPlans.bedrooms) },
+      { label: t('project_detail.bathrooms'), value: getString(floorPlans.bathrooms) },
+      { label: t('project_detail.features'), value: features },
+      { label: t('project_detail.facilities'), value: facilities },
+    ].filter(row => Boolean(row.value))
+  }
+
   // style: ưu tiên customField 'Phong cách', không fallback sang category
   const styleVal = model.value.style || model.value.heroStyle || ''
   // type: loại hình dự án (project_type), không dùng danh mục
@@ -509,6 +582,20 @@ const detailRows = computed(() => {
     { label: 'Đơn vị thực hiện', value: 'WECONS – Tổng thầu thiết kế & thi công' },
   ].filter(row => Boolean(row.value))
 })
+
+function formatProjectDate(value: unknown): string {
+  const dateValue = getString(value)
+  if (!dateValue) return ''
+
+  const date = new Date(dateValue)
+  return Number.isNaN(date.getTime())
+    ? dateValue
+    : new Intl.DateTimeFormat(locale.value === 'vi' ? 'vi-VN' : 'en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }).format(date)
+}
 
 const breadcrumbItems = computed(() => [
   { label: t('project_detail.breadcrumb_home'), to: '/' },

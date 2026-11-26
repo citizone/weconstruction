@@ -100,11 +100,16 @@ function onImageError(event: Event): void {
 .hero-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 32px 0 0;
-  padding: 20px 0;
-  border-top: 1px solid rgba(245, 242, 235, .16);
-  border-bottom: 1px solid rgba(245, 242, 235, .16);
+  gap: 10px;
+  margin: 28px 0 24px;
+}
+
+.hero-fact {
+  min-width: 0;
+  min-height: 88px;
+  padding: 14px 12px;
+  border: 1px solid rgba(245, 242, 235, .16);
+  background: rgba(255, 255, 255, .025);
 }
 
 .hero-fact span {
@@ -176,17 +181,14 @@ function onImageError(event: Event): void {
   overflow: hidden;
   border-radius: 4px;
   margin: 0;
-  /* giữ tỉ lệ cố định, không bị vỡ góc */
-  aspect-ratio: 4 / 3;
 }
 
 .model-hero-visual img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   object-position: center;
-  /* tránh subpixel gap */
   vertical-align: top;
 }
 
@@ -202,7 +204,6 @@ function onImageError(event: Event): void {
   .model-hero-visual {
     order: -1;
     width: 100%;
-    aspect-ratio: 16 / 9;
   }
 
   .hero-breadcrumb-mobile {
