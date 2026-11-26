@@ -3,7 +3,7 @@
     <NuxtLink
       class="model-image"
       :to="model.slug
-        ? `/danh-muc-san-pham/${model.slug}`
+        ? `${props.baseUrl || '/danh-muc-san-pham'}/${model.slug}`
         : '/lien-he#consultation-form'"
       :aria-label="model.slug ? model.title : t('house_models_page.aria_discuss', { name: model.title })"
     >
@@ -35,6 +35,7 @@ import { useI18n } from '~/composables/useI18n'
 const props = defineProps<{
   model: HomeImageItem
   index: number
+  baseUrl?: string
 }>()
 
 const { t } = useI18n()

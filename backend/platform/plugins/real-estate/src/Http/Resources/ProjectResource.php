@@ -78,6 +78,22 @@ class ProjectResource extends JsonResource
             'investor' => $this->whenLoaded('investor', function () {
                 return new InvestorResource($this->investor);
             }),
+            'features' => $this->whenLoaded('features', function () {
+                return FeatureResource::collection($this->features);
+            }),
+            'facilities' => $this->whenLoaded('facilities', function () {
+                return FacilityResource::collection($this->facilities);
+            }),
+            'categories' => $this->whenLoaded('categories', function () {
+                return CategoryResource::collection($this->categories);
+            }),
+            'custom_fields' => $this->whenLoaded('customFields', function () {
+                return $this->customFields->map(fn ($field) => [
+                    'id' => $field->id,
+                    'name' => $field->customField?->name ?: $field->name,
+                    'value' => $field->value,
+                ]);
+            }),
             // `category` is an accessor (first published of the loaded `categories`), not a relation,
             // so key off `categories` being loaded rather than a non-existent `category` relation.
             'category' => $this->whenLoaded('categories', function () {

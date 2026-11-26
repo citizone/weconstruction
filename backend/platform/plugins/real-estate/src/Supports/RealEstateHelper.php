@@ -179,6 +179,9 @@ class RealEstateHelper
         return array_merge($this->getProjectRelationsQuery(), [
             'author',
             'investor',
+            'features',
+            'facilities',
+            'customFields.customField',
             'properties' => fn ($query) => $query
                 ->where($this->getPropertyDisplayQueryConditions())
                 ->with($this->getPropertyApiListRelations())

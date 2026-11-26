@@ -512,7 +512,7 @@ function onServiceImageError(event: Event): void {
   }
 
   .desktop-service-accordion-link span {
-    font-family: sans-serif;
+    font-family: inherit;
     font-size: 20px;
     line-height: .8;
   }

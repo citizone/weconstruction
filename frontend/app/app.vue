@@ -187,14 +187,10 @@ onMounted(() => {
   --color-muted: #e4e1e1;
   --color-subtle: #77746f;
   --color-border: rgba(214, 179, 106, 0.2);
-  /* Typography mac dinh ban dau: Be Vietnam Pro + Inter */
-  --font-sans: Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
-  --font-heading: "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  /* Perkins&Will Stack (Ghi chu tham khao):
-     --font-sans: "PWCentraNo2", "PWC-Medium", Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
-     --font-heading: "PWCentraNo2", "PWC-Bold", "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
-     --font-serif: "PWSerif", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif; */
+  /* Typography chuẩn toàn bộ frontend: Be Vietnam Pro */
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --type-home-hero: 64px;
   --type-service-hero: 48px;
   --type-article-title: 38px;
@@ -210,13 +206,13 @@ onMounted(() => {
 }
 
 .font-pair-be-vietnam-inter {
-  --font-sans: Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
-  --font-heading: "Be Vietnam Pro", Inter, "Segoe UI", Arial, sans-serif;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .font-pair-inter {
-  --font-sans: Inter, "Segoe UI", Arial, sans-serif;
-  --font-heading: Inter, "Segoe UI", Arial, sans-serif;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body.construction-landing-shell .we-app {
@@ -229,10 +225,10 @@ body.construction-landing-shell .we-app {
   --gold-dark: #9c7a3c;
   --text: #f2efe8;
   --muted: #b3aea2;
-  --font-editorial: "Cormorant Garamond", "Playfair Display", Georgia, serif;
-  --font-sans: Inter, "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
-  --font-heading: var(--font-editorial);
-  --font-serif: var(--font-editorial);
+  --font-editorial: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --color-bg: var(--bg);
   --color-bg-soft: var(--surface);
   --color-surface: var(--surface);
