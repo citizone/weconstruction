@@ -35,7 +35,7 @@ const { t } = useI18n()
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.7px;
 }
@@ -70,7 +70,7 @@ const { t } = useI18n()
   padding: 0 24px;
   background: var(--color-gold);
   color: #100f0d;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;

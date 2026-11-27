@@ -709,7 +709,7 @@ const faqItems = [
   display: block;
   margin-bottom: 10px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.3px;
 }

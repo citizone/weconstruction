@@ -611,7 +611,7 @@ const interiorFaq = {
 .design-card-caption > span,
 .design-card-caption small {
   color: rgba(245, 242, 235, .72);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: .8px;
   text-transform: uppercase;
 }

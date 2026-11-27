@@ -111,7 +111,7 @@ function formatArea(area: number): string {
   justify-content: space-between;
   gap: 12px;
   color: var(--color-muted);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -169,7 +169,7 @@ function formatArea(area: number): string {
 .estimate-disclaimer {
   margin-top: 14px;
   color: var(--color-subtle);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.7;
 }
 

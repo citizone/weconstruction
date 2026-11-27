@@ -55,7 +55,7 @@ const steps = computed(() => [
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
 }

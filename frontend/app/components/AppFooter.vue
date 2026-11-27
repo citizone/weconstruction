@@ -420,7 +420,7 @@ const {
   padding-top: 14px;
   border-top: 1px solid rgba(245, 242, 235, 0.12);
   color: #85827c;
-  font-size: 9px;
+  font-size: 12px;
 }
 .footer-bottom a {
   color: inherit;
@@ -501,7 +501,7 @@ const {
     justify-content: flex-start;
     gap: 12px;
     color: var(--color-text);
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.4;
     text-decoration: none;
   }
@@ -535,14 +535,17 @@ const {
     grid-template-columns: 13px minmax(0, 1fr);
     align-items: start;
     gap: 7px;
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
   .contact-icon {
     width: 13px;
     margin-top: 2px;
-    font-size: 10px;
+    font-size: 12px;
+  }
+  .company-name {
+    font-size: 12px;
   }
   .footer-column {
     min-width: 0;
@@ -555,7 +558,7 @@ const {
     line-height: 1.4;
   }
   .footer-column a {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
@@ -581,7 +584,7 @@ const {
     align-items: flex-start;
     gap: 4px;
     padding-top: 10px;
-    font-size: 8px;
+    font-size: 12px;
     line-height: 1.5;
   }
 }

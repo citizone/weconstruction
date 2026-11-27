@@ -116,7 +116,7 @@ function onImgError(e: Event) {
 }
 .model-detail {
   color: rgba(255, 255, 255, .75);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: .3px;
 }
 .model-detail > span {

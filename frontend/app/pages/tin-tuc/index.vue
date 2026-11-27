@@ -1006,7 +1006,7 @@ watch(() => route.query.category_id, (categoryId) => {
   border: 0;
   background: transparent;
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1px;
   cursor: pointer;
 }

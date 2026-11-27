@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
   gap: 12px;
   margin-bottom: 14px;
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
   line-height: 1.5;

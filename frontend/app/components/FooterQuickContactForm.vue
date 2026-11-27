@@ -165,7 +165,7 @@ async function submit(): Promise<void> {
   background: #141414;
   color: var(--color-text);
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .footer-quick-contact input::placeholder {
@@ -190,7 +190,7 @@ async function submit(): Promise<void> {
   border: 1px solid var(--color-gold);
   background: var(--color-gold);
   color: #100f0d;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -208,7 +208,7 @@ async function submit(): Promise<void> {
 .footer-form-error,
 .footer-form-status {
   color: #e3a394;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.4;
 }
 

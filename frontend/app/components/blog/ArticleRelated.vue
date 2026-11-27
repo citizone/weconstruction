@@ -151,7 +151,7 @@ function onImgError(e: Event) {
 
 .back-to-blog {
   color: var(--color-champagne);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;

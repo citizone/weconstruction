@@ -749,7 +749,7 @@ function onTocHintFocusOut(): void {
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.7px;
 }
@@ -1025,7 +1025,7 @@ function onTocHintFocusOut(): void {
   border: 0;
   background: transparent;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -1109,7 +1109,7 @@ function onTocHintFocusOut(): void {
   gap: 6px;
   margin-top: 24px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;

@@ -290,7 +290,7 @@ function changePage(page: number): void {
 
 .section-kicker {
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -547,7 +547,7 @@ function changePage(page: number): void {
     width: auto;
     padding-left: 12px;
     color: var(--color-gold);
-    font-size: 9px;
+    font-size: 12px;
     white-space: nowrap;
   }
 

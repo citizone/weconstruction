@@ -366,7 +366,7 @@ onBeforeUnmount(() => {
 
   .contact-form-heading p {
     margin-top: 7px;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.65;
     text-align: left;
   }
@@ -490,6 +490,23 @@ onBeforeUnmount(() => {
     border: 1px solid rgba(245, 242, 235, 0.22);
     border-radius: 2px;
     object-fit: cover;
+  }
+}
+
+@media (max-width: 767px) {
+  :deep(.editorial-breadcrumb),
+  :deep(.editorial-breadcrumb > span[aria-hidden="true"]::after),
+  :deep(.consultation-field label),
+  :deep(.consultation-field input),
+  :deep(.consultation-field textarea),
+  :deep(.consultation-submit),
+  :deep(.optional-label),
+  :deep(.field-error),
+  :deep(.form-status),
+  :deep(.privacy-note),
+  :deep(.contact-details-list p),
+  :deep(.contact-details-list strong) {
+    font-size: 12px;
   }
 }
 </style>

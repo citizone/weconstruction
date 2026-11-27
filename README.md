@@ -101,3 +101,13 @@ weconstruction/
 ├── docker-compose.frontend.yml
 └── manage.sh         # Điều khiển trung tâm
 ```
+
+
+BACKUP DATABASE WECONS:
+```bash
+set -o pipefail
+BACKUP=/root/db-backups/weconstruction_2026-11-27_172021.sql.gz
+
+gzip -t "$BACKUP" &&
+gzip -dc "$BACKUP" | docker compose exec -T mysql sh -c 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysql --user=root'
+```

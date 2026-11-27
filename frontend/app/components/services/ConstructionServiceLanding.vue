@@ -594,6 +594,16 @@ onBeforeUnmount(() => {
   --type-caption: 15px;
 }
 
+@media (max-width: 767px) {
+  .center-heading .section-kicker {
+    font-size: 12px;
+  }
+
+  .construction-landing :deep(.service-detail-hero.editorial-hero--compact .editorial-breadcrumb a .fa-house) {
+    font-size: 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .transition-cta,
   .transition-cta:hover,

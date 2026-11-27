@@ -198,7 +198,7 @@ const messengerUrl = computed(() => {
   }
 
   .zalo-text {
-    font-size: 9px;
+    font-size: 12px;
   }
 }
 
