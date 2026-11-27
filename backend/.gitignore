@@ -18,7 +18,6 @@ sftp-config.json
 .phpstorm.meta.php
 _ide_helper_models.php
 /storage/app/backup
-/storage/app/public/frontend-images/
 /storage/cache_keys.json
 
 __MACOSX
