@@ -607,7 +607,7 @@ useHead({
   gap: 8px 14px;
   margin: 0;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1px;
 }

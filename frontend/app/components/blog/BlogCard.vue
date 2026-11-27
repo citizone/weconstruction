@@ -219,7 +219,7 @@ onMounted(() => {
   align-self: flex-start;
   margin-bottom: 5px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.8px;
   text-transform: uppercase;

@@ -153,7 +153,7 @@ const { t } = useI18n()
   gap: 6px;
   margin-top: 24px;
   color: var(--color-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.2px;
   text-decoration: none;

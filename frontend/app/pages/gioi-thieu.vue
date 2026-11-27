@@ -562,7 +562,7 @@ useHead(() => {
     padding: 7px 9px;
     border: 1px solid var(--color-gold);
     color: var(--color-gold);
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: .04em;
     line-height: 1.2;
     text-decoration: none;

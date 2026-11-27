@@ -1017,4 +1017,26 @@ if (import.meta.server && !serviceFound.value) {
     transition: none;
   }
 }
+
+@media (max-width: 767px) {
+  .section-kicker,
+  :deep(.editorial-hero--compact .editorial-breadcrumb),
+  :deep(.editorial-hero--compact .editorial-breadcrumb a .fa-house),
+  :deep(.knowledge-section .section-heading .text-link),
+  :deep(.gallery-label),
+  :deep(.gallery-mobile-all-link),
+  :deep(.interior-eyebrow),
+  :deep(.architecture-eyebrow),
+  :deep(.design-note),
+  :deep(.interior-design-sections .dossier-grid p),
+  :deep(.interior-design-sections .process-step-number),
+  :deep(.interior-design-sections .consultation-button),
+  :deep(.interior-design-sections .filter-option),
+  :deep(.interior-design-sections .design-card-caption > span),
+  :deep(.interior-design-sections .design-card-caption small),
+  :deep(.pricing-note),
+  :deep(.pricing-thumbnail span) {
+    font-size: 12px;
+  }
+}
 </style>
