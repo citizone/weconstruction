@@ -45,8 +45,8 @@ function renderCursor(): void {
     return
   }
 
-  currentX += (targetX - currentX) * 0.12
-  currentY += (targetY - currentY) * 0.12
+  currentX += (targetX - currentX) * 1
+  currentY += (targetY - currentY) * 1
   element.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`
 
   if (Math.abs(targetX - currentX) < 0.1 && Math.abs(targetY - currentY) < 0.1) {
@@ -74,9 +74,9 @@ function handleMouseMove(event: MouseEvent): void {
   if (!element) return
 
   if (!initialized) {
-    currentX = targetX
-    currentY = targetY
     element.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`
+    // currentX = targetX
+    // currentY = targetY
     isVisible.value = true
     initialized = true
     return

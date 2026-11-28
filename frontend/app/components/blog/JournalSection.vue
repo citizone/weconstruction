@@ -54,7 +54,7 @@
               loading="lazy"
               width="900"
               height="620"
-              @error="onImageError"
+              @error="onImageError($event, article.image)"
             >
             <span aria-hidden="true">↗</span>
           </NuxtLink>
@@ -191,11 +191,12 @@ function formatJournalDate(value: string): string {
   return new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
 }
 
-function onImageError(event: Event): void {
+function onImageError(event: Event, imageFallback: string): void {
   const image = event.target as HTMLImageElement
   if (!image.dataset.fallbackApplied) {
     image.dataset.fallbackApplied = 'true'
-    image.src = '/images/image-1.webp'
+    image.src = imageFallback
+    image.srcset = ''
   }
 }
 </script>
