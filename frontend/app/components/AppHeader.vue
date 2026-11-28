@@ -184,7 +184,7 @@ const formattedHotline = computed(() => {
 const phoneTelLink = computed(() => `tel:${(hotline.value || '0961616150').replace(/\s+/g, '')}`)
 const serviceHighlights = useServiceHighlights()
 const { categories: houseModelCategories } = await useHouseModelCategories()
-const { categories: postCategories } = await usePostCategories()
+const { rootCategories: postCategories } = await usePostCategories()
 interface AboutPageSection {
   key: string
   content?: {
