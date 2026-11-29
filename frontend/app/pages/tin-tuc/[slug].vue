@@ -44,9 +44,9 @@
               <span>{{ t('article_detail.toc_title') }}</span>
               <i class="article-toc-chevron fa-solid fa-chevron-down" :class="{ 'is-collapsed': isTocCollapsed }" aria-hidden="true"></i>
             </button>
-            <div id="article-toc-toggle-tooltip" class="article-toc-toggle-popover" role="tooltip">
+            <!-- <div id="article-toc-toggle-tooltip" class="article-toc-toggle-popover" role="tooltip">
               {{ t(isTocCollapsed ? 'article_detail.toc_expand_hint' : 'article_detail.toc_collapse_hint') }}
-            </div>
+            </div> -->
           </div>
           <div id="article-toc-desktop-list" v-show="!isTocCollapsed">
             <nav v-if="tableOfContents.length" :aria-label="t('article_detail.toc_title')">
@@ -55,6 +55,10 @@
                 :key="item.id"
                 class="article-toc-item"
                 :class="{ 'is-nested': item.level > 2, 'is-deep': item.level > 3 }"
+                @mouseenter="onTocItemMouseEnter"
+                @mouseleave="onTocItemMouseLeave"
+                @focusin="onTocItemFocusIn"
+                @focusout="onTocItemFocusOut"
               >
                 <a
                   :href="`#${item.id}`"
@@ -252,6 +256,7 @@ const isTocHintHovered = ref(false)
 const isTocHintFocused = ref(false)
 const expandedTocIds = ref<string[]>([])
 let tocObserver: IntersectionObserver | undefined
+let activeTocPopoverItem: HTMLElement | null = null
 const errorMessage = ref('')
 
 function normalizeArticle(item: BlogPost): Article {
@@ -333,6 +338,60 @@ function updateTocObserver(): void {
 function scrollToHeading(id: string): void {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   activeTocId.value = id
+}
+
+function updateTocPopoverPosition(item: HTMLElement): void {
+  const aside = item.closest('.article-toc-desktop')
+  const popover = item.querySelector<HTMLElement>('.article-toc-popover')
+  if (!aside || !popover) return
+
+  const itemRect = item.getBoundingClientRect()
+  const asideRect = aside.getBoundingClientRect()
+  const viewportWidth = window.innerWidth
+  const width = Math.min(itemRect.width, Math.max(0, viewportWidth - 48))
+  const fixedToAside = getComputedStyle(aside).transform !== 'none'
+
+  popover.style.width = `${width}px`
+  const popoverHeight = popover.getBoundingClientRect().height
+  const belowTop = itemRect.bottom + 6
+  const top = belowTop + popoverHeight > window.innerHeight - 16
+    ? itemRect.top - popoverHeight - 6
+    : belowTop
+  const left = Math.min(
+    Math.max(itemRect.left, 24),
+    Math.max(24, viewportWidth - width - 24),
+  )
+
+  popover.style.top = `${top - (fixedToAside ? asideRect.top : 0)}px`
+  popover.style.left = `${left - (fixedToAside ? asideRect.left : 0)}px`
+}
+
+function updateActiveTocPopoverPosition(): void {
+  if (activeTocPopoverItem) updateTocPopoverPosition(activeTocPopoverItem)
+}
+
+function onTocItemMouseEnter(event: MouseEvent): void {
+  activeTocPopoverItem = event.currentTarget as HTMLElement
+  updateActiveTocPopoverPosition()
+}
+
+function onTocItemMouseLeave(event: MouseEvent): void {
+  const item = event.currentTarget as HTMLElement
+  if (item.querySelector(':focus-visible')) return
+  if (activeTocPopoverItem === item) activeTocPopoverItem = null
+}
+
+function onTocItemFocusIn(event: FocusEvent): void {
+  if (!(event.target instanceof HTMLElement) || !event.target.matches(':focus-visible')) return
+  activeTocPopoverItem = event.currentTarget as HTMLElement
+  updateActiveTocPopoverPosition()
+}
+
+function onTocItemFocusOut(event: FocusEvent): void {
+  const item = event.currentTarget as HTMLElement
+  if (event.relatedTarget instanceof Node && item.contains(event.relatedTarget)) return
+  if (item.matches(':hover')) return
+  if (activeTocPopoverItem === item) activeTocPopoverItem = null
 }
 
 const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await useAsyncData(
@@ -679,9 +738,15 @@ watch(contentBlocks, () => {
 
 onMounted(() => {
   void nextTick(updateTocObserver)
+  window.addEventListener('scroll', updateActiveTocPopoverPosition, true)
+  window.addEventListener('resize', updateActiveTocPopoverPosition)
 })
 
-onBeforeUnmount(() => tocObserver?.disconnect())
+onBeforeUnmount(() => {
+  tocObserver?.disconnect()
+  window.removeEventListener('scroll', updateActiveTocPopoverPosition, true)
+  window.removeEventListener('resize', updateActiveTocPopoverPosition)
+})
 
 function loadArticle(): void {
   reloadArticle()
@@ -690,6 +755,7 @@ function loadArticle(): void {
 function toggleTocCollapsed(): void {
   isTocHintDismissed.value = true
   isTocCollapsed.value = !isTocCollapsed.value
+  activeTocPopoverItem = null
 }
 
 function onTocHintMouseEnter(): void {
@@ -857,6 +923,10 @@ function onTocHintFocusOut(): void {
   border-left: 1px solid rgba(245, 242, 235, .2);
 }
 
+.article-toc-desktop {
+  z-index: 3;
+}
+
 .article-toc-desktop > #article-toc-desktop-list {
   max-height: calc(100vh - 170px);
   overflow-y: auto;
@@ -980,9 +1050,9 @@ function onTocHintFocusOut(): void {
 }
 
 .article-toc-popover {
-  position: absolute;
+  position: fixed;
   z-index: 2;
-  top: calc(100% + 6px);
+  top: 0;
   left: 0;
   visibility: hidden;
   width: 100%;
@@ -1002,7 +1072,7 @@ function onTocHintFocusOut(): void {
 }
 
 .article-toc-desktop .article-toc-item:hover .article-toc-popover,
-.article-toc-desktop .article-toc-item:focus-within .article-toc-popover {
+.article-toc-desktop .article-toc-item:has(:focus-visible) .article-toc-popover {
   visibility: visible;
   opacity: 1;
 }
