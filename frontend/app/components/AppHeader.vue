@@ -159,7 +159,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
@@ -315,6 +315,19 @@ const closeMobileMenu = () => {
   activeSubmenu.value = null
 }
 
+watch(isMobileMenuOpen, (isOpen) => {
+  if (import.meta.client) {
+    document.body.style.overflow = isOpen ? 'hidden' : ''
+  }
+})
+
+watch(
+  () => route.fullPath,
+  () => {
+    closeMobileMenu()
+  },
+)
+
 const onKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {
     closeMobileMenu()
@@ -322,7 +335,12 @@ const onKeydown = (event: KeyboardEvent) => {
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown))
-onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+  if (import.meta.client) {
+    document.body.style.overflow = ''
+  }
+})
 </script>
 
 <style scoped>
@@ -502,8 +520,31 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   .mobile-toggle.is-active .bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .mobile-toggle.is-active .bar:nth-child(2) { opacity: 0; }
   .mobile-toggle.is-active .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-  .nav-links { position: absolute; top: calc(100% + 0px); right: 20px; left: 20px; display: flex; flex-direction: column; align-items: stretch; padding: 12px 20px 20px; border: 1px solid rgba(214, 179, 106, 0.2); background: rgba(20, 20, 20, 0.98); opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
-  .nav-links.nav-open { opacity: 1; visibility: visible; transform: translateY(0); width: calc(100% - 0px); }
+  .nav-links {
+    position: absolute;
+    top: calc(100% + 0px);
+    right: 20px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 20px 24px;
+    border: 1px solid rgba(214, 179, 106, 0.2);
+    background: rgba(20, 20, 20, 0.98);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+    max-height: calc(100dvh - 84px);
+    max-height: calc(100vh - 84px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-links.nav-open { opacity: 1; visibility: visible; transform: translateY(0); }
+  .nav-links::-webkit-scrollbar { width: 4px; }
+  .nav-links::-webkit-scrollbar-track { background: transparent; }
+  .nav-links::-webkit-scrollbar-thumb { background: rgba(214, 179, 106, 0.4); border-radius: 4px; }
   .site-header-home:has(.nav-links.nav-open) { background: rgba(20, 20, 20, 0.98); }
   .nav-entry { flex-wrap: wrap; }
   .submenu-nav-link { display: none; }
@@ -517,6 +558,21 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 @media (max-width: 380px) {
   .brand-logo { width: 122px; }
   .nav-links { right: 12px; left: 12px; }
+}
+
+@media (max-height: 520px) and (max-width: 992px) {
+  .site-header-home .nav-container,
+  .nav-container { min-height: 58px; }
+  .brand-logo { width: 116px; }
+  .mobile-toggle,
+  .mobile-quick-call { width: 34px; height: 34px; }
+  .nav-links {
+    max-height: calc(100dvh - 66px);
+    max-height: calc(100vh - 66px);
+    padding: 8px 16px 20px;
+  }
+  .nav-item { padding: 9px 4px; }
+  .submenu-item { padding: 10px 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
