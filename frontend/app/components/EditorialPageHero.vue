@@ -1,11 +1,15 @@
 <template>
   <section class="editorial-hero" :class="{ 'editorial-hero--compact': compact }" :aria-labelledby="titleId">
     <picture class="editorial-hero-picture">
-      <source v-if="resolvedImageMobile" media="(max-width: 768px)" :srcset="resolvedImageMobile">
+      <source
+        v-if="currentImageMobile"
+        media="(max-width: 768px), (orientation: landscape) and (max-height: 520px)"
+        :srcset="currentImageMobile"
+      >
       <img
         class="editorial-hero-image"
-        :src="getOptimizedImageUrl(resolvedImage, 1600)"
-        :srcset="getImageSrcset(resolvedImage, [640, 1024, 1600])"
+        :src="currentImageSrc"
+        :srcset="currentImageSrcset"
         sizes="100vw"
         :alt="imageAlt"
         fetchpriority="high"
@@ -46,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { getOptimizedImageUrl, getImageSrcset, normalizeImageUrl } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 
@@ -80,25 +84,34 @@ const props = withDefaults(defineProps<{
   breadcrumbLabel: '',
 })
 
+const hasImageError = ref(false)
+
 const resolvedImage = computed(() => normalizeImageUrl(props.image) || '/images/pg.webp')
 const resolvedImageMobile = computed(() => {
   const norm = props.imageMobile ? normalizeImageUrl(props.imageMobile) : ''
   return norm || '/images/pg-mobile.webp'
 })
+
+const currentImageMobile = computed(() => {
+  if (hasImageError.value) return '/images/pg-mobile.webp'
+  return resolvedImageMobile.value
+})
+
+const currentImageSrc = computed(() => {
+  if (hasImageError.value) return '/images/pg.webp'
+  return getOptimizedImageUrl(resolvedImage.value, 1600)
+})
+
+const currentImageSrcset = computed(() => {
+  if (hasImageError.value) return '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
+  return getImageSrcset(resolvedImage.value, [640, 1024, 1600])
+})
+
 const resolvedBreadcrumbHome = computed(() => props.breadcrumbHome || t('nav.home', 'Trang chủ'))
 
-function onImgError(e: Event) {
-  const target = e.target as HTMLImageElement
-  if (!target || target.dataset.fallbackApplied) return
-  target.dataset.fallbackApplied = 'true'
-  const picture = target.closest('picture')
-  if (picture) {
-    picture.querySelectorAll('source').forEach((source) => {
-      source.srcset = '/images/pg-mobile.webp'
-    })
-  }
-  target.src = '/images/pg.webp'
-  target.srcset = '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
+function onImgError() {
+  if (hasImageError.value) return
+  hasImageError.value = true
 }
 </script>
 

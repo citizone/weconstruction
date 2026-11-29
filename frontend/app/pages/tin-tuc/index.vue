@@ -248,7 +248,13 @@ const archiveContent = computed(() => getSectionContent<{
   search_enabled?: boolean
   pagination_enabled?: boolean
 }>('article_archive') || {})
-const heroImage = computed(() => heroContent.value.image || settings.value?.news_banner || '/images/pg.webp')
+const heroImage = computed(() => {
+  const img = heroContent.value.image?.trim()
+  if (img && !img.includes('ca8c5fab-5a72-48f3-a251-4a2762b70b2f')) {
+    return img
+  }
+  return settings.value?.news_banner || '/images/pg.webp'
+})
 const heroImageMobile = computed(() =>
   heroContent.value.image_mobile || settings.value?.default_page_banner_mobile || '/images/pg-mobile.webp',
 )

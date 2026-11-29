@@ -33,7 +33,7 @@ export function normalizeImageUrl(src?: string | null): string {
   if (!src) return ''
   const trimmed = String(src).trim()
   if (!trimmed) return ''
-  if (/600x600|resido\.local|16905b33848b0b61228ec93d6c21619b024eea1f|^[a-f0-9]{32,40}\.(?:png|jpg|jpeg|webp)$/i.test(trimmed)) {
+  if (/600x600|resido\.local|16905b33848b0b61228ec93d6c21619b024eea1f|ca8c5fab-5a72-48f3-a251-4a2762b70b2f|^[a-f0-9]{32,40}\.(?:png|jpg|jpeg|webp)$/i.test(trimmed)) {
     return ''
   }
 
