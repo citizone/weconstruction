@@ -276,7 +276,7 @@ const eventsButtonUrl = computed(() => {
   return value.startsWith('/') ? value : `/${value}`
 })
 const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
-  `about-featured-events-${(eventsContent.value?.items || []).map(item => item.id ?? item.slug ?? '').join('-') || 'tag-75'}`,
+  `about-featured-events-${(eventsContent.value?.items || []).map(item => item.id ?? item.slug ?? '').join('-') || 'latest'}`,
   async () => {
     const configuredItems = eventsContent.value?.items
     if (Array.isArray(configuredItems) && configuredItems.length) {
@@ -312,13 +312,17 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
       }))
       const validEvents = fetchedEvents.filter((event): event is NonNullable<typeof event> => event !== null)
       if (validEvents.length) return validEvents
-      console.warn('[About page] No configured event could be loaded; falling back to tag 75.')
+      console.warn('[About page] No configured event could be loaded; falling back to latest posts.')
     }
 
     try {
-      const response = await getPosts({ per_page: 4, tag_id: 75 })
+      const response = await getPosts({
+        per_page: 4,
+        order_by: 'created_at',
+        order: 'desc',
+      })
       if (!response.success || !Array.isArray(response.data)) {
-        console.error('[About page] Featured events API returned an invalid response.')
+        console.error('[About page] Latest posts API returned an invalid response.')
         return []
       }
 
@@ -332,7 +336,7 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
         date: post.published_at || post.created_at || '',
       }))
     } catch (error) {
-      console.error('[About page] Failed to load featured events during SSR:', error)
+      console.error('[About page] Failed to load latest posts during SSR:', error)
       return []
     }
   },
