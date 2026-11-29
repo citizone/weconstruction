@@ -159,18 +159,20 @@ import homeData from '~/data/homeContent.json'
 defineProps<{ contactUrl: string }>()
 
 const propertyTypes = [
+  { value: 'all', label: 'Tất cả' },
   { value: 'townhouse', label: 'Nhà phố', category: 'nha-pho' },
   { value: 'villa', label: 'Biệt thự', category: 'biet-thu' },
   { value: 'building', label: 'Tòa nhà', category: 'van-phong' },
   { value: 'resort', label: 'Resort', category: 'hotel-resort' },
 ] as const
 const designStyles = [
+  { value: 'all', label: 'Tất cả phong cách', keyword: '' },
   { value: 'modern', label: 'Hiện đại', keyword: 'hien-dai' },
   { value: 'neoclassical', label: 'Tân cổ điển', keyword: 'tan-co-dien' },
   { value: 'classical', label: 'Cổ điển', keyword: 'co-dien' },
 ] as const
-const selectedPropertyType = ref<(typeof propertyTypes)[number]['value']>('townhouse')
-const selectedStyle = ref<(typeof designStyles)[number]['value']>('modern')
+const selectedPropertyType = ref<(typeof propertyTypes)[number]['value']>('all')
+const selectedStyle = ref<(typeof designStyles)[number]['value']>('all')
 const selectedPropertyTypeLabel = computed(() =>
   propertyTypes.find(type => type.value === selectedPropertyType.value)?.label || 'Nhà phố',
 )
@@ -181,17 +183,23 @@ const selectedStyleLabel = computed(() =>
 const designSamples = computed(() => {
   const typeIndex = propertyTypes.findIndex(type => type.value === selectedPropertyType.value)
   const styleIndex = designStyles.findIndex(style => style.value === selectedStyle.value)
-  const category = propertyTypes[typeIndex]?.category
-  const styleKeyword = designStyles[styleIndex]?.keyword
-  const typeMatches = homeData.designs.filter(sample =>
-    sample.categorySlug === category || sample.categorySlug.startsWith(`${category}-`),
-  )
+  const type = propertyTypes[typeIndex] || propertyTypes[0]
+  const style = designStyles[styleIndex] || designStyles[0]
+  const typeMatches = type.value === 'all'
+    ? homeData.designs
+    : homeData.designs.filter(sample =>
+        sample.categorySlug === type.category || sample.categorySlug.startsWith(`${type.category}-`),
+      )
+  if (style.value === 'all') return typeMatches.slice(0, 4)
+
   const styleMatches = typeMatches.filter(sample =>
-    `${sample.title} ${sample.categorySlug}`.toLowerCase().includes(styleKeyword || ''),
+    `${sample.title} ${sample.categorySlug}`.toLowerCase().includes(style.keyword),
   )
   const preferred = styleMatches.length ? styleMatches : typeMatches
   const otherSamples = homeData.designs.filter(sample => !preferred.includes(sample))
-  const offset = (typeIndex * designStyles.length + styleIndex) % otherSamples.length
+  const offset = otherSamples.length
+    ? (typeIndex * designStyles.length + styleIndex) % otherSamples.length
+    : 0
   const rotatedFallback = [...otherSamples.slice(offset), ...otherSamples.slice(0, offset)]
 
   return [...preferred, ...rotatedFallback].slice(0, 4)
