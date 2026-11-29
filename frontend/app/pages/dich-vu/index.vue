@@ -27,21 +27,12 @@
     <FeaturedProjectsSlider :projects="featuredProjects" />
 
     <JournalSection
-      heading-id="services-articles-title"
-      section-class="services-articles-mobile section"
+      heading-id="services-journal-title"
+      section-class="services-journal section"
       :title="t('home.journal.title')"
       :link-text="t('common.view_all')"
       :articles="serviceArticles"
       :empty-text="t('blog_page.empty_desc')"
-    />
-
-    <JournalSection
-      heading-id="services-journal-title"
-      section-class="services-journal section"
-      :title="t('home.journal.title')"
-      :link-text="t('about_page.events_view_all')"
-      :articles="featuredEvents || []"
-      :empty-text="t('about_page.events_empty')"
     />
 
     <HomeEstimateCalculator class="services-estimate" :show-mobile-disclaimer="true" />
@@ -127,34 +118,6 @@ const getArticleFallback = (index: number): typeof fallbackArticles[number] | un
 }
 
 const { getPosts } = useBlog()
-const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
-  'services-featured-journal-tag-75',
-  async () => {
-    try {
-      const response = await getPosts({ per_page: 4 })
-      if (!response.success || !Array.isArray(response.data)) {
-        console.error('[Services page] Featured journal API returned an invalid response.')
-        return []
-      }
-
-      return response.data.slice(0, 4).map((post: BlogPost) => ({
-        id: post.id,
-        slug: post.slug || post.slugable?.key || String(post.id),
-        title: post.name || post.title || '',
-        excerpt: post.description || post.excerpt || '',
-        image: typeof post.image === 'string'
-          ? post.image
-          : post.image?.url || post.image?.thumb || '',
-        category: post.categories?.[0]?.name || '',
-        date: post.published_at || post.created_at || '',
-      }))
-    } catch (error) {
-      console.error('[Services page] Failed to load featured journal during SSR:', error)
-      return []
-    }
-  },
-)
-
 const { servicesBanner, defaultPageBannerMobile } = useSiteSettings()
 const sharedServiceHighlights = useServiceHighlights()
 const defaultServiceOverviewItems = defaultServiceOverview.items
@@ -185,13 +148,17 @@ const serviceHighlights = computed<SharedServiceItem[]>(() => {
 
 const featuredProjects = computed<HomeImageItem[]>(() => fallbackFeaturedProjects)
 
-const { data: featuredArticles } = await useAsyncData<ArticleSummary[]>(
-  'services-featured-articles',
+const { data: latestArticles } = await useAsyncData<ArticleSummary[]>(
+  'services-journal-latest-articles',
   async () => {
     try {
-      const response = await getPosts({ per_page: 4 })
+      const response = await getPosts({
+        per_page: 4,
+        order_by: 'created_at',
+        order: 'desc',
+      })
       if (!response.success || !Array.isArray(response.data)) {
-        console.error('[Services page] Featured articles API returned an invalid response.')
+        console.error('[Services page] Latest journal API returned an invalid response.')
         return []
       }
 
@@ -207,7 +174,7 @@ const { data: featuredArticles } = await useAsyncData<ArticleSummary[]>(
         date: post.published_at || post.created_at || '',
       }))
     } catch (error) {
-      console.error('[Services page] Failed to load featured articles during SSR:', error)
+      console.error('[Services page] Failed to load latest journal articles during SSR:', error)
       return []
     }
   },
@@ -222,7 +189,7 @@ const serviceArticles = computed<ArticleSummary[]>(() => {
     category: toSafeText(article?.category, ''),
     date: article.date,
   }))
-  const apiArticles = Array.isArray(featuredArticles.value) ? featuredArticles.value : []
+  const apiArticles = Array.isArray(latestArticles.value) ? latestArticles.value : []
 
   if (!apiArticles.length) return fallbackArticlesList.slice(0, 4)
 
@@ -339,20 +306,10 @@ const heroImageMobile = computed(() => {
   margin: 0 auto 28px;
 }
 
-@media (min-width: 601px) {
-  .services-articles-mobile {
-    display: none;
-  }
-}
-
 @media (max-width: 600px) {
   .services-page {
     --page-gutter: 16px;
     background: #292929;
-  }
-
-  .services-journal {
-    display: none;
   }
 
   :deep(.services-hero.editorial-hero--compact) {
@@ -447,26 +404,25 @@ const heroImageMobile = computed(() => {
     font-size: 14px;
   }
 
-  .services-articles-mobile {
-    display: block;
+  .services-journal.section {
     width: 100%;
     max-width: none;
     padding: 32px 16px 36px;
     background: #292929;
   }
 
-  .services-articles-mobile :deep(.section-heading) {
+  .services-journal :deep(.section-heading) {
     flex-direction: row;
     align-items: center;
     gap: 10px;
     margin-bottom: 8px;
   }
 
-  .services-articles-mobile :deep(.section-heading > div:first-child) {
+  .services-journal :deep(.section-heading > div:first-child) {
     min-width: 0;
   }
 
-  .services-articles-mobile :deep(.section-heading h2) {
+  .services-journal :deep(.section-heading h2) {
     font-family: var(--font-heading);
     font-size: var(--type-h2);
     font-weight: 600;
@@ -474,12 +430,12 @@ const heroImageMobile = computed(() => {
     line-height: 1.2;
   }
 
-  .services-articles-mobile :deep(.section-heading-side) {
+  .services-journal :deep(.section-heading-side) {
     flex: 0 0 auto;
     align-items: flex-end;
   }
 
-  .services-articles-mobile :deep(.section-heading .text-link) {
+  .services-journal :deep(.section-heading .text-link) {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
