@@ -19,6 +19,7 @@ import JournalSection from '~/components/blog/JournalSection.vue'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 import { useBlog } from '~/composables/useBlog'
+import type { BlogPost } from '~/composables/useBlog'
 
 const { t } = useI18n()
 const { getPost, getPosts } = useBlog()
@@ -99,11 +100,48 @@ function formatDate(val?: string): string {
   }
 }
 
+type HomeJournalPost = {
+  id?: number | string
+  title: string
+  category: string
+  image: string
+  alt: string
+  detail: string
+  slug: string
+  date: string
+}
+
+function mapLatestPost(item: BlogPost, index: number): HomeJournalPost {
+  const fallback = FIGMA_SAMPLE_POSTS[index % FIGMA_SAMPLE_POSTS.length]
+  const imageValue = item.image || item.thumbnail || item.feature_image
+  const imagePath = typeof imageValue === 'string'
+    ? imageValue.trim()
+    : imageValue && typeof imageValue === 'object'
+      ? (imageValue.url || imageValue.thumb || '').trim()
+      : ''
+
+  const rawTitle = (item.name || item.title || '').trim()
+  const isDummyTitle = !rawTitle || /listio|listeo|why people choose|what people says/i.test(rawTitle)
+  const isPlaceholderImg = !imagePath || /resido\.local|600x600|\/news\/\d+\.jpg/i.test(imagePath)
+  const title = isDummyTitle ? fallback.title : rawTitle
+
+  return {
+    id: item.id,
+    title,
+    category: isDummyTitle ? fallback.category : (item.categories?.[0]?.name || fallback.category),
+    image: isPlaceholderImg ? fallback.image : (normalizeImageUrl(imagePath) || fallback.image),
+    alt: title,
+    detail: isDummyTitle ? fallback.detail : (item.description || item.excerpt || fallback.detail),
+    slug: isDummyTitle ? fallback.slug : (item.slugable?.key || item.slug || fallback.slug),
+    date: formatDate(item.created_at),
+  }
+}
+
 const { data: blogPosts } = await useAsyncData(
   `home-journal-posts-${(props.section?.items || []).map(item => item.id ?? item.slug ?? '').join('-') || 'latest'}`,
   async () => {
     const journalItems = props.section?.items
-    if (Array.isArray(journalItems) && journalItems.length > 0) {
+    if (Array.isArray(journalItems) && journalItems.length >= 4) {
       const fetchedPosts = await Promise.all(journalItems.map(async (journalItem, index) => {
         const postId = journalItem.id ?? journalItem.slug
         if (postId === undefined || postId === null || postId === '') {
@@ -149,52 +187,19 @@ const { data: blogPosts } = await useAsyncData(
         }
       }))
 
-      const validPosts = fetchedPosts.filter((post): post is NonNullable<typeof post> => post !== null)
-      if (validPosts.length > 0) return validPosts
-      console.warn('[Home journal] No configured post could be loaded; falling back to latest posts.')
+      const validPosts = fetchedPosts.filter((post): post is HomeJournalPost => post !== null)
+      if (validPosts.length >= 4) return validPosts.slice(0, 4)
+      console.warn('[Home journal] Fewer than four configured posts loaded; falling back to latest posts.')
     }
 
     try {
-      const res = await getPosts({ per_page: 4 })
+      const res = await getPosts({
+        per_page: 4,
+        order_by: 'created_at',
+        order: 'desc',
+      })
       if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
-        const mapped = res.data.map((item: any, idx: number) => {
-          const fallback = FIGMA_SAMPLE_POSTS[idx % FIGMA_SAMPLE_POSTS.length]
-          const imageValue = item.image || item.thumbnail || item.feature_image
-          let imagePath = ''
-          if (typeof imageValue === 'string') {
-            imagePath = imageValue.trim()
-          } else if (imageValue && typeof imageValue === 'object') {
-            imagePath = (imageValue.url || imageValue.thumb || '').trim()
-          }
-
-          const rawTitle = (item.name || item.title || '').trim()
-          const isDummyTitle = !rawTitle || /listio|listeo|why people choose|what people says/i.test(rawTitle)
-          const isPlaceholderImg = !imagePath || /resido\.local|600x600|\/news\/\d+\.jpg/i.test(imagePath)
-
-          const finalTitle = isDummyTitle ? fallback.title : rawTitle
-          const finalImage = isPlaceholderImg ? fallback.image : normalizeImageUrl(imagePath)
-          const finalSlug = isDummyTitle ? fallback.slug : (item.slugable?.key || item.slug || fallback.slug)
-          const finalCategory = isDummyTitle ? fallback.category : (item.categories?.[0]?.name || fallback.category)
-          const finalDetail = isDummyTitle ? fallback.detail : (item.description || item.excerpt || fallback.detail)
-
-          return {
-            title: finalTitle,
-            category: finalCategory,
-            image: finalImage || fallback.image,
-            alt: finalTitle,
-            detail: finalDetail,
-            slug: finalSlug,
-            date: formatDate(item.created_at)
-          }
-        })
-
-        // Ensure 4 items to fill the 4-column grid evenly
-        while (mapped.length < 4) {
-          const fb = FIGMA_SAMPLE_POSTS[mapped.length % FIGMA_SAMPLE_POSTS.length]
-          mapped.push({ ...fb })
-        }
-
-        return mapped
+        return res.data.slice(0, 4).map(mapLatestPost)
       }
     } catch (error) {
       console.error('[Home journal] Failed to load posts; using static fallback articles.', error)
@@ -212,7 +217,7 @@ const articles = computed<ArticleSummary[]>(() => {
   }
 
   return fourArticles.map((article, index) => ({
-    id: article.slug || `home-journal-${index}`,
+    id: article.id || article.slug || `home-journal-${index}`,
     slug: article.slug || '',
     title: article.title,
     excerpt: article.detail,
