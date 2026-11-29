@@ -235,7 +235,7 @@ class ContentApiController extends BaseApiController
                 'hero_title'               => setting('weconstruction_hero_title', setting('hero_title', 'Kiến tạo không gian sống - Vững bền cùng thời gian')),
                 'hero_subtitle'            => setting('weconstruction_hero_subtitle', setting('hero_subtitle', 'Đồng hành xuyên suốt từ hồ sơ thiết kế đến hoàn thiện, giúp gia chủ an tâm trong từng quyết định.')),
                 'hero_banner_image'        => $heroImage ? (str_starts_with($heroImage, 'http') ? $heroImage : (function_exists('rv_media_url') ? rv_media_url($heroImage) : $heroImage)) : null,
-                'hero_video_url'           => setting('weconstruction_hero_video_url', 'https://pub-2e90956b68ba42d8816c2794eb84e1b8.r2.dev/wecons-intro.mp4'),
+                'hero_video_url'           => setting('weconstruction_hero_video_url', '/images/intro.mp4'),
                 'metrics'                  => is_array($metrics) && ! empty($metrics) ? $metrics : $defaultMetrics,
                 'service_highlights'       => is_array($serviceHighlights) ? $serviceHighlights : null,
                 'process_steps'            => is_array($processSteps) ? $processSteps : null,

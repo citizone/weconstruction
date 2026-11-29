@@ -57,7 +57,7 @@
     { "value": "0305361561", "label": "MST / GPKD TP.HCM" },
     { "value": "100%", "label": "MINH BẠCH PHÁP LÝ" }
   ],
-  "hero_video_url": "https://admin.wecons.vn/storage/introwecons.mp4",
+  "hero_video_url": "/images/intro.mp4",
   "trust_intro_image": "/images/bg-3.webp",
   "default_page_banner": "/images/pg.webp",
   "default_page_banner_mobile": "/images/pg-mobile.webp",
