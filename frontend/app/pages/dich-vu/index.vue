@@ -273,6 +273,7 @@ const heroImageMobile = computed(() => {
 .services-page :deep(.services-hero.editorial-hero--compact h1) {
   font-family: var(--font-heading);
   font-size: var(--type-service-hero);
+  font-size: clamp(48px, 6vw, 82px);
   font-weight: 600;
   letter-spacing: -0.6px;
   line-height: 1.15;
