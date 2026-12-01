@@ -1,5 +1,6 @@
 <template>
   <section
+    v-if="!props.cmsOnly || props.section"
     :id="props.sectionId || 'benefits'"
     class="section benefits-section"
     :aria-labelledby="props.titleId || 'benefits-title'"
@@ -30,7 +31,7 @@
               <span class="pricing-package-price">{{ benefit.price }}</span>
               <span class="benefits-showcase-item-description">{{ benefit.body }}</span>
               <span
-                v-if="activeBenefitIndex === index"
+                v-if="activeBenefitIndex === index && benefit.image"
                 class="benefit-showcase-inline-image"
                 aria-live="polite"
               >
@@ -44,7 +45,10 @@
             v-for="(benefit, index) in benefits"
             :key="benefit.title"
             class="benefit-showcase-item benefits-showcase-item"
-            :class="{ 'is-active': activeBenefitIndex === index }"
+            :class="[
+              { 'is-active': activeBenefitIndex === index },
+              { 'benefits-showcase-item-no-icon': props.cmsOnly && !benefit.iconClass },
+            ]"
             type="button"
             :aria-pressed="activeBenefitIndex === index"
             @mouseenter="scheduleBenefitActivation(index)"
@@ -58,7 +62,7 @@
               aria-hidden="true"
             ></i>
             <svg
-              v-else
+              v-else-if="!props.cmsOnly"
               class="benefits-showcase-icon"
               viewBox="0 0 24 24"
               fill="none"
@@ -73,7 +77,7 @@
             <span class="benefits-showcase-copy">
               <span class="benefits-showcase-item-title">{{ benefit.title }}</span>
               <span
-                v-if="activeBenefitIndex === index"
+                v-if="activeBenefitIndex === index && benefit.image"
                 class="benefit-showcase-inline-image"
                 aria-live="polite"
               >
@@ -117,14 +121,14 @@
         </div>
       </div>
 
-      <div v-else class="benefits-showcase-image" aria-live="polite">
+      <div v-else-if="hasBenefitImage" class="benefits-showcase-image" aria-live="polite">
         <Transition
           v-for="(benefit, index) in benefits"
           :key="`${benefit.title}-${benefit.image}`"
           name="benefits-image-slide"
         >
           <img
-            v-if="loadedBenefitImages.has(benefit.image)"
+            v-if="benefit.image && loadedBenefitImages.has(benefit.image)"
             v-show="activeBenefitIndex === index"
             :src="benefit.image"
             :alt="benefit.alt"
@@ -151,6 +155,7 @@ const props = defineProps<{
   titleId?: string
   variant?: 'default' | 'pricing'
   hoverToChangeImage?: boolean
+  cmsOnly?: boolean
   section?: {
     eyebrow?: string
     title?: string
@@ -160,8 +165,8 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const eyebrow = computed(() => props.section?.eyebrow?.trim() || t('home.benefits.eyebrow'))
-const title = computed(() => props.section?.title?.trim() || t('home.benefits.title'))
+const eyebrow = computed(() => props.section?.eyebrow?.trim() || (props.cmsOnly ? '' : t('home.benefits.eyebrow')))
+const title = computed(() => props.section?.title?.trim() || (props.cmsOnly ? '' : t('home.benefits.title')))
 const fallbackBenefitImages = [
   '/images/image-5.webp',
   '/images/image-6.webp',
@@ -191,6 +196,8 @@ const getFontAwesomeClasses = (value?: string): string[] => {
 const benefits = computed(() => {
   const items = props.section?.items
   if (!Array.isArray(items) || items.length === 0) {
+    if (props.cmsOnly) return []
+
     return homeData.benefits.slice(0, icons.length).map((benefit, index) => ({
       title: benefit.title,
       body: benefit.body,
@@ -202,23 +209,26 @@ const benefits = computed(() => {
     }))
   }
 
-  return items.slice(0, icons.length).map((item, index) => ({
-    title: item.title?.trim() || homeData.benefits[index]?.title || '',
-    body: item.description?.trim() || item.title?.trim() || homeData.benefits[index]?.body || '',
+  const visibleItems = props.cmsOnly ? items : items.slice(0, icons.length)
+  return visibleItems.map((item, index) => ({
+    title: item.title?.trim() || (props.cmsOnly ? '' : homeData.benefits[index]?.title || ''),
+    body: item.description?.trim() || (props.cmsOnly ? '' : item.title?.trim() || homeData.benefits[index]?.body || ''),
     price: item.price?.trim() || '',
-    image: getBenefitImage(item.image, index),
-    gallery: item.gallery?.map(image => getBenefitImage(image, index)) || [],
-    alt: item.alt?.trim() || item.title?.trim() || homeData.benefits[index]?.title || '',
+    image: getBenefitImage(item.image, index, props.cmsOnly),
+    gallery: item.gallery?.map(image => getBenefitImage(image, index, props.cmsOnly)) || [],
+    alt: item.alt?.trim() || item.title?.trim() || (props.cmsOnly ? '' : homeData.benefits[index]?.title || ''),
     iconClass: getFontAwesomeClasses(item.icon).join(' '),
   }))
 })
 
-function getBenefitImage(image: BenefitImage | undefined, index: number): string {
+const hasBenefitImage = computed(() => benefits.value.some(benefit => benefit.image))
+
+function getBenefitImage(image: BenefitImage | undefined, index: number, cmsOnly = false): string {
   const imagePath = typeof image === 'string'
     ? image.trim()
     : image?.url?.trim() || image?.thumb?.trim() || ''
 
-  return normalizeImageUrl(imagePath) || fallbackBenefitImages[index] || '/images/pg.webp'
+  return normalizeImageUrl(imagePath) || (cmsOnly ? '' : fallbackBenefitImages[index] || '/images/pg.webp')
 }
 
 const activeBenefitIndex = ref(0)

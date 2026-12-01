@@ -49,9 +49,9 @@
       <section class="service-section process-section">
         <div class="section-shell process-layout">
           <header class="section-copy">
-            <p class="section-kicker">{{ detailContent.process.eyebrow }}</p>
-            <h2>{{ detailContent.process.titleFirstLine }}<br>{{ detailContent.process.titleSecondLine }}</h2>
-            <p class="section-lead">{{ detailContent.process.description }}</p>
+            <p class="section-kicker">{{ processContent.eyebrow }}</p>
+            <h2>{{ processContent.titleFirstLine }}<br>{{ processContent.titleSecondLine }}</h2>
+            <p class="section-lead">{{ processContent.description }}</p>
           </header>
           <ProcessTimeline :steps="serviceSteps" />
         </div>
@@ -59,12 +59,12 @@
 
       <ServiceDetailGallery
         :projects="featuredProjects"
-        :gallery="detailContent.gallery"
+        :gallery="galleryContent"
       />
 
       <ServiceDetailReasons
-        :title="detailContent.reasons.title"
-        :eyebrow="detailContent.reasons.eyebrow"
+        :title="reasonsContent.title"
+        :eyebrow="reasonsContent.eyebrow"
         :reasons="reasons"
         :mobile-reasons="mobileReasons"
       />
@@ -76,8 +76,8 @@
       heading-id="service-knowledge-title"
       section-class="service-section knowledge-section"
       content-class="section-shell"
-      :eyebrow="detailContent.knowledge.eyebrow"
-      :title="detailContent.knowledge.title"
+      :eyebrow="knowledgeContent.eyebrow"
+      :title="knowledgeContent.title"
       :link-text="t('common.view_all')"
       :articles="visiblePosts"
     />
@@ -86,7 +86,7 @@
       <div class="section-shell">
         <header class="center-heading">
           <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
-          <h2>{{ detailContent.estimateTitle }}</h2>
+          <h2>{{ estimateTitle }}</h2>
         </header>
         <HomeEstimateCalculator />
       </div>
@@ -128,7 +128,8 @@ import { useNavigation } from '~/composables/useNavigation'
 import { useRealEstate } from '~/composables/useRealEstate'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
-import { slugify } from '~/utils/formatters'
+import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
+import { slugify, toSafeText } from '~/utils/formatters'
 
 const props = defineProps<{
   slug: string
@@ -136,6 +137,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
+const { fetchApi } = useApi()
 const { getPosts } = useBlog()
 const { getProjects } = useRealEstate()
 const {
@@ -146,6 +148,97 @@ const {
 const fallbackProjects = homeData.projects as Array<HomeImageItem & { idProject: string }>
 const homeServices = homeData.services as HomeImageItem[]
 const detailContent = pageData.serviceDetailPage
+
+interface ServiceCmsPage {
+  slug: string
+  name: string
+  seo?: Record<string, string>
+  sections: Array<{
+    key: string
+    content: Record<string, unknown>
+  }>
+}
+
+interface ServiceHeroContent extends Record<string, unknown> {
+  title?: string
+  description?: string
+  image?: string
+  alt?: string
+  mobile_image?: string
+}
+
+interface ServiceProcessContent extends Record<string, unknown> {
+  eyebrow?: string
+  titleFirstLine?: string
+  titleSecondLine?: string
+  description?: string
+  steps?: unknown
+}
+
+interface ServiceReason extends CompanyValue {
+  icon: string
+}
+
+interface ServiceReasonsContent extends Record<string, unknown> {
+  eyebrow?: string
+  title?: string
+  items?: unknown
+}
+
+interface ServiceGalleryContent extends Record<string, unknown> {
+  eyebrow?: string
+  title?: string
+  description?: string
+  fallbackCategory?: string
+  fallbackTitle?: string
+  items?: unknown
+}
+
+interface ServiceGalleryItem extends Record<string, unknown> {
+  title: string
+  category?: string
+  image: string
+  alt?: string
+  description?: string
+  slug?: string
+}
+
+interface ServiceKnowledgeContent extends Record<string, unknown> {
+  eyebrow?: string
+  title?: string
+}
+
+const { data: cmsPage } = await useAsyncData<ServiceCmsPage | null>(
+  `frontend-service-page-${props.slug}`,
+  async () => {
+    const response = await fetchApi<ServiceCmsPage>(`frontend-pages/service-${props.slug}`)
+    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+      return null
+    }
+
+    return response.data
+  },
+  {
+    default: () => null,
+    watch: [() => props.slug],
+  },
+)
+
+const cmsHero = computed(() =>
+  getCmsSectionContent<ServiceHeroContent>(cmsPage.value?.sections, 'hero'),
+)
+const cmsProcess = computed(() =>
+  getCmsSectionContent<ServiceProcessContent>(cmsPage.value?.sections, 'process'),
+)
+const cmsReasons = computed(() =>
+  getCmsSectionContent<ServiceReasonsContent>(cmsPage.value?.sections, 'reasons'),
+)
+const cmsGallery = computed(() =>
+  getCmsSectionContent<ServiceGalleryContent>(cmsPage.value?.sections, 'gallery'),
+)
+const cmsKnowledge = computed(() =>
+  getCmsSectionContent<ServiceKnowledgeContent>(cmsPage.value?.sections, 'knowledge'),
+)
 
 const allServices = computed<ServiceHighlight[]>(() => {
   const services = new Map(
@@ -161,7 +254,7 @@ const allServices = computed<ServiceHighlight[]>(() => {
 
 const serviceFound = computed(() => allServices.value.some(
   item => item.slug === props.slug || slugify(item.title) === props.slug,
-))
+) || cmsPage.value?.slug === `service-${props.slug}`)
 const isInteriorDesignService = computed(() => props.slug === 'thiet-ke-noi-that')
 const isArchitectureDesignService = computed(() => props.slug === 'thiet-ke-kien-truc')
 const isConstructionService = computed(() => props.slug === 'thi-cong-xay-dung')
@@ -171,27 +264,129 @@ const isSpecializedService = computed(() =>
 
 const currentService = computed<ServiceHighlight>(() => {
   const service = allServices.value.find(item => item.slug === props.slug || slugify(item.title) === props.slug)
-  if (service) return service
+  const fallbackTitle = service?.title || cmsPage.value?.name || props.slug.replace(/-/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase())
 
   return {
-    title: props.slug.replace(/-/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
-    description: t('services_page.hero_desc'),
-    image: '/images/pg.webp',
-    alt: props.slug,
-    category: '01',
+    title: toSafeText(cmsHero.value?.title, fallbackTitle),
+    description: toSafeText(cmsHero.value?.description, service?.description || t('services_page.hero_desc')),
+    image: normalizeImageUrl(cmsHero.value?.image) || service?.image || '/images/pg.webp',
+    alt: toSafeText(cmsHero.value?.alt, service?.alt || fallbackTitle),
+    category: service?.category || '01',
     slug: props.slug,
   }
 })
 
 const heroImage = computed(() => normalizeImageUrl(currentService.value.image) || servicesBanner.value || '/images/pg.webp')
-const heroImageMobile = computed(() => defaultPageBannerMobile.value || '/images/pg-mobile.webp')
+const heroImageMobile = computed(() =>
+  normalizeImageUrl(cmsHero.value?.mobile_image) || defaultPageBannerMobile.value || '/images/pg-mobile.webp',
+)
 const heroContactUrl = computed(() => `/lien-he?service=${encodeURIComponent(currentService.value.slug || 'service')}#consultation-form`)
 
-const serviceSteps = detailContent.process.steps as ProcessDetail[]
-const reasons = detailContent.reasons.items
-const mobileReasons = detailContent.reasons.items as CompanyValue[]
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
-const featuredProjects = computed(() => fallbackProjects.slice(0, 8))
+function isServiceGalleryItem(value: unknown): value is ServiceGalleryItem {
+  return isRecord(value)
+    && typeof value.title === 'string'
+    && value.title.trim() !== ''
+    && typeof value.image === 'string'
+    && value.image.trim() !== ''
+}
+
+const serviceSteps = computed<ProcessDetail[]>(() => {
+  const steps = cmsProcess.value?.steps
+  if (!Array.isArray(steps)) return detailContent.process.steps
+
+  const validSteps = steps.filter((step): step is ProcessDetail =>
+    isRecord(step)
+    && typeof step.title === 'string'
+    && step.title.trim() !== ''
+    && typeof step.description === 'string',
+  )
+
+  return validSteps.length ? validSteps : detailContent.process.steps
+})
+
+const processContent = computed(() => ({
+  eyebrow: toSafeText(cmsProcess.value?.eyebrow, detailContent.process.eyebrow),
+  titleFirstLine: toSafeText(cmsProcess.value?.titleFirstLine, detailContent.process.titleFirstLine),
+  titleSecondLine: toSafeText(cmsProcess.value?.titleSecondLine, detailContent.process.titleSecondLine),
+  description: toSafeText(cmsProcess.value?.description, detailContent.process.description),
+}))
+
+const defaultReasons: ServiceReason[] = detailContent.reasons.items.map((item, index) => ({
+  number: String(item.number || String(index + 1).padStart(2, '0')),
+  icon: String(item.icon || 'fa-solid fa-award'),
+  title: item.title,
+  description: item.description,
+}))
+
+const reasons = computed<ServiceReason[]>(() => {
+  const items = cmsReasons.value?.items
+  if (!Array.isArray(items)) return defaultReasons
+
+  const validItems = items.filter((item): item is ServiceReason =>
+    isRecord(item)
+    && typeof item.title === 'string'
+    && item.title.trim() !== ''
+    && typeof item.description === 'string'
+    && item.description.trim() !== ''
+    && typeof item.icon === 'string'
+    && typeof item.number === 'string',
+  )
+
+  return validItems.length ? validItems : defaultReasons
+})
+
+const mobileReasons = computed<CompanyValue[]>(() => reasons.value.map(reason => ({
+  number: reason.number,
+  title: reason.title,
+  description: reason.description,
+})))
+
+const reasonsContent = computed(() => ({
+  eyebrow: toSafeText(cmsReasons.value?.eyebrow, detailContent.reasons.eyebrow),
+  title: toSafeText(cmsReasons.value?.title, detailContent.reasons.title),
+}))
+
+const galleryContent = computed(() => ({
+  eyebrow: toSafeText(cmsGallery.value?.eyebrow, detailContent.gallery.eyebrow),
+  title: toSafeText(cmsGallery.value?.title, detailContent.gallery.title),
+  description: toSafeText(cmsGallery.value?.description, detailContent.gallery.description),
+  fallbackCategory: toSafeText(cmsGallery.value?.fallbackCategory, detailContent.gallery.fallbackCategory),
+  fallbackTitle: toSafeText(cmsGallery.value?.fallbackTitle, detailContent.gallery.fallbackTitle),
+}))
+
+const knowledgeContent = computed(() => ({
+  eyebrow: toSafeText(cmsKnowledge.value?.eyebrow, detailContent.knowledge.eyebrow),
+  title: toSafeText(cmsKnowledge.value?.title, detailContent.knowledge.title),
+}))
+
+const estimateTitle = computed(() =>
+  toSafeText(cmsPage.value?.sections.find(section => section.key === 'estimate')?.content.title, detailContent.estimateTitle),
+)
+
+const featuredProjects = computed(() => {
+  const items = cmsGallery.value?.items
+  if (!Array.isArray(items)) return fallbackProjects.slice(0, 8)
+
+  const cmsProjects = items.filter(isServiceGalleryItem).map((item, index) => {
+    const image = normalizeImageUrl(item.image)
+
+    return {
+      idProject: item.slug || `cms-service-project-${index + 1}`,
+      title: item.title,
+      category: toSafeText(item.category, 'CÔNG TRÌNH WECONS'),
+      image: image || fallbackProjects[index]?.image || '/images/pg.webp',
+      alt: toSafeText(item.alt, item.title),
+      detail: toSafeText(item.description),
+      slug: item.slug,
+    }
+  })
+
+  return cmsProjects.length ? cmsProjects : fallbackProjects.slice(0, 8)
+})
 
 const fallbackProjectArticles: ArticleSummary[] = fallbackProjects.slice(0, 4).map((project, index) => ({
   id: project.idProject || `mock-project-${index + 1}`,
@@ -297,10 +492,18 @@ const { data: articleData } = await useAsyncData<ArticleSummary[]>(
 
 const visiblePosts = computed<ArticleSummary[]>(() => articleData.value?.length ? articleData.value : fallbackArticles)
 
-const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/dich-vu/${props.slug}`)
-const pageTitle = computed(() => `${currentService.value.title} | WECONS`)
+const canonicalUrl = computed(() => {
+  const configuredCanonical = toSafeText(cmsPage.value?.seo?.canonical_url)
+  if (/^https?:\/\//i.test(configuredCanonical)) return configuredCanonical
+  if (configuredCanonical) {
+    return `${siteUrl.replace(/\/$/, '')}/${configuredCanonical.replace(/^\/+/, '')}`
+  }
+
+  return `${siteUrl.replace(/\/$/, '')}/dich-vu/${props.slug}`
+})
+const pageTitle = computed(() => toSafeText(cmsPage.value?.seo?.title, `${currentService.value.title} | WECONS`))
 const pageDescription = computed(() => {
-  const raw = currentService.value.description || t('services_page.meta_desc')
+  const raw = toSafeText(cmsPage.value?.seo?.description, currentService.value.description || t('services_page.meta_desc'))
   let clean = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
   if (clean.length < 120) {
     clean = `${clean} - Dịch vụ thiết kế và thi công xây dựng trọn gói uy tín, chuyên nghiệp tại TPHCM bởi WECONS.`
@@ -310,6 +513,13 @@ const pageDescription = computed(() => {
   }
   return clean
 })
+const openGraphTitle = computed(() => toSafeText(cmsPage.value?.seo?.og_title, pageTitle.value))
+const openGraphDescription = computed(() =>
+  toSafeText(cmsPage.value?.seo?.og_description, pageDescription.value),
+)
+const openGraphImage = computed(() =>
+  normalizeImageUrl(cmsPage.value?.seo?.og_image) || heroImage.value,
+)
 const breadcrumbSchema = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -339,12 +549,17 @@ useHead(() => ({
   title: pageTitle.value,
   meta: [
     { name: 'description', content: pageDescription.value },
-    { name: 'robots', content: serviceFound.value ? 'index, follow' : 'noindex, nofollow' },
-    { property: 'og:title', content: pageTitle.value },
-    { property: 'og:description', content: pageDescription.value },
+    { name: 'keywords', content: toSafeText(cmsPage.value?.seo?.keywords) },
+    { name: 'robots', content: toSafeText(cmsPage.value?.seo?.robots, serviceFound.value ? 'index, follow' : 'noindex, nofollow') },
+    { property: 'og:title', content: openGraphTitle.value },
+    { property: 'og:description', content: openGraphDescription.value },
     { property: 'og:url', content: canonicalUrl.value },
-    { property: 'og:image', content: heroImage.value },
+    { property: 'og:image', content: openGraphImage.value },
     { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: toSafeText(cmsPage.value?.seo?.twitter_card, 'summary_large_image') },
+    { name: 'twitter:title', content: toSafeText(cmsPage.value?.seo?.twitter_title, openGraphTitle.value) },
+    { name: 'twitter:description', content: toSafeText(cmsPage.value?.seo?.twitter_description, openGraphDescription.value) },
+    { name: 'twitter:image', content: normalizeImageUrl(cmsPage.value?.seo?.twitter_image) || openGraphImage.value },
   ],
   link: serviceFound.value ? [{ rel: 'canonical', href: canonicalUrl.value }] : [],
   script: serviceFound.value ? [

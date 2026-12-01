@@ -20,7 +20,8 @@
           :aria-label="linkToCategory ? service.title : `${exploreLabel} - ${service.title}`"
         >
           <img
-            :src="getOptimizedImageUrl(service.image, 768)"
+            v-if="getOptimizedImageUrl(service.image, 768, 80, cmsOnly ? '' : '/images/pg.webp')"
+            :src="getOptimizedImageUrl(service.image, 768, 80, cmsOnly ? '' : '/images/pg.webp')"
             :srcset="getImageSrcset(service.image, [480, 768, 1100])"
             sizes="(max-width: 768px) 100vw, 550px"
             :alt="service.alt"
@@ -58,6 +59,7 @@ withDefaults(defineProps<{
   defaultServicePath?: string
   linkToCategory?: boolean
   showExploreAction?: boolean
+  cmsOnly?: boolean
 }>(), {
   defaultServicePath: '/danh-muc-dich-vu',
   linkToCategory: false,

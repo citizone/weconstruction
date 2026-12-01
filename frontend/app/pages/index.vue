@@ -1,30 +1,38 @@
 <template>
-  <div ref="homePage" class="home-page" :class="{ 'motion-reveal-enabled': revealEnabled }">
-    <HomeHero
-      :video-url="heroContent.video_url"
-      :poster="heroContent.poster || heroContent.image"
-    />
-    <HomeHeroContent :content="heroContent" />
+  <div
+    v-if="frontendHomePage"
+    ref="homePage"
+    class="home-page"
+    :class="{ 'motion-reveal-enabled': revealEnabled }"
+  >
+    <template v-if="heroSection">
+      <HomeHero
+        :video-url="heroContent.video_url"
+        :poster="heroContent.poster || heroContent.image"
+        :image-alt="heroContent.image_alt || ''"
+      />
+      <HomeHeroContent :content="heroContent" />
+    </template>
     <div class="home-background" aria-hidden="true"></div>
     <div class="home-content">
       <HomeServicesProjects
+        v-if="servicesContent || benefitsContent || completedProjectsContent || projectsContent"
         :section="servicesContent"
         :benefits-section="benefitsContent"
         :completed-project-section="completedProjectsContent"
         :projects-section="projectsContent"
       />
-      <div class="home-journal-estimate">
+      <div v-if="journalContent" class="home-journal-estimate">
         <LazyHomeGalleryJournal :section="journalContent" />
         <LazyHomeEstimateCalculator />
       </div>
     </div>
   </div>
+  <p v-else-if="homePageError" class="cms-page-error" role="alert">{{ homePageError }}</p>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useI18n } from '~/composables/useI18n'
-import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useNavigation } from '~/composables/useNavigation'
 import HomeHero from '~/components/home/HomeHero.vue'
 import HomeHeroContent from '~/components/home/HomeHeroContent.vue'
@@ -60,6 +68,7 @@ interface HeroContent extends Record<string, unknown> {
   video_url?: string
   poster?: string
   image?: string
+  image_alt?: string
   eyebrow?: string
   title_1?: string
   title_2?: string
@@ -131,7 +140,6 @@ interface JournalContent extends Record<string, unknown> {
   }>
 }
 
-const { t } = useI18n()
 const { fetchApi } = useApi()
 const homePage = ref<HTMLElement | null>(null)
 const revealEnabled = ref(false)
@@ -285,18 +293,25 @@ onBeforeUnmount(() => {
 })
 
 const { siteUrl } = useNavigation()
-const { footerCompanyName, hotline, address, footerTaxId, logo } = useSiteSettings()
+const homePageError = ref('')
 
 const { data: frontendHomePage } = await useAsyncData<FrontendHomePage | null>(
   'frontend-page-home',
   async () => {
-    const response = await fetchApi<FrontendHomePage>('frontend-pages/home')
-    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
-      console.error('[Home page] Frontend page API request failed or returned invalid data:', response.message)
+    try {
+      const response = await fetchApi<FrontendHomePage>('frontend-pages/home')
+      if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+        console.error('[Home page] Frontend page API request failed or returned invalid data:', response.message)
+        homePageError.value = response.message || 'Failed to load the home page from Admin API.'
+        return null
+      }
+
+      return response.data
+    } catch (error) {
+      console.error('[Home page] Frontend page API request failed:', error)
+      homePageError.value = error instanceof Error ? error.message : 'Failed to load the home page from Admin API.'
       return null
     }
-
-    return response.data
   },
   { default: () => null },
 )
@@ -308,6 +323,7 @@ const getSectionContent = <TContent extends Record<string, unknown>>(key: string
   return content as TContent
 }
 
+const heroSection = computed(() => frontendHomePage.value?.sections.find(item => item.key === 'hero'))
 const heroContent = computed(() => getSectionContent<HeroContent>('hero') || {})
 const servicesContent = computed(() => getSectionContent<HomeServicesContent>('services'))
 const benefitsContent = computed(() => getSectionContent<HomeBenefitsContent>('benefits'))
@@ -315,26 +331,9 @@ const completedProjectsContent = computed(() =>
   getSectionContent<CompletedProjectsContent>('completed-project-section'),
 )
 const projectsContent = computed(() =>
-  getSectionContent<FeaturedProjectsContent>('projects-section'),
+  getSectionContent<FeaturedProjectsContent>('featured_projects'),
 )
 const journalContent = computed(() => getSectionContent<JournalContent>('journal'))
-
-useHead({
-  script: [
-    {
-      type: 'application/ld+json',
-      textContent: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: footerCompanyName.value || 'WECONS',
-        url: `${siteUrl.replace(/\/$/, '')}/`,
-        publisher: {
-          '@id': 'https://wecons.vn/#organization',
-        },
-      }),
-    },
-  ],
-})
 
 const nonEmptyString = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined
@@ -342,14 +341,14 @@ const nonEmptyString = (value: unknown): string | undefined =>
 useHead(() => {
   const seo = frontendHomePage.value?.seo
 
-  const title = nonEmptyString(seo?.title) || t('home.meta_title')
-  const description = nonEmptyString(seo?.description) || t('home.meta_desc')
-  const ogTitle = nonEmptyString(seo?.og_title) || title
-  const ogDescription = nonEmptyString(seo?.og_description) || description
-  const twitterTitle = nonEmptyString(seo?.twitter_title) || ogTitle
-  const twitterDescription = nonEmptyString(seo?.twitter_description) || ogDescription
+  const title = nonEmptyString(seo?.title)
+  const description = nonEmptyString(seo?.description)
+  const ogTitle = nonEmptyString(seo?.og_title)
+  const ogDescription = nonEmptyString(seo?.og_description)
+  const twitterTitle = nonEmptyString(seo?.twitter_title)
+  const twitterDescription = nonEmptyString(seo?.twitter_description)
   const image = nonEmptyString(seo?.og_image)
-  const twitterImage = nonEmptyString(seo?.twitter_image) || image
+  const twitterImage = nonEmptyString(seo?.twitter_image)
   const robots = nonEmptyString(seo?.robots)
   const keywords = nonEmptyString(seo?.keywords)
   const twitterCard = nonEmptyString(seo?.twitter_card)

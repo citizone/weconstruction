@@ -1,33 +1,37 @@
 <template>
   <main ref="aboutPage" class="editorial-page" :class="{ 'motion-reveal-enabled': revealEnabled }">
+    <p v-if="aboutPageError" class="cms-page-error" role="alert">{{ aboutPageError }}</p>
+    <template v-if="aboutPageData">
     <EditorialPageHero
       id="about-section-hero"
       class="about-hero about-nav-section"
       title-id="about-title"
       compact
+      cms-only
       :breadcrumb-home="t('nav.home')"
-      :breadcrumb-label="t('about_page.banner_title')"
-      :eyebrow="t('about_page.hero_eyebrow')"
-      :title="heroContent.title || t('about_page.banner_title')"
-      :description="t('about_page.hero_desc')"
-      :image="heroContent.image || settings?.about_banner || '/images/bg-3.webp'"
-      :image-mobile="heroContent.image_mobile || heroContent.image || settings?.about_banner || '/images/bg-3.webp'"
-      :image-alt="heroContent.image_alt || t('about_page.hero_image_alt')"
-      :cta-label="t('about_page.hero_cta')"
-      cta-to="/lien-he#consultation-form"
-      :caption="t('about_page.hero_caption')"
+      :breadcrumb-label="heroContent.title || ''"
+      :eyebrow="heroContent.eyebrow || ''"
+      :title="heroContent.title || ''"
+      :description="heroContent.description || ''"
+      :image="heroContent.image || ''"
+      :image-mobile="heroContent.image_mobile || ''"
+      :image-alt="heroContent.image_alt || ''"
+      :cta-label="heroContent.button_text || ''"
+      :cta-to="heroContent.button_url || ''"
+      :caption="heroContent.caption || ''"
     />
 
     <AboutOverview
+      v-if="overviewContent"
       id="about-section-overview"
       class="about-nav-section"
-      :overview="aboutOverview"
+      :overview="overviewContent"
       :metrics="metrics"
       :hidden-image="true"
     />
 
-    <AboutStory id="about-section-story" class="about-nav-section" :section="storyContent" />
-    <AboutStory id="certificates-company-profile" class="about-nav-section" :section="certificatesCompanyProfile" />
+    <AboutStory v-if="storyContent" id="about-section-story" class="about-nav-section" :section="storyContent" />
+    <AboutStory v-if="certificatesCompanyProfile" id="certificates-company-profile" class="about-nav-section" :section="certificatesCompanyProfile" />
 
     <!-- <AboutServices id="about-section-about-services" class="about-nav-section" :section="servicesContent" /> -->
 
@@ -39,37 +43,39 @@
     /> -->
 
     <HomeBenefitsPricingProcess
+      v-if="valuesContent"
       class="about-nav-section"
       section-id="about-section-about-values"
       title-id="about-benefits-title"
+      :section="valuesContent"
+      cms-only
     />
 
     <!-- <AboutPortfolio id="about-section-about-portfolio" class="about-nav-section" :portfolio="portfolioContent" /> -->
 
-    <section id="about-section-about-events" class="about-events section about-nav-section" aria-labelledby="about-events-title">
+    <section v-if="eventsContent" id="about-section-about-events" class="about-events section about-nav-section" aria-labelledby="about-events-title">
       <SectionHeading
-        :title="eventsContent?.title || t('about_page.events_title')"
+        :title="eventsContent.title || ''"
         heading-id="about-events-title"
         :link-href="eventsButtonUrl"
-        :link-text="eventsContent?.button_text || t('about_page.events_view_all')"
+        :link-text="eventsContent.view_all_label || ''"
       />
       <div v-if="featuredEvents?.length" class="about-event-grid">
-        <BlogCard v-for="event in featuredEvents" :key="event.id" :post="event" />
+        <BlogCard v-for="event in featuredEvents" :key="event.id" :post="event" cms-only />
       </div>
-      <p v-else class="about-events-empty">{{ t('about_page.events_empty') }}</p>
+      <p v-else-if="eventsContent.empty_message" class="about-events-empty">{{ eventsContent.empty_message }}</p>
     </section>
 
     <!-- <AboutCta /> -->
+    </template>
   </main>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import type { BlogPost } from '~/composables/useBlog'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import AboutOverview from '~/components/about/AboutOverview.vue'
 import AboutStory from '~/components/about/AboutStory.vue'
-import AboutPortfolio from '~/components/about/AboutPortfolio.vue'
 import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
@@ -78,7 +84,6 @@ import { useBlog } from '~/composables/useBlog'
 import { useApi } from '~/composables/useApi'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
-import { useSiteSettings } from '~/composables/useSiteSettings'
 
 definePageMeta({ alias: ['/about'] })
 
@@ -96,10 +101,15 @@ interface AboutPageResponse {
 }
 
 interface AboutHeroContent extends Record<string, unknown> {
+  eyebrow?: string
   title?: string
+  description?: string
   image?: string
   image_mobile?: string
   image_alt?: string
+  button_text?: string
+  button_url?: string
+  caption?: string
 }
 
 interface AboutOverviewContent extends Record<string, unknown> {
@@ -126,20 +136,25 @@ interface AboutStoryContent extends Record<string, unknown> {
   }
 }
 
-interface AboutPortfolioContent extends Record<string, unknown> {
+interface HomeBenefitsContent extends Record<string, unknown> {
+  eyebrow?: string
   title?: string
-  description?: string
-  description_secondary?: string
-  image?: string
-  image_alt?: string
-  button_text?: string
-  button_url?: string
+  items?: Array<{
+    title?: string
+    description?: string
+    icon?: string
+    image?: string
+    alt?: string
+  }>
 }
 
 interface AboutEventsContent extends Record<string, unknown> {
   title?: string
-  button_text?: string
-  button_url?: string
+  view_all_label?: string
+  view_all_url?: string
+  empty_message?: string
+  tag_id?: number
+  per_page?: number
   items?: Array<{ id?: number | string; slug?: string }>
 }
 
@@ -198,20 +213,24 @@ onBeforeUnmount(() => {
 
 const { siteUrl } = useNavigation()
 const { fetchApi } = useApi()
-const {
-  settings,
-  metrics: settingsMetrics,
-} = useSiteSettings()
+const aboutPageError = ref('')
 const { data: aboutPageData } = await useAsyncData<AboutPageResponse | null>(
   'frontend-page-about',
   async () => {
-    const response = await fetchApi<AboutPageResponse>('frontend-pages/about')
-    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
-      console.error('[About page] Frontend page API request failed or returned invalid data:', response.message)
+    try {
+      const response = await fetchApi<AboutPageResponse>('frontend-pages/about')
+      if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+        console.error('[About page] Frontend page API request failed or returned invalid data:', response.message)
+        aboutPageError.value = response.message || 'Failed to load the about page from Admin API.'
+        return null
+      }
+
+      return response.data
+    } catch (error) {
+      console.error('[About page] Frontend page API request failed:', error)
+      aboutPageError.value = error instanceof Error ? error.message : 'Failed to load the about page from Admin API.'
       return null
     }
-
-    return response.data
   },
   { default: () => null },
 )
@@ -224,61 +243,49 @@ const getSectionContent = <TContent extends Record<string, unknown>>(key: string
 
 const heroContent = computed(() => getSectionContent<AboutHeroContent>('hero') || {})
 const overviewContent = computed(() => getSectionContent<AboutOverviewContent>('overview'))
-const storyContent = computed(() => getSectionContent<AboutStoryContent>('story'))
-const certificatesCompanyProfile = computed(() => getSectionContent<AboutStoryContent>('certificates-company-profile'))
-const portfolioApiContent = computed(() => getSectionContent<AboutPortfolioContent>('about-portfolio'))
-const eventsContent = computed(() => getSectionContent<AboutEventsContent>('about-events'))
+const storyContent = computed(() => {
+  const content = getSectionContent<Record<string, string>>('vision_mission')
+  if (!content) return undefined
 
-const aboutOverview = computed(() => ({
-  ...settings.value.about_overview,
-  ...overviewContent.value,
-  title: overviewContent.value?.title || settings.value.about_overview?.title || '',
-  description: overviewContent.value?.description || settings.value.about_overview?.description || '',
-  image: overviewContent.value?.image || settings.value.about_overview?.image || '',
-}))
-const defaultMetrics = [
-  { value: '10+', label: t('about_page.metric_experience'), icon: 'fa-solid fa-award' },
-  { value: '98%', label: t('about_page.metric_satisfaction'), icon: 'fa-solid fa-face-smile' },
-  { value: '300+', label: t('about_page.metric_construction'), icon: 'fa-solid fa-helmet-safety' },
-  { value: '300+', label: t('about_page.metric_design'), icon: 'fa-solid fa-pen-ruler' },
-]
-const metrics = computed(() => {
-  const apiMetrics = overviewContent.value?.metrics
-  if (Array.isArray(apiMetrics) && apiMetrics.length) {
-    return apiMetrics.map((metric, index) => ({
-      ...defaultMetrics[index % defaultMetrics.length],
-      ...metric,
-    }))
+  return {
+    vision: {
+      eyebrow: content.vision_label,
+      title: content.vision_title,
+      description: content.vision_description,
+      image: content.vision_image,
+      image_alt: content.vision_image_alt,
+    },
+    mission: {
+      eyebrow: content.mission_label,
+      title: content.mission_title,
+      description: content.mission_description,
+      image: content.mission_image,
+      image_alt: content.mission_image_alt,
+    },
   }
-  return settingsMetrics.value?.length
-    ? settingsMetrics.value.map((metric, index) => ({ ...defaultMetrics[index % defaultMetrics.length], ...metric }))
-    : defaultMetrics
 })
-const portfolioContent = computed(() => ({
-  ...settings.value.about_portfolio,
-  ...portfolioApiContent.value,
-}))
+const certificatesCompanyProfile = computed(() => getSectionContent<AboutStoryContent>('certificates-company-profile'))
+const valuesContent = computed(() => getSectionContent<HomeBenefitsContent>('values'))
+const eventsContent = computed(() => getSectionContent<AboutEventsContent>('events'))
+const metrics = computed(() => overviewContent.value?.metrics || [])
 
 const nonEmptyString = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined
-const pageTitle = computed(() =>
-  nonEmptyString(aboutPageData.value?.seo?.title) || t('about_page.meta_title'),
-)
-const pageDescription = computed(() =>
-  nonEmptyString(aboutPageData.value?.seo?.description) || t('about_page.meta_desc'),
-)
+const pageTitle = computed(() => nonEmptyString(aboutPageData.value?.seo?.title) || '')
+const pageDescription = computed(() => nonEmptyString(aboutPageData.value?.seo?.description) || '')
 
 const { getPost, getPosts } = useBlog()
 const eventsButtonUrl = computed(() => {
-  const value = eventsContent.value?.button_url?.trim()
-  if (!value) return '/tin-tuc'
+  const value = eventsContent.value?.view_all_url?.trim()
+  if (!value) return ''
   if (/^https?:\/\//i.test(value)) return value
   return value.startsWith('/') ? value : `/${value}`
 })
 const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
   `about-featured-events-${(eventsContent.value?.items || []).map(item => item.id ?? item.slug ?? '').join('-') || 'latest'}`,
   async () => {
-    const configuredItems = eventsContent.value?.items
+    if (!eventsContent.value) return []
+    const configuredItems = eventsContent.value.items
     if (Array.isArray(configuredItems) && configuredItems.length) {
       const fetchedEvents = await Promise.all(configuredItems.map(async (item, index) => {
         const postId = item.id ?? item.slug
@@ -288,7 +295,7 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
         }
 
         try {
-          const response = await getPost(postId)
+          const response = await getPost(postId, { cmsOnly: true })
           const post = response.data
           const title = post?.name || post?.title || ''
           if (!response.success || !title) {
@@ -312,21 +319,23 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
       }))
       const validEvents = fetchedEvents.filter((event): event is NonNullable<typeof event> => event !== null)
       if (validEvents.length) return validEvents
-      console.warn('[About page] No configured event could be loaded; falling back to latest posts.')
+      console.warn('[About page] No configured event could be loaded.')
+      return []
     }
 
     try {
       const response = await getPosts({
-        per_page: 4,
+        per_page: eventsContent.value?.per_page || 4,
+        ...(eventsContent.value?.tag_id ? { tag_id: eventsContent.value.tag_id } : {}),
         order_by: 'created_at',
         order: 'desc',
-      })
+      }, { cmsOnly: true })
       if (!response.success || !Array.isArray(response.data)) {
         console.error('[About page] Latest posts API returned an invalid response.')
         return []
       }
 
-      return response.data.slice(0, 4).map((post: BlogPost) => ({
+      return response.data.slice(0, 4).map(post => ({
         id: post.id,
         slug: post.slug || post.slugable?.key || String(post.id),
         title: post.name || post.title || '',
@@ -343,24 +352,26 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
 )
 
 const absoluteUrl = (value: string) => {
+  if (!value) return ''
   try {
     return new URL(value, siteUrl).toString()
   } catch {
     return value
   }
 }
-const aboutCanonical = computed(() =>
-  absoluteUrl(nonEmptyString(aboutPageData.value?.seo?.canonical_url) || '/gioi-thieu'),
-)
+const aboutCanonical = computed(() => {
+  const value = nonEmptyString(aboutPageData.value?.seo?.canonical_url)
+  return value ? absoluteUrl(value) : ''
+})
 
 useHead(() => {
   const seo = aboutPageData.value?.seo
-  const ogTitle = nonEmptyString(seo?.og_title) || pageTitle.value
-  const ogDescription = nonEmptyString(seo?.og_description) || pageDescription.value
+  const ogTitle = nonEmptyString(seo?.og_title)
+  const ogDescription = nonEmptyString(seo?.og_description)
   const ogImage = nonEmptyString(seo?.og_image)
-  const twitterTitle = nonEmptyString(seo?.twitter_title) || ogTitle
-  const twitterDescription = nonEmptyString(seo?.twitter_description) || ogDescription
-  const twitterImage = nonEmptyString(seo?.twitter_image) || ogImage
+  const twitterTitle = nonEmptyString(seo?.twitter_title)
+  const twitterDescription = nonEmptyString(seo?.twitter_description)
+  const twitterImage = nonEmptyString(seo?.twitter_image)
 
   return {
     title: pageTitle.value,
@@ -371,13 +382,13 @@ useHead(() => {
       { property: 'og:title', content: ogTitle },
       { property: 'og:description', content: ogDescription },
       ...(ogImage ? [{ property: 'og:image', content: absoluteUrl(ogImage) }] : []),
-      { property: 'og:url', content: aboutCanonical.value },
+      ...(aboutCanonical.value ? [{ property: 'og:url', content: aboutCanonical.value }] : []),
       ...(nonEmptyString(seo?.twitter_card) ? [{ name: 'twitter:card', content: nonEmptyString(seo?.twitter_card)! }] : []),
       { name: 'twitter:title', content: twitterTitle },
       { name: 'twitter:description', content: twitterDescription },
       ...(twitterImage ? [{ name: 'twitter:image', content: absoluteUrl(twitterImage) }] : []),
     ],
-    link: [{ rel: 'canonical', href: aboutCanonical.value }],
+    link: aboutCanonical.value ? [{ rel: 'canonical', href: aboutCanonical.value }] : [],
     script: [
       {
         type: 'application/ld+json',
@@ -387,7 +398,6 @@ useHead(() => {
           name: pageTitle.value,
           description: pageDescription.value,
           url: aboutCanonical.value,
-          publisher: { '@id': 'https://wecons.vn/#organization' },
         }),
       },
     ],

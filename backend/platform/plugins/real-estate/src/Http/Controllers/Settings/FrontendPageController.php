@@ -6,6 +6,7 @@ use Botble\Base\Http\Controllers\BaseController;
 use Botble\RealEstate\Models\FrontendPage;
 use Botble\RealEstate\Models\FrontendPageSection;
 use Botble\RealEstate\Services\FrontendCacheService;
+use Botble\RealEstate\Supports\FrontendPageDefaults;
 use Botble\RealEstate\Supports\FrontendPageHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,15 +17,33 @@ class FrontendPageController extends BaseController
 {
     public function index(): View
     {
+        return $this->pagesIndex('general');
+    }
+
+    public function servicePages(): View
+    {
+        return $this->pagesIndex('service');
+    }
+
+    private function pagesIndex(string $pageType): View
+    {
         return view('plugins/real-estate::settings.frontend-pages.index', [
-            'pages' => FrontendPage::query()->withCount('sections')->orderBy('name')->get(),
+            'pages' => FrontendPage::query()
+                ->where('page_type', $pageType)
+                ->withCount('sections')
+                ->orderBy('name')
+                ->get(),
+            'pageType' => $pageType,
         ]);
     }
 
     public function edit(string $slug): View
     {
         $page = FrontendPage::query()->where('slug', $slug)->with('sections')->firstOrFail();
-        $pages = FrontendPage::query()->orderBy('name')->get(['slug', 'name']);
+        $pages = FrontendPage::query()
+            ->where('page_type', $page->page_type)
+            ->orderBy('name')
+            ->get(['slug', 'name']);
 
         $reCategories = collect();
         try {
@@ -52,9 +71,47 @@ class FrontendPageController extends BaseController
 
         $page = FrontendPage::query()->create([
             ...$data,
+            'page_type' => 'general',
             'status' => 'draft',
             'seo' => $this->emptySeo(),
         ]);
+
+        return redirect()
+            ->route('real-estate.settings.frontend-pages.edit', $page->slug)
+            ->with('success_msg', trans('plugins/real-estate::real-estate.frontend_pages.created'));
+    }
+
+    public function storeService(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'route_slug' => ['required', 'string', 'max:110', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+            'name' => ['required', 'string', 'max:120'],
+        ]);
+
+        $slug = 'service-' . $validated['route_slug'];
+        if (FrontendPage::query()->where('slug', $slug)->exists()) {
+            return back()
+                ->withErrors(['route_slug' => trans('plugins/real-estate::real-estate.frontend_pages.service_slug_exists')])
+                ->withInput();
+        }
+
+        $page = FrontendPage::query()->create([
+            'slug' => $slug,
+            'name' => $validated['name'],
+            'page_type' => 'service',
+            'status' => 'draft',
+            'seo' => array_merge($this->emptySeo(), [
+                'title' => $validated['name'] . ' | WECONS',
+                'canonical_url' => '/dich-vu/' . $validated['route_slug'],
+            ]),
+        ]);
+
+        foreach (FrontendPageDefaults::serviceDetailSections([
+            'title' => $validated['name'],
+            'slug' => $validated['route_slug'],
+        ]) as $section) {
+            $page->sections()->create($section);
+        }
 
         return redirect()
             ->route('real-estate.settings.frontend-pages.edit', $page->slug)

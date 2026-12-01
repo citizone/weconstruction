@@ -129,14 +129,19 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   images: string[]
   fallbackImage: string
-}>()
+  cmsOnly?: boolean
+}>(), {
+  cmsOnly: false,
+})
 
 const { t } = useI18n()
 const activeIndex = ref(0)
-const activeImage = computed(() => props.images[activeIndex.value] || props.fallbackImage || '')
+const activeImage = computed(() =>
+  props.images[activeIndex.value] || (props.cmsOnly ? '' : props.fallbackImage) || '',
+)
 const isLightboxOpen = ref(false)
 const galleryMain = ref<HTMLElement | null>(null)
 const galleryThumbnails = ref<HTMLElement | null>(null)
@@ -297,6 +302,10 @@ onBeforeUnmount(() => {
 
 function onImageError(event: Event): void {
   const image = event.target as HTMLImageElement
+  if (props.cmsOnly) {
+    image.hidden = true
+    return
+  }
   if (image.dataset.fallbackApplied) return
   image.dataset.fallbackApplied = 'true'
   image.src = '/images/pg.webp'

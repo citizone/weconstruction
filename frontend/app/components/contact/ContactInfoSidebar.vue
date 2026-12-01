@@ -1,5 +1,5 @@
 <template>
-  <aside class="contact-details" :aria-label="sectionTitle || t('contact_page.section_title')">
+  <aside class="contact-details" :aria-label="sectionTitle || ''">
     <ul class="contact-details-list">
       <li>
         <span class="contact-detail-icon" aria-hidden="true">
@@ -27,9 +27,10 @@
       </li>
     </ul>
     <img
+      v-if="normalizeImageUrl(image)"
       class="contact-interior-image"
-      :src="image || '/images/image-3.webp'"
-      :alt="imageAlt || t('contact_page.interior_image_alt')"
+      :src="normalizeImageUrl(image)"
+      :alt="imageAlt || ''"
       loading="lazy"
       width="1400"
       height="900"
@@ -39,6 +40,7 @@
 
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 
 defineProps<{

@@ -9,6 +9,18 @@ Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function
         'permission' => 'real-estate.settings',
     ]);
 
+    Route::get('frontend-pages/services', [
+        'as' => 'frontend-pages.services',
+        'uses' => 'Settings\FrontendPageController@servicePages',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::post('frontend-pages/services', [
+        'as' => 'frontend-pages.services.store',
+        'uses' => 'Settings\FrontendPageController@storeService',
+        'permission' => 'real-estate.settings',
+    ]);
+
     Route::post('frontend-pages', [
         'as' => 'frontend-pages.store',
         'uses' => 'Settings\FrontendPageController@store',

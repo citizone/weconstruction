@@ -1,6 +1,7 @@
 <template>
   <section class="closing-cta content-shell">
     <img
+      v-if="image || props.cmsOnly !== true"
       class="cta-image"
       :src="image"
       alt=""
@@ -25,16 +26,23 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 
-defineProps<{
+const props = withDefaults(defineProps<{
   image: string
   description?: string
   consultationLink: { path: string; hash?: string; query?: Record<string, string> }
-}>()
+  cmsOnly?: boolean
+}>(), {
+  cmsOnly: false,
+})
 
 const { t } = useI18n()
 
 function onImageError(event: Event): void {
   const image = event.target as HTMLImageElement
+  if (props.cmsOnly) {
+    image.hidden = true
+    return
+  }
   if (image.dataset.fallbackApplied) return
   image.dataset.fallbackApplied = 'true'
   image.src = '/images/pg.webp'

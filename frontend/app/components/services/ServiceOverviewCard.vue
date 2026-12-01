@@ -6,12 +6,12 @@
     </div>
     <div class="service-item-image">
       <img
+        v-if="normalizeImageUrl(service.image)"
         :src="normalizeImageUrl(service.image)"
         :alt="service.alt"
         loading="lazy"
         width="1100"
         height="740"
-        @error="onImgError"
       >
     </div>
     <div class="service-item-copy">
@@ -44,13 +44,6 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-function onImgError(e: Event) {
-  const target = e.target as HTMLImageElement
-  if (target && !target.dataset.fallbackApplied) {
-    target.dataset.fallbackApplied = 'true'
-    target.src = '/images/pg.webp'
-  }
-}
 </script>
 
 <style scoped>

@@ -88,7 +88,7 @@
 
         <div class="article-main">
           <header class="article-header">
-            <p class="eyebrow"><span></span>{{ post.category || t('article_detail.default_category') }}</p>
+            <p v-if="post.category" class="eyebrow"><span></span>{{ post.category }}</p>
             <h1>{{ post.title }}</h1>
             <div class="article-byline">
               <time v-if="post.date" :datetime="post.date">{{ formatDate(post.date) }}</time>
@@ -190,15 +190,13 @@ import ArticleContent from '~/components/blog/ArticleContent.vue'
 import ArticleRelated from '~/components/blog/ArticleRelated.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import type { RelatedArticle } from '~/components/blog/ArticleRelated.vue'
-import { useBlog, getDefaultPostImage, type BlogPost } from '~/composables/useBlog'
+import { useBlog, type BlogPost } from '~/composables/useBlog'
 import { usePostCategories } from '~/composables/usePostCategories'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { articleContentToBlocks } from '~/utils/articleContent'
 import { formatDate, getImageUrl, truncateText } from '~/utils/formatters'
 import { getCanonicalCategorySlug } from '~/utils/categoryHelper'
-
-import seoArticlesData from '~/data/seoArticles.json'
 
 definePageMeta({
   alias: [
@@ -267,7 +265,6 @@ function normalizeArticle(item: BlogPost): Article {
     ? imageValue
     : imageValue?.url || imageValue?.thumb || ''
   const resolvedImage = getImageUrl(imagePath, '')
-  const seed = item.id || item.slugable?.key || item.slug || slug.value || ''
   const authorName = typeof author === 'string'
     ? author
     : author?.name || [author?.first_name, author?.last_name].filter(Boolean).join(' ')
@@ -285,11 +282,11 @@ function normalizeArticle(item: BlogPost): Article {
   return {
     id: item.id,
     slug: item.slugable?.key || item.slug || slug.value,
-    title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
+    title: item.name || item.title || '',
     description: item.description || item.excerpt || '',
     excerpt: truncateText(item.description || item.excerpt || '', 220),
     content: item.content || item.body || '',
-    image: resolvedImage || getDefaultPostImage(seed),
+    image: resolvedImage,
     schemaImage: resolvedImage,
     category: Array.isArray(categories) ? categories[0]?.name || '' : '',
     categories: normalizedCategories,
@@ -398,36 +395,19 @@ const { data: asyncArticle, pending: loading, refresh: reloadArticle } = await u
   `article-${slug.value}`,
   async () => {
     if (!slug.value) return null
+    errorMessage.value = ''
     try {
-      const response = await getPost(slug.value)
+      const response = await getPost(slug.value, { cmsOnly: true })
       if (response && response.success && response.data && !Array.isArray(response.data)) {
         return normalizeArticle(response.data)
       }
-    } catch {
-      // fallback
-    }
-
-    const current = slug.value.replace(/^\/|\/$/g, '')
-    const matched = seoArticlesData.find(item => item.clean_slug === current || item.slug.replace(/^\/|\/$/g, '') === current)
-    if (matched) {
-      return {
-        id: matched.source_code,
-        slug: matched.clean_slug,
-        title: matched.meta_title.split('|')[0].trim(),
-        excerpt: matched.meta_description,
-        content: `<h2>${matched.focus_keyword}</h2><p>${matched.meta_description}</p>`,
-        image: getDefaultPostImage(matched.source_code),
-        schemaImage: '',
-        category: matched.market || 'Kiến Thức Xây Dựng',
-        categories: [{ name: matched.market || 'Kiến Thức Xây Dựng', slug: 'kinh-nghiem-xay-dung' }],
-        date: '',
-        authorName: 'WE Construction',
-        authorExpertise: '',
-        authorAvatar: '',
-        authorIsPerson: false,
-        authorIsOrganization: false,
-        isFeatured: false,
+      if (!response?.success) {
+        errorMessage.value = response?.message || 'Failed to load the article from Admin API.'
+        console.error('[Article page] Article API request failed:', response?.message)
       }
+    } catch (error) {
+      errorMessage.value = error instanceof Error ? error.message : 'Failed to load the article from Admin API.'
+      console.error('[Article page] Article API request failed:', error)
     }
     return null
   },
@@ -447,7 +427,9 @@ if (!post.value) {
     await navigateTo(`/tin-tuc/danh-muc/${encodeURIComponent(targetSlug)}`, { redirectCode: 301, replace: true })
   }
 }
-const notFound = computed(() => !loading.value && !post.value && !isCategoryRedirect.value)
+const notFound = computed(() =>
+  !loading.value && !post.value && !errorMessage.value && !isCategoryRedirect.value,
+)
 if (import.meta.server && notFound.value) {
   const event = useRequestEvent()
   if (event) setResponseStatus(event, 404)
@@ -457,12 +439,12 @@ const { data: relatedData } = await useAsyncData(
   `article-related-${slug.value}`,
   async () => {
     try {
-      const relatedResponse = await getPosts({ per_page: 24 })
+      const relatedResponse = await getPosts({ per_page: 24 }, { cmsOnly: true })
       if (relatedResponse && relatedResponse.success && Array.isArray(relatedResponse.data)) {
         return relatedResponse.data
       }
-    } catch {
-      // ignore
+    } catch (error) {
+      console.error('[Article page] Failed to load related articles:', error)
     }
     return []
   },
@@ -472,7 +454,7 @@ const { data: relatedData } = await useAsyncData(
 const breadcrumbItems = computed(() => [
   { label: t('article_detail.breadcrumb_home'), to: '/' },
   { label: t('article_detail.breadcrumb_blog'), to: '/tin-tuc' },
-  { label: post.value?.title || t('article_detail.breadcrumb_fallback') },
+  { label: post.value?.title || '' },
 ])
 
 const contentBlocks = computed(() => articleContentToBlocks(post.value?.content))
@@ -538,43 +520,24 @@ function toggleTocItem(id: string): void {
   else expandedTocIds.value.splice(index, 1)
 }
 
-const matchedSeo = computed(() => {
-  const current = slug.value.replace(/^\/|\/$/g, '')
-  return seoArticlesData.find(item => item.clean_slug === current || item.slug.replace(/^\/|\/$/g, '') === current)
-})
-
-const pageTitle = computed(() => {
-  const base = (matchedSeo.value?.meta_title || post.value?.title || t('article_detail.breadcrumb_fallback')).trim()
-  if (base.length > 55) {
-    return base.slice(0, 55).replace(/[,\s|–-]+[^\s]*$/, '')
-  }
-  return base
-})
+const pageTitle = computed(() => post.value?.title || '')
 
 const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/tin-tuc/${encodeURIComponent(slug.value)}`)
 
 const description = computed(() => {
-  const raw = matchedSeo.value?.meta_description || post.value?.excerpt || post.value?.description || t('article_detail.meta_desc_default')
+  const raw = post.value?.excerpt || post.value?.description || ''
   let clean = String(raw).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  if (clean.length < 120) {
-    clean = `${clean} - WECONS cam kết chất lượng, tiến độ và minh bạch vật tư xây dựng.`
-  }
   if (clean.length > 155) {
     clean = clean.slice(0, 152).replace(/[,\s]+[^\s]*$/, '') + '...'
   }
   return clean
 })
 
-const keywords = computed(() => {
-  if (matchedSeo.value) {
-    return [matchedSeo.value.focus_keyword, ...(matchedSeo.value.secondary_keywords || [])].filter(Boolean).join(', ')
-  }
-  return ''
-})
+const keywords = computed(() => '')
 
 const robots = computed(() => notFound.value
   ? 'noindex, nofollow'
-  : matchedSeo.value?.robots || 'index,follow')
+  : '')
 
 const relatedPosts = computed<RelatedArticle[]>(() => {
   const dynamicCandidates = (relatedData.value || [])
@@ -587,24 +550,13 @@ const relatedPosts = computed<RelatedArticle[]>(() => {
       return {
         id: item.id,
         slug: item.slugable?.key || item.slug || String(item.id),
-        title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
-        image: getImageUrl(imagePath, '') || getDefaultPostImage(item.id || item.slug || ''),
+        title: item.name || item.title || '',
+        image: getImageUrl(imagePath, ''),
         date: item.created_at || item.published_at || '',
       }
     })
 
-  const currentSlug = slug.value.replace(/^\/|\/$/g, '')
-  const seoCandidates = (seoArticlesData || [])
-    .filter((item: any) => item.clean_slug !== currentSlug)
-    .map((item: any) => ({
-      id: item.source_code,
-      slug: item.clean_slug,
-      title: item.meta_title.split('|')[0].replace(/- WE Construction/i, '').trim(),
-      image: getDefaultPostImage(item.source_code),
-      date: '',
-    }))
-
-  return [...dynamicCandidates, ...seoCandidates].slice(0, 8)
+  return dynamicCandidates.filter(item => item.title && item.slug).slice(0, 8)
 })
 
 const postCategories = computed<Array<{ id?: number | string; name: string; slug: string }>>(() => {
@@ -632,21 +584,13 @@ const postCategories = computed<Array<{ id?: number | string; name: string; slug
 
 function onCoverError(e: Event) {
   const target = e.target as HTMLImageElement
-  if (target && !target.dataset.fallbackApplied) {
-    target.dataset.fallbackApplied = 'true'
-    target.src = getDefaultPostImage(post.value?.id || post.value?.slug || slug.value)
-  }
+  if (target) target.hidden = true
 }
 
-const seoImage = computed(() => {
-  const img = post.value?.image
-  if (!img) return `${siteUrl.replace(/\/$/, '')}/images/logo.png`
-  if (img.startsWith('http://') || img.startsWith('https://')) return img
-  return `${siteUrl.replace(/\/$/, '')}${img.startsWith('/') ? '' : '/'}${img}`
-})
+const seoImage = computed(() => post.value?.image || '')
 
 const articleSchemaDescription = computed(() => {
-  const raw = matchedSeo.value?.meta_description || post.value?.excerpt || post.value?.description
+  const raw = post.value?.excerpt || post.value?.description
   return String(raw || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
 })
 

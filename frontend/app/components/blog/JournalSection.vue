@@ -47,14 +47,15 @@
         <article v-for="article in articles" :key="article.id" class="journal-card">
           <NuxtLink class="journal-image" :to="getArticleHref(article.slug)">
             <img
-              :src="getOptimizedImageUrl(article.image, 600)"
+              v-if="article.image || !cmsOnly"
+              :src="getOptimizedImageUrl(article.image, 600, 80, cmsOnly ? '' : '/images/pg.webp')"
               :srcset="getImageSrcset(article.image, [360, 600, 900])"
               sizes="(max-width: 768px) 100vw, 400px"
               :alt="article.title"
               loading="lazy"
               width="900"
               height="620"
-              @error="onImageError($event, article.image)"
+              @error="onImageError($event, props.cmsOnly ? '' : article.image)"
             >
             <span aria-hidden="true">↗</span>
           </NuxtLink>
@@ -77,7 +78,7 @@
           </h3>
           <p v-if="article.excerpt" class="journal-excerpt">{{ article.excerpt }}</p>
           <NuxtLink class="read-link" :to="getArticleHref(article.slug)">
-            {{ articleLinkLabel || t('home.journal.read_article') }} <span aria-hidden="true">›</span>
+            {{ articleLinkLabel || (cmsOnly ? '' : t('home.journal.read_article')) }} <span aria-hidden="true">›</span>
           </NuxtLink>
         </article>
       </div>
@@ -110,6 +111,7 @@ const props = withDefaults(defineProps<{
   articleLinkBase?: string
   articleFallbackHref?: string
   articleLinkLabel?: string
+  cmsOnly?: boolean
 }>(), {
   sectionId: undefined,
   linkHref: '/tin-tuc',
@@ -120,6 +122,7 @@ const props = withDefaults(defineProps<{
   articleLinkBase: '/tin-tuc',
   articleFallbackHref: '/tin-tuc',
   articleLinkLabel: undefined,
+  cmsOnly: false,
 })
 
 const { t, locale } = useI18n()
@@ -193,6 +196,10 @@ function formatJournalDate(value: string): string {
 
 function onImageError(event: Event, imageFallback: string): void {
   const image = event.target as HTMLImageElement
+  if (!imageFallback) {
+    image.hidden = true
+    return
+  }
   if (!image.dataset.fallbackApplied) {
     image.dataset.fallbackApplied = 'true'
     image.src = imageFallback

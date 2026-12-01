@@ -4,26 +4,29 @@
     class="consultation-page"
     :class="{ 'motion-reveal-enabled': revealEnabled }"
   >
+    <p v-if="contactPageError" class="cms-page-error" role="alert">{{ contactPageError }}</p>
     <EditorialPageHero
+      v-if="contactPageData"
       title-id="contact-title"
       compact
+      cms-only
       :breadcrumb-home="t('nav.home')"
-      :breadcrumb-label="t('consultation_page.banner_title')"
-      :eyebrow="heroContent.eyebrow || t('consultation_page.hero_eyebrow')"
-      :title="heroContent.title || t('consultation_page.banner_title')"
+      :breadcrumb-label="heroContent.title || ''"
+      :eyebrow="heroContent.eyebrow || ''"
+      :title="heroContent.title || ''"
       :title-accent="heroContent.title_accent || ''"
-      :description="heroContent.description || t('consultation_page.hero_desc')"
+      :description="heroContent.description || ''"
       :image="heroImage"
       :image-mobile="heroImageMobile"
-      :image-alt="heroContent.image_alt || t('consultation_page.hero_title_1')"
+      :image-alt="heroContent.image_alt || ''"
     />
 
-    <section class="consultation-form-section" aria-labelledby="consultation-form-title">
+    <section v-if="contactPageData" class="consultation-form-section" aria-labelledby="consultation-form-title">
       <div class="consultation-form-layout">
         <div class="consultation-form-copy">
           <header class="contact-form-heading contact-reveal-target">
-            <h2 id="consultation-form-title">{{ formContent.title || t('contact_page.form_title') }}</h2>
-            <p>{{ formContent.description || t('contact_page.form_intro') }}</p>
+            <h2 id="consultation-form-title">{{ formContent.title || '' }}</h2>
+            <p>{{ formContent.description || '' }}</p>
           </header>
           <ConsultationLeadForm
             :fields="formFields"
@@ -33,9 +36,9 @@
         </div>
 
         <ContactInfoSidebar
-          :image="sidebarContent.image || settings?.contact_sidebar_image || '/images/image-3.webp'"
-          :image-alt="sidebarContent.image_alt || t('contact_page.interior_image_alt')"
-          :section-title="contactDetailsContent.title || t('contact_page.section_title')"
+          :image="sidebarContent.image || ''"
+          :image-alt="sidebarContent.image_alt || ''"
+          :section-title="contactDetailsContent.title || ''"
         />
       </div>
     </section>
@@ -50,15 +53,14 @@ import ConsultationLeadForm from '~/components/consultation/ConsultationLeadForm
 import ContactInfoSidebar from '~/components/contact/ContactInfoSidebar.vue'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
-import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useApi } from '~/composables/useApi'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
-const { settings } = useSiteSettings()
 const { fetchApi } = useApi()
 const consultationPage = ref<HTMLElement | null>(null)
+const contactPageError = ref('')
 const revealEnabled = ref(false)
 let revealObserver: IntersectionObserver | undefined
 let motionPreference: MediaQueryList | undefined
@@ -94,13 +96,20 @@ interface ContactDetailsContent {
 const { data: contactPageData } = await useAsyncData<ContactPageData | null>(
   'frontend-page-contact',
   async () => {
-    const response = await fetchApi<ContactPageData>('frontend-pages/contact')
-    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
-      console.error('[Contact page] Frontend page API request failed or returned invalid data:', response.message)
+    try {
+      const response = await fetchApi<ContactPageData>('frontend-pages/contact')
+      if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+        console.error('[Contact page] Frontend page API request failed or returned invalid data:', response.message)
+        contactPageError.value = response.message || 'Failed to load the contact page from Admin API.'
+        return null
+      }
+
+      return response.data
+    } catch (error) {
+      console.error('[Contact page] Frontend page API request failed:', error)
+      contactPageError.value = error instanceof Error ? error.message : 'Failed to load the contact page from Admin API.'
       return null
     }
-
-    return response.data
   },
   { default: () => null },
 )
@@ -110,8 +119,8 @@ const getSectionContent = <TContent extends Record<string, unknown>>(key: string
   if (!content || typeof content !== 'object' || Array.isArray(content)) return undefined
   return content as TContent
 }
-const text = (value: unknown, fallback: string): string =>
-  typeof value === 'string' && value.trim() ? value.trim() : fallback
+const text = (value: unknown): string =>
+  typeof value === 'string' && value.trim() ? value.trim() : ''
 const heroContent = computed(() => getSectionContent<ContactHeroContent>('hero') || {})
 const formContent = computed(() => getSectionContent<ConsultationFormContent>('consultation_form') || {})
 const contactDetailsContent = computed(() => getSectionContent<ContactDetailsContent>('contact_details') || {})
@@ -122,20 +131,18 @@ const formFields = computed(() => {
   const validFields = Array.isArray(fields)
     ? fields.filter((field): field is string => typeof field === 'string' && allowedFields.has(field))
     : []
-  return validFields.length ? validFields : ['name', 'phone', 'email', 'note']
+  return validFields
 })
 const heroImage = computed(() =>
   normalizeImageUrl(heroContent.value.image || '')
-  || settings.value?.contact_banner
-  || '/images/pg.webp',
+  || '',
 )
 const heroImageMobile = computed(() =>
   normalizeImageUrl(heroContent.value.image_mobile || '')
-  || settings.value?.default_page_banner_mobile
-  || '/images/pg-mobile.webp',
+  || '',
 )
-const pageTitle = computed(() => text(contactPageData.value?.seo?.title, t('consultation_page.meta_title')))
-const pageDescription = computed(() => text(contactPageData.value?.seo?.description, t('consultation_page.meta_desc')))
+const pageTitle = computed(() => text(contactPageData.value?.seo?.title))
+const pageDescription = computed(() => text(contactPageData.value?.seo?.description))
 const absoluteUrl = (value: string) => {
   try {
     return new URL(value, siteUrl).toString()
@@ -143,18 +150,19 @@ const absoluteUrl = (value: string) => {
     return value
   }
 }
-const canonicalUrl = computed(() =>
-  absoluteUrl(text(contactPageData.value?.seo?.canonical_url, '/lien-he')),
-)
+const canonicalUrl = computed(() => {
+  const value = text(contactPageData.value?.seo?.canonical_url)
+  return value ? absoluteUrl(value) : ''
+})
 
 useHead(() => {
   const seo = contactPageData.value?.seo
-  const ogTitle = text(seo?.og_title, pageTitle.value)
-  const ogDescription = text(seo?.og_description, pageDescription.value)
-  const ogImage = text(seo?.og_image, '')
-  const twitterTitle = text(seo?.twitter_title, ogTitle)
-  const twitterDescription = text(seo?.twitter_description, ogDescription)
-  const twitterImage = text(seo?.twitter_image, ogImage)
+  const ogTitle = text(seo?.og_title)
+  const ogDescription = text(seo?.og_description)
+  const ogImage = text(seo?.og_image)
+  const twitterTitle = text(seo?.twitter_title)
+  const twitterDescription = text(seo?.twitter_description)
+  const twitterImage = text(seo?.twitter_image)
 
   return {
     title: pageTitle.value,
@@ -163,7 +171,7 @@ useHead(() => {
       { property: 'og:type', content: 'website' },
       { property: 'og:title', content: ogTitle },
       { property: 'og:description', content: ogDescription },
-      { property: 'og:url', content: canonicalUrl.value },
+      ...(canonicalUrl.value ? [{ property: 'og:url', content: canonicalUrl.value }] : []),
       ...(ogImage ? [{ property: 'og:image', content: absoluteUrl(ogImage) }] : []),
       ...(seo?.robots ? [{ name: 'robots', content: seo.robots }] : []),
       ...(seo?.keywords ? [{ name: 'keywords', content: seo.keywords }] : []),
@@ -172,7 +180,7 @@ useHead(() => {
       { name: 'twitter:description', content: twitterDescription },
       ...(twitterImage ? [{ name: 'twitter:image', content: absoluteUrl(twitterImage) }] : []),
     ],
-    link: [{ rel: 'canonical', href: canonicalUrl.value }],
+    link: canonicalUrl.value ? [{ rel: 'canonical', href: canonicalUrl.value }] : [],
     script: [{
       type: 'application/ld+json',
       textContent: JSON.stringify({

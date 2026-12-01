@@ -1,0 +1,1293 @@
+{
+  "source": "Playwright rendered-page scrape",
+  "scraped_at": "2026-11-29T22:26:00+07:00",
+  "image_values": "Image files are basenames only; image URLs and alt text are omitted. Videos are listed separately.",
+  "note": "Refreshed from Playwright-rendered public pages. Section text excludes separately listed headings, card items and form controls; responsive clones and repeated records within a page are deduplicated. Image filenames may repeat across sections when the live page reuses the same asset. Hidden quotation sections are included when present in the DOM and marked visible_on_load=false. This is a UI snapshot, not a raw API payload.",
+  "pages": [
+    {
+      "slug": "home",
+      "url": "https://wecons.vn/",
+      "frontend_page_endpoint": "frontend-pages/home",
+      "page_title": "WE Construction | Thiết kế & thi công kiến trúc",
+      "sections": [
+        {
+          "key": "hero",
+          "source_class": "hero-content-section",
+          "content": {
+            "headings": [
+              "Kiến tạo không gian sống hiện đại, cao cấp"
+            ],
+            "visible_text": "WECONS JSC · CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS\n\nWECONS là đơn vị tổng thầu thiết kế - thi công nhà phố, biệt thự, tòa nhà, khách sạn với hơn 30 năm kinh nghiệm. Với định hướng cạnh tranh bằng chất lượng, chúng tôi luôn hướng tới tiêu chí mang lại cho quý khách hàng những công trình đạt chuẩn toàn diện về tính thẩm mỹ, công năng thực tế, chất lượng và độ bền của toàn công trình\n\nGIỚI THIỆU\n↗",
+            "image_files": [
+              "4-1.jpg"
+            ]
+          }
+        },
+        {
+          "key": "services",
+          "source_id": "services",
+          "source_class": "section services-section",
+          "content": {
+            "headings": [
+              "Các dịch vụ tại Wecons"
+            ],
+            "visible_text": "GIẢI PHÁP KIẾN TẠO KHÔNG GIAN SỐNG",
+            "items": [
+              {
+                "visible_text": "01\n\n01 / Ý TƯỞNG & THIẾT KẾ\n\nThiết kế kiến trúc",
+                "image_file": "4-1.jpg"
+              },
+              {
+                "visible_text": "02\n\n02 / KẾT CẤU & GIÁM SÁT\n\nThiết kế Nội thất",
+                "image_file": "9b37ad71-564b-488b-a654-1857ab086829.webp"
+              },
+              {
+                "visible_text": "03\n\n03 / HOÀN THIỆN & BÀN GIAO\n\nTổng thầu thiết kế & thi công",
+                "image_file": "5.jpg"
+              },
+              {
+                "visible_text": "04\n\n04 / QUẢN LÝ & GIÁM SÁT\n\nCải tạo & Nâng cấp công trình",
+                "image_file": "0007a5eb-6550-40e8-bd75-5d895211bbf5.webp"
+              }
+            ]
+          }
+        },
+        {
+          "key": "completed-project-section",
+          "source_class": "completed-project-section",
+          "content": {
+            "headings": [
+              "Dự án thực tế đã triển khai"
+            ],
+            "visible_text": "Xem tất cả\n↗",
+            "video_files": [
+              "introwecons-1.mp4"
+            ],
+            "items": [
+              {
+                "visible_text": "Biệt Thự Tân Cổ Điển Đảo Kim Cương Quận 2 – Vẻ Sang Trọng Từ Nghệ Thuật Mái Xếp Lớp\nGia chủ yêu thích vẻ trang trọng của những căn biệt thự cổ, nhưng mong muốn ngôi nhà của mình nhẹ nhàng và phù hợp hơn với đời sống hiện đại. Từ sở thích ấy, bài toán thiết kế được đội ngũ kiến trúc sư WECONS đưa ra: giữ dấu ấn sang trọng của một biệt thự nhiều tầng, đồng thời mang đến cảm giác ấm",
+                "image_file": "e5b80190-29d3-4285-be7c-4fbc2f207156.webp"
+              },
+              {
+                "visible_text": "Biệt Thự Tân Cổ Điển Chateau Quận 7 (3 Tầng) | WECONS\nGia chủ yêu vẻ đẹp cổ điển và mong muốn ngôi nhà thể hiện rõ gu thẩm mỹ: trang nhã khi nhìn từ bên ngoài, giàu cảm xúc khi bước vào bên trong. Nhu cầu ấy dẫn đến phương án thiết kế chú trọng trải nghiệm thưởng thức, nơi kiến trúc, nội thất và ánh sáng cùng tạo nên bản sắc.",
+                "image_file": "84735e38-bf89-4999-8be2-2ed4633b80d4.webp"
+              },
+              {
+                "visible_text": "Biệt Thự Phố Đương Đại – Mở Rộng Chiều Sâu Không Gian, Nâng Tầm Trải Nghiệm Sống\nKhông tuân theo những khuôn mẫu kiến trúc quen thuộc, căn biệt thự mang đến một tuyên ngôn thẩm mỹ đầy cá tính: sự sang trọng không đến từ những chi tiết cầu kỳ, mà từ bản lĩnh tạo hình, sự tự do trong thiết kế và chiều sâu của không gian sống",
+                "image_file": "57c1f199-fffb-44be-936a-552421f44615.webp"
+              },
+              {
+                "visible_text": "Biệt Thự Hiện Đại – Khi Kiến Trúc Và Thiên Nhiên Cùng Tạo Nên Một Kiệt Tác\nKhông đơn thuần là một không gian sống sang trọng, biệt thự là sự giao thoa đầy tinh tế giữa kiến trúc đương đại, ánh sáng và thiên nhiên. Nơi mỗi đường nét đều có chủ đích, mỗi khoảng xanh đều mang một giá trị riêng.",
+                "image_file": "b7529a0f-6e82-46fc-bf62-adaed67eb416.webp"
+              },
+              {
+                "visible_text": "Biệt Thự Hiện Đại Quận 7 – Dấu Ấn Mái Ngói Đỏ Đương Đại\nÝ tưởng dự án khởi đầu từ mong muốn sở hữu một căn biệt thự sang trọng, gần gũi với nếp sống gia đình Việt. Gia chủ yêu vẻ ấm áp của mái ngói, đồng thời mong chờ sự thoáng sáng và tiện nghi của kiến trúc hiện đại. Thiết kế tìm điểm gặp giữa hai nhu cầu",
+                "image_file": "9.jpg"
+              }
+            ]
+          }
+        },
+        {
+          "key": "projects-section",
+          "source_id": "projects",
+          "source_class": "projects-section",
+          "content": {
+            "headings": [
+              "Các công trình tiêu biểu"
+            ],
+            "visible_text": "Xem tất cả\n↗",
+            "items": [],
+            "image_files": [
+              "e5b80190-29d3-4285-be7c-4fbc2f207156.webp",
+              "84735e38-bf89-4999-8be2-2ed4633b80d4.webp",
+              "57c1f199-fffb-44be-936a-552421f44615.webp",
+              "b7529a0f-6e82-46fc-bf62-adaed67eb416.webp",
+              "9.jpg"
+            ]
+          }
+        },
+        {
+          "key": "benefits",
+          "source_id": "benefits",
+          "source_class": "section benefits-section",
+          "content": {
+            "headings": [
+              "Vì sao chọn WECONS"
+            ],
+            "visible_text": "GIÁ TRỊ KHÁC BIỆT\n\nKiến thức, kinh nghiệm, trải nghiệm thi công chất lượng cao\nTư vấn chuẩn nhu cầu, bố trí công năng chuyên nghiệp\nTinh tế trong giao tiếp các tình huống xảy ra khi thi công\nBảo hành, bảo trì nhiệt tình, cấp bách khi có yêu cầu\nTiết kiệm các chi phí không thật sự cần thiết\nĐịnh hướng sản phẩm theo phong cách khách hàng",
+            "image_files": [
+              "image-5.webp"
+            ]
+          }
+        },
+        {
+          "key": "journal",
+          "source_id": "journal",
+          "source_class": "journal-section section",
+          "content": {
+            "headings": [
+              "Kiến thức & kinh nghiệm"
+            ],
+            "visible_text": "GÓC CHIA SẺ WECONS\n\nXEM TẤT CẢ BÀI VIẾT\n↗\nTất cả bài viết\nHoàn thiện nhà thô & nhà liền kề\nThẩm Mỹ Viện Nhiều Tầng\nXây nhà trọn gói\nkhách sạn\nNhà phố\nNhà Hàng\nBiệt thự\nVăn phòng\nKinh nghiệm xây dựng\nQuản lý thi công & đánh giá nhà thầu",
+            "items": [
+              {
+                "visible_text": "↗\n29/11/2026\nNHÀ PHỐ\nThiết kế nhà có thang máy: Tiêu chuẩn kỹ thuật, vị trí bố trí tối ưu & Các mẫu đẹp\n\nThiết kế nhà có thang máy cần lưu ý vị trí, kích thước hố thang và tải trọng. Khám phá mẫu nhà đẹp, chi phí xây nhà có thang máy cùng giải pháp tối ưu từ WECONS\n\nĐỌC THÊM\n›",
+                "image_file": "dat-thang-may-cuoi-nha-giup-giai-phong-khong-gian-mat-tien-va-khu-vuc-sinh-hoat-chung.webp"
+              },
+              {
+                "visible_text": "↗\n29/11/2026\nNHÀ PHỐ\nThiết kế nhà phố nhiều tầng tối ưu diện tích và công năng\n\nThiết kế nhà phố nhiều tầng cần cân đối quy hoạch, công năng, kết cấu, lấy sáng, thông gió và PCCC để tối ưu diện tích, bảo đảm an toàn và tiện nghi lâu dài.\n\nĐỌC THÊM\n›",
+                "image_file": "toi-uu-ket-cau-anh-sang-va-thong-gio-nha-pho.webp"
+              },
+              {
+                "visible_text": "↗\n29/11/2026\nNHÀ PHỐ\nTổng mức đầu tư xây tòa nhà 10 tầng: Dự toán chi tiết & Cách tính A - Z\n\nHướng dẫn lập và dự tính tổng mức đầu tư xây tòa nhà 10 tầng chi tiết 2026. Bóc tách các chi phí từ pháp lý, thiết kế, thi công thô đến hoàn thiện thiết bị.\n\nĐỌC THÊM\n›",
+                "image_file": "toa-nha-van-phong-10-tang-voi-he-thong-ky-thuat-phuc-vu-hoat-dong-lam-viec-va-khai-thac-cho-thue.webp"
+              },
+              {
+                "visible_text": "↗\n29/11/2026\nBIỆT THỰ\nChi Phí Xây Biệt Thự Cao Cấp: Cách Tính Và Dự Trù Ngân Sách\n\nChi phí xây biệt thự cao cấp được tính theo diện tích, đơn giá và mức hoàn thiện. Tìm hiểu cách dự toán, 10 lựa chọn ảnh hưởng ngân sách và kiểm soát phát sinh.\n\nĐỌC THÊM\n›",
+                "image_file": "chi-phi-thi-cong-biet-thu-cao-cap.webp"
+              }
+            ]
+          }
+        },
+        {
+          "key": "home-estimate",
+          "source_id": "pricing",
+          "source_class": "section home-estimate-section",
+          "content": {
+            "headings": [
+              "Dự toán xây nhà",
+              "Tổng Giá Trị Ước Tính"
+            ],
+            "visible_text": "Gói vật tư\nCTA Button Text\n↗",
+            "form_fields": [
+              {
+                "label": "Diện tích đất",
+                "type": "number",
+                "min": "20",
+                "max": "2000",
+                "step": "1"
+              },
+              {
+                "label": "Loại móng",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "Pad footing (30%)",
+                    "value": "mong_don"
+                  },
+                  {
+                    "label": "Strip footing (50%)",
+                    "value": "mong_bang"
+                  },
+                  {
+                    "label": "Pile foundation (40%)",
+                    "value": "mong_coc"
+                  },
+                  {
+                    "label": "Raft foundation (70%)",
+                    "value": "mong_be"
+                  }
+                ]
+              },
+              {
+                "label": "Số tầng",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "1",
+                    "value": "1"
+                  },
+                  {
+                    "label": "2",
+                    "value": "2"
+                  },
+                  {
+                    "label": "3",
+                    "value": "3"
+                  },
+                  {
+                    "label": "4",
+                    "value": "4"
+                  },
+                  {
+                    "label": "5",
+                    "value": "5"
+                  },
+                  {
+                    "label": "6",
+                    "value": "6"
+                  }
+                ]
+              },
+              {
+                "label": "Số hầm",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "0 hầm",
+                    "value": "0"
+                  },
+                  {
+                    "label": "1 hầm",
+                    "value": "1"
+                  },
+                  {
+                    "label": "2 hầm",
+                    "value": "2"
+                  },
+                  {
+                    "label": "3 hầm",
+                    "value": "3"
+                  }
+                ]
+              },
+              {
+                "label": "Diện tích tầng hầm",
+                "type": "number",
+                "min": "0",
+                "max": "2000",
+                "step": "1"
+              },
+              {
+                "label": "Chiều cao tầng trệt",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "3.3 m",
+                    "value": "3.3"
+                  },
+                  {
+                    "label": "3.6 m",
+                    "value": "3.6"
+                  },
+                  {
+                    "label": "4 m",
+                    "value": "4"
+                  },
+                  {
+                    "label": "4.5 m",
+                    "value": "4.5"
+                  }
+                ]
+              },
+              {
+                "label": "Loại mái",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "Corrugated Iron Roof (30%)",
+                    "value": "mai_ton"
+                  },
+                  {
+                    "label": "Reinforced Concrete Roof (50%)",
+                    "value": "mai_btct"
+                  },
+                  {
+                    "label": "Tiled Roof on Steel Trusses (70%)",
+                    "value": "mai_ngoi_sat"
+                  },
+                  {
+                    "label": "Tiled Concrete Roof (100%)",
+                    "value": "mai_ngoi_btct"
+                  }
+                ]
+              },
+              {
+                "label": "Sân trước / sau",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "No yard",
+                    "value": "khong_san"
+                  },
+                  {
+                    "label": "Front / back yard (with foundation) (50%)",
+                    "value": "san_co_mong"
+                  },
+                  {
+                    "label": "Front / back yard (without foundation) (30%)",
+                    "value": "san_khong_mong"
+                  }
+                ]
+              },
+              {
+                "label": "Rough construction package",
+                "type": "radio",
+                "name": "homeConstructionPackage"
+              },
+              {
+                "label": "Turnkey package - Standard",
+                "type": "radio",
+                "name": "homeConstructionPackage"
+              },
+              {
+                "label": "Turnkey package - Premium",
+                "type": "radio",
+                "name": "homeConstructionPackage"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "services",
+      "url": "https://wecons.vn/dich-vu",
+      "frontend_page_endpoint": "frontend-pages/services",
+      "page_title": "Dịch vụ thiết kế và thi công | WE Construction",
+      "sections": [
+        {
+          "key": "hero",
+          "source_class": "editorial-hero editorial-hero--compact services-hero",
+          "content": {
+            "headings": [
+              "Dịch vụ"
+            ],
+            "visible_text": "Trang Chủ\n·",
+            "image_files": [
+              "pg.webp"
+            ]
+          }
+        },
+        {
+          "key": "services-overview",
+          "source_class": "services-overview",
+          "content": {
+            "visible_text": "01\n\nKhám phá những dự án đẹp mang nguồn cảm hứng cho không gian sắp tới của bạn. Hiểu hơn về chúng tôi. Chúng tôi tự tin vào năng lực sản xuất đa dạng sản phẩm và vật liệu từ đồ gỗ, sản phẩm da, kim khí, sản phẩm nội thất xuất khẩu đạt chuẩn EU\n\nXem chi tiết\n›\n02\n\nĐảm bảo tiến độ, chất lượng...\n\n03\n\nGiải pháp kiến trúc hiện đại...\n\n04\n\nHô biến không gian cũ...",
+            "items": [
+              {
+                "visible_text": "01Thiết Kế Nội Thất Đẳng CấpKhám phá những dự án đẹp mang nguồn cảm hứng cho không gian sắp tới của bạn. Hiểu hơn về chúng tôi. Chúng tôi tự tin vào năng lực sản xuất đa dạng sản phẩm và vật liệu từ đồ gỗ, sản phẩm da, kim khí, sản phẩm nội thất xuất khẩu đạt chuẩn EUXem chi tiết ↗",
+                "image_file": "image-3.webp"
+              },
+              {
+                "visible_text": "02Thi Công Xây Dựng Trọn GóiĐảm bảo tiến độ, chất lượng...Xem chi tiết ↗",
+                "image_file": "image-3.webp"
+              },
+              {
+                "visible_text": "03Thiết Kế Kiến TrúcGiải pháp kiến trúc hiện đại...Xem chi tiết ↗",
+                "image_file": "image-3.webp"
+              },
+              {
+                "visible_text": "04Cải Tạo & Nâng Cấp Công TrìnhHô biến không gian cũ...Xem chi tiết ↗",
+                "image_file": "image-3.webp"
+              }
+            ]
+          }
+        },
+        {
+          "key": "projects-section",
+          "source_id": "projects",
+          "source_class": "projects-section",
+          "content": {
+            "headings": [
+              "Các công trình tiêu biểu"
+            ],
+            "visible_text": "Xem tất cả\n↗",
+            "image_files": [
+              "image-2.webp",
+              "image-4.webp",
+              "image-5.webp",
+              "image-6.webp",
+              "image-7.webp"
+            ],
+            "items": [
+              {
+                "visible_text": "NHÀ Ở · NGÔN NGỮ TỐI GIẢN\n\nNhà ở tối giản",
+                "image_file": "image-3.webp"
+              },
+              {
+                "visible_text": "BIỆT THỰ · THIẾT KẾ & THI CÔNG\n\nBiệt thự hiện đại",
+                "image_file": "pg.webp"
+              },
+              {
+                "visible_text": "NHÀ PHỐ · KIẾN TRÚC ĐƯƠNG ĐẠI\n\nNhà phố đương đại",
+                "image_file": "image-1.webp"
+              }
+            ]
+          }
+        },
+        {
+          "key": "journal",
+          "source_class": "journal-section services-journal section",
+          "content": {
+            "headings": [
+              "Kiến thức & kinh nghiệm"
+            ],
+            "visible_text": "Xem tất cả\n↗\nTất cả bài viết\nHoàn thiện nhà thô & nhà liền kề\nThẩm Mỹ Viện Nhiều Tầng\nXây nhà trọn gói\nkhách sạn\nNhà phố\nNhà Hàng\nBiệt thự\nVăn phòng\nKinh nghiệm xây dựng\nQuản lý thi công & đánh giá nhà thầu",
+            "items": [
+              {
+                "visible_text": "↗\n29/11/2026\nNHÀ PHỐ\nThiết kế nhà có thang máy: Tiêu chuẩn kỹ thuật, vị trí bố trí tối ưu & Các mẫu đẹp\n\nThiết kế nhà có thang máy cần lưu ý vị trí, kích thước hố thang và tải trọng. Khám phá mẫu nhà đẹp, chi phí xây nhà có thang máy cùng giải pháp tối ưu từ WECONS\n\nĐỌC THÊM\n›",
+                "image_file": "dat-thang-may-cuoi-nha-giup-giai-phong-khong-gian-mat-tien-va-khu-vuc-sinh-hoat-chung.webp"
+              },
+              {
+                "visible_text": "↗\n29/11/2026\nNHÀ PHỐ\nThiết kế nhà phố nhiều tầng tối ưu diện tích và công năng\n\nThiết kế nhà phố nhiều tầng cần cân đối quy hoạch, công năng, kết cấu, lấy sáng, thông gió và PCCC để tối ưu diện tích, bảo đảm an toàn và tiện nghi lâu dài.\n\nĐỌC THÊM\n›",
+                "image_file": "toi-uu-ket-cau-anh-sang-va-thong-gio-nha-pho.webp"
+              },
+              {
+                "visible_text": "↗\n29/11/2026\nNHÀ PHỐ\nTổng mức đầu tư xây tòa nhà 10 tầng: Dự toán chi tiết & Cách tính A - Z\n\nHướng dẫn lập và dự tính tổng mức đầu tư xây tòa nhà 10 tầng chi tiết 2026. Bóc tách các chi phí từ pháp lý, thiết kế, thi công thô đến hoàn thiện thiết bị.\n\nĐỌC THÊM\n›",
+                "image_file": "toa-nha-van-phong-10-tang-voi-he-thong-ky-thuat-phuc-vu-hoat-dong-lam-viec-va-khai-thac-cho-thue.webp"
+              },
+              {
+                "visible_text": "↗\n29/11/2026\nBIỆT THỰ\nChi Phí Xây Biệt Thự Cao Cấp: Cách Tính Và Dự Trù Ngân Sách\n\nChi phí xây biệt thự cao cấp được tính theo diện tích, đơn giá và mức hoàn thiện. Tìm hiểu cách dự toán, 10 lựa chọn ảnh hưởng ngân sách và kiểm soát phát sinh.\n\nĐỌC THÊM\n›",
+                "image_file": "chi-phi-thi-cong-biet-thu-cao-cap.webp"
+              }
+            ]
+          }
+        },
+        {
+          "key": "home-estimate",
+          "source_id": "pricing",
+          "source_class": "section home-estimate-section services-estimate",
+          "content": {
+            "headings": [
+              "Dự toán xây nhà",
+              "Tổng Giá Trị Ước Tính"
+            ],
+            "visible_text": "Gói vật tư\n\nKết quả mang tính tham khảo theo cách tính diện tích quy đổi phổ biến. Để nhận bảng dự toán chi tiết từng hạng mục, hãy gửi thông tin cho chúng tôi.\n\nCTA Button Text\n↗",
+            "form_fields": [
+              {
+                "label": "Diện tích đất",
+                "type": "number",
+                "min": "20",
+                "max": "2000",
+                "step": "1"
+              },
+              {
+                "label": "Loại móng",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "Pad footing (30%)",
+                    "value": "mong_don"
+                  },
+                  {
+                    "label": "Strip footing (50%)",
+                    "value": "mong_bang"
+                  },
+                  {
+                    "label": "Pile foundation (40%)",
+                    "value": "mong_coc"
+                  },
+                  {
+                    "label": "Raft foundation (70%)",
+                    "value": "mong_be"
+                  }
+                ]
+              },
+              {
+                "label": "Số tầng",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "1",
+                    "value": "1"
+                  },
+                  {
+                    "label": "2",
+                    "value": "2"
+                  },
+                  {
+                    "label": "3",
+                    "value": "3"
+                  },
+                  {
+                    "label": "4",
+                    "value": "4"
+                  },
+                  {
+                    "label": "5",
+                    "value": "5"
+                  },
+                  {
+                    "label": "6",
+                    "value": "6"
+                  }
+                ]
+              },
+              {
+                "label": "Số hầm",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "0 hầm",
+                    "value": "0"
+                  },
+                  {
+                    "label": "1 hầm",
+                    "value": "1"
+                  },
+                  {
+                    "label": "2 hầm",
+                    "value": "2"
+                  },
+                  {
+                    "label": "3 hầm",
+                    "value": "3"
+                  }
+                ]
+              },
+              {
+                "label": "Diện tích tầng hầm",
+                "type": "number",
+                "min": "0",
+                "max": "2000",
+                "step": "1"
+              },
+              {
+                "label": "Chiều cao tầng trệt",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "3.3 m",
+                    "value": "3.3"
+                  },
+                  {
+                    "label": "3.6 m",
+                    "value": "3.6"
+                  },
+                  {
+                    "label": "4 m",
+                    "value": "4"
+                  },
+                  {
+                    "label": "4.5 m",
+                    "value": "4.5"
+                  }
+                ]
+              },
+              {
+                "label": "Loại mái",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "Corrugated Iron Roof (30%)",
+                    "value": "mai_ton"
+                  },
+                  {
+                    "label": "Reinforced Concrete Roof (50%)",
+                    "value": "mai_btct"
+                  },
+                  {
+                    "label": "Tiled Roof on Steel Trusses (70%)",
+                    "value": "mai_ngoi_sat"
+                  },
+                  {
+                    "label": "Tiled Concrete Roof (100%)",
+                    "value": "mai_ngoi_btct"
+                  }
+                ]
+              },
+              {
+                "label": "Sân trước / sau",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "No yard",
+                    "value": "khong_san"
+                  },
+                  {
+                    "label": "Front / back yard (with foundation) (50%)",
+                    "value": "san_co_mong"
+                  },
+                  {
+                    "label": "Front / back yard (without foundation) (30%)",
+                    "value": "san_khong_mong"
+                  }
+                ]
+              },
+              {
+                "label": "Rough construction package",
+                "type": "radio",
+                "name": "homeConstructionPackage"
+              },
+              {
+                "label": "Turnkey package - Standard",
+                "type": "radio",
+                "name": "homeConstructionPackage"
+              },
+              {
+                "label": "Turnkey package - Premium",
+                "type": "radio",
+                "name": "homeConstructionPackage"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "about",
+      "url": "https://wecons.vn/gioi-thieu",
+      "frontend_page_endpoint": "frontend-pages/about",
+      "page_title": "Giới thiệu WECONS | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS",
+      "sections": [
+        {
+          "key": "hero",
+          "source_id": "about-section-hero",
+          "source_class": "editorial-hero editorial-hero--compact about-hero about-nav-section",
+          "content": {
+            "headings": [
+              "Thiết kế có chiều sâu"
+            ],
+            "visible_text": "Trang Chủ\n·\nVề chúng tôi",
+            "image_files": [
+              "bg-3.webp"
+            ]
+          }
+        },
+        {
+          "key": "overview",
+          "source_id": "about-section-overview",
+          "source_class": "about-overview about-nav-section",
+          "content": {
+            "headings": [
+              "WECONS – Thiết kế và thi công trọn gói uy tín"
+            ],
+            "visible_text": "WECONS hướng đến trở thành đơn vị thiết kế và thi công nhà ở được khách hàng tin tưởng lựa chọn khi tìm kiếm sự chỉn chu, hiện đại và bền vững trong không gian sống. Chúng tôi mong muốn tạo nên những công trình mang tính cá nhân hóa cao, nơi mỗi gia đình đều có thể tìm thấy sự thoải mái, tiện nghi và giá trị thẩm mỹ dài lâu. Bằng việc liên tục cập nhật xu hướng, ứng dụng công nghệ và nâng cao năng lực đội ngũ, WECONS đặt mục tiêu đóng góp vào sự phát triển của kiến trúc nhà ở hiện đại.\n\n17+\nNĂM KINH NGHIỆM (TỪ 2007)\n99 TỶ\nVỐN ĐIỀU LỆ\n0305361561\nMST / GPKD TP.HCM\n100%\nMINH BẠCH PHÁP LÝ"
+          }
+        },
+        {
+          "key": "story",
+          "source_id": "about-section-story",
+          "source_class": "about-story about-nav-section",
+          "content": {
+            "items": [
+              {
+                "visible_text": "STRATEGIC VISION\n\nShaping Contemporary Living Standards\n\nWECONS aspires to be the premier brand in high-end architecture and construction, creating timeless living spaces.",
+                "image_file": "imae-home-1.webp"
+              },
+              {
+                "visible_text": "SERVICE MISSION\n\nRealizing Your Dream Living Space\n\nWe commit to delivering complete peace of mind through transparency, technical excellence, and meticulous craftsmanship.",
+                "image_file": "image-1.webp"
+              }
+            ]
+          }
+        },
+        {
+          "key": "about-values",
+          "source_id": "about-section-about-values",
+          "source_class": "section benefits-section about-nav-section",
+          "content": {
+            "headings": [
+              "Vì sao chọn WECONS"
+            ],
+            "visible_text": "GIÁ TRỊ KHÁC BIỆT\n\nTiếp nhận & khảo sát\nThiết kế sơ bộ\nBáo giá & ký hợp đồng\nThi công\nBàn giao & nghiệm thu\nBảo hành",
+            "image_files": [
+              "image-5.webp"
+            ]
+          }
+        },
+        {
+          "key": "about-events",
+          "source_id": "about-section-about-events",
+          "source_class": "about-events section about-nav-section",
+          "content": {
+            "headings": [
+              "Sự kiện nổi bật"
+            ],
+            "visible_text": "XEM TẤT CẢ\n↗",
+            "items": [
+              {
+                "visible_text": "29/11/2026\n\nThiết kế nhà có thang máy: Tiêu chuẩn kỹ thuật, vị trí bố trí tối ưu & Các mẫu đẹp\nĐọc thêm\n›",
+                "image_file": "dat-thang-may-cuoi-nha-giup-giai-phong-khong-gian-mat-tien-va-khu-vuc-sinh-hoat-chung.webp"
+              },
+              {
+                "visible_text": "29/11/2026\n\nThiết kế nhà phố nhiều tầng tối ưu diện tích và công năng\nĐọc thêm\n›",
+                "image_file": "toi-uu-ket-cau-anh-sang-va-thong-gio-nha-pho.webp"
+              },
+              {
+                "visible_text": "29/11/2026\n\nTổng mức đầu tư xây tòa nhà 10 tầng: Dự toán chi tiết & Cách tính A - Z\nĐọc thêm\n›",
+                "image_file": "toa-nha-van-phong-10-tang-voi-he-thong-ky-thuat-phuc-vu-hoat-dong-lam-viec-va-khai-thac-cho-thue.webp"
+              },
+              {
+                "visible_text": "29/11/2026\n\nChi Phí Xây Biệt Thự Cao Cấp: Cách Tính Và Dự Trù Ngân Sách\nĐọc thêm\n›",
+                "image_file": "chi-phi-thi-cong-biet-thu-cao-cap.webp"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "contact",
+      "url": "https://wecons.vn/lien-he",
+      "frontend_page_endpoint": "frontend-pages/contact",
+      "page_title": "Liên hệ | CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG WECONS",
+      "sections": [
+        {
+          "key": "hero",
+          "source_class": "editorial-hero editorial-hero--compact",
+          "content": {
+            "headings": [
+              "Kết nối trực tiếp với đội ngũ WECONS"
+            ],
+            "visible_text": "Trang Chủ\n·\nLiên hệ",
+            "image_files": [
+              "pg.webp"
+            ]
+          }
+        },
+        {
+          "key": "consultation-form",
+          "source_class": "consultation-form-section",
+          "content": {
+            "headings": [
+              "Liên hệ với chúng tôi"
+            ],
+            "visible_text": "Chia sẻ mong muốn của bạn. WECONS sẽ đồng hành để tư vấn giải pháp không gian sống phù hợp với định hướng và ngân sách.\n\nEmail, địa điểm, ngân sách và mô tả đều không bắt buộc. Bạn chỉ cần cung cấp họ tên và số điện thoại.\n\nGửi tin nhắn\n↗\n\nĐỊA CHỈ\n14B-C Cống Quỳnh, Phường Cầu Ông Lãnh, Tp.HCM\n\nĐIỆN THOẠI\n0961616150\n\nEMAIL\ncongtywecons@gmail.com\n\nGIỜ LÀM VIỆC\nThứ 2 - Thứ 7: 8:00 - 17:30",
+            "image_files": [
+              "image-3.webp"
+            ],
+            "form_fields": [
+              {
+                "label": "Tên của bạn *",
+                "type": "text",
+                "name": "name",
+                "placeholder": "Tên của bạn",
+                "required": true
+              },
+              {
+                "label": "Email của bạn TÙY CHỌN",
+                "type": "email",
+                "name": "email",
+                "placeholder": "Nhập email"
+              },
+              {
+                "label": "Số điện thoại *",
+                "type": "tel",
+                "name": "phone",
+                "placeholder": "Số điện thoại",
+                "required": true
+              },
+              {
+                "label": "Gửi lời nhắn đến chúng tôi",
+                "type": "textarea",
+                "name": "content",
+                "placeholder": "Nhập nội dung"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "pricing",
+      "url": "https://wecons.vn/bao-gia",
+      "frontend_page_endpoint": "frontend-pages/pricing",
+      "page_title": "Công cụ ước tính chi phí xây dựng | WE Construction",
+      "sections": [
+        {
+          "key": "hero",
+          "source_class": "editorial-hero editorial-hero--compact",
+          "content": {
+            "headings": [
+              "Định hình phạm vi cho công trình của bạn"
+            ],
+            "visible_text": "Trang Chủ\n·\nBáo giá xây dựng",
+            "image_files": [
+              "pg.webp"
+            ]
+          }
+        },
+        {
+          "key": "estimator",
+          "source_class": "quote-section quote-calc-section",
+          "content": {
+            "headings": [
+              "Thông tin dự án & Các thông số tính toán"
+            ],
+            "visible_text": "01\n\nCONFIGURE YOUR PROJECT\n\nChọn loại công trình, quy mô và các hạng mục bạn muốn tham khảo. Bạn có thể thay đổi lựa chọn bất cứ lúc nào.\n\nTỔNG CHI PHÍ\n3.120.000.000 đ\nDIỆN TÍCH QUY ĐỔI\n240 M²\n\nTỔNG CHƯA VAT\nLIÊN HỆ TƯ VẤN & NHẬN BÁO GIÁ",
+            "form_fields": [
+              {
+                "label": "1. Diện tích sàn xây dựng (m²)",
+                "type": "number",
+                "placeholder": "Ví dụ: 80",
+                "min": "1",
+                "max": "50000",
+                "step": "1"
+              },
+              {
+                "label": "2. Loại hình công trình",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "Nhà phố (5.500.000 đ/m²)",
+                    "value": "nha_pho"
+                  },
+                  {
+                    "label": "Biệt thự hiện đại (6.800.000 đ/m²)",
+                    "value": "biet_thu"
+                  },
+                  {
+                    "label": "Villa cao cấp (8.500.000 đ/m²)",
+                    "value": "villa"
+                  },
+                  {
+                    "label": "Biệt thự tân cổ điển / Cổ điển (9.500.000 đ/m²)",
+                    "value": "biet_thu_co_dien"
+                  },
+                  {
+                    "label": "Nhà cao tầng / Tòa nhà văn phòng (6.200.000 đ/m²)",
+                    "value": "nha_cao_tang"
+                  }
+                ]
+              },
+              {
+                "label": "3. Gói dịch vụ thi công",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "Standard (+7.500.000 đ/m²)",
+                    "value": "7500000"
+                  },
+                  {
+                    "label": "Premium (+9.400.000 đ/m²)",
+                    "value": "9400000"
+                  },
+                  {
+                    "label": "Luxury (+11.000.000 đ/m²)",
+                    "value": "11000000"
+                  },
+                  {
+                    "label": "Structural & Rough Construction (+3.800.000 đ/m²)",
+                    "value": "3800000"
+                  }
+                ]
+              },
+              {
+                "label": "4. Móng nhà",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "Single footing (30%)",
+                    "value": "30"
+                  },
+                  {
+                    "label": "Strip footing (50%)",
+                    "value": "50"
+                  },
+                  {
+                    "label": "Pile foundation (40%)",
+                    "value": "40"
+                  },
+                  {
+                    "label": "Raft foundation (70%)",
+                    "value": "70"
+                  }
+                ]
+              },
+              {
+                "label": "5. Mái nhà",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "Corrugated iron roof (15%)",
+                    "value": "15"
+                  },
+                  {
+                    "label": "Reinforced concrete flat roof (50%)",
+                    "value": "50"
+                  },
+                  {
+                    "label": "Tiled roof with steel truss (70%)",
+                    "value": "70"
+                  },
+                  {
+                    "label": "Concrete tiled roof (100%)",
+                    "value": "100"
+                  }
+                ]
+              },
+              {
+                "label": "6. Sân trước / Sân sau",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "No yard",
+                    "value": "0"
+                  },
+                  {
+                    "label": "Front yard (50%)",
+                    "value": "50"
+                  },
+                  {
+                    "label": "Front and back yard (70%)",
+                    "value": "70"
+                  }
+                ]
+              },
+              {
+                "label": "6. Số tầng",
+                "type": "select-one",
+                "options": [
+                  {
+                    "label": "Tầng 1",
+                    "value": "1"
+                  },
+                  {
+                    "label": "Tầng 2",
+                    "value": "2"
+                  },
+                  {
+                    "label": "Tầng 3",
+                    "value": "3"
+                  },
+                  {
+                    "label": "Tầng 4",
+                    "value": "4"
+                  },
+                  {
+                    "label": "Tầng 5",
+                    "value": "5"
+                  }
+                ]
+              },
+              {
+                "label": "7. Gác lửng",
+                "type": "checkbox"
+              },
+              {
+                "label": "8. Tầng hầm",
+                "type": "checkbox"
+              },
+              {
+                "label": "VAT (10%) + 312.000.000 đ",
+                "type": "checkbox"
+              }
+            ]
+          }
+        },
+        {
+          "key": "quotation",
+          "source_class": "quote-section quotation-section",
+          "visible_on_load": false,
+          "content": {
+            "headings": [
+              "Bảng báo giá dự toán"
+            ],
+            "visible_text": "03 Lưu ý: dưới đây dành cho hạng mục Thiết kế & Dự trù Hoàn thiện Nội - Ngoại thất (Tùy chọn). Quý khách có thể lựa chọn các hạng mục cần thiết. Nếu không chọn hạng mục nào thì chi phí phần này là 0 đ và không tính vào dự toán. Hạng mục Đơn giá (VND/m²)Thành tiền (VND)I. CHI PHÍ THIẾT KẾ 160.00012.800.000 đBản vẽ phương án thiết kế cơ sở mặt bằng Thành tiền12.800.000 đĐơn giá: 160.000 đ/m² 90.0007.200.000 đBản vẽ sơ đồ nguyên lý và mặt bằng bố trí điện nước Thành tiền7.200.000 đĐơn giá: 90.000 đ/m² 60.0004.800.000 đBản vẽ phối cảnh 3D phòng khách, ngủ Thành tiền4.800.000 đĐơn giá: 60.000 đ/m² 260.00020.800.000 đChi tiết trần, đèn, công tắc, ổ cắm Thành tiền20.800.000 đĐơn giá: 260.000 đ/m² 110.0008.800.000 đThiết kế 3D & 2D chi tiết sân vườn Thành tiền8.800.000 đĐơn giá: 110.000 đ/m² 240.00019.200.000 đBản vẽ kỹ thuật & kết cấu hồ bơi Thành tiền19.200.000 đĐơn giá: 240.000 đ/m²II. CHI PHÍ DỰ TRÙ THI CÔNG 1.000.00080.000.000 đBao gồm chi phí xây thô các tầng + chi phí điện nước âm Thành tiền80.000.000 đĐơn giá: 1.000.000 đ/m² 1.000.00080.000.000 đTrát ngoài, ốp lát, sơn bả, lắp thiết bị Thành tiền80.000.000 đĐơn giá: 1.000.000 đ/m²TỔNG GIÁ TRỊ BÁO GIÁ DỰ TOÁN: (Thiết kế: 45.600.000 đ + Thi công: 0 đ) 45.600.000 đ",
+            "form_fields": [
+              {
+                "label": "Thiết kế kiến trúcBản vẽ phương án thiết kế cơ sở mặt bằng160.000 đ/m²",
+                "type": "checkbox"
+              },
+              {
+                "label": "Diện tích (m²)",
+                "type": "number",
+                "min": "0",
+                "max": "50000",
+                "step": "0.1"
+              },
+              {
+                "label": "Thiết kế hệ thống điện, nướcBản vẽ sơ đồ nguyên lý và mặt bằng bố trí điện nước90.000 đ/m²",
+                "type": "checkbox"
+              },
+              {
+                "label": "Thiết kế 3D nội thấtBản vẽ phối cảnh 3D phòng khách, ngủ60.000 đ/m²",
+                "type": "checkbox"
+              },
+              {
+                "label": "Triển khai 2D chi tiết kỹ thuật thi côngChi tiết trần, đèn, công tắc, ổ cắm260.000 đ/m²",
+                "type": "checkbox"
+              },
+              {
+                "label": "Thiết kế cảnh quan sân vườnThiết kế 3D & 2D chi tiết sân vườn110.000 đ/m²",
+                "type": "checkbox"
+              },
+              {
+                "label": "Thiết kế hồ bơiBản vẽ kỹ thuật & kết cấu hồ bơi240.000 đ/m²",
+                "type": "checkbox"
+              },
+              {
+                "label": "Dự trù chi phí thi công phần thôBao gồm chi phí xây thô các tầng + chi phí điện nước âm1.000.000 đ/m²",
+                "type": "checkbox"
+              },
+              {
+                "label": "Dự trù chi phí công nhân hoàn thiệnTrát ngoài, ốp lát, sơn bả, lắp thiết bị1.000.000 đ/m²",
+                "type": "checkbox"
+              }
+            ]
+          }
+        },
+        {
+          "key": "quotation-summary",
+          "source_class": "quote-section quotation-summary",
+          "visible_on_load": false,
+          "content": {
+            "headings": [
+              "Tổng hợp khái toán chi tiết"
+            ],
+            "visible_text": "04 Tổng diện tích: 0 m²Hạng mụcThành tiền (VND)Chi phí thi công xây dựng (Mục 01)3.120.000.000 đI. CHI PHÍ THIẾT KẾ45.600.000 đII. CHI PHÍ DỰ TRÙ THI CÔNG0 đTạm tính chi phí cơ bản (Chưa VAT)3.165.600.000 đ Chưa bao gồm VATCHI PHÍ ĐẦU TƯ XÂY DỰNG VÀ HOÀN THIỆN CƠ BẢN:(Chưa bao gồm VAT)3.165.600.000 đ",
+            "form_fields": [
+              {
+                "label": "Yêu cầu tính thuế VAT (10%)Thuế giá trị gia tăng (VAT 10%)",
+                "type": "checkbox"
+              }
+            ]
+          }
+        },
+        {
+          "key": "investor-form",
+          "source_id": "investor-form-section",
+          "source_class": "quote-section investor-section",
+          "visible_on_load": false,
+          "content": {
+            "headings": [
+              "Thông tin chủ đầu tư"
+            ],
+            "visible_text": "05 Liên hệ tư vấn & Nhận báo giá",
+            "form_fields": [
+              {
+                "label": "Họ và tên *",
+                "type": "text",
+                "placeholder": "Nhập họ và tên của quý khách",
+                "required": true
+              },
+              {
+                "label": "Số điện thoại *",
+                "type": "tel",
+                "placeholder": "Nhập số điện thoại liên hệ",
+                "required": true
+              },
+              {
+                "label": "Email",
+                "type": "email",
+                "placeholder": "Nhập email nhận bản vẽ / dự toán"
+              },
+              {
+                "label": "Ghi chú yêu cầu dự toán",
+                "type": "textarea",
+                "placeholder": "Yêu cầu cụ thể, địa chỉ công trình hoặc thời gian khởi công dự kiến..."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "models",
+      "url": "https://wecons.vn/danh-muc-san-pham",
+      "frontend_page_endpoint": "frontend-pages/models",
+      "page_title": "Mẫu nhà đẹp | WE Construction",
+      "sections": [
+        {
+          "key": "hero",
+          "source_class": "editorial-hero editorial-hero--compact",
+          "content": {
+            "headings": [
+              "Mẫu nhà đẹp"
+            ],
+            "visible_text": "Trang chủ\n·",
+            "image_files": [
+              "pg.webp"
+            ]
+          }
+        },
+        {
+          "key": "featured_projects_slider",
+          "source_id": "projects",
+          "source_class": "projects-section",
+          "content": {
+            "headings": [
+              "Công trình truyền cảm hứng"
+            ],
+            "visible_text": "Xem tất cả\n↗",
+            "items": [
+              {
+                "visible_text": "NHÀ Ở · NGÔN NGỮ TỐI GIẢN\n\nNhà ở tối giản",
+                "image_file": "image-3.webp"
+              },
+              {
+                "visible_text": "BIỆT THỰ · THIẾT KẾ & THI CÔNG\n\nBiệt thự hiện đại",
+                "image_file": "pg.webp"
+              },
+              {
+                "visible_text": "NHÀ PHỐ · KIẾN TRÚC ĐƯƠNG ĐẠI\n\nNhà phố đương đại",
+                "image_file": "image-1.webp"
+              }
+            ]
+          }
+        },
+        {
+          "key": "model_catalog",
+          "source_class": "collection-section",
+          "content": {
+            "headings": [
+              "Tìm ý tưởng phù hợp cho ngôi nhà của bạn"
+            ],
+            "visible_text": "BỘ SƯU TẬP\n\nLọc các mẫu thiết kế theo loại hình công trình và khám phá phương án phù hợp.\n\nTất cả\nHoàn thiện nhà thô & nhà liền kề\nThẩm Mỹ Viện Nhiều Tầng\nXây nhà trọn gói\nkhách sạn\nNhà phố\nNhà Hàng\nBiệt thự\nVăn phòng\nKinh nghiệm xây dựng\nQuản lý thi công & đánh giá nhà thầu\n\n‹\n1\n2\n›",
+            "items": [
+              {
+                "visible_text": "01\nBIỆT THỰ HIỆN ĐẠI\nBiệt thự hiện đại với khoảng xanh riêng tư\nGợi ý thiết kế ↗",
+                "image_file": "pg.webp"
+              },
+              {
+                "visible_text": "02\nBIỆT THỰ HIỆN ĐẠI\nBiệt thự sân vườn đương đại\nGợi ý thiết kế ↗",
+                "image_file": "image-1.webp"
+              },
+              {
+                "visible_text": "03\nBIỆT THỰ TÂN CỔ ĐIỂN\nBiệt thự tân cổ điển thanh lịch\nGợi ý thiết kế ↗",
+                "image_file": "image-2.webp"
+              },
+              {
+                "visible_text": "04\nBIỆT THỰ TÂN CỔ ĐIỂN\nBiệt thự mái Nhật cân đối\nGợi ý thiết kế ↗",
+                "image_file": "image-3.webp"
+              },
+              {
+                "visible_text": "05\nNHÀ PHỐ\nNhà phố ba tầng đón sáng tự nhiên\nGợi ý thiết kế ↗",
+                "image_file": "image-4.webp"
+              },
+              {
+                "visible_text": "06\nNHÀ PHỐ\nNhà phố tối giản với mặt tiền nhiều lớp\nGợi ý thiết kế ↗",
+                "image_file": "image-5.webp"
+              },
+              {
+                "visible_text": "07\nCĂN HỘ\nCăn hộ hiện đại với không gian mở\nGợi ý thiết kế ↗",
+                "image_file": "image-6.webp"
+              },
+              {
+                "visible_text": "08\nCĂN HỘ\nCăn hộ tinh giản, tiện nghi\nGợi ý thiết kế ↗",
+                "image_file": "image-7.webp"
+              },
+              {
+                "visible_text": "09\nHOTEL - RESORT\nKhu nghỉ dưỡng hòa cùng thiên nhiên\nGợi ý thiết kế ↗",
+                "image_file": "image-slider-1.webp"
+              },
+              {
+                "visible_text": "10\nHOTEL - RESORT\nResort đương đại bên triền xanh\nGợi ý thiết kế ↗",
+                "image_file": "imae-home-1.webp"
+              },
+              {
+                "visible_text": "11\nNHÀ HÀNG - CÀ PHÊ\nNhà hàng sân vườn thoáng mở\nGợi ý thiết kế ↗",
+                "image_file": "bg-3.webp"
+              },
+              {
+                "visible_text": "12\nNHÀ HÀNG - CÀ PHÊ\nQuán cà phê mang dấu ấn kiến trúc\nGợi ý thiết kế ↗",
+                "image_file": "image-1.webp"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "news",
+      "url": "https://wecons.vn/tin-tuc",
+      "frontend_page_endpoint": "frontend-pages/news",
+      "page_title": "Tin tức kiến trúc & xây dựng | WE Construction",
+      "sections": [
+        {
+          "key": "hero",
+          "source_class": "editorial-hero editorial-hero--compact blog-hero",
+          "content": {
+            "headings": [
+              "Góc nhìn về kiến trúc & xây dựng"
+            ],
+            "visible_text": "Trang Chủ\n·",
+            "image_files": [
+              "pg.webp"
+            ]
+          }
+        },
+        {
+          "key": "featured_articles",
+          "source_class": "blog-section featured-section",
+          "content": {
+            "items": [
+              {
+                "visible_text": "BÀI VIẾT NỔI BẬT\n\n21/10/2026\nKinh nghiệm xây dựng\n\nBóc Tách BOQ Khách Sạn 10 Tầng: 14 Nhóm Chi Phí\nĐọc thêm\n›",
+                "image_file": "9.webp"
+              },
+              {
+                "visible_text": "BÀI VIẾT NỔI BẬT\n\n21/10/2026\nKinh nghiệm xây dựng\n\nXây Nhà Trọn Gói TPHCM 2026: Chi Phí, Quy Trình & Vật Tư\nĐọc thêm\n›",
+                "image_file": "25.webp"
+              }
+            ]
+          }
+        },
+        {
+          "key": "article_archive",
+          "source_class": "blog-section all-articles-section",
+          "content": {
+            "headings": [
+              "Tất cả bài viết"
+            ],
+            "visible_text": "Hoàn thiện nhà thô & nhà liền kề\nXây nhà trọn gói\nNhà phố\nBiệt thự\nKinh nghiệm xây dựng\nQuản lý thi công & đánh giá nhà thầu\n\n‹\n1\n2\n3\n›",
+            "items": [
+              {
+                "visible_text": "29/11/2026\nNhà phố\n\nThiết kế nhà có thang máy: Tiêu chuẩn kỹ thuật, vị trí bố trí tối ưu & Các mẫu đẹp\nĐọc thêm\n›",
+                "image_file": "dat-thang-may-cuoi-nha-giup-giai-phong-khong-gian-mat-tien-va-khu-vuc-sinh-hoat-chung.webp"
+              },
+              {
+                "visible_text": "29/11/2026\nNhà phố\n\nThiết kế nhà phố nhiều tầng tối ưu diện tích và công năng\nĐọc thêm\n›",
+                "image_file": "toi-uu-ket-cau-anh-sang-va-thong-gio-nha-pho.webp"
+              },
+              {
+                "visible_text": "29/11/2026\nNhà phố\n\nTổng mức đầu tư xây tòa nhà 10 tầng: Dự toán chi tiết & Cách tính A - Z\nĐọc thêm\n›",
+                "image_file": "toa-nha-van-phong-10-tang-voi-he-thong-ky-thuat-phuc-vu-hoat-dong-lam-viec-va-khai-thac-cho-thue.webp"
+              },
+              {
+                "visible_text": "29/11/2026\nBiệt thự\n\nChi Phí Xây Biệt Thự Cao Cấp: Cách Tính Và Dự Trù Ngân Sách\nĐọc thêm\n›",
+                "image_file": "chi-phi-thi-cong-biet-thu-cao-cap.webp"
+              },
+              {
+                "visible_text": "29/11/2026\nXây nhà trọn gói\n\nHợp đồng xây nhà trọn gói: Mẫu chuẩn pháp lý & Lưu ý 2026\nĐọc thêm\n›",
+                "image_file": "xac-dinh-ro-thong-tin-va-trach-nhiem-phap-ly-cua-chu-dau-tu-nha-thau.webp"
+              },
+              {
+                "visible_text": "28/11/2026\nXây nhà trọn gói\n\nCách Đọc Báo Giá Xây Nhà Trọn Gói Để Tránh Phát Sinh Chi Phí\nĐọc thêm\n›",
+                "image_file": "c3575f89-b7cf-4a4f-a6a6-814f9e065ed5.webp"
+              },
+              {
+                "visible_text": "28/11/2026\nXây nhà trọn gói\n\nChi Phí Xây Nhà Trọn Gói 2026: Đơn Giá Chi Tiết & Cách Tính Dự Toán A - Z\nĐọc thêm\n›",
+                "image_file": "c9f73eba-ec8e-4dcb-b097-ad982c74e098.webp"
+              },
+              {
+                "visible_text": "28/11/2026\nQuản lý thi công & đánh giá nhà thầu\n\nNên Thuê Tổng Thầu Hay Nhiều Nhà Thầu? So Sánh Ưu Nhược Điểm\nĐọc thêm\n›",
+                "image_file": "fd21a213-2599-4a3d-bb3a-261367d8877e.webp"
+              },
+              {
+                "visible_text": "25/10/2026\nHoàn thiện nhà thô & nhà liền kề\n\nPhong cách hiện đại trong thiết kế nội thất căn hộ\nĐọc thêm\n›",
+                "image_file": "2.webp"
+              },
+              {
+                "visible_text": "23/10/2026\nXây nhà trọn gói\n\nMẫu Bảng Theo Dõi Tiến Độ Thi Công Tòa Nhà: WBS & Rủi Ro\nĐọc thêm\n›",
+                "image_file": "investor-5.webp"
+              },
+              {
+                "visible_text": "23/10/2026\nXây nhà trọn gói\n\nMẫu BOQ Hoàn Thiện Nhà Thô Theo Phòng & Checklist Nghiệm Thu\nĐọc thêm\n›",
+                "image_file": "476313331-2154135671671979-2585084009610320091-n.webp"
+              },
+              {
+                "visible_text": "23/10/2026\nHoàn thiện nhà thô & nhà liền kề\n\nMẫu Chấm Điểm Nhà Thầu 100 Điểm & So Sánh BOQ\nĐọc thêm\n›",
+                "image_file": "21.webp"
+              },
+              {
+                "visible_text": "23/10/2026\nXây nhà trọn gói\n\nChecklist Hồ Sơ Thiết Kế Khách Sạn: RDS, MEP & BOQ\nĐọc thêm\n›",
+                "image_file": "14.webp"
+              },
+              {
+                "visible_text": "23/10/2026\nHoàn thiện nhà thô & nhà liền kề\n\nBảng Vật Tư Hoàn Thiện Nhà Thô: BOQ & Nghiệm Thu\nĐọc thêm\n›",
+                "image_file": "13.webp"
+              },
+              {
+                "visible_text": "21/10/2026\nKinh nghiệm xây dựng\n\nChecklist Nghiệm Thu Vật Tư Xây Nhà: 10 Nhóm Cần Kiểm Tra\nĐọc thêm\n›",
+                "image_file": "4.webp"
+              }
+            ],
+            "form_fields": [
+              {
+                "label": "Tìm kiếm bài viết",
+                "type": "search",
+                "placeholder": "Tìm kiếm..."
+              }
+            ],
+            "image_files": [
+              "25.webp"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

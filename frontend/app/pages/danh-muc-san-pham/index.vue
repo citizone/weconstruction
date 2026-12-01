@@ -1,24 +1,23 @@
 <template>
   <HouseModelsPage
     :page-data="modelsPageData"
+    :api-error="modelsPageError"
     :image="heroImage"
     :image-mobile="heroImageMobile"
   />
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import HouseModelsPage from '~/components/catalog/HouseModelsPage.vue'
 import { useNavigation } from '~/composables/useNavigation'
-import { useI18n } from '~/composables/useI18n'
 import { useApi } from '~/composables/useApi'
-import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
+import { toSafeText } from '~/utils/formatters'
 
-const { t } = useI18n()
 const { siteUrl } = useNavigation()
-const { settings } = useSiteSettings()
 const { fetchApi } = useApi()
+const modelsPageError = ref('')
 
 interface ModelsPageData {
   slug?: string
@@ -46,13 +45,20 @@ interface ModelsPageData {
 const { data: modelsPageData } = await useAsyncData<ModelsPageData | null>(
   'frontend-page-models',
   async () => {
-    const response = await fetchApi<ModelsPageData>('frontend-pages/models')
-    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
-      console.error('[Models page] Frontend page API request failed or returned invalid data:', response.message)
+    try {
+      const response = await fetchApi<ModelsPageData>('frontend-pages/models')
+      if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+        console.error('[Models page] Frontend page API request failed or returned invalid data:', response.message)
+        modelsPageError.value = response.message || 'Failed to load house models page from Admin API.'
+        return null
+      }
+
+      return response.data
+    } catch (error) {
+      console.error('[Models page] Frontend page API request failed:', error)
+      modelsPageError.value = error instanceof Error ? error.message : 'Failed to load house models page from Admin API.'
       return null
     }
-
-    return response.data
   },
   { default: () => null },
 )
@@ -62,27 +68,21 @@ const getSectionContent = (key: string): Record<string, unknown> | undefined => 
   return content && typeof content === 'object' && !Array.isArray(content) ? content : undefined
 }
 
-const toSafeText = (value: unknown, fallback: string): string =>
-  typeof value === 'string' && value.trim() ? value.trim() : fallback
-
 const heroContent = computed(() => getSectionContent('hero'))
 const heroImage = computed(() =>
-  normalizeImageUrl(typeof heroContent.value?.image === 'string' ? heroContent.value.image : '')
-  || settings.value?.default_page_banner
-  || '/images/pg.webp',
+  normalizeImageUrl(typeof heroContent.value?.image === 'string' ? heroContent.value.image : ''),
 )
 const heroImageMobile = computed(() =>
-  normalizeImageUrl(typeof heroContent.value?.image_mobile === 'string' ? heroContent.value.image_mobile : '')
-  || settings.value?.default_page_banner_mobile
-  || '/images/pg-mobile.webp',
+  normalizeImageUrl(typeof heroContent.value?.image_mobile === 'string' ? heroContent.value.image_mobile : ''),
 )
 const pageTitle = computed(() =>
-  toSafeText(modelsPageData.value?.seo?.title, t('house_models_page.meta_title')),
+  toSafeText(modelsPageData.value?.seo?.title, ''),
 )
 const pageDescription = computed(() =>
-  toSafeText(modelsPageData.value?.seo?.description, t('house_models_page.meta_desc')),
+  toSafeText(modelsPageData.value?.seo?.description, ''),
 )
 const absoluteUrl = (value: string) => {
+  if (!value) return ''
   try {
     return new URL(value, siteUrl).toString()
   } catch {
@@ -90,37 +90,19 @@ const absoluteUrl = (value: string) => {
   }
 }
 const canonicalUrl = computed(() =>
-  absoluteUrl(toSafeText(modelsPageData.value?.seo?.canonical_url, '/danh-muc-san-pham')),
+  absoluteUrl(toSafeText(modelsPageData.value?.seo?.canonical_url, '')),
 )
-const breadcrumbSchema = computed(() => ({
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    {
-      '@type': 'ListItem',
-      position: 1,
-      name: t('house_models_page.breadcrumb_home'),
-      item: `${siteUrl.replace(/\/$/, '')}/`,
-    },
-    {
-      '@type': 'ListItem',
-      position: 2,
-      name: t('house_models_page.breadcrumb_current'),
-      item: canonicalUrl.value,
-    },
-  ],
-}))
 
 useHead(() => {
   const seo = modelsPageData.value?.seo
-  const ogTitle = toSafeText(seo?.og_title, pageTitle.value)
-  const ogDescription = toSafeText(seo?.og_description, pageDescription.value)
+  const ogTitle = toSafeText(seo?.og_title, '')
+  const ogDescription = toSafeText(seo?.og_description, '')
   const ogImage = typeof seo?.og_image === 'string' ? normalizeImageUrl(seo.og_image) : ''
-  const twitterTitle = toSafeText(seo?.twitter_title, ogTitle)
-  const twitterDescription = toSafeText(seo?.twitter_description, ogDescription)
+  const twitterTitle = toSafeText(seo?.twitter_title, '')
+  const twitterDescription = toSafeText(seo?.twitter_description, '')
   const twitterImage = typeof seo?.twitter_image === 'string'
     ? normalizeImageUrl(seo.twitter_image)
-    : ogImage
+    : ''
   return {
     title: pageTitle.value,
     meta: [
@@ -138,11 +120,7 @@ useHead(() => {
       { name: 'twitter:description', content: twitterDescription },
       ...(twitterImage ? [{ name: 'twitter:image', content: absoluteUrl(twitterImage) }] : []),
     ],
-    link: [{ rel: 'canonical', href: canonicalUrl.value }],
-    script: [{
-      type: 'application/ld+json',
-      textContent: JSON.stringify(breadcrumbSchema.value),
-    }],
+    link: canonicalUrl.value ? [{ rel: 'canonical', href: canonicalUrl.value }] : [],
   }
 })
 </script>

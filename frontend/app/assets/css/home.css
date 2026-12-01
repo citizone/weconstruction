@@ -3824,6 +3824,10 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   transition: color 0.3s ease;
 }
 
+.benefits-showcase-item-no-icon {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .benefits-showcase-item:first-child {
   border-top: 1px solid rgba(214, 179, 106, 0.22);
 }
