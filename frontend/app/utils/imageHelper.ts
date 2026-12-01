@@ -70,9 +70,14 @@ export function normalizeImageUrl(src?: string | null): string {
   return `${storageBase}/${trimmed.replace(/^\//, '')}`
 }
 
-export function getOptimizedImageUrl(src?: string, width = 800, quality = 80): string {
+export function getOptimizedImageUrl(
+  src?: string,
+  width = 800,
+  quality = 80,
+  fallback = '/images/pg.webp',
+): string {
   const normalized = normalizeImageUrl(src)
-  if (!normalized || /600x600|resido\.local/i.test(normalized)) return '/images/pg.webp'
+  if (!normalized || /600x600|resido\.local/i.test(normalized)) return fallback
 
   // If local pg.png, map to WebP version
   if (normalized.includes('/images/pg.png') || normalized.includes('images/pg.png')) {

@@ -4,35 +4,44 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
             <h1 class="mb-1">{{ $page->name }}</h1>
-            <p class="text-muted mb-0"><code>{{ $page->slug }}</code></p>
+            <p class="text-muted mb-0">
+                <code>{{ $page->slug }}</code>
+                @if ($page->page_type === 'service')
+                    <span class="ms-2">→ <code>/dich-vu/{{ substr($page->slug, strlen('service-')) }}</code></span>
+                @endif
+            </p>
         </div>
-        <a class="btn btn-outline-secondary" href="{{ route('real-estate.settings.frontend-pages') }}">
+        <a class="btn btn-outline-secondary" href="{{ $page->page_type === 'service' ? route('real-estate.settings.frontend-pages.services') : route('real-estate.settings.frontend-pages') }}">
             {{ trans('plugins/real-estate::real-estate.frontend_pages.back_to_pages') }}
         </a>
     </div>
 
-    @if (!empty($pages) && $pages->isNotEmpty())
-        <div class="card mb-4 shadow-sm border-0">
-            <div class="card-body p-2">
-                <ul class="nav nav-pills flex-wrap gap-1">
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-body p-2">
+            <ul class="nav nav-pills flex-wrap gap-1">
+                <li class="nav-item">
+                    <a href="{{ route('real-estate.settings.frontend-pages') }}" class="nav-link py-2 px-3 {{ $page->page_type === 'service' ? '' : 'active fw-bold' }}">
+                        <i class="ti ti-file-text me-1"></i>
+                        {{ trans('plugins/real-estate::real-estate.frontend_pages.general_pages') }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('real-estate.settings.frontend-pages.services') }}" class="nav-link py-2 px-3 {{ $page->page_type === 'service' ? 'active fw-bold' : '' }}">
+                        <i class="ti ti-tools me-1"></i>
+                        {{ trans('plugins/real-estate::real-estate.frontend_pages.service_pages') }}
+                    </a>
+                </li>
+                @foreach ($pages as $p)
                     <li class="nav-item">
-                        <a href="{{ route('real-estate.settings.frontend-pages') }}" class="nav-link py-2 px-3">
-                            <i class="ti ti-list me-1"></i>
-                            {{ trans('plugins/real-estate::real-estate.frontend_pages.all_pages') }}
+                        <a href="{{ route('real-estate.settings.frontend-pages.edit', $p->slug) }}" class="nav-link py-2 px-3 {{ $page->slug === $p->slug ? 'active fw-bold' : '' }}">
+                            <i class="ti ti-file me-1"></i>
+                            {{ $p->name }}
                         </a>
                     </li>
-                    @foreach ($pages as $p)
-                        <li class="nav-item">
-                            <a href="{{ route('real-estate.settings.frontend-pages.edit', $p->slug) }}" class="nav-link py-2 px-3 {{ $page->slug === $p->slug ? 'active fw-bold' : '' }}">
-                                <i class="ti ti-file me-1"></i>
-                                {{ $p->name }}
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
+                @endforeach
+            </ul>
         </div>
-    @endif
+    </div>
 
     @if (session('success_msg'))
         <div class="alert alert-success">{{ session('success_msg') }}</div>

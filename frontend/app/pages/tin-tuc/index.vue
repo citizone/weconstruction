@@ -1,15 +1,18 @@
 <template>
   <main class="blog-page">
+    <p v-if="newsPageError" class="cms-page-error" role="alert">{{ newsPageError }}</p>
+    <template v-else>
     <EditorialPageHero
       class="blog-hero"
       title-id="blog-title"
-      :eyebrow="heroContent.eyebrow || t('blog_page.hero_eyebrow')"
-      :title="heroContent.title || t('blog_page.banner_title')"
+      cms-only
+      :eyebrow="heroContent.eyebrow || ''"
+      :title="heroContent.title || ''"
       :title-accent="heroContent.title_accent || ''"
-      :description="heroContent.description || t('blog_page.hero_desc')"
+      :description="heroContent.description || ''"
       :image="heroImage"
       :image-mobile="heroImageMobile"
-      :image-alt="heroContent.image_alt || t('blog_page.hero_image_alt')"
+      :image-alt="heroContent.image_alt || ''"
       :compact="true"
       :breadcrumb-home="t('nav.home')"
       :breadcrumb-label="breadcrumbLabel"
@@ -61,13 +64,14 @@
       </div>
       <template v-else>
         <section v-if="featuredPosts.length && (!selectedCategory || showFeaturedWhenFiltered)" class="blog-section featured-section" aria-labelledby="featured-heading">
-          <h2 id="featured-heading">{{ featuredContent.title || t('blog_page.featured_title') }}</h2>
+          <h2 id="featured-heading">{{ featuredContent.title || '' }}</h2>
           <div class="article-grid featured-grid">
             <BlogCard
               v-for="post in featuredPosts"
               :key="post.id"
               :post="post"
               show-category
+              cms-only
             />
           </div>
         </section>
@@ -78,7 +82,7 @@
           aria-labelledby="all-articles-heading"
           :aria-busy="loading"
         >
-          <h2 id="all-articles-heading">{{ archiveContent.title || t('blog_page.all_articles') }}</h2>
+          <h2 id="all-articles-heading">{{ archiveContent.title || '' }}</h2>
           <div class="article-toolbar">
             <div v-if="categoriesFilterEnabled" class="category-tabs-wrap">
               <div
@@ -125,9 +129,10 @@
               :key="post.id"
               :post="post"
               show-category
+              cms-only
             />
           </div>
-          <p v-else class="no-results">{{ archiveContent.empty_message || t('blog_page.no_results') }}</p>
+          <p v-else-if="archiveContent.empty_message" class="no-results">{{ archiveContent.empty_message }}</p>
 
           <AppPagination
             v-if="paginationEnabled"
@@ -158,6 +163,7 @@
 
       </template>
     </div>
+    </template>
   </main>
 </template>
 
@@ -169,15 +175,13 @@ import BlogCard from '~/components/blog/BlogCard.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import AppPagination from '~/components/common/AppPagination.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
-import { useBlog, getDefaultPostImage } from '~/composables/useBlog'
+import { useBlog } from '~/composables/useBlog'
 import { usePostCategories } from '~/composables/usePostCategories'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
-import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useApi } from '~/composables/useApi'
 import { getImageUrl, truncateText, toSafeText } from '~/utils/formatters'
 import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
-import seoArticlesData from '~/data/seoArticles.json'
 
 definePageMeta({ alias: ['/blog'] })
 
@@ -204,19 +208,26 @@ const { t, locale } = useI18n()
 const { getPosts, getPost } = useBlog()
 const { categories: allPostCategories, rootCategories, error: categoriesError } = await usePostCategories()
 const { siteUrl } = useNavigation()
-const { settings } = useSiteSettings()
 const { fetchApi } = useApi()
+const newsPageError = ref('')
 
 const { data: newsPageData } = await useAsyncData<NewsPageData | null>(
   'frontend-page-news',
   async () => {
-    const response = await fetchApi<NewsPageData>('frontend-pages/news')
-    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
-      console.error('[News page] Frontend page API request failed or returned invalid data:', response.message)
+    try {
+      const response = await fetchApi<NewsPageData>('frontend-pages/news')
+      if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+        newsPageError.value = response.message || 'Failed to load the news page from Admin API.'
+        console.error('[News page] Frontend page API request failed or returned invalid data:', response.message)
+        return null
+      }
+
+      return response.data
+    } catch (error) {
+      newsPageError.value = error instanceof Error ? error.message : 'Failed to load the news page from Admin API.'
+      console.error('[News page] Frontend page API request failed:', error)
       return null
     }
-
-    return response.data
   },
   { default: () => null },
 )
@@ -253,11 +264,9 @@ const heroImage = computed(() => {
   if (img && !img.includes('ca8c5fab-5a72-48f3-a251-4a2762b70b2f')) {
     return img
   }
-  return settings.value?.news_banner || '/images/pg.webp'
+  return ''
 })
-const heroImageMobile = computed(() =>
-  heroContent.value.image_mobile || settings.value?.default_page_banner_mobile || '/images/pg-mobile.webp',
-)
+const heroImageMobile = computed(() => heroContent.value.image_mobile || '')
 const pageSize = computed(() => {
   const configuredSize = Number(archiveContent.value.per_page)
   return Number.isInteger(configuredSize) && configuredSize > 0 ? configuredSize : 16
@@ -283,24 +292,6 @@ if (incomingCategoryParam) {
 
 const featuredPosts = ref<ArticleSummary[]>([])
 
-const seoGuides = computed<ArticleSummary[]>(() => {
-  return (seoArticlesData || []).map((item) => {
-    const cleanSlug = item.clean_slug || item.slug.replace(/^\/|\/$/g, '')
-    return {
-      id: item.source_code,
-      slug: cleanSlug,
-      title: item.meta_title.split('|')[0].trim(),
-      excerpt: item.meta_description,
-      image: getDefaultPostImage(item.source_code),
-      category: item.market || 'TP.HCM',
-      date: '2026-11-10',
-      isFeatured: false,
-      authorName: 'WE Construction',
-      authorExpertise: 'Tổng thầu & Quản lý thi công',
-      authorAvatar: '',
-    }
-  })
-})
 const categories = computed<ArticleCategory[]>(() => rootCategories.value.map(category => ({
   id: category.id,
   name: category.name,
@@ -326,7 +317,6 @@ watch(categoriesError, (error) => {
 
 function normalizePost(item: any): ArticleSummary {
   const imageValue = item.image || item.thumbnail || item.feature_image
-  const seed = item.id || item.slugable?.key || item.slug || item.name || ''
   let resolvedImage = ''
   if (typeof imageValue === 'string' && imageValue.trim()) {
     resolvedImage = getImageUrl(imageValue.trim(), '')
@@ -340,9 +330,9 @@ function normalizePost(item: any): ArticleSummary {
   return {
     id: item.id,
     slug: item.slugable?.key || item.slug || String(item.id),
-    title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
+    title: item.name || item.title || '',
     excerpt: truncateText(item.description || item.excerpt || '', 180),
-    image: resolvedImage || getDefaultPostImage(seed),
+    image: resolvedImage,
     category: categoryName,
     date: item.created_at || item.published_at || '',
     isFeatured: item.is_featured === true || item.is_featured === 1 || item.is_featured === '1',
@@ -356,7 +346,7 @@ const { data: configuredFeaturedPosts } = await useAsyncData<ArticleSummary[]>(
   'frontend-page-news-featured',
   async () => {
     try {
-      const response = await getPosts({ per_page: 4, is_featured: 1 })
+      const response = await getPosts({ per_page: 4, is_featured: 1 }, { cmsOnly: true })
       if (response.success && Array.isArray(response.data)) {
         const flaggedPosts = response.data
           .map(normalizePost)
@@ -378,7 +368,7 @@ const { data: configuredFeaturedPosts } = await useAsyncData<ArticleSummary[]>(
       if (identifier === undefined || identifier === null || identifier === '') return null
 
       try {
-        const response = await getPost(identifier)
+        const response = await getPost(identifier, { cmsOnly: true })
         if (!response.success || !response.data) {
           console.error(`[News page] Failed to load configured featured article ${identifier}:`, response.message)
           return null
@@ -409,12 +399,12 @@ const { data: initialArchive } = await useAsyncData<BlogArchiveData>(
     if (initialCategoryId) params.category_id = initialCategoryId
 
     try {
-      const response = await getPosts(params)
+      const response = await getPosts(params, { cmsOnly: true })
       if (!response.success || !Array.isArray(response.data)) {
         return {
           posts: [],
           pageCount: 1,
-          errorMessage: response.message || t('blog_page.empty_desc'),
+          errorMessage: response.message || 'The Admin API returned no articles.',
         }
       }
 
@@ -440,7 +430,7 @@ const { data: initialArchive } = await useAsyncData<BlogArchiveData>(
       return {
         posts: [],
         pageCount: 1,
-        errorMessage: t('blog_page.empty_desc'),
+        errorMessage: error instanceof Error ? error.message : 'Failed to load articles from Admin API.',
       }
     }
   },
@@ -450,10 +440,6 @@ posts.value = initialArchive.value.posts
 pageCount.value = initialArchive.value.pageCount
 errorMessage.value = initialArchive.value.errorMessage
 loading.value = false
-if (!featuredPosts.value.length && !initialCategoryId && !errorMessage.value) {
-  featuredPosts.value = posts.value.slice(0, 4)
-}
-
 const visiblePosts = computed(() => {
   const query = searchQuery.value
     .normalize('NFD')
@@ -485,9 +471,9 @@ async function loadPosts(targetPage = 1): Promise<void> {
   if (searchQuery.value) params.keyword = searchQuery.value
 
   try {
-    const response = await getPosts(params)
+    const response = await getPosts(params, { cmsOnly: true })
     if (!response.success || !Array.isArray(response.data)) {
-      errorMessage.value = response.message || t('blog_page.empty_desc')
+      errorMessage.value = response.message || 'The Admin API returned no articles.'
       return
     }
 
@@ -495,9 +481,6 @@ async function loadPosts(targetPage = 1): Promise<void> {
       .map(normalizePost)
       .filter((post: ArticleSummary) => post.id && post.title)
     posts.value = result
-    if (!featuredPosts.value.length && !selectedCategory.value && !searchQuery.value && targetPage === 1) {
-      featuredPosts.value = result.slice(0, 4)
-    }
     page.value = targetPage
 
     const lastPage = Number(response.meta?.last_page)
@@ -511,7 +494,7 @@ async function loadPosts(targetPage = 1): Promise<void> {
           : targetPage
   } catch (error) {
     console.error('[Blog listing] Failed to load posts:', error)
-    errorMessage.value = t('blog_page.empty_desc')
+    errorMessage.value = error instanceof Error ? error.message : 'Failed to load articles from Admin API.'
   } finally {
     loading.value = false
   }
@@ -542,33 +525,31 @@ function selectCategory(categoryId: number | string): void {
   void router.push({ path: '/tin-tuc', query })
 }
 
-const pageTitle = computed(() => text(newsPageData.value?.seo?.title, t('blog_page.meta_title')))
+const pageTitle = computed(() => text(newsPageData.value?.seo?.title))
 const pageDescription = computed(() => {
-  const raw = text(newsPageData.value?.seo?.description, t('blog_page.meta_desc'))
+  const raw = text(newsPageData.value?.seo?.description)
   let clean = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
-  if (clean.length < 120) {
-    clean = `${clean} - Cẩm nang tư vấn và kinh nghiệm thi công xây dựng trọn gói uy tín từ WECONS.`
-  }
   if (clean.length > 155) {
     clean = `${clean.slice(0, 152).replace(/[\s,.-]+[^\s]*$/, '')}...`
   }
   return clean
 })
 const breadcrumbLabel = computed(() =>
-  `${heroContent.value.title || t('blog_page.banner_title')} ${heroContent.value.title_accent || ''}`.trim(),
+  `${heroContent.value.title || ''} ${heroContent.value.title_accent || ''}`.trim(),
 )
 
 const absoluteUrl = (value: string) => {
+  if (!value) return ''
   try {
     return new URL(value, siteUrl).toString()
   } catch {
     return value
   }
 }
-const canonicalUrl = computed(() => absoluteUrl(text(newsPageData.value?.seo?.canonical_url, '/tin-tuc')))
+const canonicalUrl = computed(() => absoluteUrl(text(newsPageData.value?.seo?.canonical_url)))
 const socialTitle = computed(() => text(newsPageData.value?.seo?.og_title, pageTitle.value))
 const socialDescription = computed(() => text(newsPageData.value?.seo?.og_description, pageDescription.value))
-const socialImage = computed(() => absoluteUrl(text(newsPageData.value?.seo?.og_image, '/images/logo.png')))
+const socialImage = computed(() => absoluteUrl(text(newsPageData.value?.seo?.og_image)))
 
 const blogListSchema = computed(() => ({
   '@context': 'https://schema.org',
@@ -603,18 +584,18 @@ const breadcrumbSchema = computed(() => ({
 useSeoMeta({
   title: pageTitle,
   description: pageDescription,
-  keywords: computed(() => text(newsPageData.value?.seo?.keywords, '')),
-  robots: computed(() => text(newsPageData.value?.seo?.robots, 'index,follow')),
+  keywords: computed(() => text(newsPageData.value?.seo?.keywords)),
+  robots: computed(() => text(newsPageData.value?.seo?.robots)),
   ogType: 'website',
   ogTitle: socialTitle,
   ogDescription: socialDescription,
   ogUrl: canonicalUrl,
   ogImage: socialImage,
-  twitterCard: computed(() => text(newsPageData.value?.seo?.twitter_card, 'summary_large_image')),
+  twitterCard: computed(() => text(newsPageData.value?.seo?.twitter_card)),
   twitterTitle: computed(() => text(newsPageData.value?.seo?.twitter_title, socialTitle.value)),
   twitterDescription: computed(() => text(newsPageData.value?.seo?.twitter_description, socialDescription.value)),
   twitterImage: computed(() =>
-    absoluteUrl(text(newsPageData.value?.seo?.twitter_image, socialImage.value)),
+    absoluteUrl(text(newsPageData.value?.seo?.twitter_image)),
   ),
 })
 

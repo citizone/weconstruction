@@ -1,15 +1,17 @@
 <template>
   <main class="blog-page category-page">
     <EditorialPageHero
+      v-if="currentCategory"
       class="blog-hero"
       title-id="category-title"
+      cms-only
       :eyebrow="t('blog_page.category_eyebrow', 'CHUYÊN MỤC BÀI VIẾT')"
-      :title="currentCategory?.name || t('blog_page.category_fallback_title', 'Chuyên mục')"
+      :title="currentCategory?.name || ''"
       :title-accent="''"
-      :description="currentCategory?.description || t('blog_page.hero_desc')"
+      :description="currentCategory?.description || ''"
       :image="heroImage"
       :image-mobile="heroImageMobile"
-      :image-alt="currentCategory?.name || t('blog_page.hero_image_alt')"
+      :image-alt="currentCategory?.name || ''"
       :compact="true"
       :breadcrumb-home="t('nav.home')"
       :breadcrumb-parent="{ label: t('blog_page.banner_title', 'Bài viết'), to: '/tin-tuc' }"
@@ -17,7 +19,10 @@
     />
 
     <div class="blog-content">
-      <div v-if="notFound" class="blog-state" role="alert">
+      <div v-if="categoriesError" class="blog-state" role="alert">
+        <p>{{ categoriesError.message }}</p>
+      </div>
+      <div v-else-if="notFound" class="blog-state" role="alert">
         <p>{{ t('blog_page.category_not_found', 'Chuyên mục không tồn tại hoặc đã được chuyển hướng.') }}</p>
         <NuxtLink to="/tin-tuc" class="text-link">
           {{ t('blog_page.back_to_blog', 'Quay lại danh sách bài viết') }} <span aria-hidden="true">↗</span>
@@ -93,6 +98,7 @@
             :key="post.id"
             :post="post"
             show-category
+            cms-only
           />
         </div>
         <p v-else class="no-results">
@@ -115,12 +121,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { setResponseStatus } from 'h3'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import AppPagination from '~/components/common/AppPagination.vue'
-import { useBlog, getDefaultPostImage } from '~/composables/useBlog'
+import { useBlog } from '~/composables/useBlog'
 import type { BlogPost } from '~/composables/useBlog'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import { usePostCategories } from '~/composables/usePostCategories'
@@ -134,7 +139,7 @@ const { t, locale } = useI18n()
 const { siteUrl } = useNavigation()
 const { settings } = useSiteSettings()
 const { getPosts } = useBlog()
-const { categories: allCategories } = await usePostCategories()
+const { categories: allCategories, error: categoriesError } = await usePostCategories()
 
 const slug = computed(() => String(route.params.slug || ''))
 
@@ -153,10 +158,6 @@ if (slug.value === 'tin-tuc') {
   await navigateTo('/tin-tuc', { redirectCode: 301, replace: true })
 }
 
-function slugToTitle(s: string): string {
-  return s.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
-}
-
 const categories = computed(() => allCategories.value || [])
 const currentCategory = computed(() => {
   const found = categories.value.find(c =>
@@ -166,20 +167,13 @@ const currentCategory = computed(() => {
   )
   if (found) return found
 
-  return {
-    id: 0,
-    name: slugToTitle(slug.value),
-    slug: slug.value,
-    parentId: 0,
-    description: `Tổng hợp bài viết, cẩm nang và kinh nghiệm chuyên sâu về ${slugToTitle(slug.value)} từ các chuyên gia thiết kế và thi công xây dựng WECONS.`,
-    postsCount: 0,
-  }
+  return null
 })
 
-const notFound = computed(() => false)
+const notFound = computed(() => !categoriesError.value && !currentCategory.value)
 
-const heroImage = computed(() => settings.value?.news_banner || '/images/pg.webp')
-const heroImageMobile = computed(() => settings.value?.default_page_banner_mobile || '/images/pg-mobile.webp')
+const heroImage = computed(() => settings.value?.news_banner || '')
+const heroImageMobile = computed(() => settings.value?.default_page_banner_mobile || '')
 
 const posts = ref<ArticleSummary[]>([])
 const loading = ref(true)
@@ -198,7 +192,6 @@ function truncateText(value: string, maxLength: number): string {
 }
 
 function normalizePost(item: BlogPost): ArticleSummary {
-  const seed = item.id ?? item.slug ?? item.slugable?.key ?? item.name ?? ''
   const resolvedImage = typeof item.image === 'string'
     ? normalizeImageUrl(item.image)
     : typeof item.image === 'object' && item.image
@@ -207,14 +200,14 @@ function normalizePost(item: BlogPost): ArticleSummary {
 
   const categoryName = Array.isArray(item.categories) && item.categories.length
     ? item.categories.map(category => category.name).filter(Boolean).join(', ')
-    : currentCategory.value?.name || t('article_detail.breadcrumb_fallback')
+    : currentCategory.value?.name || ''
 
   return {
     id: item.id,
     slug: item.slugable?.key || item.slug || String(item.id),
-    title: item.name || item.title || t('article_detail.breadcrumb_fallback'),
+    title: item.name || item.title || '',
     excerpt: truncateText(item.description || item.excerpt || '', 180),
-    image: resolvedImage || getDefaultPostImage(seed),
+    image: resolvedImage,
     category: categoryName,
     date: item.created_at || item.published_at || '',
     isFeatured: item.is_featured === true || item.is_featured === 1 || item.is_featured === '1',
@@ -241,7 +234,7 @@ async function loadPosts(targetPage = 1): Promise<void> {
   if (searchQuery.value) params.keyword = searchQuery.value
 
   try {
-    const response = await getPosts(params)
+    const response = await getPosts(params, { cmsOnly: true })
     if (!response.success || !Array.isArray(response.data)) {
       posts.value = []
       errorMessage.value = response.message || t('blog_page.empty_desc')
@@ -264,7 +257,7 @@ async function loadPosts(targetPage = 1): Promise<void> {
           : targetPage
   } catch (error) {
     console.error('[Category Page] Failed to fetch articles:', error)
-    errorMessage.value = t('blog_page.empty_desc')
+    errorMessage.value = error instanceof Error ? error.message : 'Failed to load articles from Admin API.'
   } finally {
     loading.value = false
   }
@@ -289,7 +282,7 @@ if (currentCategory.value) {
         category_id: currentCategory.value!.id,
         per_page: pageSize,
         page: 1,
-      })
+      }, { cmsOnly: true })
       if (!response.success || !Array.isArray(response.data)) {
         return { posts: [], pageCount: 1, error: response.message || '' }
       }

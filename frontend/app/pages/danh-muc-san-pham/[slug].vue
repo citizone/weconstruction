@@ -8,6 +8,7 @@
       <p class="eyebrow"><span></span>{{ t('product_detail.not_found_eyebrow') }}</p>
       <h1>{{ t('product_detail.not_found_title') }}</h1>
       <p>{{ t('product_detail.not_found_desc') }}</p>
+      <p v-if="apiError" class="api-error">{{ apiError }}</p>
       <button v-if="apiError" type="button" class="text-link" @click="retryLoad">
         {{ t('product_detail.retry') }} <span aria-hidden="true">↻</span>
       </button>
@@ -18,6 +19,7 @@
 
     <article v-else class="model-detail">
       <ModelHero
+        cms-only
         :model="model"
         :breadcrumb-items="breadcrumbItems"
         :hero-facts="heroFacts"
@@ -26,6 +28,8 @@
       />
 
       <ModelStory
+        v-if="storyParagraphs.length"
+        cms-only
         :image="storyImage"
         :image-alt="model.imageAlt"
         :paragraphs="storyParagraphs"
@@ -42,7 +46,9 @@
       <!-- <ModelInfoTable :rows="detailRows" /> -->
 
       <ModelDescription
-        :detail-fallback="descriptionDetailFallback"
+        v-if="descriptionBlocks.length"
+        cms-only
+        :detail-fallback="null"
         :image-alt="model.imageAlt"
         :description-paragraphs="descriptionParagraphs"
         :description-blocks="descriptionBlocks"
@@ -52,12 +58,15 @@
 
       <ModelGallery
         :images="galleryImages.slice(0, 5)"
-        :fallback-image="model.image"
+        fallback-image=""
+        cms-only
       />
 
       <ModelClosingCta
-        :image="detailFallback?.cta_image || model.image"
-        :description="localized(detailFallback?.cta_description, detailFallback?.cta_description_en)"
+        v-if="closingContent.image || closingContent.description"
+        cms-only
+        :image="closingContent.image"
+        :description="closingContent.description"
         :consultation-link="consultationLink"
       />
 
@@ -86,7 +95,7 @@
               class="related-design-card"
               role="listitem"
             >
-              <ModelCard :model="design" :index="index" />
+              <ModelCard :model="design" :index="index" cms-only />
             </div>
           </div>
           <span v-if="canScrollSameCategoryLeft" class="related-designs-scroll-hint related-designs-scroll-hint-left" aria-hidden="true">
@@ -123,7 +132,7 @@
               class="related-design-card"
               role="listitem"
             >
-              <ModelCard :model="design" :index="index" />
+              <ModelCard :model="design" :index="index" cms-only />
             </div>
           </div>
           <span v-if="canScrollOtherDesignsLeft" class="related-designs-scroll-hint related-designs-scroll-hint-left" aria-hidden="true">
@@ -149,24 +158,16 @@ import ModelInfoTable from '~/components/catalog/ModelInfoTable.vue'
 import ModelDescription from '~/components/catalog/ModelDescription.vue'
 import ModelClosingCta from '~/components/catalog/ModelClosingCta.vue'
 import ModelCard from '~/components/catalog/ModelCard.vue'
-import defaultSettings from '~/data/defaultSettings.json'
-import homeData from '~/data/homeContent.json'
 import { useI18n } from '~/composables/useI18n'
 import { useNavigation } from '~/composables/useNavigation'
 import { useRealEstate } from '~/composables/useRealEstate'
 import { useScrollableTabs } from '~/composables/useScrollableTabs'
-import type { HomeImageItem } from '~/types/content'
 import { articleContentToBlocks } from '~/utils/articleContent'
 import { truncateText } from '~/utils/formatters'
-import type {
-  ApiProperty,
-  DetailModel,
-  ProductDetailFallback,
-} from '~/utils/catalogHelper'
+import type { ApiProperty, DetailModel } from '~/utils/catalogHelper'
 import {
   normalizeProperty,
-  localizedFallback,
-  localizedFallbackList,
+  getString,
   getImage,
 } from '~/utils/catalogHelper'
 
@@ -196,15 +197,6 @@ const {
   refreshTabs: refreshOtherDesignsScroll,
 } = useScrollableTabs()
 
-const designs = homeData.designs as Array<HomeImageItem & { slug?: string; categorySlug: string }>
-const fallbackDesign = computed(() => designs.find(item => item.slug === slug.value) || null)
-const fallbackContent = defaultSettings.product_detail_fallback
-const productDetailFallbacks = defaultSettings.product_detail_by_slug as Record<string, ProductDetailFallback>
-const defaultDetailFallback = productDetailFallbacks['biet-thu-tan-co-dien-thanh-lich'] || null
-const specificDetailFallback = computed(() => productDetailFallbacks[slug.value] || null)
-const detailFallback = computed(() => specificDetailFallback.value || defaultDetailFallback)
-const localDetailGallery = Array.from({ length: 8 }, (_, index) => `/images/mau-nha-detail/${index + 1}.webp`)
-
 const { data: response, pending, error, refresh } = await useAsyncData<PropertyResponse | null>(
   () => `catalog-product-${slug.value}`,
   () => slug.value ? getProperty(slug.value) as Promise<PropertyResponse> : Promise.resolve(null),
@@ -218,87 +210,21 @@ const apiProperty = computed<ApiProperty | null>(() => {
   return Array.isArray(property) ? null : property
 })
 
-const mockModel = computed<DetailModel | null>(() => {
-  const item = fallbackDesign.value
-  const specific = specificDetailFallback.value
-  const defaults = specific || (item ? defaultDetailFallback : null)
-  if (!item && !defaults) return null
-
-  const title = localized(specific?.title, specific?.title_en) || item?.title || localized(defaults?.title, defaults?.title_en) || slug.value
-  const fallbackImage = item?.image || '/images/pg.webp'
-  const images = localDetailGallery
-
-  return {
-    title,
-    projectName: localized(specific?.project_name, specific?.project_name_en) || item?.title || localized(defaults?.project_name, defaults?.project_name_en) || title,
-    category: item?.category || localized(specific?.type, specific?.type_en) || localized(defaults?.type, defaults?.type_en),
-    image: localDetailGallery[0] || fallbackImage,
-    imageAlt: item?.alt || title,
-    images,
-    description: '',
-    content: '',
-    area: specific?.area || defaults?.area || '',
-    floors: localized(specific?.floors, specific?.floors_en) || localized(defaults?.floors, defaults?.floors_en),
-    type: localized(specific?.type, specific?.type_en) || item?.category || localized(defaults?.type, defaults?.type_en),
-    heroStyle: localized(specific?.hero_style, specific?.hero_style_en) || localized(defaults?.hero_style, defaults?.hero_style_en),
-    style: localized(specific?.style, specific?.style_en) || localized(defaults?.style, defaults?.style_en),
-    year: specific?.year || defaults?.year || '',
-    materials: localized(specific?.materials, specific?.materials_en) || localized(defaults?.materials, defaults?.materials_en),
-    location: localized(specific?.location, specific?.location_en) || localized(defaults?.location, defaults?.location_en),
-  }
-})
-
 const model = computed<DetailModel | null>(() => {
-  const mock = mockModel.value
   const property = apiProperty.value
-  if (!property) return mock
-
-  const normalized = normalizeProperty(
+  if (!property) return null
+  return normalizeProperty(
     property,
-    fallbackDesign.value,
-    detailFallback.value,
+    null,
+    null,
     locale.value,
-    localDetailGallery,
-    slug.value,
-  )
-
-  if (!mock) return normalized
-
-  return {
-    title: normalized.title || mock.title,
-    projectName: normalized.projectName || mock.projectName,
-    category: normalized.category || mock.category,
-    image: normalized.image || mock.image,
-    imageAlt: normalized.imageAlt || mock.imageAlt,
-    images: normalized.images.length ? normalized.images : mock.images,
-    description: normalized.description || mock.description,
-    content: normalized.content || mock.content,
-    area: normalized.area || mock.area,
-    floors: normalized.floors || mock.floors,
-    type: normalized.type || mock.type,
-    heroStyle: normalized.heroStyle || mock.heroStyle,
-    style: normalized.style || mock.style,
-    year: normalized.year || mock.year,
-    materials: normalized.materials || mock.materials,
-    location: normalized.location || mock.location,
-  }
-})
-
-const currentCategorySlug = computed(() =>
-  fallbackDesign.value?.categorySlug || normalizeCategory(model.value?.category || ''),
-)
-const sameCategoryDesigns = computed(() => {
-  if (!currentCategorySlug.value) return []
-  return designs.filter(item =>
-    item.slug !== slug.value
-    && (item.categorySlug || normalizeCategory(item.category)) === currentCategorySlug.value,
+    [],
+    '',
   )
 })
-const otherDesigns = computed(() => designs.filter(item =>
-  item.slug !== slug.value
-  && (!currentCategorySlug.value
-    || (item.categorySlug || normalizeCategory(item.category)) !== currentCategorySlug.value),
-))
+
+const sameCategoryDesigns = computed(() => [])
+const otherDesigns = computed(() => [])
 
 watch([sameCategoryDesigns, otherDesigns], async () => {
   await nextTick()
@@ -311,57 +237,28 @@ if (import.meta.server && !pending.value && !model.value) {
   if (event) setResponseStatus(event, 404)
 }
 
-const apiError = computed(() => Boolean(error.value || (response.value && !response.value.success && response.value.message)))
-
-function localized(vietnamese?: string, english?: string): string {
-  return localizedFallback(locale.value, vietnamese, english)
-}
-
-function localizedList(vietnamese?: string[], english?: string[]): string[] {
-  return localizedFallbackList(locale.value, vietnamese, english)
-}
+const apiError = computed(() =>
+  error.value?.message
+  || (response.value && !response.value.success ? response.value.message : '')
+  || '',
+)
 
 const storyParagraphs = computed(() => {
   const apiParagraphs = articleContentToBlocks(model.value?.description)
     .map(block => block.text)
     .filter(Boolean)
-  if (apiParagraphs.length) return apiParagraphs
-  const specificParagraphs = locale.value === 'en'
-    ? detailFallback.value?.story_en
-    : detailFallback.value?.story
-  if (specificParagraphs?.length) return specificParagraphs
-  return [locale.value === 'vi' ? fallbackContent.story : t('product_detail.fallback_story')]
+  return apiParagraphs
 })
 
 const storyText = computed(() => storyParagraphs.value.join(' '))
 
-const architectureDocuments = computed(() => {
-  const projectDocuments = locale.value === 'en'
-    ? detailFallback.value?.architecture_documents_en
-    : detailFallback.value?.architecture_documents
-  if (projectDocuments?.length) return projectDocuments
-  return locale.value === 'vi'
-    ? fallbackContent.architecture_documents
-    : [
-        t('product_detail.document_1'),
-        t('product_detail.document_2'),
-        t('product_detail.document_3'),
-        t('product_detail.document_4'),
-      ]
-})
+const architectureDocuments = computed(() => [])
 
 const descriptionBlocks = computed(() => {
   const blocks = articleContentToBlocks(model.value?.content)
     .filter(block => block.kind !== 'image' && block.kind !== 'video')
   if (blocks.length) return blocks
-  const specificParagraphs = locale.value === 'en'
-    ? detailFallback.value?.description_en
-    : detailFallback.value?.description
-  if (specificParagraphs?.length) {
-    return specificParagraphs.map(text => ({ kind: 'paragraph' as const, text }))
-  }
-  const text = locale.value === 'vi' ? fallbackContent.description : t('product_detail.fallback_description')
-  return [{ kind: 'paragraph' as const, text }]
+  return blocks
 })
 
 const contentImages = computed(() => articleContentToBlocks(model.value?.content)
@@ -376,27 +273,18 @@ const galleryImages = computed(() => [...new Set([
 
 const storyImage = computed(() => galleryImages.value[1] || galleryImages.value[0] || model.value?.image || '')
 
-const descriptionParagraphs = computed(() => {
-  const apiParagraphs = articleContentToBlocks(model.value?.content)
+const descriptionParagraphs = computed(() =>
+  articleContentToBlocks(model.value?.content)
     .filter(block => block.kind === 'paragraph' || block.kind === 'list-item')
     .map(block => block.text)
-    .filter(Boolean)
-  if (apiParagraphs.length) return apiParagraphs
-  return localizedList(detailFallback.value?.description, detailFallback.value?.description_en)
-})
+    .filter(Boolean),
+)
 
-const descriptionDetailFallback = computed(() => {
-  if (!detailFallback.value) return null
-  if (apiProperty.value && (model.value?.content || model.value?.description)) {
-    return { ...detailFallback.value, feature_images: undefined }
-  }
-  return detailFallback.value
-})
-
-const closingParagraphs = computed(() => localizedList(
-  detailFallback.value?.closing_paragraphs,
-  detailFallback.value?.closing_paragraphs_en,
-))
+const closingContent = computed(() => ({
+  image: getImage(apiProperty.value?.cta_image),
+  description: getString(apiProperty.value?.cta_description),
+}))
+const closingParagraphs = computed(() => [])
 
 const heroFacts = computed(() => {
   if (!model.value) return []
@@ -467,15 +355,6 @@ const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/danh-muc-san-
 
 function retryLoad(): void {
   void refresh()
-}
-
-function normalizeCategory(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
 }
 
 useHead(() => ({

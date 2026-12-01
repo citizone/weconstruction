@@ -1,31 +1,35 @@
 <template>
   <main class="house-models-page">
+    <p v-if="props.apiError" class="cms-page-error" role="alert">{{ props.apiError }}</p>
     <EditorialPageHero
       title-id="models-title"
       compact
+      cms-only
       :breadcrumb-home="t('house_models_page.breadcrumb_home')"
-      :breadcrumb-label="t('house_models_page.breadcrumb_current')"
-      :eyebrow="heroContent.eyebrow || t('house_models_page.hero_eyebrow')"
-      :title="heroContent.title || t('house_models_page.hero_title')"
-      :description="heroContent.description || t('house_models_page.collection_desc')"
+      :breadcrumb-label="heroContent.title || ''"
+      :eyebrow="heroContent.eyebrow || ''"
+      :title="heroContent.title || ''"
+      :description="heroContent.description || ''"
       :image="props.image"
       :image-mobile="props.imageMobile"
-      :image-alt="heroContent.image_alt || t('house_models_page.hero_image_alt')"
+      :image-alt="heroContent.image_alt || ''"
     />
 
     <FeaturedProjectsSlider
+      v-if="featuredProjects.length"
       :projects="featuredProjects"
       :title="featuredProjectsContent.title"
       :view-all-url="featuredProjectsContent.viewAllUrl"
       :button-text="featuredProjectsContent.buttonText"
+      cms-only
     />
 
-    <section class="collection-section" aria-labelledby="collection-title">
+    <section v-if="hasCollectionContent" class="collection-section" aria-labelledby="collection-title">
       <div class="collection-heading">
-        <p class="section-kicker">{{ collectionContent.eyebrow || t('house_models_page.collection_eyebrow') }}</p>
-        <h2 id="collection-title">{{ collectionContent.title || t('house_models_page.collection_title') }}</h2>
+        <p class="section-kicker">{{ collectionContent.eyebrow || '' }}</p>
+        <h2 id="collection-title">{{ collectionContent.title || '' }}</h2>
         <p class="collection-description">
-          {{ collectionContent.description || t('house_models_page.collection_desc') }}
+          {{ collectionContent.description || '' }}
         </p>
       </div>
 
@@ -67,7 +71,7 @@
         </span>
       </div>
       <p v-if="categoryFilterEnabled && categoriesError" class="category-load-error" role="alert">
-        {{ t('house_models_page.categories_error') }}
+        {{ categoriesError.message || t('house_models_page.categories_error') }}
       </p>
 
       <div v-if="paginatedDesigns.length" class="models-grid" role="tabpanel">
@@ -76,10 +80,11 @@
           :key="`${model.title}-${index}`"
           :model="model"
           :index="(currentPage - 1) * configuredPageSize + index"
+          cms-only
         />
       </div>
-      <p v-else class="models-empty">
-        {{ catalogContent.empty_message || t('house_models_page.category_empty') }}
+      <p v-else-if="catalogContent.empty_message" class="models-empty">
+        {{ catalogContent.empty_message }}
       </p>
 
       <nav v-if="paginationEnabled && pageCount > 1" class="pagination" :aria-label="t('house_models_page.pagination_label')">
@@ -125,16 +130,11 @@ import { useRoute } from 'vue-router'
 import ModelCard from '~/components/catalog/ModelCard.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
-import homeData from '~/data/homeContent.json'
 import type { HomeImageItem } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
 import { useHouseModelCategories } from '~/composables/useHouseModelCategories'
 import { toSafeText } from '~/utils/formatters'
 import { useScrollableTabs } from '~/composables/useScrollableTabs'
-
-interface DesignItem extends HomeImageItem {
-  categorySlug: string
-}
 
 interface ModelsPageData {
   sections?: Array<{
@@ -142,10 +142,12 @@ interface ModelsPageData {
     content?: Record<string, unknown>
   }>
 }
+interface DesignItem extends HomeImageItem {
+  categorySlug: string
+}
 
 const { t, locale } = useI18n()
 const route = useRoute()
-const designs = homeData.designs as DesignItem[]
 const activeCategory = ref('all')
 const currentPage = ref(1)
 const {
@@ -157,13 +159,15 @@ const {
 } = useScrollableTabs()
 
 const props = withDefaults(defineProps<{
-  image: string
+  image?: string
   imageMobile?: string
   pageData?: ModelsPageData | null
+  apiError?: string
 }>(), {
-  image: '/images/pg.webp',
-  imageMobile: '/images/pg-mobile.webp',
+  image: '',
+  imageMobile: '',
   pageData: null,
+  apiError: '',
 })
 
 const { categories, error: categoriesError } = await useHouseModelCategories()
@@ -191,22 +195,20 @@ const featuredProjectsContent = computed(() => {
         category: toSafeText(slide.category),
         detail: toSafeText(slide.detail),
         image: toSafeText(slide.image),
-        alt: toSafeText(slide.alt, title),
+        alt: toSafeText(slide.alt),
         slug: detailRoute?.[1],
       }
     })
   const rawButtonUrl = toSafeText(content.button_url || content.view_all_url || content['button-plug'])
-  const viewAllUrl = !rawButtonUrl
-    ? '/du-an'
-    : rawButtonUrl.startsWith('/') || rawButtonUrl.startsWith('http')
-      ? rawButtonUrl
-      : `/${rawButtonUrl}`
+  const viewAllUrl = rawButtonUrl.startsWith('/') || rawButtonUrl.startsWith('http')
+    ? rawButtonUrl
+    : rawButtonUrl ? `/${rawButtonUrl}` : ''
 
   return {
     title: toSafeText(content.title),
     buttonText: toSafeText(content.button_text || content.button),
     viewAllUrl,
-    projects: projects.length ? projects : homeData.projects as HomeImageItem[],
+    projects,
   }
 })
 const collectionContent = computed(() => {
@@ -218,13 +220,34 @@ const collectionContent = computed(() => {
   }
 })
 const catalogContent = computed(() => getSectionContent('model_catalog'))
-const categoryFilterEnabled = computed(() => catalogContent.value.category_filter_enabled !== false)
-const paginationEnabled = computed(() => catalogContent.value.pagination_enabled !== false)
+const categoryFilterEnabled = computed(() => catalogContent.value.category_filter_enabled === true)
+const paginationEnabled = computed(() => catalogContent.value.pagination_enabled === true)
 const configuredPageSize = computed(() => {
   const value = Number(catalogContent.value.page_size)
-  return Number.isInteger(value) && value > 0 ? value : 12
+  return Number.isInteger(value) && value > 0 ? value : Math.max(1, filteredDesigns.value.length)
 })
 const featuredProjects = computed(() => featuredProjectsContent.value.projects)
+const hasCollectionContent = computed(() =>
+  !!(collectionContent.value.eyebrow || collectionContent.value.title || collectionContent.value.description)
+  || Array.isArray(catalogContent.value.items),
+)
+const designs = computed<DesignItem[]>(() => {
+  const items = catalogContent.value.items
+  if (!Array.isArray(items)) return []
+
+  return items
+    .filter((item): item is Record<string, unknown> => !!item && typeof item === 'object' && !Array.isArray(item))
+    .map(item => ({
+      title: toSafeText(item.title),
+      category: toSafeText(item.category),
+      categorySlug: toSafeText(item.category_slug || item.categorySlug),
+      detail: toSafeText(item.detail || item.description),
+      image: toSafeText(item.image),
+      alt: toSafeText(item.alt),
+      slug: toSafeText(item.slug),
+    }))
+    .filter(item => item.title)
+})
 
 watch([categories, locale], async () => {
   await nextTick()
@@ -243,8 +266,8 @@ watch(
 
 const filteredDesigns = computed(() =>
   !categoryFilterEnabled.value || activeCategory.value === 'all'
-    ? designs
-    : designs.filter((design) => {
+    ? designs.value
+    : designs.value.filter((design) => {
         const category = categories.value.find(item => item.id === activeCategory.value)
         const normalizedCategoryName = category?.label
           .normalize('NFD')

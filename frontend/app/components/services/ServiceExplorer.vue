@@ -64,6 +64,7 @@
           name="desktop-service-image-slide"
         >
           <img
+            v-if="getDesktopServiceImage(service.image)"
             v-show="index === displayedDesktopServiceIndex"
             :src="getDesktopServiceImage(service.image)"
             :alt="service.title"
@@ -121,6 +122,7 @@
       <div v-if="activeService" class="mobile-service-feature-image">
         <Transition name="mobile-service-image-fade" mode="out-in">
           <img
+            v-if="getDesktopServiceImage(activeService.image)"
             :key="`${activeService.id}-${openServiceIndex}`"
             :src="getDesktopServiceImage(activeService.image)"
             :alt="activeService.alt || defaultServiceAlt"
@@ -148,8 +150,8 @@ const props = withDefaults(defineProps<{
   defaultServiceAlt?: string
   defaultServiceImage?: string
 }>(), {
-  defaultServiceAlt: 'Dịch vụ xây dựng WECONS',
-  defaultServiceImage: '/images/pg.webp',
+  defaultServiceAlt: '',
+  defaultServiceImage: '',
 })
 
 const { t } = useI18n()
@@ -179,7 +181,7 @@ const activeDesktopService = computed(
 )
 
 function getDesktopServiceImage(image?: string): string {
-  return normalizeImageUrl(image || '') || props.defaultServiceImage
+  return normalizeImageUrl(image || '')
 }
 
 function preloadDesktopServiceImage(src: string, priority: 'high' | 'low'): void {
@@ -276,11 +278,7 @@ function serviceDetailPath(service: { slug?: string; title: string }): string {
 
 function onDesktopServiceImageError(event: Event): void {
   const image = event.target as HTMLImageElement
-  if (!image.dataset.fallbackApplied) {
-    image.dataset.fallbackApplied = 'true'
-    image.src = props.defaultServiceImage
-    loadedDesktopServiceImages.value.add(props.defaultServiceImage)
-  }
+  image.dataset.fallbackApplied = 'true'
 }
 
 watch(desktopServiceItems, (items) => {
@@ -335,10 +333,7 @@ function toggleService(index: number): void {
 
 function onServiceImageError(event: Event): void {
   const image = event.target as HTMLImageElement
-  if (!image.dataset.fallbackApplied) {
-    image.dataset.fallbackApplied = 'true'
-    image.src = props.defaultServiceImage
-  }
+  image.dataset.fallbackApplied = 'true'
 }
 </script>
 

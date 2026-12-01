@@ -365,27 +365,41 @@ class RealEstateServiceProvider extends ServiceProvider
                     'id' => 'cms-plugins-re-frontend-pages-all',
                     'priority' => 1,
                     'parent_id' => 'cms-plugins-re-frontend-pages-cms',
-                    'name' => 'plugins/real-estate::real-estate.frontend_pages.all_pages',
-                    'icon' => 'ti ti-list',
+                    'name' => 'plugins/real-estate::real-estate.frontend_pages.general_pages',
+                    'icon' => 'ti ti-file-text',
                     'url' => fn () => route('real-estate.settings.frontend-pages'),
                     'permissions' => ['real-estate.settings'],
                 ])
-                ->when(\Illuminate\Support\Facades\Schema::hasTable('frontend_pages'), function (DashboardMenuSupport $dashboardMenu): void {
-                    FrontendPage::query()
-                        ->orderBy('name')
-                        ->get(['slug', 'name'])
-                        ->each(function (FrontendPage $page, int $index) use ($dashboardMenu): void {
-                            $dashboardMenu->registerItem([
-                                'id' => 'cms-plugins-re-frontend-page-' . $page->slug,
-                                'priority' => ($index + 1) * 10,
-                                'parent_id' => 'cms-plugins-re-frontend-pages-cms',
-                                'name' => $page->name,
-                                'icon' => 'ti ti-file',
-                                'url' => fn () => route('real-estate.settings.frontend-pages.edit', $page->slug),
-                                'permissions' => ['real-estate.settings'],
-                            ]);
-                        });
-                })
+                ->registerItem([
+                    'id' => 'cms-plugins-re-frontend-pages-services',
+                    'priority' => 2,
+                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
+                    'name' => 'plugins/real-estate::real-estate.frontend_pages.service_pages',
+                    'icon' => 'ti ti-tools',
+                    'url' => fn () => route('real-estate.settings.frontend-pages.services'),
+                    'permissions' => ['real-estate.settings'],
+                ])
+                ->when(
+                    \Illuminate\Support\Facades\Schema::hasTable('frontend_pages')
+                        && \Illuminate\Support\Facades\Schema::hasColumn('frontend_pages', 'page_type'),
+                    function (DashboardMenuSupport $dashboardMenu): void {
+                        FrontendPage::query()
+                            ->where('page_type', 'general')
+                            ->orderBy('name')
+                            ->get(['slug', 'name'])
+                            ->each(function (FrontendPage $page, int $index) use ($dashboardMenu): void {
+                                $dashboardMenu->registerItem([
+                                    'id' => 'cms-plugins-re-frontend-page-' . $page->slug,
+                                    'priority' => ($index + 1) * 10,
+                                    'parent_id' => 'cms-plugins-re-frontend-pages-all',
+                                    'name' => $page->name,
+                                    'icon' => 'ti ti-file',
+                                    'url' => fn () => route('real-estate.settings.frontend-pages.edit', $page->slug),
+                                    'permissions' => ['real-estate.settings'],
+                                ]);
+                            });
+                    }
+                )
                 ->registerItem([
                     'id' => 'cms-plugins-re-page-general-sub',
                     'priority' => 900,

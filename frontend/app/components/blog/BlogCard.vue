@@ -82,9 +82,11 @@ const props = withDefaults(defineProps<{
   post: BlogCardPost
   showCategory?: boolean
   imageLoadingEffect?: boolean
+  cmsOnly?: boolean
 }>(), {
   showCategory: false,
   imageLoadingEffect: false,
+  cmsOnly: false,
 })
 
 const { t } = useI18n()
@@ -103,6 +105,12 @@ function onImageError(event: Event): void {
 }
 
 function handleImageFailure(image: HTMLImageElement): void {
+  if (props.cmsOnly) {
+    image.hidden = true
+    imageFailed.value = true
+    return
+  }
+
   if (image.dataset.fallbackApplied) {
     imageFailed.value = true
     return

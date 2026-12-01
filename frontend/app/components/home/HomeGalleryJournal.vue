@@ -3,12 +3,13 @@
     section-id="journal"
     section-class="section"
     heading-id="journal-title"
-    :eyebrow="section?.eyebrow?.trim() || t('home.journal.eyebrow')"
-    :title="section?.title?.trim() || t('home.journal.title')"
+    :eyebrow="section?.eyebrow?.trim() || ''"
+    :title="section?.title?.trim() || ''"
     :link-href="viewAllUrl"
     :link-text="viewAllText"
     :link-text-mobile="viewAllText"
     :articles="articles"
+    cms-only
   />
 </template>
 
@@ -17,11 +18,9 @@ import { computed } from 'vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import { normalizeImageUrl } from '~/utils/imageHelper'
-import { useI18n } from '~/composables/useI18n'
 import { useBlog } from '~/composables/useBlog'
 import type { BlogPost } from '~/composables/useBlog'
 
-const { t } = useI18n()
 const { getPost, getPosts } = useBlog()
 
 const props = defineProps<{
@@ -41,62 +40,23 @@ const props = defineProps<{
 
 const viewAllUrl = computed(() => {
   const url = props.section?.button?.url?.trim()
-  if (!url) return '/tin-tuc'
+  if (!url) return ''
   if (/^https?:\/\//i.test(url)) return url
   return url.startsWith('/') ? url : `/${url}`
 })
-const viewAllText = computed(() => props.section?.button?.title?.trim() || t('home.journal.view_all'))
-
-const FIGMA_SAMPLE_POSTS = [
-  {
-    title: 'Thiết Kế Nhà Phố TPHCM: Công Năng, Bản Vẽ & Chi Phí',
-    category: 'THIẾT KẾ KIẾN TRÚC',
-    image: '/images/image-3.webp',
-    alt: 'Thiết Kế Nhà Phố TPHCM: Công Năng, Bản Vẽ & Chi Phí',
-    detail: 'Những nguyên tắc cốt lõi giúp tối ưu hóa không gian, ánh sáng và công năng sinh hoạt chuẩn kỹ thuật.',
-    slug: 'thiet-ke-nha-pho-tphcm',
-    date: '27/07/2026'
-  },
-  {
-    title: 'Đơn Giá Xây Dựng Phần Thô TPHCM: Báo Giá & Kỹ Thuật',
-    category: 'KỸ THUẬT XÂY DỰNG',
-    image: '/images/imae-home-1.webp',
-    alt: 'Đơn Giá Xây Dựng Phần Thô TPHCM: Báo Giá & Kỹ Thuật',
-    detail: 'Quy trình thi công, tỷ lệ phối trộn và các bước bảo dưỡng kết cấu bê tông, xây tô tường chuẩn mực.',
-    slug: 'don-gia-xay-dung-phan-tho-tphcm',
-    date: '27/07/2026'
-  },
-  {
-    title: 'Thi Công Tòa Nhà Văn Phòng 5–20 Tầng TPHCM Tổng Thầu BOQ',
-    category: 'TỔNG THẦU XÂY DỰNG',
-    image: '/images/image-2.webp',
-    alt: 'Thi Công Tòa Nhà Văn Phòng 5–20 Tầng TPHCM Tổng Thầu BOQ',
-    detail: 'Giải pháp thi công trọn gói tòa nhà văn phòng, kiểm soát chất lượng vật liệu và tiến độ nghiệm thu.',
-    slug: 'thi-cong-toa-nha-van-phong-5-20-tang-tong-thau-boq',
-    date: '27/07/2026'
-  },
-  {
-    title: 'Cải Tạo Thẩm Mỹ Viện Nhiều Tầng TPHCM Chi Phí & Quy Trình',
-    category: 'CẢI TẠO NỘI THẤT',
-    image: '/images/image-7.webp',
-    alt: 'Cải Tạo Thẩm Mỹ Viện Nhiều Tầng TPHCM Chi Phí & Quy Trình',
-    detail: 'Quy trình cải tạo không gian dịch vụ nhiều tầng, hệ thống MEP và tối ưu thẩm mỹ cao cấp.',
-    slug: 'cai-tao-tham-my-vien-nhieu-tang-tphcm-khao-sat-thi-cong',
-    date: '27/07/2026'
-  }
-]
+const viewAllText = computed(() => props.section?.button?.title?.trim() || '')
 
 function formatDate(val?: string): string {
-  if (!val) return '27/07/2026'
+  if (!val) return ''
   try {
     const d = new Date(val)
-    if (isNaN(d.getTime())) return '27/07/2026'
+    if (isNaN(d.getTime())) return ''
     const day = String(d.getDate()).padStart(2, '0')
     const month = String(d.getMonth() + 1).padStart(2, '0')
     const year = d.getFullYear()
     return `${day}/${month}/${year}`
   } catch {
-    return '27/07/2026'
+    return ''
   }
 }
 
@@ -111,8 +71,7 @@ type HomeJournalPost = {
   date: string
 }
 
-function mapLatestPost(item: BlogPost, index: number): HomeJournalPost {
-  const fallback = FIGMA_SAMPLE_POSTS[index % FIGMA_SAMPLE_POSTS.length]
+function mapLatestPost(item: BlogPost): HomeJournalPost {
   const imageValue = item.image || item.thumbnail || item.feature_image
   const imagePath = typeof imageValue === 'string'
     ? imageValue.trim()
@@ -120,19 +79,14 @@ function mapLatestPost(item: BlogPost, index: number): HomeJournalPost {
       ? (imageValue.url || imageValue.thumb || '').trim()
       : ''
 
-  const rawTitle = (item.name || item.title || '').trim()
-  const isDummyTitle = !rawTitle || /listio|listeo|why people choose|what people says/i.test(rawTitle)
-  const isPlaceholderImg = !imagePath || /resido\.local|600x600|\/news\/\d+\.jpg/i.test(imagePath)
-  const title = isDummyTitle ? fallback.title : rawTitle
-
   return {
     id: item.id,
-    title,
-    category: isDummyTitle ? fallback.category : (item.categories?.[0]?.name || fallback.category),
-    image: isPlaceholderImg ? fallback.image : (normalizeImageUrl(imagePath) || fallback.image),
-    alt: title,
-    detail: isDummyTitle ? fallback.detail : (item.description || item.excerpt || fallback.detail),
-    slug: isDummyTitle ? fallback.slug : (item.slugable?.key || item.slug || fallback.slug),
+    title: (item.name || item.title || '').trim(),
+    category: item.categories?.[0]?.name || '',
+    image: normalizeImageUrl(imagePath),
+    alt: (item.name || item.title || '').trim(),
+    detail: item.description || item.excerpt || '',
+    slug: item.slugable?.key || item.slug || '',
     date: formatDate(item.created_at),
   }
 }
@@ -150,14 +104,13 @@ const { data: blogPosts } = await useAsyncData(
         }
 
         try {
-          const response = await getPost(postId)
+          const response = await getPost(postId, { cmsOnly: true })
           if (!response?.success || !response.data || typeof response.data !== 'object' || Array.isArray(response.data)) {
             console.error(`[Home journal] Post API returned no valid data for ID ${postId}.`)
             return null
           }
 
           const post = response.data
-          const fallback = FIGMA_SAMPLE_POSTS[index % FIGMA_SAMPLE_POSTS.length]
           const postTitle = (post.name || post.title || '').trim()
           if (!postTitle) {
             console.error(`[Home journal] Post API returned no title for ID ${postId}.`)
@@ -168,16 +121,16 @@ const { data: blogPosts } = await useAsyncData(
             : typeof post.image === 'object' && post.image
               ? (post.image.url || post.image.thumb || '').trim()
               : ''
-          const image = normalizeImageUrl(postImage) || fallback.image
+          const image = normalizeImageUrl(postImage)
           const slug = journalItem.slug?.trim() || post.slugable?.key || post.slug || ''
 
           return {
             id: post.id || postId,
-            title: postTitle || fallback.title,
-            category: post.categories?.[0]?.name || fallback.category,
+            title: postTitle,
+            category: post.categories?.[0]?.name || '',
             image,
-            alt: postTitle || fallback.title,
-            detail: post.description || post.excerpt || fallback.detail,
+            alt: postTitle,
+            detail: post.description || post.excerpt || '',
             slug,
             date: formatDate(post.published_at || post.created_at),
           }
@@ -189,7 +142,7 @@ const { data: blogPosts } = await useAsyncData(
 
       const validPosts = fetchedPosts.filter((post): post is HomeJournalPost => post !== null)
       if (validPosts.length >= 4) return validPosts.slice(0, 4)
-      console.warn('[Home journal] Fewer than four configured posts loaded; falling back to latest posts.')
+      console.warn('[Home journal] Fewer than four configured posts loaded; using latest API posts.')
     }
 
     try {
@@ -197,33 +150,27 @@ const { data: blogPosts } = await useAsyncData(
         per_page: 4,
         order_by: 'created_at',
         order: 'desc',
-      })
+      }, { cmsOnly: true })
       if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
         return res.data.slice(0, 4).map(mapLatestPost)
       }
     } catch (error) {
-      console.error('[Home journal] Failed to load posts; using static fallback articles.', error)
+      console.error('[Home journal] Failed to load posts from the API.', error)
     }
-    return FIGMA_SAMPLE_POSTS
+    return []
   },
-  { default: () => FIGMA_SAMPLE_POSTS },
+  { default: () => [] },
 )
 
-const articles = computed<ArticleSummary[]>(() => {
-  const list = (blogPosts.value && blogPosts.value.length > 0) ? blogPosts.value : FIGMA_SAMPLE_POSTS
-  const fourArticles = [...list.slice(0, 4)]
-  while (fourArticles.length < 4) {
-    fourArticles.push(FIGMA_SAMPLE_POSTS[fourArticles.length % FIGMA_SAMPLE_POSTS.length])
-  }
-
-  return fourArticles.map((article, index) => ({
+const articles = computed<ArticleSummary[]>(() =>
+  (blogPosts.value || []).map((article, index) => ({
     id: article.id || article.slug || `home-journal-${index}`,
     slug: article.slug || '',
     title: article.title,
     excerpt: article.detail,
     image: normalizeImageUrl(article.image),
     category: article.category,
-    date: article.date || '27/07/2026',
-  }))
-})
+    date: article.date || '',
+  })),
+)
 </script>

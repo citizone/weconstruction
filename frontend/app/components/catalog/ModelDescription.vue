@@ -38,14 +38,17 @@ import type { ProductDetailFallback } from '~/utils/catalogHelper'
 import { localizedFallback } from '~/utils/catalogHelper'
 import { useI18n } from '~/composables/useI18n'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   detailFallback: ProductDetailFallback | null
   imageAlt: string
   descriptionParagraphs: string[]
   descriptionBlocks: Array<{ kind: string; text: string }>
   architectureDocuments: string[]
   closingParagraphs: string[]
-}>()
+  cmsOnly?: boolean
+}>(), {
+  cmsOnly: false,
+})
 
 const { t, locale } = useI18n()
 
@@ -55,6 +58,10 @@ function localized(vi?: string, en?: string): string {
 
 function onImageError(event: Event): void {
   const image = event.target as HTMLImageElement
+  if (props.cmsOnly) {
+    image.hidden = true
+    return
+  }
   if (image.dataset.fallbackApplied) return
   image.dataset.fallbackApplied = 'true'
   image.src = '/images/pg.webp'

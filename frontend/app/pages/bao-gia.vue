@@ -4,21 +4,23 @@
       <EditorialPageHero
         title-id="quote-page-title"
         compact
+        cms-only
         :breadcrumb-home="t('nav.home')"
-        :breadcrumb-label="t('quote_page.hero_breadcrumb')"
-        :eyebrow="heroContent.eyebrow || t('quote_page.hero_eyebrow')"
-        :title="heroContent.title || quotationConfig?.title || t('quote_page.hero_title')"
+        :breadcrumb-label="heroContent.title || quotationConfig?.title || ''"
+        :eyebrow="heroContent.eyebrow || ''"
+        :title="heroContent.title || quotationConfig?.title || ''"
         :title-accent="heroContent.title_accent || ''"
-        :description="heroContent.description || quotationConfig?.subtitle || t('quote_page.hero_description')"
+        :description="heroContent.description || quotationConfig?.subtitle || ''"
         :image="heroImage"
         :image-mobile="heroImageMobile"
-        :image-alt="heroContent.image_alt || t('quote_page.hero_image_alt')"
+        :image-alt="heroContent.image_alt || ''"
       />
 
       <div class="quote-content">
         <p v-if="quotationError" class="quote-api-error" role="alert">
           {{ quotationError }}
         </p>
+        <p v-if="pricingPageError" class="quote-api-error" role="alert">{{ pricingPageError }}</p>
 
         <template v-else-if="quotationConfig">
           <DirectEstimateCalculator
@@ -50,7 +52,7 @@
             :construction-cost="calcConstructionCost"
             :vat-percent="quotationVatPercent"
             :vat-enabled-default="quotationVatEnabledDefault"
-            :vat-note="vatContent.vat_note || vatContent['vat-note'] || interiorConfig?.vat_note || 'Thuế giá trị gia tăng (VAT 10%)'"
+            :vat-note="vatContent.vat_note || vatContent['vat-note'] || interiorConfig?.vat_note || ''"
             @update:quote-details="updateTableQuoteDetails"
             @update:summary="updateQuotationSummary"
           />
@@ -86,16 +88,15 @@ import { useI18n } from '~/composables/useI18n'
 import { useRealEstate } from '~/composables/useRealEstate'
 import { useNavigation } from '~/composables/useNavigation'
 import { useApi } from '~/composables/useApi'
-import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { toSafeText, formatNumber } from '~/utils/formatters'
 import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
 
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
-const { settings } = useSiteSettings()
 const { getQuotationSettings, getQuotationInteriorSettings } = useRealEstate()
 const { fetchApi } = useApi()
+const pricingPageError = ref('')
 
 interface PricingPageData {
   seo?: Record<string, string | undefined>
@@ -142,14 +143,22 @@ interface QuotationInteriorConfig extends QuotationConfig {
 const { data: pricingPageData } = await useAsyncData(
   'frontend-page-pricing',
   async () => {
-    const response = await fetchApi<PricingPageData>('frontend-pages/pricing')
-    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
-      console.error('[Pricing page] Frontend page API request failed or returned invalid data:', response.message)
+    try {
+      const response = await fetchApi<PricingPageData>('frontend-pages/pricing')
+      if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+        pricingPageError.value = response.message || 'Failed to load the quotation page from Admin API.'
+        console.error('[Pricing page] Frontend page API request failed or returned invalid data:', response.message)
+        return null
+      }
+
+      return response.data
+    } catch (error) {
+      pricingPageError.value = error instanceof Error ? error.message : 'Failed to load the quotation page from Admin API.'
+      console.error('[Pricing page] Frontend page API request failed:', error)
       return null
     }
-
-    return response.data
   },
+  { default: () => null },
 )
 
 const getSectionContent = <TContent extends Record<string, unknown>>(key: string): TContent | undefined => {
@@ -191,14 +200,10 @@ const disclaimerContent = computed(() => getSectionContent<{
   cta_url?: string
 }>('disclaimer') || {})
 const heroImage = computed(() =>
-  normalizeImageUrl(heroContent.value.image || '')
-  || settings.value?.contact_banner
-  || '/images/pg.webp',
+  normalizeImageUrl(heroContent.value.image || ''),
 )
 const heroImageMobile = computed(() =>
-  normalizeImageUrl(heroContent.value.image_mobile || '')
-  || settings.value?.default_page_banner_mobile
-  || '/images/pg-mobile.webp',
+  normalizeImageUrl(heroContent.value.image_mobile || ''),
 )
 // Keep quotation settings as the live source for estimator options and calculations.
 const { data: quotationRes } = await useAsyncData(
@@ -221,7 +226,7 @@ const quotationVatPercent = computed(() => {
       ?? vatContent.value['vat-percent']
       ?? interiorConfig.value?.vat_percent,
   )
-  return Number.isFinite(configuredPercent) ? Math.max(0, configuredPercent) : 10
+  return Number.isFinite(configuredPercent) ? Math.max(0, configuredPercent) : 0
 })
 const quotationVatEnabledDefault = computed(() =>
   vatContent.value.vat_enabled_default
@@ -439,12 +444,13 @@ onBeforeUnmount(() => {
 
 // SEO Head
 const pageTitle = computed(() =>
-  text(pricingPageData.value?.seo?.title, quotationConfig.value?.title || t('quote_page.meta_title')),
+  text(pricingPageData.value?.seo?.title),
 )
 const pageDescription = computed(() =>
-  text(pricingPageData.value?.seo?.description, quotationConfig.value?.subtitle || t('quote_page.meta_description')),
+  text(pricingPageData.value?.seo?.description),
 )
 const absoluteUrl = (value: string) => {
+  if (!value) return ''
   try {
     return new URL(value, siteUrl).toString()
   } catch {
@@ -452,41 +458,35 @@ const absoluteUrl = (value: string) => {
   }
 }
 const canonicalUrl = computed(() =>
-  absoluteUrl(text(pricingPageData.value?.seo?.canonical_url, '/bao-gia')),
+  absoluteUrl(text(pricingPageData.value?.seo?.canonical_url)),
 )
-const socialTitle = computed(() => text(pricingPageData.value?.seo?.og_title, pageTitle.value))
+const socialTitle = computed(() => text(pricingPageData.value?.seo?.og_title))
 const socialDescription = computed(() =>
-  text(pricingPageData.value?.seo?.og_description, pageDescription.value),
+  text(pricingPageData.value?.seo?.og_description),
 )
 const socialImage = computed(() =>
-  absoluteUrl(text(pricingPageData.value?.seo?.og_image, '/images/logo.png')),
+  absoluteUrl(text(pricingPageData.value?.seo?.og_image)),
 )
-const twitterCard = computed<'summary' | 'summary_large_image' | 'app' | 'player'>(() => {
-  const card = pricingPageData.value?.seo?.twitter_card
-  if (card === 'summary' || card === 'summary_large_image' || card === 'app' || card === 'player') {
-    return card
-  }
-  return 'summary_large_image'
-})
+const twitterCard = computed(() => text(pricingPageData.value?.seo?.twitter_card))
 
 useSeoMeta({
   title: () => pageTitle.value,
   description: () => pageDescription.value,
-  robots: () => text(pricingPageData.value?.seo?.robots, 'index,follow'),
+  robots: () => text(pricingPageData.value?.seo?.robots),
   ogType: 'website',
   ogTitle: () => socialTitle.value,
   ogDescription: () => socialDescription.value,
   ogUrl: () => canonicalUrl.value,
   ogImage: () => socialImage.value,
   twitterCard: () => twitterCard.value,
-  twitterTitle: () => text(pricingPageData.value?.seo?.twitter_title, socialTitle.value),
+  twitterTitle: () => text(pricingPageData.value?.seo?.twitter_title),
   twitterDescription: () =>
-    text(pricingPageData.value?.seo?.twitter_description, socialDescription.value),
+    text(pricingPageData.value?.seo?.twitter_description),
   twitterImage: () =>
-    absoluteUrl(text(pricingPageData.value?.seo?.twitter_image, socialImage.value)),
+    absoluteUrl(text(pricingPageData.value?.seo?.twitter_image)),
 })
 useHead(() => ({
-  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  link: canonicalUrl.value ? [{ rel: 'canonical', href: canonicalUrl.value }] : [],
   meta: [
     ...(pricingPageData.value?.seo?.keywords
       ? [{ name: 'keywords', content: text(pricingPageData.value.seo.keywords, '') }]

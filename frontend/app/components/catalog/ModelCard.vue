@@ -8,6 +8,7 @@
       :aria-label="model.slug ? model.title : t('house_models_page.aria_discuss', { name: model.title })"
     >
       <img
+        v-if="normalizeImageUrl(model.image) || !props.cmsOnly"
         :src="normalizeImageUrl(model.image)"
         :alt="model.alt"
         loading="lazy"
@@ -36,6 +37,7 @@ const props = defineProps<{
   model: HomeImageItem
   index: number
   baseUrl?: string
+  cmsOnly?: boolean
 }>()
 
 const { t } = useI18n()
@@ -47,7 +49,10 @@ const formattedIndex = computed(() => {
 
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
-  if (target && !target.dataset.fallbackApplied) {
+  if (!target) return
+  if (props.cmsOnly) {
+    target.hidden = true
+  } else if (!target.dataset.fallbackApplied) {
     target.dataset.fallbackApplied = 'true'
     target.src = '/images/pg.webp'
   }

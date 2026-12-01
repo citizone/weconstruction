@@ -23,7 +23,7 @@
           </NuxtLink>
         </div>
         <figure class="model-hero-visual">
-          <img :src="model.image" :alt="model.imageAlt" width="1200" height="820" fetchpriority="high"
+          <img v-if="model.image || props.cmsOnly !== true" :src="model.image" :alt="model.imageAlt" width="1200" height="820" fetchpriority="high"
             @error="onImageError">
         </figure>
       </div>
@@ -36,18 +36,25 @@ import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
 import type { DetailModel } from '~/utils/catalogHelper'
 import { useI18n } from '~/composables/useI18n'
 
-defineProps<{
+const props = withDefaults(defineProps<{
   model: DetailModel
   breadcrumbItems: Array<{ label: string; to?: string }>
   heroFacts: Array<{ label: string; value: string }>
   infoRows?: Array<{ label: string; value: string }>
   consultationLink: { path: string; hash?: string; query?: Record<string, string> }
-}>()
+  cmsOnly?: boolean
+}>(), {
+  cmsOnly: false,
+})
 
 const { t } = useI18n()
 
 function onImageError(event: Event): void {
   const image = event.target as HTMLImageElement
+  if (props.cmsOnly) {
+    image.hidden = true
+    return
+  }
   if (image.dataset.fallbackApplied) return
   image.dataset.fallbackApplied = 'true'
   image.src = '/images/pg.webp'

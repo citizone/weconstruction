@@ -1,6 +1,6 @@
 <template>
   <section class="editorial-hero" :class="{ 'editorial-hero--compact': compact }" :aria-labelledby="titleId">
-    <picture class="editorial-hero-picture">
+    <picture v-if="currentImageSrc || currentImageMobile" class="editorial-hero-picture">
       <source
         v-if="currentImageMobile"
         media="(max-width: 768px), (orientation: landscape) and (max-height: 520px)"
@@ -8,7 +8,7 @@
       >
       <img
         class="editorial-hero-image"
-        :src="currentImageSrc"
+        :src="currentImageSrc || currentImageMobile"
         :srcset="currentImageSrcset"
         sizes="100vw"
         :alt="imageAlt"
@@ -66,6 +66,7 @@ const props = withDefaults(defineProps<{
   imageMobile?: string
   imageAlt: string
   compact?: boolean
+  cmsOnly?: boolean
   breadcrumbHome?: string
   breadcrumbParent?: { label: string; to: string }
   breadcrumbLabel?: string
@@ -79,6 +80,7 @@ const props = withDefaults(defineProps<{
   ctaTo: '/lien-he',
   caption: '',
   compact: false,
+  cmsOnly: false,
   breadcrumbHome: '',
   breadcrumbParent: undefined,
   breadcrumbLabel: '',
@@ -86,24 +88,33 @@ const props = withDefaults(defineProps<{
 
 const hasImageError = ref(false)
 
-const resolvedImage = computed(() => normalizeImageUrl(props.image) || '/images/pg.webp')
+const resolvedImage = computed(() =>
+  normalizeImageUrl(props.image) || (props.cmsOnly ? '' : '/images/pg.webp'),
+)
 const resolvedImageMobile = computed(() => {
   const norm = props.imageMobile ? normalizeImageUrl(props.imageMobile) : ''
-  return norm || '/images/pg-mobile.webp'
+  return norm || (props.cmsOnly ? '' : '/images/pg-mobile.webp')
 })
 
 const currentImageMobile = computed(() => {
-  if (hasImageError.value) return '/images/pg-mobile.webp'
+  if (hasImageError.value) return props.cmsOnly ? '' : '/images/pg-mobile.webp'
   return resolvedImageMobile.value
 })
 
 const currentImageSrc = computed(() => {
-  if (hasImageError.value) return '/images/pg.webp'
-  return getOptimizedImageUrl(resolvedImage.value, 1600)
+  if (hasImageError.value) return props.cmsOnly ? '' : '/images/pg.webp'
+  return getOptimizedImageUrl(
+    resolvedImage.value,
+    1600,
+    80,
+    props.cmsOnly ? '' : '/images/pg.webp',
+  )
 })
 
 const currentImageSrcset = computed(() => {
-  if (hasImageError.value) return '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
+  if (hasImageError.value) {
+    return props.cmsOnly ? undefined : '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
+  }
   return getImageSrcset(resolvedImage.value, [640, 1024, 1600])
 })
 

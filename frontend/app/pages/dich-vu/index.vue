@@ -1,42 +1,54 @@
 <template>
-  <main class="services-page">
+  <main v-if="servicesPageData" class="services-page">
+    <p v-if="servicesPageError" class="cms-page-error" role="alert">{{ servicesPageError }}</p>
     <EditorialPageHero
       class="services-hero"
       title-id="services-title"
       compact
+      cms-only
       :breadcrumb-home="t('nav.home')"
-      :breadcrumb-label="t('services_page.banner_title')"
-      :eyebrow="t('services_page.hero_eyebrow')"
-      :title="t('services_page.banner_title')"
-      :mobile-title="t('services_page.section_title')"
-      :description="t('services_page.hero_desc')"
+      :breadcrumb-label="heroContent.title || ''"
+      :eyebrow="heroContent.eyebrow || ''"
+      :title="heroContent.title || ''"
+      :mobile-title="heroContent.mobile_title || ''"
+      :description="heroContent.description || ''"
       :image="heroImage"
       :image-mobile="heroImageMobile"
-      :image-alt="t('services_page.hero_image_alt')"
-      :cta-label="t('services_page.hero_cta')"
-      cta-to="/lien-he#consultation-form"
-      :caption="t('services_page.hero_caption')"
+      :image-alt="heroContent.image_alt || ''"
+      :cta-label="heroContent.cta_label || ''"
+      :cta-to="heroContent.cta_url || ''"
+      :caption="heroContent.caption || ''"
     />
 
     <ServiceExplorer
+      v-if="servicesOverviewContent"
       :service-highlights="serviceHighlights"
-      :default-service-alt="defaultServiceAlt"
-      :default-service-image="defaultServiceImage"
     />
 
-    <FeaturedProjectsSlider :projects="featuredProjects" />
+    <FeaturedProjectsSlider
+      v-if="featuredProjectsContent"
+      :projects="featuredProjects"
+      :title="featuredProjectsContent.title || ''"
+      :view-all-url="featuredProjectsContent.button_url || ''"
+      :button-text="featuredProjectsContent.button_text || ''"
+      cms-only
+    />
 
     <JournalSection
+      v-if="journalContent"
       heading-id="services-journal-title"
       section-class="services-journal section"
-      :title="t('home.journal.title')"
-      :link-text="t('common.view_all')"
+      :title="journalContent.title || ''"
+      :link-href="journalContent.view_all_url || ''"
+      :link-text="journalContent.view_all_label || ''"
+      :empty-text="journalContent.empty_message || ''"
       :articles="serviceArticles"
-      :empty-text="t('blog_page.empty_desc')"
+      :cms-only="true"
     />
 
-    <HomeEstimateCalculator class="services-estimate" :show-mobile-disclaimer="true" />
+    <HomeEstimateCalculator v-if="quotationAvailable" class="services-estimate" :show-mobile-disclaimer="true" />
   </main>
+  <p v-else-if="servicesPageError" class="cms-page-error" role="alert">{{ servicesPageError }}</p>
 </template>
 
 <script setup lang="ts">
@@ -47,20 +59,16 @@ import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.
 import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
-import type { BlogPost } from '~/composables/useBlog'
-import homeData from '~/data/homeContent.json'
-import defaultServiceOverview from '~/data/services-overview.default.json'
 import type { HomeImageItem } from '~/types/content'
 import { useBlog } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
-import { useSiteSettings } from '~/composables/useSiteSettings'
 import { useApi } from '~/composables/useApi'
-import { useServiceHighlights } from '~/composables/useServiceHighlights'
 import type { SharedServiceItem } from '~/composables/useServiceHighlights'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { toSafeText } from '~/utils/formatters'
 import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
+import { useRealEstate } from '~/composables/useRealEstate'
 
 definePageMeta({ alias: ['/services'] })
 
@@ -77,7 +85,6 @@ interface ServicesPageData {
 }
 
 interface ServicesOverviewContent extends Record<string, unknown> {
-  image?: string
   items?: Array<{
     title?: string
     category?: string
@@ -88,81 +95,115 @@ interface ServicesOverviewContent extends Record<string, unknown> {
   }>
 }
 
+interface ServicesHeroContent extends Record<string, unknown> {
+  eyebrow?: string
+  title?: string
+  mobile_title?: string
+  description?: string
+  image?: string
+  image_mobile?: string
+  image_alt?: string
+  cta_label?: string
+  cta_url?: string
+  caption?: string
+}
+
+interface FeaturedProjectsContent extends Record<string, unknown> {
+  title?: string
+  button_text?: string
+  button_url?: string
+  slides?: Array<{
+    title?: string
+    category?: string
+    image?: string
+    alt?: string
+    detail?: string
+    url?: string
+  }>
+}
+
+interface ServicesJournalContent extends Record<string, unknown> {
+  title?: string
+  view_all_label?: string
+  view_all_url?: string
+  empty_message?: string
+  limit?: number
+}
+
+const servicesPageError = ref('')
+const { getQuotationSettings } = useRealEstate()
+
 const { data: servicesPageData } = await useAsyncData<ServicesPageData | null>(
   'frontend-page-services',
   async () => {
-    const response = await fetchApi<ServicesPageData>('frontend-pages/services')
-    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
-      console.error('[Services page] Frontend page API request failed or returned invalid data:', response.message)
+    try {
+      const response = await fetchApi<ServicesPageData>('frontend-pages/services')
+      if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+        console.error('[Services page] Frontend page API request failed or returned invalid data:', response.message)
+        servicesPageError.value = response.message || 'Failed to load the services page from Admin API.'
+        return null
+      }
+
+      return response.data
+    } catch (error) {
+      console.error('[Services page] Frontend page API request failed:', error)
+      servicesPageError.value = error instanceof Error ? error.message : 'Failed to load the services page from Admin API.'
       return null
     }
-
-    return response.data
   },
   { default: () => null },
 )
 
 const servicesOverviewContent = computed(() => {
-  return getCmsSectionContent<ServicesOverviewContent>(servicesPageData.value?.sections, 'services-overview')
+  return getCmsSectionContent<ServicesOverviewContent>(servicesPageData.value?.sections, 'service_catalog')
 })
-
-const fallbackFeaturedProjects = Array.isArray(homeData.projects)
-  ? (homeData.projects as HomeImageItem[])
-  : []
-const fallbackArticles = Array.isArray(homeData.articles)
-  ? homeData.articles as Array<{ id: string; slug: string; title: string; category: string; image: string; alt: string; detail: string; date: string }>
-  : []
-
-const getArticleFallback = (index: number): typeof fallbackArticles[number] | undefined => {
-  return fallbackArticles[index] ?? fallbackArticles[0]
-}
+const heroContent = computed(() => getCmsSectionContent<ServicesHeroContent>(servicesPageData.value?.sections, 'hero') || {})
+const featuredProjectsContent = computed(() =>
+  getCmsSectionContent<FeaturedProjectsContent>(servicesPageData.value?.sections, 'featured_projects_slider'),
+)
+const journalContent = computed(() =>
+  getCmsSectionContent<ServicesJournalContent>(servicesPageData.value?.sections, 'journal'),
+)
 
 const { getPosts } = useBlog()
-const { servicesBanner, defaultPageBannerMobile } = useSiteSettings()
-const sharedServiceHighlights = useServiceHighlights()
-const defaultServiceOverviewItems = defaultServiceOverview.items
-const defaultServiceImage = normalizeImageUrl(defaultServiceOverviewItems[0]?.image)
-const defaultServiceAlt = defaultServiceOverviewItems[0]?.alt
-const defaultDesktopServiceImage = defaultServiceImage
+const serviceItems = computed(() => servicesOverviewContent.value?.items || [])
 const serviceHighlights = computed<SharedServiceItem[]>(() => {
-  const items = servicesOverviewContent.value?.items
-  if (!Array.isArray(items) || items.length === 0) return sharedServiceHighlights.value
-
-  const sectionImage = normalizeImageUrl(servicesOverviewContent.value?.image)
-  return items.map((item, index) => {
-    const fallback = sharedServiceHighlights.value[index] || sharedServiceHighlights.value[0]
-    const title = toSafeText(item.title, fallback?.title || '')
-
-    return {
-      id: fallback?.id ?? index + 1,
-      title,
-      description: toSafeText(item.description, fallback?.description || ''),
-      image: normalizeImageUrl(item.image) || sectionImage || fallback?.image || defaultServiceImage,
-      alt: toSafeText(item.alt, fallback?.alt || title || defaultServiceAlt),
-      category: toSafeText(item.category, fallback?.category || String(index + 1).padStart(2, '0')),
-      slug: toSafeText(item.slug, fallback?.slug || ''),
-      href: fallback?.href || '',
-    }
-  })
+  return serviceItems.value.map((item, index) => ({
+    id: index + 1,
+    title: toSafeText(item.title, ''),
+    description: toSafeText(item.description, ''),
+    image: normalizeImageUrl(item.image || ''),
+    alt: toSafeText(item.alt, ''),
+    category: toSafeText(item.category, ''),
+    slug: toSafeText(item.slug, ''),
+    href: '',
+  }))
 })
 
-const featuredProjects = computed<HomeImageItem[]>(() => fallbackFeaturedProjects)
+const featuredProjects = computed<HomeImageItem[]>(() => (featuredProjectsContent.value?.slides || []).map(slide => ({
+  title: slide.title || '',
+  category: slide.category || '',
+  image: normalizeImageUrl(slide.image || ''),
+  alt: slide.alt || '',
+  detail: slide.detail || '',
+  slug: slide.url?.replace(/^\/du-an\//, '') || '',
+})))
 
 const { data: latestArticles } = await useAsyncData<ArticleSummary[]>(
   'services-journal-latest-articles',
   async () => {
     try {
       const response = await getPosts({
-        per_page: 4,
+        per_page: journalContent.value?.limit || 4,
         order_by: 'created_at',
         order: 'desc',
-      })
+      }, { cmsOnly: true })
       if (!response.success || !Array.isArray(response.data)) {
         console.error('[Services page] Latest journal API returned an invalid response.')
         return []
       }
 
-      return response.data.slice(0, 4).map((post: BlogPost) => ({
+      return response.data.slice(0, journalContent.value?.limit || 4).map(post => ({
         id: post.id,
         slug: post.slug || post.slugable?.key || '',
         title: post.name || post.title || '',
@@ -179,45 +220,12 @@ const { data: latestArticles } = await useAsyncData<ArticleSummary[]>(
     }
   },
 )
-const serviceArticles = computed<ArticleSummary[]>(() => {
-  const fallbackArticlesList: ArticleSummary[] = fallbackArticles.map(article => ({
-    id: article.id,
-    slug: article.slug,
-    title: toSafeText(article?.title, ''),
-    excerpt: toSafeText(article?.detail, ''),
-    image: normalizeImageUrl(article?.image),
-    category: toSafeText(article?.category, ''),
-    date: article.date,
-  }))
-  const apiArticles = Array.isArray(latestArticles.value) ? latestArticles.value : []
+const serviceArticles = computed<ArticleSummary[]>(() => latestArticles.value || [])
 
-  if (!apiArticles.length) return fallbackArticlesList.slice(0, 4)
-
-  const articles: ArticleSummary[] = apiArticles.slice(0, 4).map((article, index) => {
-    const sample = getArticleFallback(index)
-    return {
-      ...article,
-      slug: toSafeText(article?.slug, sample?.slug ?? ''),
-      title: toSafeText(article?.title, sample?.title ?? ''),
-      excerpt: toSafeText(article?.excerpt, sample?.detail ?? ''),
-      image: normalizeImageUrl(article?.image) || normalizeImageUrl(sample?.image),
-      category: toSafeText(article?.category, sample?.category ?? ''),
-    }
-  })
-  for (const article of fallbackArticlesList) {
-    if (articles.length >= 4) break
-    if (!articles.some(existing => existing.title === article.title)) {
-      articles.push(article)
-    }
-  }
-
-  return articles
-})
-
-const pageTitle = computed(() => toSafeText(servicesPageData.value?.seo?.title, t('services_page.meta_title')))
-const pageDescription = computed(() => toSafeText(servicesPageData.value?.seo?.description, t('services_page.meta_desc')))
-const seoImage = computed(() => normalizeImageUrl(servicesPageData.value?.seo?.og_image))
-const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/dich-vu`
+const pageTitle = computed(() => toSafeText(servicesPageData.value?.seo?.title, ''))
+const pageDescription = computed(() => toSafeText(servicesPageData.value?.seo?.description, ''))
+const seoImage = computed(() => normalizeImageUrl(servicesPageData.value?.seo?.og_image || ''))
+const canonicalUrl = computed(() => toSafeText(servicesPageData.value?.seo?.canonical_url, ''))
 const breadcrumbSchema = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -231,8 +239,8 @@ const breadcrumbSchema = computed(() => ({
     {
       '@type': 'ListItem',
       position: 2,
-      name: t('services_page.banner_title'),
-      item: canonicalUrl,
+      name: heroContent.value.title || '',
+      item: canonicalUrl.value,
     },
   ],
 }))
@@ -241,12 +249,12 @@ useHead(() => ({
   title: pageTitle.value,
   meta: [
     { name: 'description', content: pageDescription.value },
-    { property: 'og:title', content: toSafeText(servicesPageData.value?.seo?.og_title, pageTitle.value) },
-    { property: 'og:description', content: toSafeText(servicesPageData.value?.seo?.og_description, pageDescription.value) },
+    ...(toSafeText(servicesPageData.value?.seo?.og_title, '') ? [{ property: 'og:title', content: toSafeText(servicesPageData.value?.seo?.og_title, '') }] : []),
+    ...(toSafeText(servicesPageData.value?.seo?.og_description, '') ? [{ property: 'og:description', content: toSafeText(servicesPageData.value?.seo?.og_description, '') }] : []),
     ...(seoImage.value ? [{ property: 'og:image', content: seoImage.value }] : []),
-    { property: 'og:url', content: canonicalUrl },
+    ...(canonicalUrl.value ? [{ property: 'og:url', content: canonicalUrl.value }] : []),
   ],
-  link: [{ rel: 'canonical', href: canonicalUrl }],
+  link: canonicalUrl.value ? [{ rel: 'canonical', href: canonicalUrl.value }] : [],
   script: [{
     type: 'application/ld+json',
     textContent: () => JSON.stringify(breadcrumbSchema.value),
@@ -254,12 +262,19 @@ useHead(() => ({
 }))
 
 const heroImage = computed(() => {
-  return seoImage.value || servicesBanner.value || '/images/pg.webp'
+  return normalizeImageUrl(heroContent.value.image || '')
 })
 
 const heroImageMobile = computed(() => {
-  return seoImage.value ? undefined : (defaultPageBannerMobile.value || '/images/pg-mobile.webp')
+  return normalizeImageUrl(heroContent.value.image_mobile || '')
 })
+
+const { data: quotationSettings } = await useAsyncData(
+  'services-page-quotation-settings',
+  () => getQuotationSettings(),
+  { default: () => null },
+)
+const quotationAvailable = computed(() => !!quotationSettings.value?.success && !!quotationSettings.value.data)
 </script>
 
 <style scoped>

@@ -1,0 +1,604 @@
+{
+  "title": "Danh mục tỷ lệ khung hình ảnh giao diện",
+  "generated_at": "2026-11-29",
+  "ratio_convention": "rộng x cao (tỷ lệ tương đối, không phải pixel)",
+  "interpretation": {
+    "ratio": "Tỷ lệ khuyến nghị để chuẩn bị ảnh; khung hiển thị có thể khác và ảnh có thể bị crop.",
+    "cover": "Ảnh dùng thuộc tính CSS object-fit: cover có thể bị cắt để lấp đầy khung.",
+    "fluid": "Giao diện không cố định tỷ lệ; tỷ lệ hiển thị phụ thuộc vào khung nhìn hoặc bố cục xung quanh."
+  },
+  "images": [
+    {
+      "id": "home-hero",
+      "page": "trang chủ",
+      "slot": "Ảnh nền đầu trang",
+      "desktop": {
+        "ratio": "16x9",
+        "behavior": "Tỷ lệ khuyến nghị cho ảnh ngang; khung phủ toàn bộ khung nhìn và có thể crop."
+      },
+      "mobile": {
+        "ratio": "9x16",
+        "source_asset": "pg-mobile.webp",
+        "behavior": "Khuyến nghị ảnh dọc cho thiết bị di động. Khung phủ toàn bộ khung nhìn; tỷ lệ 9x16 giúp hạn chế crop ngang. Ảnh mặc định hiện tại là 16x9."
+      },
+      "source_files": [
+        "frontend/app/components/home/HomeHero.vue"
+      ]
+    },
+    {
+      "id": "editorial-page-hero",
+      "page": "trang biên tập",
+      "slot": "Ảnh đầu trang dùng chung cho các trang",
+      "desktop": {
+        "ratio": "16x9",
+        "behavior": "Khung ảnh đầu trang linh hoạt; ảnh có thể bị crop theo bố cục."
+      },
+      "mobile": {
+        "ratio": "9x16",
+        "behavior": "Dùng nguồn ảnh riêng cho thiết bị di động; khung ảnh đầu trang linh hoạt."
+      },
+      "source_files": [
+        "frontend/app/components/EditorialPageHero.vue"
+      ]
+    },
+    {
+      "id": "consultation-hero",
+      "page": "tư vấn",
+      "slot": "Ảnh nền đầu trang",
+      "desktop": {
+        "ratio": "16x9",
+        "behavior": "Khung cao theo khung nhìn hoặc nội dung; ảnh có thể bị crop theo bố cục."
+      },
+      "mobile": {
+        "ratio": "9x16",
+        "behavior": "Dùng nguồn ảnh riêng cho thiết bị di động; khung cao theo khung nhìn hoặc nội dung."
+      },
+      "source_files": [
+        "frontend/app/components/consultation/ConsultationHero.vue"
+      ]
+    },
+    {
+      "id": "home-trust-image",
+      "page": "trang chủ",
+      "slot": "Ảnh giới thiệu và tạo niềm tin",
+      "desktop": {
+        "ratio": "3x2",
+        "behavior": "Khung linh hoạt, bố cục có chiều cao tối thiểu."
+      },
+      "mobile": {
+        "ratio": "1x1"
+      },
+      "source_files": [
+        "frontend/app/components/home/HomeTrustIntro.vue",
+        "frontend/app/assets/css/home.css"
+      ]
+    },
+    {
+      "id": "home-service-cards",
+      "page": "trang chủ",
+      "slot": "Ảnh thẻ dịch vụ",
+      "desktop": {
+        "ratio": "3x4",
+        "tablet": "1x1"
+      },
+      "mobile": {
+        "ratio": "6x5"
+      },
+      "source_files": [
+        "frontend/app/components/home/HomeServiceCards.vue",
+        "frontend/app/assets/css/home.css"
+      ]
+    },
+    {
+      "id": "featured-project-slider",
+      "page": "trang chủ",
+      "slot": "Ảnh carousel dự án nổi bật",
+      "desktop": {
+        "ratio": "1x1"
+      },
+      "mobile": {
+        "ratio": "1x1"
+      },
+      "notes": "Section dự án ở trang /dich-vu dùng khung gần vuông; chuẩn bị ảnh 1x1 sẽ hạn chế crop.",
+      "source_files": [
+        "frontend/app/components/project/FeaturedProjectsSlider.vue"
+      ]
+    },
+    {
+      "id": "project-card",
+      "page": "dùng chung",
+      "slot": "Ảnh thẻ dự án",
+      "desktop": {
+        "ratio": "4x3"
+      },
+      "mobile": {
+        "ratio": "6x5"
+      },
+      "source_files": [
+        "frontend/app/components/project/ProjectCard.vue"
+      ]
+    },
+    {
+      "id": "completed-project-preview",
+      "page": "trang chủ",
+      "slot": "Ảnh dự án hoàn thành đang chọn",
+      "desktop": {
+        "ratio": "16x9"
+      },
+      "mobile": {
+        "ratio": "16x9"
+      },
+      "source_files": [
+        "frontend/app/components/home/HomeCompletedProjects.vue"
+      ]
+    },
+    {
+      "id": "completed-project-thumbnails",
+      "page": "trang chủ",
+      "slot": "Ảnh thu nhỏ trong danh sách dự án hoàn thành",
+      "desktop": {
+        "ratio": "5x3"
+      },
+      "mobile": {
+        "ratio": "5x3",
+        "tablet": "3x2"
+      },
+      "notes": "Tỷ lệ khung hiển thị xấp xỉ."
+    },
+    {
+      "id": "benefit-image",
+      "page": "trang chủ",
+      "slot": "Ảnh phần lợi ích",
+      "desktop": {
+        "ratio": "4x3"
+      },
+      "mobile": {
+        "ratio": "4x3"
+      },
+      "source_files": [
+        "frontend/app/components/home/HomeBenefitsPricingProcess.vue"
+      ]
+    },
+    {
+      "id": "pricing-main-image",
+      "page": "trang chủ",
+      "slot": "Ảnh chính thư viện bảng giá",
+      "desktop": {
+        "ratio": "5x3"
+      },
+      "mobile": {
+        "ratio": null,
+        "behavior": "Thư viện bảng giá bị ẩn trên thiết bị di động."
+      },
+      "source_files": [
+        "frontend/app/components/home/HomeBenefitsPricingProcess.vue"
+      ]
+    },
+    {
+      "id": "pricing-thumbnails",
+      "page": "trang chủ",
+      "slot": "Ảnh thu nhỏ thư viện bảng giá",
+      "desktop": {
+        "ratio": "16x9"
+      },
+      "mobile": {
+        "ratio": null,
+        "behavior": "Thư viện bảng giá bị ẩn trên thiết bị di động."
+      }
+    },
+    {
+      "id": "mobile-pricing-inline-images",
+      "page": "trang chủ",
+      "slot": "Ảnh bảng giá/lợi ích hiển thị trực tiếp",
+      "desktop": {
+        "ratio": null,
+        "behavior": "Không dùng làm ảnh thư viện bảng giá trên máy tính."
+      },
+      "mobile": {
+        "ratio": "4x3"
+      }
+    },
+    {
+      "id": "journal-cards",
+      "page": "trang chủ và trang biên tập",
+      "slot": "Ảnh thẻ tin tức/bài viết",
+      "desktop": {
+        "ratio": "3x2"
+      },
+      "mobile": {
+        "ratio": "5x4"
+      },
+      "source_files": [
+        "frontend/app/assets/css/home.css"
+      ]
+    },
+    {
+      "id": "about-overview",
+      "page": "giới thiệu",
+      "slot": "Ảnh tổng quan",
+      "desktop": {
+        "ratio": "7x3"
+      },
+      "mobile": {
+        "ratio": "16x9"
+      },
+      "source_files": [
+        "frontend/app/components/about/AboutOverview.vue"
+      ]
+    },
+    {
+      "id": "about-story",
+      "page": "giới thiệu",
+      "slot": "Ảnh câu chuyện/sứ mệnh",
+      "desktop": {
+        "ratio": "6x5"
+      },
+      "mobile": {
+        "ratio": "6x5"
+      },
+      "source_files": [
+        "frontend/app/components/about/AboutStory.vue"
+      ]
+    },
+    {
+      "id": "about-portfolio",
+      "page": "giới thiệu",
+      "slot": "Ảnh danh mục dự án",
+      "desktop": {
+        "ratio": "3x2"
+      },
+      "mobile": {
+        "ratio": "3x2"
+      },
+      "source_files": [
+        "frontend/app/components/about/AboutPortfolio.vue"
+      ]
+    },
+    {
+      "id": "about-service-cards",
+      "page": "giới thiệu",
+      "slot": "Ảnh thẻ dịch vụ",
+      "desktop": {
+        "ratio": "3x4",
+        "tablet": "4x5"
+      },
+      "mobile": {
+        "ratio": "4x5"
+      },
+      "source_files": [
+        "frontend/app/components/about/AboutServices.vue"
+      ]
+    },
+    {
+      "id": "about-event-cards",
+      "page": "giới thiệu",
+      "slot": "Ảnh thẻ sự kiện/bài viết",
+      "desktop": {
+        "ratio": "3x2"
+      },
+      "mobile": {
+        "ratio": "1x1"
+      },
+      "notes": "Trên thiết bị di động, trang này ghi đè ảnh thành khung vuông."
+    },
+    {
+      "id": "service-overview-cards",
+      "page": "dịch vụ",
+      "slot": "Ảnh thẻ tổng quan dịch vụ",
+      "desktop": {
+        "ratio": "3x2"
+      },
+      "mobile": {
+        "ratio": "3x2"
+      },
+      "source_files": [
+        "frontend/app/components/services/ServiceOverviewCard.vue"
+      ]
+    },
+    {
+      "id": "service-explorer",
+      "page": "dịch vụ",
+      "slot": "Ảnh bộ khám phá dịch vụ",
+      "desktop": {
+        "ratio": "3x2",
+        "behavior": "Tỷ lệ khung thay đổi theo chiều rộng."
+      },
+      "mobile": {
+        "ratio": "3x2"
+      },
+      "source_files": [
+        "frontend/app/components/services/ServiceExplorer.vue"
+      ]
+    },
+    {
+      "id": "service-detail-gallery-feature",
+      "page": "chi tiết dịch vụ",
+      "slot": "Ảnh chính thư viện",
+      "desktop": {
+        "ratio": "3x2",
+        "behavior": "Khung lưới co giãn; không cố định tỷ lệ."
+      },
+      "mobile": {
+        "ratio": "7x5"
+      },
+      "source_files": [
+        "frontend/app/components/services/ServiceDetailGallery.vue"
+      ]
+    },
+    {
+      "id": "service-detail-gallery-tiles",
+      "page": "chi tiết dịch vụ",
+      "slot": "Ảnh ô trong thư viện",
+      "desktop": {
+        "ratio": "3x2",
+        "behavior": "Các khung lưới co giãn; không cố định tỷ lệ."
+      },
+      "mobile": {
+        "ratio": "6x5"
+      },
+      "source_files": [
+        "frontend/app/components/services/ServiceDetailGallery.vue"
+      ]
+    },
+    {
+      "id": "service-detail-cards",
+      "page": "chi tiết dịch vụ",
+      "slot": "Ảnh thẻ dịch vụ liên quan",
+      "desktop": {
+        "ratio": "3x4"
+      },
+      "mobile": {
+        "ratio": "3x4"
+      }
+    },
+    {
+      "id": "design-team-images",
+      "page": "kiến trúc/nội thất",
+      "slot": "Ảnh đội ngũ",
+      "desktop": {
+        "ratio": "3x2"
+      },
+      "mobile": {
+        "ratio": "3x2"
+      },
+      "source_files": [
+        "frontend/app/components/services/ArchitectureDesignServiceSections.vue",
+        "frontend/app/components/services/InteriorDesignServiceSections.vue"
+      ]
+    },
+    {
+      "id": "design-sample-images",
+      "page": "kiến trúc/nội thất",
+      "slot": "Ảnh mẫu thiết kế",
+      "desktop": {
+        "ratio": "4x5"
+      },
+      "mobile": {
+        "ratio": "4x5"
+      },
+      "source_files": [
+        "frontend/app/components/services/ArchitectureDesignServiceSections.vue",
+        "frontend/app/components/services/InteriorDesignServiceSections.vue"
+      ]
+    },
+    {
+      "id": "construction-capability-images",
+      "page": "thi công",
+      "slot": "Ảnh năng lực",
+      "desktop": {
+        "ratio": "3x2"
+      },
+      "mobile": {
+        "ratio": "3x2"
+      },
+      "source_files": [
+        "frontend/app/components/services/ConstructionServiceSections.vue"
+      ]
+    },
+    {
+      "id": "construction-standards-images",
+      "page": "thi công",
+      "slot": "Ảnh tiêu chuẩn",
+      "desktop": {
+        "ratio": "4x5"
+      },
+      "mobile": {
+        "ratio": "4x5"
+      },
+      "source_files": [
+        "frontend/app/components/services/ConstructionServiceSections.vue"
+      ]
+    },
+    {
+      "id": "construction-credentials-gallery",
+      "page": "thi công",
+      "slot": "Thư viện hồ sơ năng lực",
+      "desktop": {
+        "ratio": "4x5"
+      },
+      "mobile": {
+        "ratio": "4x5"
+      },
+      "source_files": [
+        "frontend/app/components/services/construction/ConstructionCredentialsGallery.vue"
+      ]
+    },
+    {
+      "id": "construction-project-cards",
+      "page": "thi công",
+      "slot": "Ảnh thẻ dự án",
+      "desktop": {
+        "ratio": "4x3"
+      },
+      "mobile": {
+        "ratio": "4x3"
+      },
+      "source_files": [
+        "frontend/app/components/services/construction/ConstructionProjectsSection.vue"
+      ]
+    },
+    {
+      "id": "blog-cards",
+      "page": "tin tức",
+      "slot": "Ảnh thẻ bài viết",
+      "desktop": {
+        "ratio": "3x2"
+      },
+      "mobile": {
+        "ratio": "3x2"
+      },
+      "source_files": [
+        "frontend/app/components/blog/BlogCard.vue"
+      ]
+    },
+    {
+      "id": "blog-featured-card",
+      "page": "tin tức",
+      "slot": "Ảnh thẻ bài viết nổi bật",
+      "desktop": {
+        "ratio": "4x3"
+      },
+      "mobile": {
+        "ratio": "4x3"
+      },
+      "source_files": [
+        "frontend/app/components/blog/BlogFeaturedCard.vue"
+      ]
+    },
+    {
+      "id": "article-cover",
+      "page": "chi tiết bài viết",
+      "slot": "Ảnh bìa bài viết",
+      "desktop": {
+        "ratio": "16x9"
+      },
+      "mobile": {
+        "ratio": "4x3"
+      },
+      "source_files": [
+        "frontend/app/pages/tin-tuc/[slug].vue"
+      ]
+    },
+    {
+      "id": "related-article-images",
+      "page": "chi tiết bài viết",
+      "slot": "Ảnh bài viết liên quan",
+      "desktop": {
+        "ratio": "6x5"
+      },
+      "mobile": {
+        "ratio": "6x5"
+      },
+      "source_files": [
+        "frontend/app/components/blog/ArticleRelated.vue"
+      ]
+    },
+    {
+      "id": "model-cards",
+      "page": "mẫu nhà",
+      "slot": "Ảnh thẻ mẫu nhà",
+      "desktop": {
+        "ratio": "5x4"
+      },
+      "mobile": {
+        "ratio": "5x4"
+      },
+      "source_files": [
+        "frontend/app/components/catalog/ModelCard.vue"
+      ]
+    },
+    {
+      "id": "model-gallery-and-description",
+      "page": "chi tiết dự án / mẫu nhà",
+      "slot": "Ảnh chính, thumbnail gallery và ảnh nổi bật trong mô tả",
+      "desktop": {
+        "ratio": "16x10"
+      },
+      "mobile": {
+        "ratio": "16x10"
+      },
+      "source_files": [
+        "frontend/app/pages/du-an/[slug].vue",
+        "frontend/app/components/catalog/ModelGallery.vue",
+        "frontend/app/components/catalog/ModelDescription.vue"
+      ]
+    },
+    {
+      "id": "project-detail-gallery-lightbox",
+      "page": "chi tiết dự án / mẫu nhà",
+      "slot": "Ảnh gallery khi mở phóng to",
+      "desktop": {
+        "ratio": null,
+        "behavior": "Giữ nguyên tỷ lệ ảnh; dùng contain để không cắt nội dung."
+      },
+      "mobile": {
+        "ratio": null,
+        "behavior": "Giữ nguyên tỷ lệ ảnh; dùng contain để không cắt nội dung."
+      },
+      "source_files": [
+        "frontend/app/components/catalog/ModelGallery.vue"
+      ]
+    },
+    {
+      "id": "article-inline-images",
+      "page": "chi tiết bài viết",
+      "slot": "Ảnh trong nội dung bài viết",
+      "desktop": {
+        "ratio": null,
+        "behavior": "Giữ tỷ lệ gốc của từng ảnh; không ép chung một tỷ lệ để tránh cắt nội dung."
+      },
+      "mobile": {
+        "ratio": null,
+        "behavior": "Giữ tỷ lệ gốc của từng ảnh; chiều cao tự co theo chiều rộng."
+      },
+      "source_files": [
+        "frontend/app/components/blog/ArticleContent.vue"
+      ]
+    },
+    {
+      "id": "model-story",
+      "page": "chi tiết dự án / mẫu nhà",
+      "slot": "Ảnh câu chuyện dự án",
+      "desktop": {
+        "ratio": "4x3"
+      },
+      "mobile": {
+        "ratio": "4x3"
+      },
+      "notes": "Tỷ lệ 4x3 là khuyến nghị gần với khung hiển thị.",
+      "source_files": [
+        "frontend/app/components/catalog/ModelStory.vue"
+      ]
+    },
+    {
+      "id": "model-hero",
+      "page": "chi tiết dự án / mẫu nhà",
+      "slot": "Ảnh chính đầu trang",
+      "desktop": {
+        "ratio": "3x2",
+        "behavior": "Khuyến nghị ảnh 3x2; giao diện dùng contain và không ép crop."
+      },
+      "mobile": {
+        "ratio": "3x2",
+        "behavior": "Khuyến nghị ảnh 3x2; giao diện dùng contain và không ép crop."
+      }
+    },
+    {
+      "id": "contact-interior-image",
+      "page": "liên hệ",
+      "slot": "Ảnh nội thất",
+      "desktop": {
+        "ratio": "14x9",
+        "behavior": "Hiển thị theo tỷ lệ ảnh gốc."
+      },
+      "mobile": {
+        "ratio": "6x5",
+        "behavior": "Được cắt theo khung trên thiết bị di động."
+      },
+      "source_files": [
+        "frontend/app/components/contact/ContactInfoSidebar.vue",
+        "frontend/app/pages/lien-he.vue"
+      ]
+    }
+  ]
+}

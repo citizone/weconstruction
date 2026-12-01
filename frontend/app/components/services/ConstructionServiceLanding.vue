@@ -6,9 +6,9 @@
       compact
       :breadcrumb-home="t('nav.home')"
       :breadcrumb-parent="{ label: t('services_page.banner_title'), to: '/dich-vu' }"
-      :breadcrumb-label="content.title"
+      :breadcrumb-label="serviceTitle"
       :eyebrow="t('services_page.hero_eyebrow')"
-      :title="content.title"
+      :title="serviceTitle"
       :description="pageDescription"
       :image="heroImage"
       :image-mobile="heroImageMobile"
@@ -25,7 +25,7 @@
       <div class="section-shell">
         <header class="center-heading">
           <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
-          <h2 id="construction-estimate-title">{{ pageData.serviceDetailPage.estimateTitle }}</h2>
+          <h2 id="construction-estimate-title">{{ estimateTitle }}</h2>
         </header>
         <HomeEstimateCalculator />
       </div>
@@ -38,8 +38,8 @@
       heading-id="construction-knowledge-title"
       section-class="service-section knowledge-section"
       content-class="knowledge-shell"
-      :eyebrow="content.knowledge.eyebrow"
-      :title="content.knowledge.title"
+      :eyebrow="knowledgeEyebrow"
+      :title="knowledgeTitle"
       :link-text="t('common.view_all')"
       :articles="visibleArticles"
     />
@@ -86,15 +86,68 @@ import { useBlog } from '~/composables/useBlog'
 import { useI18n } from '~/composables/useI18n'
 import { useNavigation } from '~/composables/useNavigation'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useApi } from '~/composables/useApi'
+import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
 import { normalizeImageUrl } from '~/utils/imageHelper'
+import { toSafeText } from '~/utils/formatters'
 
 const content = constructionServiceContent
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
+const { fetchApi } = useApi()
 const { getPosts } = useBlog()
 const { serviceHighlights: siteServices, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
 const landingRoot = ref<HTMLElement | null>(null)
 const contactLabel = 'Liên hệ với chúng tôi'
+
+interface ConstructionCmsPage {
+  slug: string
+  name: string
+  seo?: Record<string, string>
+  sections: Array<{
+    key: string
+    content: Record<string, unknown>
+  }>
+}
+
+interface ConstructionHeroContent extends Record<string, unknown> {
+  title?: string
+  description?: string
+  image?: string
+  alt?: string
+  mobile_image?: string
+}
+
+interface ConstructionKnowledgeContent extends Record<string, unknown> {
+  eyebrow?: string
+  title?: string
+}
+
+const { data: cmsPage } = await useAsyncData<ConstructionCmsPage | null>(
+  'frontend-service-page-thi-cong-xay-dung',
+  async () => {
+    const response = await fetchApi<ConstructionCmsPage>('frontend-pages/service-thi-cong-xay-dung')
+    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
+      return null
+    }
+
+    return response.data
+  },
+  { default: () => null },
+)
+
+const cmsHero = computed(() =>
+  getCmsSectionContent<ConstructionHeroContent>(cmsPage.value?.sections, 'hero'),
+)
+const cmsKnowledge = computed(() =>
+  getCmsSectionContent<ConstructionKnowledgeContent>(cmsPage.value?.sections, 'knowledge'),
+)
+const serviceTitle = computed(() => toSafeText(cmsHero.value?.title, content.title))
+const knowledgeEyebrow = computed(() => toSafeText(cmsKnowledge.value?.eyebrow, content.knowledge.eyebrow))
+const knowledgeTitle = computed(() => toSafeText(cmsKnowledge.value?.title, content.knowledge.title))
+const estimateTitle = computed(() =>
+  toSafeText(cmsPage.value?.sections.find(section => section.key === 'estimate')?.content.title, pageData.serviceDetailPage.estimateTitle),
+)
 
 const service = computed<ServiceHighlight | undefined>(() => {
   const allServices = new Map(
@@ -103,9 +156,13 @@ const service = computed<ServiceHighlight | undefined>(() => {
   for (const item of siteServices.value || []) allServices.set(item.slug, item)
   return allServices.get('thi-cong-xay-dung')
 })
-const heroImage = computed(() => normalizeImageUrl(service.value?.image) || servicesBanner.value || '/images/pg.webp')
-const heroImageMobile = computed(() => normalizeImageUrl(defaultPageBannerMobile.value) || '/images/pg-mobile.webp')
-const heroImageAlt = computed(() => service.value?.alt || content.title)
+const heroImage = computed(() =>
+  normalizeImageUrl(cmsHero.value?.image) || normalizeImageUrl(service.value?.image) || servicesBanner.value || '/images/pg.webp',
+)
+const heroImageMobile = computed(() =>
+  normalizeImageUrl(cmsHero.value?.mobile_image) || normalizeImageUrl(defaultPageBannerMobile.value) || '/images/pg-mobile.webp',
+)
+const heroImageAlt = computed(() => toSafeText(cmsHero.value?.alt, service.value?.alt || serviceTitle.value))
 const fallbackArticles: ArticleSummary[] = content.knowledge.articles.map(article => ({ ...article }))
 
 const { data: articleData } = await useAsyncData<ArticleSummary[]>(
@@ -140,32 +197,53 @@ const { data: articleData } = await useAsyncData<ArticleSummary[]>(
 )
 
 const visibleArticles = computed(() => articleData.value?.length ? articleData.value : fallbackArticles)
-const canonicalUrl = computed(() => `${siteUrl.replace(/\/$/, '')}/dich-vu/thi-cong-xay-dung`)
+const canonicalUrl = computed(() => {
+  const configuredCanonical = toSafeText(cmsPage.value?.seo?.canonical_url)
+  if (/^https?:\/\//i.test(configuredCanonical)) return configuredCanonical
+  if (configuredCanonical) {
+    return `${siteUrl.replace(/\/$/, '')}/${configuredCanonical.replace(/^\/+/, '')}`
+  }
+
+  return `${siteUrl.replace(/\/$/, '')}/dich-vu/thi-cong-xay-dung`
+})
 const pageDescription = computed(() => {
-  const raw = service.value?.description || t('services_page.meta_desc')
+  const raw = toSafeText(
+    cmsPage.value?.seo?.description,
+    toSafeText(cmsHero.value?.description, service.value?.description || t('services_page.meta_desc')),
+  )
   const clean = raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
   return clean.length > 155 ? `${clean.slice(0, 152).replace(/[\s,.-]+[^\s]*$/, '')}...` : clean
 })
+const pageTitle = computed(() => toSafeText(cmsPage.value?.seo?.title, `${serviceTitle.value} | WECONS`))
+const openGraphTitle = computed(() => toSafeText(cmsPage.value?.seo?.og_title, pageTitle.value))
+const openGraphDescription = computed(() => toSafeText(cmsPage.value?.seo?.og_description, pageDescription.value))
+const openGraphImage = computed(() => normalizeImageUrl(cmsPage.value?.seo?.og_image) || heroImage.value)
 const breadcrumbSchema = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: t('nav.home'), item: `${siteUrl.replace(/\/$/, '')}/` },
     { '@type': 'ListItem', position: 2, name: t('services_page.banner_title'), item: `${siteUrl.replace(/\/$/, '')}/dich-vu` },
-    { '@type': 'ListItem', position: 3, name: content.title, item: canonicalUrl.value },
+    { '@type': 'ListItem', position: 3, name: serviceTitle.value, item: canonicalUrl.value },
   ],
 }))
 
 useHead(() => ({
-  title: `${content.title} | WECONS`,
+  title: pageTitle.value,
   bodyAttrs: { class: 'construction-landing-shell' },
   meta: [
     { name: 'description', content: pageDescription.value },
-    { property: 'og:title', content: `${content.title} | WECONS` },
-    { property: 'og:description', content: pageDescription.value },
+    { name: 'keywords', content: toSafeText(cmsPage.value?.seo?.keywords) },
+    { name: 'robots', content: toSafeText(cmsPage.value?.seo?.robots, 'index, follow') },
+    { property: 'og:title', content: openGraphTitle.value },
+    { property: 'og:description', content: openGraphDescription.value },
     { property: 'og:url', content: canonicalUrl.value },
-    { property: 'og:image', content: heroImage.value },
+    { property: 'og:image', content: openGraphImage.value },
     { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: toSafeText(cmsPage.value?.seo?.twitter_card, 'summary_large_image') },
+    { name: 'twitter:title', content: toSafeText(cmsPage.value?.seo?.twitter_title, openGraphTitle.value) },
+    { name: 'twitter:description', content: toSafeText(cmsPage.value?.seo?.twitter_description, openGraphDescription.value) },
+    { name: 'twitter:image', content: normalizeImageUrl(cmsPage.value?.seo?.twitter_image) || openGraphImage.value },
   ],
   link: [{ rel: 'canonical', href: canonicalUrl.value }],
   script: [
@@ -174,7 +252,7 @@ useHead(() => ({
       textContent: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'Service',
-        name: content.title,
+        name: serviceTitle.value,
         description: pageDescription.value,
         url: canonicalUrl.value,
         provider: { '@id': 'https://wecons.vn/#organization' },

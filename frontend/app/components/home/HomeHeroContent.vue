@@ -58,7 +58,7 @@
                   :style="getDescriptionCharStyle(character.index)"
                 >{{ character.value }}</span></span>
             </p>
-            <NuxtLink class="button-line hero-intro-button" :to="buttonUrl" :inert="!buttonVisible">
+            <NuxtLink v-if="buttonText && buttonUrl" class="button-line hero-intro-button" :to="buttonUrl" :inert="!buttonVisible">
               {{ buttonText }} <span aria-hidden="true">↗</span>
             </NuxtLink>
           </div>
@@ -70,7 +70,6 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useI18n } from '~/composables/useI18n'
 
 const props = defineProps<{
   content?: {
@@ -83,7 +82,6 @@ const props = defineProps<{
   }
 }>()
 
-const { t } = useI18n()
 const heroContentTrack = ref<HTMLElement | null>(null)
 const detailVisible = ref(false)
 const buttonVisible = ref(false)
@@ -105,11 +103,11 @@ const createHeadingWords = (text: string, initialIndex = 0) => {
   })
 }
 
-const titleFirstLine = computed(() => props.content?.title_1?.trim() || t('home.hero.title_1'))
-const titleSecondLine = computed(() => props.content?.title_2?.trim() || t('home.hero.title_2'))
-const eyebrow = computed(() => props.content?.eyebrow?.trim() || t('home.hero.eyebrow'))
-const buttonText = computed(() => props.content?.button_text?.trim() || t('home.hero.btn_intro'))
-const buttonUrl = computed(() => props.content?.button_url?.trim() || '/gioi-thieu')
+const titleFirstLine = computed(() => props.content?.title_1?.trim() || '')
+const titleSecondLine = computed(() => props.content?.title_2?.trim() || '')
+const eyebrow = computed(() => props.content?.eyebrow?.trim() || '')
+const buttonText = computed(() => props.content?.button_text?.trim() || '')
+const buttonUrl = computed(() => props.content?.button_url?.trim() || '')
 const headingFirstLine = computed(() => createHeadingWords(titleFirstLine.value))
 const headingSecondLine = computed(() =>
   createHeadingWords(
@@ -118,7 +116,7 @@ const headingSecondLine = computed(() =>
   ),
 )
 const headingMobile = computed(() => `${titleFirstLine.value} ${titleSecondLine.value}`)
-const descriptionText = computed(() => props.content?.description?.trim() || t('home.hero.desc'))
+const descriptionText = computed(() => props.content?.description?.trim() || '')
 const descriptionWords = computed(() => createHeadingWords(descriptionText.value))
 const descriptionCharacters = computed(() => Array.from(descriptionText.value))
 const scrollProgress = ref(0)

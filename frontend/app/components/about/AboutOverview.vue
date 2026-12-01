@@ -1,15 +1,15 @@
 <template>
-  <section class="about-overview" :aria-label="t('about_page.statistics_label')">
+  <section class="about-overview">
     <div class="about-overview-content">
       <div class="about-overview-copy">
-        <h2>{{ overview?.title || t('about_page.overview_title') }}</h2>
-        <p>{{ overview?.description || t('about_page.overview_description') }}</p>
+        <h2>{{ overview?.title || '' }}</h2>
+        <p>{{ overview?.description || '' }}</p>
       </div>
       <img
-        v-if="!hiddenImage"
+        v-if="!hiddenImage && overview?.image"
         class="about-overview-image"
-        :src="overview?.image || '/images/bg-3.webp'"
-        :alt="t('about_page.overview_image_alt')"
+        :src="overview?.image || ''"
+        :alt="overview.image_alt || ''"
         loading="lazy"
         >
         <!-- width="1600"
@@ -28,13 +28,12 @@
 </template>
 
 <script setup lang="ts">
-import { useI18n } from '~/composables/useI18n'
-
 withDefaults(defineProps<{
   overview?: {
-    title: string
-    description: string
-    image: string
+    title?: string
+    description?: string
+    image?: string
+    image_alt?: string
   }
   metrics: {
     icon?: string
@@ -46,7 +45,6 @@ withDefaults(defineProps<{
   hiddenImage: false
 })
 
-const { t } = useI18n()
 </script>
 
 <style scoped>

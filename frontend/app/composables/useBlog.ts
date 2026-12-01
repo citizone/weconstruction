@@ -88,7 +88,7 @@ export function getDefaultPostImage(seed?: number | string): string {
   return `/images/${relativePath}`
 }
 
-function normalizePostImage(post: BlogPost): BlogPost {
+function normalizePostImage(post: BlogPost, cmsOnly = false): BlogPost {
   const seed = post.id ?? post.slug ?? post.slugable?.key ?? post.name ?? ''
 
   // Try image fields in priority order; each can be string or {url, thumb}
@@ -101,20 +101,23 @@ function normalizePostImage(post: BlogPost): BlogPost {
   const raw = extractUrl(post.image) || extractUrl(post.feature_image) || extractUrl(post.thumbnail)
 
   if (!raw) {
-    return { ...post, image: getDefaultPostImage(seed) }
+    return { ...post, image: cmsOnly ? '' : getDefaultPostImage(seed) }
   }
 
   const normalized = normalizeImageUrl(raw)
   return {
     ...post,
-    image: normalized || getDefaultPostImage(seed),
+    image: normalized || (cmsOnly ? '' : getDefaultPostImage(seed)),
   }
 }
 
 export const useBlog = () => {
   const { fetchApi } = useApi()
 
-  const getPosts = async (params: Record<string, string | number> = {}) => {
+  const getPosts = async (
+    params: Record<string, string | number> = {},
+    options: { cmsOnly?: boolean } = {},
+  ) => {
     const response = await $fetch<PostsApiResponse>('/blog-api/posts', { query: params })
     const meta = response.meta ?? {}
     const currentPage = Number(meta.current_page ?? params.page ?? 1)
@@ -123,7 +126,7 @@ export const useBlog = () => {
     return {
       ...response,
       success: response.success ?? !response.error,
-      data: response.data.map(normalizePostImage),
+      data: response.data.map(post => normalizePostImage(post, options.cmsOnly)),
       meta: {
         ...meta,
         has_more: meta.has_more ?? (lastPage > 0 && currentPage < lastPage),
@@ -131,12 +134,12 @@ export const useBlog = () => {
     }
   }
 
-  const getPost = async (idOrSlug: string | number) => {
+  const getPost = async (idOrSlug: string | number, options: { cmsOnly?: boolean } = {}) => {
     const response = await $fetch<PostApiResponse>(`/blog-api/posts/${encodeURIComponent(String(idOrSlug))}`)
     return {
       ...response,
       success: response.success ?? !response.error,
-      data: normalizePostImage(response.data),
+      data: normalizePostImage(response.data, options.cmsOnly),
     }
   }
 

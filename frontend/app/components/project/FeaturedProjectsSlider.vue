@@ -1,16 +1,17 @@
 <template>
   <section
+    v-if="!cmsOnly || safeProjects.length"
     :id="sectionId"
     class="projects-section"
     :aria-labelledby="`${sectionId}-title`"
   >
-    <h2 :id="`${sectionId}-title`">{{ title || t("home.projects.title") }}</h2>
+    <h2 :id="`${sectionId}-title`">{{ title || (cmsOnly ? '' : t("home.projects.title")) }}</h2>
 
     <div
       ref="projectSlider"
       class="project-slider"
       role="region"
-      :aria-label="title || t('home.projects.title')"
+      :aria-label="title || (cmsOnly ? '' : t('home.projects.title'))"
       @mouseenter="pauseAutoSlide"
       @mouseleave="resumeAutoSlide"
       @focusin="pauseAutoSlide"
@@ -50,7 +51,8 @@
             :aria-label="t('home.projects.view_project', { name: project.title })"
           >
             <img
-              :src="getOptimizedImageUrl(project.image, 900)"
+              v-if="getOptimizedImageUrl(project.image, 900, 80, cmsOnly ? '' : '/images/pg.webp')"
+              :src="getOptimizedImageUrl(project.image, 900, 80, cmsOnly ? '' : '/images/pg.webp')"
               :srcset="getImageSrcset(project.image, [480, 800, 1100])"
               sizes="(max-width: 767px) 78vw, (max-width: 1023px) min(40.6vw, 350px), min(48.52vw, 786px)"
               :alt="project.alt"
@@ -76,7 +78,11 @@
       </button>
     </div>
 
-    <NuxtLink class="projects-cta" :to="viewAllUrl || '/du-an'">
+    <NuxtLink
+      v-if="!cmsOnly || (viewAllUrl && buttonText)"
+      class="projects-cta"
+      :to="viewAllUrl || '/du-an'"
+    >
       {{ buttonText || t("common.view_all") }} <span aria-hidden="true">↗</span>
     </NuxtLink>
   </section>
@@ -95,6 +101,7 @@ const props = withDefaults(
     viewAllUrl?: string
     buttonText?: string
     sectionId?: string
+    cmsOnly?: boolean
   }>(),
   {
     projects: () => [],
@@ -118,9 +125,11 @@ function onImgError(e: Event): void {
   if (!target) return
   if (target.src.includes('-640xauto.webp')) {
     target.src = target.src.replace('-640xauto.webp', '.webp')
-  } else if (!target.dataset.fallbackApplied) {
+  } else if (!props.cmsOnly && !target.dataset.fallbackApplied) {
     target.dataset.fallbackApplied = 'true'
     target.src = '/images/pg.webp'
+  } else {
+    target.hidden = true
   }
 }
 

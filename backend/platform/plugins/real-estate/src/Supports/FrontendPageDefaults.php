@@ -3,9 +3,187 @@
 namespace Botble\RealEstate\Supports;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class FrontendPageDefaults
 {
+    public static function serviceDetailSections(array $service): array
+    {
+        $name = trim((string) ($service['title'] ?? $service['name'] ?? ''));
+        $hero = [
+            'section_key' => 'hero',
+            'section_type' => 'service_hero',
+            'sort_order' => 1,
+            'status' => 'published',
+            'content' => [
+                'title' => $name,
+                'description' => (string) ($service['description'] ?? ''),
+                'image' => (string) ($service['image'] ?? ''),
+                'alt' => (string) ($service['alt'] ?? $name),
+                'mobile_image' => '',
+            ],
+        ];
+        $knowledge = [
+            'section_key' => 'knowledge',
+            'section_type' => 'service_knowledge',
+            'sort_order' => 5,
+            'status' => 'published',
+            'content' => [
+                'eyebrow' => '',
+                'title' => '',
+            ],
+        ];
+
+        if (in_array($service['slug'] ?? '', ['thiet-ke-noi-that', 'thiet-ke-kien-truc', 'thi-cong-xay-dung'], true)) {
+            $sections = [$hero, $knowledge];
+
+            if (($service['slug'] ?? '') === 'thi-cong-xay-dung') {
+                $sections[] = [
+                    'section_key' => 'estimate',
+                    'section_type' => 'service_estimate',
+                    'sort_order' => 6,
+                    'status' => 'published',
+                    'content' => ['title' => ''],
+                ];
+            }
+
+            return $sections;
+        }
+
+        return [
+            $hero,
+            [
+                'section_key' => 'process',
+                'section_type' => 'service_process',
+                'sort_order' => 2,
+                'status' => 'published',
+                'content' => [
+                    'eyebrow' => '',
+                    'titleFirstLine' => '',
+                    'titleSecondLine' => '',
+                    'description' => '',
+                    'steps' => [['title' => '', 'description' => '']],
+                ],
+            ],
+            [
+                'section_key' => 'gallery',
+                'section_type' => 'service_gallery',
+                'sort_order' => 3,
+                'status' => 'published',
+                'content' => [
+                    'eyebrow' => '',
+                    'title' => '',
+                    'description' => '',
+                    'fallbackCategory' => '',
+                    'fallbackTitle' => '',
+                    'items' => [[
+                        'title' => '',
+                        'category' => '',
+                        'image' => '',
+                        'alt' => '',
+                        'description' => '',
+                        'slug' => '',
+                    ]],
+                ],
+            ],
+            [
+                'section_key' => 'reasons',
+                'section_type' => 'service_reasons',
+                'sort_order' => 4,
+                'status' => 'published',
+                'content' => [
+                    'eyebrow' => '',
+                    'title' => '',
+                    'items' => [[
+                        'number' => '01',
+                        'icon' => 'fa-solid fa-award',
+                        'title' => '',
+                        'description' => '',
+                    ]],
+                ],
+            ],
+            $knowledge,
+            [
+                'section_key' => 'estimate',
+                'section_type' => 'service_estimate',
+                'sort_order' => 6,
+                'status' => 'published',
+                'content' => ['title' => ''],
+            ],
+        ];
+    }
+
+    public static function seedServicePages(): void
+    {
+        $services = setting('weconstruction_service_highlights_json');
+        if (is_string($services)) {
+            $services = json_decode($services, true);
+        }
+
+        if (! is_array($services) || $services === []) {
+            $services = (array) trans('plugins/real-estate::real-estate.defaults.services');
+        }
+
+        DB::transaction(function () use ($services): void {
+            $now = now();
+
+            foreach ($services as $service) {
+                if (! is_array($service)) {
+                    continue;
+                }
+
+                $name = trim((string) ($service['title'] ?? $service['name'] ?? ''));
+                $routeSlug = trim((string) ($service['slug'] ?? Str::slug($name)));
+
+                if ($name === '' || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $routeSlug)) {
+                    continue;
+                }
+
+                if (strlen($routeSlug) > 110) {
+                    continue;
+                }
+
+                $pageSlug = 'service-' . $routeSlug;
+                $pageId = DB::table('frontend_pages')->where('slug', $pageSlug)->value('id');
+
+                if (! $pageId) {
+                    $pageId = DB::table('frontend_pages')->insertGetId([
+                        'slug' => $pageSlug,
+                        'name' => $name,
+                        'page_type' => 'service',
+                        'status' => 'draft',
+                        'seo' => json_encode([
+                            'title' => $name . ' | WECONS',
+                            'description' => (string) ($service['description'] ?? ''),
+                            'canonical_url' => '/dich-vu/' . $routeSlug,
+                        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
+
+                foreach (self::serviceDetailSections($service) as $section) {
+                    $exists = DB::table('frontend_page_sections')
+                        ->where('page_id', $pageId)
+                        ->where('section_key', $section['section_key'])
+                        ->exists();
+
+                    if ($exists) {
+                        continue;
+                    }
+
+                    DB::table('frontend_page_sections')->insert([
+                        ...$section,
+                        'page_id' => $pageId,
+                        'content' => json_encode($section['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
+            }
+        });
+    }
+
     public static function homePage(): array
     {
         return [

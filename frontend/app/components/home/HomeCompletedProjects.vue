@@ -1,8 +1,8 @@
 <template>
-  <section class="completed-project-section" aria-labelledby="completed-project-title">
+  <section v-if="!cmsOnly || projects.length" class="completed-project-section" aria-labelledby="completed-project-title">
     <div class="completed-project-list">
       <h2 id="completed-project-title">
-        {{ title || `${t('home.projects.completed_title_1')} ${t('home.projects.completed_title_2')}` }}
+        {{ title || (cmsOnly ? '' : `${t('home.projects.completed_title_1')} ${t('home.projects.completed_title_2')}`) }}
       </h2>
       <div class="completed-project-items" :aria-label="t('home.projects.title')">
         <button
@@ -15,23 +15,35 @@
           :aria-label="project.title"
           @click="selectProject(project.idProject)"
         >
-          <img :src="getOptimizedImageUrl(project.image, 120)" :alt="project.alt" loading="lazy" width="64" height="38" @error="onThumbnailError">
+          <img
+            v-if="project.image || !cmsOnly"
+            :src="getOptimizedImageUrl(project.image, 120, 80, cmsOnly ? '' : '/images/pg.webp')"
+            :alt="project.alt"
+            loading="lazy"
+            width="64"
+            height="38"
+            @error="onThumbnailError"
+          >
           <span class="completed-project-item-copy">
             <span class="completed-project-item-title">{{ project.title }}</span>
             <span class="completed-project-item-detail">{{ project.detail }}</span>
           </span>
         </button>
       </div>
-      <NuxtLink class="completed-project-all-link" :to="viewAllUrl || '/du-an'">
-        {{ t('common.view_all') }} <span aria-hidden="true">↗</span>
+      <NuxtLink
+        v-if="!cmsOnly || (viewAllUrl && buttonText)"
+        class="completed-project-all-link"
+        :to="viewAllUrl || '/du-an'"
+      >
+        {{ buttonText || t('common.view_all') }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </div>
 
     <div class="completed-project-preview">
       <img
-        v-if="showProjectImage"
+        v-if="showProjectImage && (selectedProject.image || !cmsOnly)"
         class="completed-project-poster"
-        :src="getOptimizedImageUrl(selectedProject.image, 1000)"
+        :src="getOptimizedImageUrl(selectedProject.image, 1000, 80, cmsOnly ? '' : '/images/pg.webp')"
         :srcset="getImageSrcset(selectedProject.image, [640, 960, 1200])"
         sizes="(max-width: 768px) 100vw, 900px"
         :alt="selectedProject.alt"
@@ -42,9 +54,9 @@
       <video
         ref="projectVideo"
         class="completed-project-video"
-        v-show="!showProjectImage"
-        :src="selectedProject.videoUrl || heroVideoUrl"
-        :poster="getOptimizedImageUrl(selectedProject.image, 900)"
+        v-show="!showProjectImage && (selectedProject.videoUrl || (!cmsOnly && heroVideoUrl))"
+        :src="selectedProject.videoUrl || (cmsOnly ? '' : heroVideoUrl)"
+        :poster="getOptimizedImageUrl(selectedProject.image, 900, 80, cmsOnly ? '' : '/images/pg.webp')"
         muted
         loop
         playsinline
@@ -91,6 +103,8 @@ const props = defineProps<{
   projects: HomeCompletedProject[]
   title?: string
   viewAllUrl?: string
+  buttonText?: string
+  cmsOnly?: boolean
 }>()
 
 const { t } = useI18n()
@@ -106,7 +120,7 @@ const initialProject: HomeCompletedProject = props.projects[0] || {
 }
 const selectedProject = ref<HomeCompletedProject>(initialProject)
 const videoIsPlaying = ref(false)
-const showProjectImage = ref(false)
+const showProjectImage = ref(!!props.cmsOnly && !initialProject.videoUrl)
 const isMobileLayout = ref(false)
 const isActive = computed(() => (idProject: string) => selectedProject.value.idProject === idProject)
 
@@ -124,7 +138,7 @@ async function selectProject(idProject: string): Promise<void> {
   }
 
   selectedProject.value = project
-  showProjectImage.value = isMobileLayout.value
+  showProjectImage.value = props.cmsOnly ? !project.videoUrl : isMobileLayout.value
   if (isMobileLayout.value) return
 
   await nextTick()
@@ -145,9 +159,11 @@ function onThumbnailError(e: Event) {
   if (!target) return;
   if (target.src.includes('-150x150.webp')) {
     target.src = target.src.replace('-150x150.webp', '.webp');
-  } else if (!target.dataset.fallbackApplied) {
+  } else if (!props.cmsOnly && !target.dataset.fallbackApplied) {
     target.dataset.fallbackApplied = 'true';
     target.src = '/images/pg.webp';
+  } else {
+    target.hidden = true
   }
 }
 
