@@ -131,6 +131,7 @@ class FrontendPageHelper
                         'key' => $strKey,
                         'label' => $label,
                         'items' => [$value],
+                        'is_object' => true,
                     ];
                     continue;
                 }
@@ -148,6 +149,7 @@ class FrontendPageHelper
                         'key' => $strKey,
                         'label' => $label,
                         'items' => $value,
+                        'is_object' => false,
                     ];
                 } else {
                     $stringArrays[$strKey] = [
