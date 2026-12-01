@@ -376,8 +376,8 @@
                                                             $subLabel = \Botble\RealEstate\Supports\FrontendPageHelper::getFieldLabel($subStrKey);
                                                             $isSubImg = \Botble\RealEstate\Supports\FrontendPageHelper::isImageKey($subStrKey);
                                                         @endphp
-                                                        <div class="{{ $isSubImg ? 'col-12 col-md-6' : 'col-12 col-md-6' }}">
-                                                            <label class="form-label small text-muted mb-1">{{ $subLabel }} <code>({{ $subStrKey }})</code></label>
+                                                        <div class="col-12 col-md-6">
+                                                            <label class="form-label fw-medium mb-2">{{ $subLabel }} <code class="text-muted small">({{ $subStrKey }})</code></label>
                                                             @if ($isSubImg)
                                                                 <div data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="image">
                                                                     {!! Form::mediaImage('obj_media_' . $section->id . '_' . $objArray['key'] . '_' . $itemIdx . '_' . $subStrKey, is_string($subVal) ? $subVal : '') !!}
@@ -414,7 +414,7 @@
                                                                     @endif
                                                                 </select>
                                                             @elseif (is_array($subVal))
-                                                                <div class="border rounded p-2" data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="nested-json" data-initial-json="{{ json_encode($subVal, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}"></div>
+                                                                <div class="border rounded p-3 bg-body-tertiary" data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="nested-json" data-initial-json="{{ json_encode($subVal, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}" data-initial-preview-json="{{ json_encode(\Botble\RealEstate\Supports\FrontendPageHelper::resolveMedia($subVal), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}" data-default-image="{{ \Botble\Media\Facades\RvMedia::getDefaultImage() }}"></div>
                                                                 <small class="form-text text-muted">{{ trans('plugins/real-estate::real-estate.frontend_pages.nested_json_editor_hint') }}</small>
                                                             @else
                                                                 <input class="form-control form-control-sm" type="text" data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="text" value="{{ is_scalar($subVal) ? $subVal : '' }}">
@@ -499,10 +499,17 @@
 
             const nestedJsonValues = new WeakMap();
             const nestedJsonTemplates = new WeakMap();
+            const nestedJsonPreviews = new WeakMap();
+            const nestedJsonPreviewTemplates = new WeakMap();
             const addItemLabel = @json(trans('plugins/real-estate::real-estate.frontend_pages.add_item'));
             const removeItemLabel = @json(trans('plugins/real-estate::real-estate.frontend_pages.remove_item'));
             const addFieldLabel = @json(trans('plugins/real-estate::real-estate.frontend_pages.add_field'));
             const removeFieldLabel = @json(trans('plugins/real-estate::real-estate.frontend_pages.remove_field'));
+            const chooseImageLabel = @json(trans('core/base::forms.choose_image'));
+            const removeImageLabel = @json(trans('core/base::forms.remove_image'));
+            const previewImageLabel = @json(trans('core/base::base.preview_image'));
+            const isImageField = (key) => /(?:^|_)(?:image|poster|thumbnail|thumb|banner|background|cover|photo|logo)(?:_url|_src|_path)?$/i.test(key || '');
+            let nestedImageCounter = 0;
 
             const getNestedValue = (value, path) => path.reduce((current, key) => current[key], value);
             const getNestedValueIfPresent = (value, path) => {
@@ -518,6 +525,14 @@
             const setNestedValue = (value, path, nextValue) => {
                 const parent = getNestedValue(value, path.slice(0, -1));
                 Object.defineProperty(parent, path[path.length - 1], {
+                    configurable: true,
+                    enumerable: true,
+                    value: nextValue,
+                    writable: true,
+                });
+            };
+            const setNestedProperty = (parent, key, nextValue) => {
+                Object.defineProperty(parent, key, {
                     configurable: true,
                     enumerable: true,
                     value: nextValue,
@@ -559,33 +574,146 @@
             const createNestedActionButton = (label, action, path, index) => {
                 const button = document.createElement('button');
                 button.type = 'button';
-                button.className = 'btn btn-sm btn-outline-secondary';
-                button.textContent = label;
+                const isRemove = action.startsWith('remove-');
+                button.className = isRemove ? 'btn btn-sm btn-link text-danger p-0' : 'btn btn-sm btn-outline-primary';
+                button.title = label;
+                button.setAttribute('aria-label', label);
                 button.dataset.nestedAction = action;
                 button.dataset.nestedPath = JSON.stringify(path);
                 if (index !== undefined) {
                     button.dataset.nestedIndex = index;
                 }
+                const icon = document.createElement('i');
+                icon.className = isRemove ? 'ti ti-trash' : 'ti ti-plus me-1';
+                button.appendChild(icon);
+                if (!isRemove) {
+                    button.appendChild(document.createTextNode(label));
+                }
                 return button;
             };
-            const renderNestedNode = (value, path) => {
+            const initializeNestedImagePicker = (anchor) => {
+                const jquery = window.jQuery || window.$;
+                if (!jquery || !jquery.fn || !jquery.fn.rvMedia) {
+                    throw new Error('The media image picker is not available.');
+                }
+
+                jquery(anchor).rvMedia({
+                    multiple: false,
+                    filter: 'image',
+                    view_in: 'all_media',
+                    onSelectFiles: (files, $element) => {
+                        const selectedImage = files[0];
+                        if (!selectedImage) {
+                            return;
+                        }
+
+                        const $imageBox = $element.closest('.nested-image-field');
+                        const input = $imageBox.find('.image-data')[0];
+                        const preview = $imageBox.find('.preview-image')[0];
+                        const removeButton = $imageBox.find('[data-nested-image-remove]')[0];
+                        const previewUrl = selectedImage.thumb || selectedImage.full_url || selectedImage.url;
+
+                        input.value = selectedImage.url;
+                        input.dataset.nestedPreviewSrc = previewUrl;
+                        preview.src = previewUrl;
+                        preview.classList.remove('default-image');
+                        removeButton.classList.remove('d-none');
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                    },
+                });
+            };
+            const renderNestedImage = (value, path, editor) => {
+                const imageBox = document.createElement('div');
+                imageBox.className = 'nested-image-field image-box';
+
+                const resultName = `nested-image-${nestedImageCounter++}`;
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = resultName;
+                input.value = value || '';
+                input.className = 'image-data';
+                input.dataset.nestedValue = '';
+                input.dataset.nestedValueType = 'image';
+                input.dataset.nestedPath = JSON.stringify(path);
+                imageBox.appendChild(input);
+
+                const defaultImage = editor.dataset.defaultImage;
+                const previewUrl = value
+                    ? (getNestedValueIfPresent(nestedJsonPreviews.get(editor), path) || defaultImage)
+                    : defaultImage;
+                const previewWrapper = document.createElement('div');
+                previewWrapper.className = 'preview-image-wrapper mb-2';
+                previewWrapper.style.width = '8rem';
+                const previewInner = document.createElement('div');
+                previewInner.className = 'preview-image-inner';
+                const previewLink = document.createElement('a');
+                previewLink.href = '#';
+                previewLink.className = 'image-box-actions';
+                previewLink.dataset.bbToggle = 'image-picker-choose';
+                previewLink.dataset.target = 'popup';
+                previewLink.dataset.result = resultName;
+                previewLink.dataset.action = 'select-image';
+                previewLink.dataset.allowThumb = 'true';
+                const previewImage = document.createElement('img');
+                previewImage.className = value ? 'preview-image' : 'preview-image default-image';
+                previewImage.dataset.default = defaultImage;
+                previewImage.src = previewUrl;
+                previewImage.alt = previewImageLabel;
+                previewLink.appendChild(previewImage);
+                const backdrop = document.createElement('span');
+                backdrop.className = 'image-picker-backdrop';
+                previewLink.appendChild(backdrop);
+                previewInner.appendChild(previewLink);
+
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = value ? 'btn btn-sm btn-icon image-picker-remove-button' : 'btn btn-sm btn-icon image-picker-remove-button d-none';
+                removeButton.dataset.nestedImageRemove = '';
+                removeButton.title = removeImageLabel;
+                removeButton.setAttribute('aria-label', removeImageLabel);
+                const removeIcon = document.createElement('i');
+                removeIcon.className = 'ti ti-x';
+                removeButton.appendChild(removeIcon);
+                previewInner.appendChild(removeButton);
+
+                previewWrapper.appendChild(previewInner);
+                imageBox.appendChild(previewWrapper);
+
+                const chooseLink = document.createElement('a');
+                chooseLink.href = '#';
+                chooseLink.dataset.bbToggle = 'image-picker-choose';
+                chooseLink.dataset.target = 'popup';
+                chooseLink.dataset.result = resultName;
+                chooseLink.dataset.action = 'select-image';
+                chooseLink.dataset.allowThumb = 'true';
+                chooseLink.textContent = chooseImageLabel;
+                imageBox.appendChild(chooseLink);
+
+                initializeNestedImagePicker(previewLink);
+                initializeNestedImagePicker(chooseLink);
+                return imageBox;
+            };
+            const renderNestedNode = (value, path, fieldKey, editor) => {
                 const node = document.createElement('div');
 
                 if (Array.isArray(value)) {
                     value.forEach((item, index) => {
                         const row = document.createElement('div');
-                        row.className = 'border rounded p-2 mb-2';
+                        row.className = 'card mb-2';
 
                         const heading = document.createElement('div');
-                        heading.className = 'd-flex justify-content-between align-items-center mb-2';
+                        heading.className = 'card-header py-2 d-flex justify-content-between align-items-center';
                         const itemLabel = document.createElement('span');
                         itemLabel.className = 'badge bg-secondary';
                         itemLabel.textContent = `#${index + 1}`;
                         heading.appendChild(itemLabel);
                         heading.appendChild(createNestedActionButton(removeItemLabel, 'remove-array-item', path, index));
 
+                        const body = document.createElement('div');
+                        body.className = 'card-body p-3';
+                        body.appendChild(renderNestedNode(item, [...path, index], fieldKey, editor));
                         row.appendChild(heading);
-                        row.appendChild(renderNestedNode(item, [...path, index]));
+                        row.appendChild(body);
                         node.appendChild(row);
                     });
 
@@ -596,22 +724,27 @@
                 if (value && typeof value === 'object') {
                     Object.keys(value).forEach((key) => {
                         const field = document.createElement('div');
-                        field.className = 'border rounded p-2 mb-2';
+                        field.className = 'border-start border-2 ps-3 mb-3';
 
                         const heading = document.createElement('div');
                         heading.className = 'd-flex justify-content-between align-items-center mb-2';
                         const fieldLabel = document.createElement('code');
+                        fieldLabel.className = 'fw-semibold text-body';
                         fieldLabel.textContent = key;
                         heading.appendChild(fieldLabel);
                         heading.appendChild(createNestedActionButton(removeFieldLabel, 'remove-object-field', [...path, key]));
 
                         field.appendChild(heading);
-                        field.appendChild(renderNestedNode(value[key], [...path, key]));
+                        field.appendChild(renderNestedNode(value[key], [...path, key], key, editor));
                         node.appendChild(field);
                     });
 
                     node.appendChild(createNestedActionButton(addFieldLabel, 'add-object-field', path));
                     return node;
+                }
+
+                if (isImageField(fieldKey)) {
+                    return renderNestedImage(value, path, editor);
                 }
 
                 const input = document.createElement('input');
@@ -642,17 +775,30 @@
                 node.appendChild(input);
                 return node;
             };
-            const renderNestedEditor = (editor, value, template) => {
+            const renderNestedEditor = (editor, value, template, preview, previewTemplate) => {
                 nestedJsonValues.set(editor, value);
                 if (template !== undefined) {
                     nestedJsonTemplates.set(editor, template);
                 }
+                if (preview !== undefined) {
+                    nestedJsonPreviews.set(editor, preview);
+                }
+                if (previewTemplate !== undefined) {
+                    nestedJsonPreviewTemplates.set(editor, previewTemplate);
+                }
                 editor.innerHTML = '';
-                editor.appendChild(renderNestedNode(value, []));
+                editor.appendChild(renderNestedNode(value, [], null, editor));
             };
             const initializeNestedEditor = (editor) => {
                 const value = JSON.parse(editor.dataset.initialJson);
-                renderNestedEditor(editor, value, JSON.parse(JSON.stringify(value)));
+                const preview = JSON.parse(editor.dataset.initialPreviewJson);
+                renderNestedEditor(
+                    editor,
+                    value,
+                    JSON.parse(JSON.stringify(value)),
+                    preview,
+                    JSON.parse(JSON.stringify(preview))
+                );
             };
 
             visualTab.querySelectorAll('[data-subfield-type="nested-json"]').forEach(initializeNestedEditor);
@@ -677,6 +823,10 @@
                 }
 
                 setNestedValue(value, path, nextValue);
+                if (input.dataset.nestedValueType === 'image') {
+                    const previews = nestedJsonPreviews.get(editor);
+                    setNestedValue(previews, path, input.value ? input.dataset.nestedPreviewSrc : '');
+                }
             };
 
             const syncVisualToJson = () => {
@@ -766,6 +916,23 @@
             });
 
             visualTab.addEventListener('click', (event) => {
+                const imageRemoveButton = event.target.closest('[data-nested-image-remove]');
+                if (imageRemoveButton) {
+                    event.preventDefault();
+                    const imageBox = imageRemoveButton.closest('.nested-image-field');
+                    const editor = imageBox.closest('[data-subfield-type="nested-json"]');
+                    const input = imageBox.querySelector('.image-data');
+                    const preview = imageBox.querySelector('.preview-image');
+
+                    input.value = '';
+                    input.dataset.nestedPreviewSrc = '';
+                    preview.src = editor.dataset.defaultImage;
+                    preview.classList.add('default-image');
+                    imageRemoveButton.classList.add('d-none');
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                    return;
+                }
+
                 const button = event.target.closest('[data-nested-action]');
                 if (!button) {
                     return;
@@ -773,33 +940,54 @@
 
                 const editor = button.closest('[data-subfield-type="nested-json"]');
                 const value = nestedJsonValues.get(editor);
+                const previews = nestedJsonPreviews.get(editor);
                 const path = JSON.parse(button.dataset.nestedPath);
                 const target = getNestedValue(value, path);
+                const previewTarget = getNestedValueIfPresent(previews, path);
 
                 if (button.dataset.nestedAction === 'add-array-item') {
                     const templateArray = getNestedValueIfPresent(nestedJsonTemplates.get(editor), path);
                     const itemTemplate = target.length ? target[0] : (Array.isArray(templateArray) ? templateArray[0] : '');
                     target.push(createEmptyValue(itemTemplate));
+                    const templatePreviewArray = getNestedValueIfPresent(nestedJsonPreviewTemplates.get(editor), path);
+                    const previewItemTemplate = Array.isArray(previewTarget) && previewTarget.length
+                        ? previewTarget[0]
+                        : (Array.isArray(templatePreviewArray) ? templatePreviewArray[0] : '');
+                    if (Array.isArray(previewTarget)) {
+                        previewTarget.push(createEmptyValue(previewItemTemplate));
+                    }
                 } else if (button.dataset.nestedAction === 'remove-array-item') {
-                    target.splice(Number(button.dataset.nestedIndex), 1);
+                    const index = Number(button.dataset.nestedIndex);
+                    target.splice(index, 1);
+                    if (Array.isArray(previewTarget)) {
+                        previewTarget.splice(index, 1);
+                    }
                 } else if (button.dataset.nestedAction === 'add-object-field') {
                     let key = 'new_field';
                     let suffix = 1;
                     while (Object.prototype.hasOwnProperty.call(target, key)) {
                         key = `new_field_${suffix++}`;
                     }
-                    Object.defineProperty(target, key, {
-                        configurable: true,
-                        enumerable: true,
-                        value: '',
-                        writable: true,
-                    });
+                    setNestedProperty(target, key, '');
+                    if (previewTarget && typeof previewTarget === 'object') {
+                        setNestedProperty(previewTarget, key, '');
+                    }
                 } else if (button.dataset.nestedAction === 'remove-object-field') {
                     const parent = getNestedValue(value, path.slice(0, -1));
+                    const previewParent = getNestedValueIfPresent(previews, path.slice(0, -1));
                     delete parent[path[path.length - 1]];
+                    if (previewParent && typeof previewParent === 'object') {
+                        delete previewParent[path[path.length - 1]];
+                    }
                 }
 
-                renderNestedEditor(editor, value, nestedJsonTemplates.get(editor));
+                renderNestedEditor(
+                    editor,
+                    value,
+                    nestedJsonTemplates.get(editor),
+                    previews,
+                    nestedJsonPreviewTemplates.get(editor)
+                );
                 syncVisualToJson();
             });
 
@@ -863,8 +1051,16 @@
 
                         newRow.querySelectorAll('[data-subfield-type="nested-json"]').forEach((editor) => {
                             const template = JSON.parse(editor.dataset.initialJson);
+                            const previewTemplate = JSON.parse(editor.dataset.initialPreviewJson);
                             const emptyValue = Array.isArray(template) ? [] : {};
-                            renderNestedEditor(editor, emptyValue, template);
+                            const emptyPreview = Array.isArray(previewTemplate) ? [] : {};
+                            renderNestedEditor(
+                                editor,
+                                emptyValue,
+                                template,
+                                emptyPreview,
+                                previewTemplate
+                            );
                         });
 
                         newRow.querySelectorAll('.preview-image').forEach((img) => {
