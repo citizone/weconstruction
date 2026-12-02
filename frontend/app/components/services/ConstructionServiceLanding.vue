@@ -101,6 +101,7 @@ import type { ServiceHighlight } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
 import { useNavigation } from '~/composables/useNavigation'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useBlog } from '~/composables/useBlog'
 import { useApi } from '~/composables/useApi'
 import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
 import { normalizeImageUrl } from '~/utils/imageHelper'
@@ -110,6 +111,7 @@ const content = constructionServiceContent
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 const { fetchApi } = useApi()
+const { getPosts } = useBlog()
 const { serviceHighlights: siteServices, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
 const landingRoot = ref<HTMLElement | null>(null)
 
@@ -153,6 +155,7 @@ const cmsCalculator = computed(() =>
 const cmsJournal = computed(() =>
   getCmsSectionContent<Record<string, unknown>>(cmsPage.value?.sections, 'journal_stcsxd'),
 )
+const journalUsesLatestPosts = computed(() => cmsJournal.value?.category === 'latest')
 const cmsContact = computed(() =>
   getCmsSectionContent<Record<string, unknown>>(cmsPage.value?.sections, 'contact_transition_shade_stcxd'),
 )
@@ -187,6 +190,44 @@ const contactHref = computed(() => toSafeText(contactCta.value.url, ''))
 const contactImage = computed(() => normalizeImageUrl(toSafeText(contactContent.value.background, '')))
 const contactImageAlt = computed(() => toSafeText(contactContent.value.alt, contactTitle.value))
 
+const { data: latestJournalArticles } = await useAsyncData<ArticleSummary[]>(
+  'construction-service-latest-journal-articles',
+  async () => {
+    if (!journalUsesLatestPosts.value) return []
+
+    try {
+      const response = await getPosts({
+        per_page: 4,
+        order_by: 'created_at',
+        order: 'desc',
+      })
+      if (!response.success || !Array.isArray(response.data)) {
+        console.error('[Construction service] News API returned an invalid latest-articles response.')
+        return []
+      }
+
+      return response.data.slice(0, 4).map((post) => {
+        const image = typeof post.image === 'string'
+          ? post.image
+          : post.image?.url || post.image?.thumb || ''
+        return {
+          id: post.id,
+          title: post.name || post.title || '',
+          slug: post.slug || post.slugable?.key || '',
+          excerpt: post.description || post.excerpt || '',
+          image: normalizeImageUrl(image),
+          category: post.categories?.[0]?.name || '',
+          date: post.published_at || post.created_at || '',
+        }
+      })
+    } catch (error) {
+      console.error('[Construction service] Could not load latest articles.', error)
+      return []
+    }
+  },
+  { default: () => [] },
+)
+
 function hasCmsSection(key: string): boolean {
   return cmsPage.value?.sections.some(section => section.key === key) || false
 }
@@ -206,6 +247,8 @@ const heroImageMobile = computed(() =>
 )
 const heroImageAlt = computed(() => toSafeText(cmsHero.value?.alt, service.value?.alt || serviceTitle.value))
 const visibleArticles = computed<ArticleSummary[]>(() => {
+  if (journalUsesLatestPosts.value) return latestJournalArticles.value?.slice(0, 4) || []
+
   const items = cmsJournal.value?.items
   if (!Array.isArray(items)) return []
 

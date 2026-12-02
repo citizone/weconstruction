@@ -140,6 +140,27 @@
       :show-handbook="hasSection('interior_handbook')"
       :show-faq="hasSection('interior_faq')"
     />
+
+    <section
+      v-if="hasSection('contact_cta')"
+      class="interior-section consultation-cta"
+      :aria-labelledby="contactTitle ? 'interior-contact-title' : undefined"
+    >
+      <div class="interior-shell cta-content">
+        <div>
+          <p v-if="contactLabel" class="interior-eyebrow">{{ contactLabel }}</p>
+          <h2 v-if="contactTitle" id="interior-contact-title">{{ contactTitle }}</h2>
+          <p v-if="contactDetail">{{ contactDetail }}</p>
+        </div>
+        <NuxtLink
+          v-if="contactUrl && contactButtonLabel"
+          class="consultation-button"
+          :to="contactUrl"
+        >
+          {{ contactButtonLabel }} <span aria-hidden="true">↗</span>
+        </NuxtLink>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -148,14 +169,35 @@ import { computed, ref } from 'vue'
 import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
 import ServiceHandbookFaqSections from '~/components/services/ServiceHandbookFaqSections.vue'
 import homeData from '~/data/homeContent.json'
+import { toSafeText } from '~/utils/formatters'
+
+interface InteriorCmsSection {
+  key: string
+  content?: Record<string, unknown>
+}
 
 const props = defineProps<{
-  sections: Array<{ key: string }>
+  sections: InteriorCmsSection[]
 }>()
 
 function hasSection(key: string): boolean {
   return props.sections.some(section => section.key === key)
 }
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+const contactSection = computed(() => {
+  const section = props.sections.find(item => item.key === 'contact_cta')?.content?.section
+  return isRecord(section) ? section : {}
+})
+const contactCta = computed(() => isRecord(contactSection.value.cta) ? contactSection.value.cta : {})
+const contactLabel = computed(() => toSafeText(contactSection.value.label))
+const contactTitle = computed(() => toSafeText(contactSection.value.header ?? contactSection.value.title))
+const contactDetail = computed(() => toSafeText(contactSection.value.detail))
+const contactButtonLabel = computed(() => toSafeText(contactCta.value.label))
+const contactUrl = computed(() => toSafeText(contactCta.value.url))
 
 const propertyTypes = [
   { value: 'all', label: 'Tất cả' },

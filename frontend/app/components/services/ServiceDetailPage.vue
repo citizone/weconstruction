@@ -285,9 +285,10 @@ const isSpecializedService = computed(() =>
   isInteriorDesignService.value || isArchitectureDesignService.value || isConstructionService.value,
 )
 const journalSectionKey = computed(() => {
+  if (isInteriorDesignService.value) return 'journal'
   if (isArchitectureDesignService.value) return 'journal'
   if (isRenovationService.value) return 'kien_thuc_kinh_nghiem'
-  if (isInteriorDesignService.value || isConstructionService.value) return ''
+  if (isConstructionService.value) return ''
   return 'knowledge'
 })
 
@@ -394,6 +395,7 @@ const galleryContent = computed(() => ({
 const journalSection = computed(() =>
   cmsPage.value?.sections.find(section => section.key === journalSectionKey.value),
 )
+const journalUsesLatestPosts = computed(() => journalSection.value?.content.category === 'latest')
 const journalContent = computed(() => {
   const content = journalSection.value?.content || {}
   const section = isRecord(content.section) ? content.section : {}
@@ -503,9 +505,13 @@ const { data: articleData } = await useAsyncData<ArticleSummary[]>(
   `service-articles-${props.slug}`,
   async () => {
     try {
-      const response = await getPosts({ per_page: 4 })
+      const response = await getPosts({
+        per_page: 4,
+        order_by: 'created_at',
+        order: 'desc',
+      })
       if (response.success && Array.isArray(response.data) && response.data.length) {
-        return response.data.map((post, index) => {
+        return response.data.slice(0, 4).map((post, index) => {
           const rawImage = typeof post.image === 'string'
             ? post.image
             : post.image?.url || post.image?.thumb || ''
@@ -521,18 +527,22 @@ const { data: articleData } = await useAsyncData<ArticleSummary[]>(
           }
         })
       }
+      if (journalUsesLatestPosts.value) {
+        console.error('[Service detail] News API returned no latest articles.')
+        return []
+      }
       return fallbackArticles
     } catch (error) {
       console.error('[Service detail] Could not load latest articles.', error)
-      return fallbackArticles
+      return journalUsesLatestPosts.value ? [] : fallbackArticles
     }
   },
-  { default: () => fallbackArticles },
+  { default: () => [] },
 )
 
 const visiblePosts = computed<ArticleSummary[]>(() => {
-  if (isInteriorDesignService.value) return []
-  if (!isArchitectureDesignService.value && !isRenovationService.value) {
+  if (journalUsesLatestPosts.value) return articleData.value?.slice(0, 4) || []
+  if (!isArchitectureDesignService.value && !isRenovationService.value && !isInteriorDesignService.value) {
     return articleData.value?.length ? articleData.value : fallbackArticles
   }
 
