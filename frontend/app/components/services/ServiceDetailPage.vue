@@ -5,6 +5,7 @@
     :class="{ 'construction-service-page': isConstructionService }"
   >
     <EditorialPageHero
+      v-if="hasCmsSection('hero')"
       class="service-detail-hero"
       title-id="service-detail-title"
       compact
@@ -24,7 +25,7 @@
 
     <InteriorDesignServiceSections
       v-if="isInteriorDesignService"
-      :contact-url="heroContactUrl"
+      :sections="cmsPage?.sections || []"
     />
     <ConstructionServiceSections
       v-else-if="isConstructionService"
@@ -33,10 +34,12 @@
     <ArchitectureDesignServiceSections
       v-else-if="isArchitectureDesignService"
       :contact-url="heroContactUrl"
+      :sections="cmsPage?.sections || []"
     />
 
     <template v-else-if="!isSpecializedService">
       <HomeServiceCards
+        v-if="!isRenovationService || hasCmsSection('services_sctn')"
         :eyebrow="t('home.services.eyebrow')"
         :title="t('home.services.title')"
         :mobile-title="currentService.title"
@@ -46,7 +49,10 @@
         default-service-path="/dich-vu"
       />
 
-      <section class="service-section process-section">
+      <section
+        v-if="!isRenovationService || hasCmsSection('service_section_process_sctn')"
+        class="service-section process-section"
+      >
         <div class="section-shell process-layout">
           <header class="section-copy">
             <p class="section-kicker">{{ processContent.eyebrow }}</p>
@@ -58,31 +64,40 @@
       </section>
 
       <ServiceDetailGallery
+        v-if="!isRenovationService || hasCmsSection('dau_an_wecons')"
         :projects="featuredProjects"
         :gallery="galleryContent"
       />
 
       <ServiceDetailReasons
+        v-if="!isRenovationService || hasCmsSection('gia_tri_wecons')"
         :title="reasonsContent.title"
         :eyebrow="reasonsContent.eyebrow"
         :reasons="reasons"
         :mobile-reasons="mobileReasons"
       />
 
-      <HomeCompletedProjects :projects="featuredProjects" />
+      <HomeCompletedProjects
+        v-if="!isRenovationService || hasCmsSection('du_an_thuc_te')"
+        :projects="featuredProjects"
+      />
     </template>
 
     <JournalSection
+      v-if="journalSectionKey && hasCmsSection(journalSectionKey)"
       heading-id="service-knowledge-title"
       section-class="service-section knowledge-section"
       content-class="section-shell"
-      :eyebrow="knowledgeContent.eyebrow"
-      :title="knowledgeContent.title"
+      :eyebrow="journalContent.eyebrow"
+      :title="journalContent.title"
       :link-text="t('common.view_all')"
       :articles="visiblePosts"
     />
 
-    <section v-if="!isSpecializedService && slug !== 'cai-tao-nha'" class="estimator-section">
+    <section
+      v-if="!isSpecializedService && !isRenovationService && slug !== 'cai-tao-nha' && hasCmsSection('estimate')"
+      class="estimator-section"
+    >
       <div class="section-shell">
         <header class="center-heading">
           <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
@@ -211,7 +226,7 @@ interface ServiceKnowledgeContent extends Record<string, unknown> {
 const { data: cmsPage } = await useAsyncData<ServiceCmsPage | null>(
   `frontend-service-page-${props.slug}`,
   async () => {
-    const response = await fetchApi<ServiceCmsPage>(`frontend-pages/service-${props.slug}`)
+    const response = await fetchApi<ServiceCmsPage>(`frontend-pages/service-${props.slug}?_nocache=1`)
     if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
       return null
     }
@@ -252,15 +267,34 @@ const allServices = computed<ServiceHighlight[]>(() => {
   return [...services.values()]
 })
 
-const serviceFound = computed(() => allServices.value.some(
-  item => item.slug === props.slug || slugify(item.title) === props.slug,
-) || cmsPage.value?.slug === `service-${props.slug}`)
+const serviceFound = computed(() => {
+  const cmsDrivenSlugs = ['thiet-ke-noi-that', 'thiet-ke-kien-truc', 'cai-tao-nha']
+  if (cmsDrivenSlugs.includes(props.slug)) {
+    return cmsPage.value?.slug === `service-${props.slug}`
+  }
+
+  return allServices.value.some(
+    item => item.slug === props.slug || slugify(item.title) === props.slug,
+  ) || cmsPage.value?.slug === `service-${props.slug}`
+})
 const isInteriorDesignService = computed(() => props.slug === 'thiet-ke-noi-that')
 const isArchitectureDesignService = computed(() => props.slug === 'thiet-ke-kien-truc')
 const isConstructionService = computed(() => props.slug === 'thi-cong-xay-dung')
+const isRenovationService = computed(() => props.slug === 'cai-tao-nha')
 const isSpecializedService = computed(() =>
   isInteriorDesignService.value || isArchitectureDesignService.value || isConstructionService.value,
 )
+const journalSectionKey = computed(() => {
+  if (isInteriorDesignService.value) return 'journal'
+  if (isArchitectureDesignService.value) return 'journal'
+  if (isRenovationService.value) return 'kien_thuc_kinh_nghiem'
+  if (isConstructionService.value) return ''
+  return 'knowledge'
+})
+
+function hasCmsSection(key: string): boolean {
+  return cmsPage.value?.sections.some(section => section.key === key) || false
+}
 
 const currentService = computed<ServiceHighlight>(() => {
   const service = allServices.value.find(item => item.slug === props.slug || slugify(item.title) === props.slug)
@@ -358,10 +392,18 @@ const galleryContent = computed(() => ({
   fallbackTitle: toSafeText(cmsGallery.value?.fallbackTitle, detailContent.gallery.fallbackTitle),
 }))
 
-const knowledgeContent = computed(() => ({
-  eyebrow: toSafeText(cmsKnowledge.value?.eyebrow, detailContent.knowledge.eyebrow),
-  title: toSafeText(cmsKnowledge.value?.title, detailContent.knowledge.title),
-}))
+const journalSection = computed(() =>
+  cmsPage.value?.sections.find(section => section.key === journalSectionKey.value),
+)
+const journalUsesLatestPosts = computed(() => journalSection.value?.content.category === 'latest')
+const journalContent = computed(() => {
+  const content = journalSection.value?.content || {}
+  const section = isRecord(content.section) ? content.section : {}
+  return {
+    eyebrow: toSafeText(section.label ?? content.eyebrow ?? content.label, ''),
+    title: toSafeText(section.title ?? content.title ?? content.header, ''),
+  }
+})
 
 const estimateTitle = computed(() =>
   toSafeText(cmsPage.value?.sections.find(section => section.key === 'estimate')?.content.title, detailContent.estimateTitle),
@@ -463,9 +505,13 @@ const { data: articleData } = await useAsyncData<ArticleSummary[]>(
   `service-articles-${props.slug}`,
   async () => {
     try {
-      const response = await getPosts({ per_page: 4 })
+      const response = await getPosts({
+        per_page: 4,
+        order_by: 'created_at',
+        order: 'desc',
+      })
       if (response.success && Array.isArray(response.data) && response.data.length) {
-        return response.data.map((post, index) => {
+        return response.data.slice(0, 4).map((post, index) => {
           const rawImage = typeof post.image === 'string'
             ? post.image
             : post.image?.url || post.image?.thumb || ''
@@ -481,16 +527,45 @@ const { data: articleData } = await useAsyncData<ArticleSummary[]>(
           }
         })
       }
+      if (journalUsesLatestPosts.value) {
+        console.error('[Service detail] News API returned no latest articles.')
+        return []
+      }
       return fallbackArticles
     } catch (error) {
       console.error('[Service detail] Could not load latest articles.', error)
-      return fallbackArticles
+      return journalUsesLatestPosts.value ? [] : fallbackArticles
     }
   },
-  { default: () => fallbackArticles },
+  { default: () => [] },
 )
 
-const visiblePosts = computed<ArticleSummary[]>(() => articleData.value?.length ? articleData.value : fallbackArticles)
+const visiblePosts = computed<ArticleSummary[]>(() => {
+  if (journalUsesLatestPosts.value) return articleData.value?.slice(0, 4) || []
+  if (!isArchitectureDesignService.value && !isRenovationService.value && !isInteriorDesignService.value) {
+    return articleData.value?.length ? articleData.value : fallbackArticles
+  }
+
+  const items = journalSection.value?.content.items
+  if (!Array.isArray(items)) return []
+
+  return items.filter(isRecord).map((item, index) => {
+    const rawImage = typeof item.image === 'string'
+      ? item.image
+      : isRecord(item.image)
+        ? toSafeText(item.image.url || item.image.thumb)
+        : ''
+    return {
+      id: item.id ?? item.slug ?? `cms-service-article-${index + 1}`,
+      title: toSafeText(item.title ?? item.header ?? item.name, ''),
+      slug: toSafeText(item.slug, ''),
+      excerpt: toSafeText(item.description ?? item.detail ?? item.subtitle, ''),
+      image: normalizeImageUrl(rawImage),
+      category: toSafeText(item.category ?? item.project_type, ''),
+      date: toSafeText(item.date, ''),
+    }
+  })
+})
 
 const canonicalUrl = computed(() => {
   const configuredCanonical = toSafeText(cmsPage.value?.seo?.canonical_url)

@@ -1,6 +1,6 @@
 <template>
   <div class="interior-design-sections">
-    <section class="interior-section team-section" aria-labelledby="design-team-title">
+    <section v-if="hasSection('interior_design_sections')" class="interior-section team-section" aria-labelledby="design-team-title">
       <div class="interior-shell team-layout">
         <div class="team-copy">
           <p class="interior-eyebrow">01 / ĐỘI NGŨ THIẾT KẾ</p>
@@ -26,7 +26,7 @@
       </div>
     </section>
 
-    <section class="interior-section design-section" aria-labelledby="design-samples-title">
+    <section v-if="hasSection('design_samples_title')" class="interior-section design-section" aria-labelledby="design-samples-title">
       <div class="interior-shell">
         <header class="interior-heading">
           <p class="interior-eyebrow">02 / KHÔNG GIAN & PHONG CÁCH</p>
@@ -85,7 +85,7 @@
       </div>
     </section>
 
-    <section class="interior-section dossier-section" aria-labelledby="dossier-title">
+    <section v-if="hasSection('dossier_title')" class="interior-section dossier-section" aria-labelledby="dossier-title">
       <div class="interior-shell dossier-layout">
         <header class="dossier-heading">
           <p class="interior-eyebrow">03 / SẢN PHẨM BÀN GIAO</p>
@@ -105,7 +105,7 @@
       </div>
     </section>
 
-    <div class="pricing-section">
+    <div v-if="hasSection('benefits_interior_design_pricing')" class="pricing-section">
       <HomeBenefitsPricingProcess
         class="interior-design-pricing"
         section-id="interior-design-pricing"
@@ -116,7 +116,7 @@
       />
     </div>
 
-    <section class="interior-section process-section" aria-labelledby="interior-process-title">
+    <section v-if="hasSection('interior_process_title')" class="interior-section process-section" aria-labelledby="interior-process-title">
       <div class="interior-shell">
         <header class="interior-heading">
           <p class="interior-eyebrow">05 / CÁC BƯỚC TRIỂN KHAI</p>
@@ -133,17 +133,31 @@
       </div>
     </section>
 
-    <ServiceHandbookFaqSections :handbook="interiorHandbook" :faq="interiorFaq" />
+    <ServiceHandbookFaqSections
+      v-if="hasSection('interior_handbook') || hasSection('interior_faq')"
+      :handbook="interiorHandbook"
+      :faq="interiorFaq"
+      :show-handbook="hasSection('interior_handbook')"
+      :show-faq="hasSection('interior_faq')"
+    />
 
-    <section class="interior-section consultation-cta" aria-labelledby="interior-cta-title">
+    <section
+      v-if="hasSection('contact_cta')"
+      class="interior-section consultation-cta"
+      :aria-labelledby="contactTitle ? 'interior-contact-title' : undefined"
+    >
       <div class="interior-shell cta-content">
         <div>
-          <p class="interior-eyebrow">08 / BẮT ĐẦU DỰ ÁN CỦA BẠN</p>
-          <h2 id="interior-cta-title">Cùng WECONS tạo nên không gian phù hợp với bạn</h2>
-          <p>Để lại thông tin, đội ngũ WECONS sẽ liên hệ trao đổi về nhu cầu thiết kế.</p>
+          <p v-if="contactLabel" class="interior-eyebrow">{{ contactLabel }}</p>
+          <h2 v-if="contactTitle" id="interior-contact-title">{{ contactTitle }}</h2>
+          <p v-if="contactDetail">{{ contactDetail }}</p>
         </div>
-        <NuxtLink class="consultation-button" :to="contactUrl">
-          Đăng ký tư vấn <span aria-hidden="true">↗</span>
+        <NuxtLink
+          v-if="contactUrl && contactButtonLabel"
+          class="consultation-button"
+          :to="contactUrl"
+        >
+          {{ contactButtonLabel }} <span aria-hidden="true">↗</span>
         </NuxtLink>
       </div>
     </section>
@@ -155,8 +169,35 @@ import { computed, ref } from 'vue'
 import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
 import ServiceHandbookFaqSections from '~/components/services/ServiceHandbookFaqSections.vue'
 import homeData from '~/data/homeContent.json'
+import { toSafeText } from '~/utils/formatters'
 
-defineProps<{ contactUrl: string }>()
+interface InteriorCmsSection {
+  key: string
+  content?: Record<string, unknown>
+}
+
+const props = defineProps<{
+  sections: InteriorCmsSection[]
+}>()
+
+function hasSection(key: string): boolean {
+  return props.sections.some(section => section.key === key)
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+const contactSection = computed(() => {
+  const section = props.sections.find(item => item.key === 'contact_cta')?.content?.section
+  return isRecord(section) ? section : {}
+})
+const contactCta = computed(() => isRecord(contactSection.value.cta) ? contactSection.value.cta : {})
+const contactLabel = computed(() => toSafeText(contactSection.value.label))
+const contactTitle = computed(() => toSafeText(contactSection.value.header ?? contactSection.value.title))
+const contactDetail = computed(() => toSafeText(contactSection.value.detail))
+const contactButtonLabel = computed(() => toSafeText(contactCta.value.label))
+const contactUrl = computed(() => toSafeText(contactCta.value.url))
 
 const propertyTypes = [
   { value: 'all', label: 'Tất cả' },

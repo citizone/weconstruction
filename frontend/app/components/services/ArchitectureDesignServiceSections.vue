@@ -1,6 +1,6 @@
 <template>
   <div class="architecture-design-sections">
-    <section class="architecture-section team-section" aria-labelledby="architecture-team-title">
+    <section v-if="hasSection('knowledge')" class="architecture-section team-section" aria-labelledby="architecture-team-title">
       <div class="architecture-shell team-layout">
         <div class="team-copy">
           <p class="architecture-eyebrow">01 / ĐỘI NGŨ THIẾT KẾ</p>
@@ -26,7 +26,7 @@
       </div>
     </section>
 
-    <section class="architecture-section design-section" aria-labelledby="architecture-samples-title">
+    <section v-if="hasSection('design_samples_title_stkkt')" class="architecture-section design-section" aria-labelledby="architecture-samples-title">
       <div class="architecture-shell">
         <header class="architecture-heading">
           <p class="architecture-eyebrow">02 / CÔNG TRÌNH & PHONG CÁCH</p>
@@ -86,7 +86,7 @@
       </div>
     </section>
 
-    <section class="architecture-section dossier-section" aria-labelledby="architecture-dossier-title">
+    <section v-if="hasSection('architecture_dossier_title')" class="architecture-section dossier-section" aria-labelledby="architecture-dossier-title">
       <div class="architecture-shell dossier-layout">
         <header class="dossier-heading">
           <p class="architecture-eyebrow">03 / HỒ SƠ BÀN GIAO</p>
@@ -103,7 +103,7 @@
       </div>
     </section>
 
-    <div class="benefits-section">
+    <div v-if="hasSection('architecture_design_benefits')" class="benefits-section">
       <HomeBenefitsPricingProcess
         class="architecture-benefits"
         section-id="architecture-design-benefits"
@@ -112,7 +112,7 @@
       />
     </div>
 
-    <section class="architecture-section process-section" aria-labelledby="architecture-process-title">
+    <section v-if="hasSection('interior_process_title')" class="architecture-section process-section" aria-labelledby="architecture-process-title">
       <div class="architecture-shell">
         <header class="architecture-heading">
           <p class="architecture-eyebrow">05 / CÁC BƯỚC TRIỂN KHAI</p>
@@ -129,9 +129,15 @@
       </div>
     </section>
 
-    <ServiceHandbookFaqSections :handbook="architectureHandbook" :faq="architectureFaq" />
+    <ServiceHandbookFaqSections
+      v-if="hasSection('architecture_handbook_title') || hasSection('service_content_section_faq_section')"
+      :handbook="architectureHandbook"
+      :faq="architectureFaq"
+      :show-handbook="hasSection('architecture_handbook_title')"
+      :show-faq="hasSection('service_content_section_faq_section')"
+    />
 
-    <section class="architecture-section consultation-cta" aria-labelledby="architecture-cta-title">
+    <section v-if="hasSection('architecture_cta_title')" class="architecture-section consultation-cta" aria-labelledby="architecture-cta-title">
       <div class="architecture-shell cta-content">
         <div>
           <p class="architecture-eyebrow">08 / BẮT ĐẦU DỰ ÁN CỦA BẠN</p>
@@ -152,7 +158,14 @@ import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingPro
 import ServiceHandbookFaqSections from '~/components/services/ServiceHandbookFaqSections.vue'
 import homeData from '~/data/homeContent.json'
 
-defineProps<{ contactUrl: string }>()
+const props = defineProps<{
+  contactUrl: string
+  sections: Array<{ key: string }>
+}>()
+
+function hasSection(key: string): boolean {
+  return props.sections.some(section => section.key === key)
+}
 
 const propertyTypes: Array<{ value: string; label: string; categories: string[] }> = [
   { value: 'all', label: 'Tất cả', categories: [] },
