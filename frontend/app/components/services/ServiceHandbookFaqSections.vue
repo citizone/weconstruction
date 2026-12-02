@@ -1,6 +1,7 @@
 <template>
   <div class="service-handbook-faq">
     <section
+      v-if="props.showHandbook"
       :id="handbook.id"
       class="service-content-section handbook-section"
       :aria-labelledby="handbook.titleId"
@@ -57,6 +58,7 @@
     </section>
 
     <section
+      v-if="props.showFaq"
       :id="faq.id"
       class="service-content-section faq-section"
       :aria-labelledby="faq.titleId"
@@ -132,8 +134,12 @@ interface FaqSection {
 const props = withDefaults(defineProps<{
   handbook: HandbookSection
   faq: FaqSection
+  showHandbook?: boolean
+  showFaq?: boolean
   singleOpen?: boolean
 }>(), {
+  showHandbook: true,
+  showFaq: true,
   singleOpen: false,
 })
 

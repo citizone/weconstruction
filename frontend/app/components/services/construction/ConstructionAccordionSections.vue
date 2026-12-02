@@ -1,10 +1,24 @@
 <template>
-  <ServiceHandbookFaqSections :handbook="handbook" :faq="faq" single-open />
+  <ServiceHandbookFaqSections
+    :handbook="handbook"
+    :faq="faq"
+    :show-handbook="props.showHandbook"
+    :show-faq="props.showFaq"
+    single-open
+  />
 </template>
 
 <script setup lang="ts">
 import ServiceHandbookFaqSections from '~/components/services/ServiceHandbookFaqSections.vue'
 import { constructionServiceContent } from '~/data/constructionServiceContent'
+
+const props = withDefaults(defineProps<{
+  showHandbook?: boolean
+  showFaq?: boolean
+}>(), {
+  showHandbook: true,
+  showFaq: true,
+})
 
 const guide = constructionServiceContent.guide
 const faqContent = constructionServiceContent.faq

@@ -1,6 +1,7 @@
 <template>
   <div ref="landingRoot" class="construction-landing">
     <EditorialPageHero
+      v-if="hasCmsSection('hero')"
       class="service-detail-hero"
       title-id="construction-hero-title"
       compact
@@ -15,40 +16,56 @@
       :image-alt="heroImageAlt"
     />
 
-    <ConstructionScopeSection class="construction-reveal-target" />
-    <ConstructionPricingSection class="construction-reveal-target" />
-    <ConstructionStandardsSection class="construction-reveal-target" />
-    <ConstructionCredentialsGallery class="construction-reveal-target" />
-    <ConstructionProjectsSection class="construction-reveal-target" />
+    <ConstructionScopeSection v-if="hasCmsSection('knowledge')" class="construction-reveal-target" />
+    <ConstructionPricingSection v-if="hasCmsSection('estimate')" class="construction-reveal-target" />
+    <ConstructionStandardsSection v-if="hasCmsSection('tieu_chuan_dich_vu')" class="construction-reveal-target" />
+    <ConstructionCredentialsGallery
+      v-if="hasCmsSection('nang_luc_ho_so') || hasCmsSection('cong_trinh_i')"
+      class="construction-reveal-target"
+      :show-credentials="hasCmsSection('nang_luc_ho_so')"
+      :show-projects="hasCmsSection('cong_trinh_i')"
+    />
+    <ConstructionProjectsSection v-if="hasCmsSection('cong_trinh_ii')" class="construction-reveal-target" />
 
-    <section class="estimator-section construction-reveal-target" aria-labelledby="construction-estimate-title">
+    <section
+      v-if="hasCmsSection('calculator')"
+      class="estimator-section construction-reveal-target"
+      aria-labelledby="construction-estimate-title"
+    >
       <div class="section-shell">
         <header class="center-heading">
-          <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
-          <h2 id="construction-estimate-title">{{ estimateTitle }}</h2>
+          <p class="section-kicker">{{ calculatorLabel }}</p>
+          <h2 id="construction-estimate-title">{{ calculatorTitle }}</h2>
         </header>
         <HomeEstimateCalculator />
       </div>
     </section>
 
-    <ConstructionAccordionSections class="construction-reveal-target" />
+    <ConstructionAccordionSections
+      v-if="hasCmsSection('interior_handbook_stcxd') || hasCmsSection('interior_faq_stcxd')"
+      class="construction-reveal-target"
+      :show-handbook="hasCmsSection('interior_handbook_stcxd')"
+      :show-faq="hasCmsSection('interior_faq_stcxd')"
+    />
 
     <JournalSection
+      v-if="hasCmsSection('journal_stcsxd')"
       class="construction-reveal-target"
       heading-id="construction-knowledge-title"
       section-class="service-section knowledge-section"
       content-class="knowledge-shell"
-      :eyebrow="knowledgeEyebrow"
-      :title="knowledgeTitle"
+      :eyebrow="journalEyebrow"
+      :title="journalTitle"
       :link-text="t('common.view_all')"
       :articles="visibleArticles"
     />
 
-    <section class="contact-transition" aria-labelledby="construction-contact-title">
+    <section v-if="hasCmsSection('contact_transition_shade_stcxd')" class="contact-transition" aria-labelledby="construction-contact-title">
       <img
+        v-if="contactImage"
         class="contact-transition-image"
-        src="/images/image-6.webp"
-        alt="Hình ảnh tham khảo công trình nhà ở trong giai đoạn thi công"
+        :src="contactImage"
+        :alt="contactImageAlt"
         width="1800"
         height="720"
         loading="lazy"
@@ -57,8 +74,8 @@
       <div class="contact-transition-shade" aria-hidden="true"></div>
       <div class="contact-transition-content construction-reveal-target">
         <span class="section-kicker" aria-hidden="true">WECONS</span>
-        <h2 id="construction-contact-title">{{ contactLabel }}</h2>
-        <NuxtLink class="transition-cta" to="/lien-he#consultation-form">
+        <h2 id="construction-contact-title">{{ contactTitle }}</h2>
+        <NuxtLink v-if="contactHref && contactLabel" class="transition-cta" :to="contactHref">
           {{ contactLabel }} <span aria-hidden="true">↗</span>
         </NuxtLink>
       </div>
@@ -78,11 +95,9 @@ import ConstructionPricingSection from '~/components/services/construction/Const
 import ConstructionProjectsSection from '~/components/services/construction/ConstructionProjectsSection.vue'
 import ConstructionScopeSection from '~/components/services/construction/ConstructionScopeSection.vue'
 import ConstructionStandardsSection from '~/components/services/construction/ConstructionStandardsSection.vue'
-import homeData from '~/data/homeContent.json'
 import pageData from '~/data/pageContent.json'
 import { constructionServiceContent } from '~/data/constructionServiceContent'
 import type { ServiceHighlight } from '~/types/content'
-import { useBlog } from '~/composables/useBlog'
 import { useI18n } from '~/composables/useI18n'
 import { useNavigation } from '~/composables/useNavigation'
 import { useSiteSettings } from '~/composables/useSiteSettings'
@@ -95,10 +110,8 @@ const content = constructionServiceContent
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 const { fetchApi } = useApi()
-const { getPosts } = useBlog()
 const { serviceHighlights: siteServices, servicesBanner, defaultPageBannerMobile } = useSiteSettings()
 const landingRoot = ref<HTMLElement | null>(null)
-const contactLabel = 'Liên hệ với chúng tôi'
 
 interface ConstructionCmsPage {
   slug: string
@@ -118,15 +131,10 @@ interface ConstructionHeroContent extends Record<string, unknown> {
   mobile_image?: string
 }
 
-interface ConstructionKnowledgeContent extends Record<string, unknown> {
-  eyebrow?: string
-  title?: string
-}
-
 const { data: cmsPage } = await useAsyncData<ConstructionCmsPage | null>(
   'frontend-service-page-thi-cong-xay-dung',
   async () => {
-    const response = await fetchApi<ConstructionCmsPage>('frontend-pages/service-thi-cong-xay-dung')
+    const response = await fetchApi<ConstructionCmsPage>('frontend-pages/service-thi-cong-xay-dung?_nocache=1')
     if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
       return null
     }
@@ -139,15 +147,49 @@ const { data: cmsPage } = await useAsyncData<ConstructionCmsPage | null>(
 const cmsHero = computed(() =>
   getCmsSectionContent<ConstructionHeroContent>(cmsPage.value?.sections, 'hero'),
 )
-const cmsKnowledge = computed(() =>
-  getCmsSectionContent<ConstructionKnowledgeContent>(cmsPage.value?.sections, 'knowledge'),
+const cmsCalculator = computed(() =>
+  getCmsSectionContent<Record<string, unknown>>(cmsPage.value?.sections, 'calculator'),
+)
+const cmsJournal = computed(() =>
+  getCmsSectionContent<Record<string, unknown>>(cmsPage.value?.sections, 'journal_stcsxd'),
+)
+const cmsContact = computed(() =>
+  getCmsSectionContent<Record<string, unknown>>(cmsPage.value?.sections, 'contact_transition_shade_stcxd'),
 )
 const serviceTitle = computed(() => toSafeText(cmsHero.value?.title, content.title))
-const knowledgeEyebrow = computed(() => toSafeText(cmsKnowledge.value?.eyebrow, content.knowledge.eyebrow))
-const knowledgeTitle = computed(() => toSafeText(cmsKnowledge.value?.title, content.knowledge.title))
-const estimateTitle = computed(() =>
-  toSafeText(cmsPage.value?.sections.find(section => section.key === 'estimate')?.content.title, pageData.serviceDetailPage.estimateTitle),
+const calculatorSection = computed(() => {
+  const section = cmsCalculator.value?.section
+  return typeof section === 'object' && section !== null && !Array.isArray(section)
+    ? section as Record<string, unknown>
+    : {}
+})
+const calculatorLabel = computed(() =>
+  toSafeText(calculatorSection.value.label ?? cmsCalculator.value?.label, 'BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO'),
 )
+const calculatorTitle = computed(() =>
+  toSafeText(calculatorSection.value.title ?? cmsCalculator.value?.title, 'Dự toán xây nhà'),
+)
+const journalEyebrow = computed(() => toSafeText(cmsJournal.value?.eyebrow, ''))
+const journalTitle = computed(() => toSafeText(cmsJournal.value?.title, ''))
+const contactContent = computed(() =>
+  cmsContact.value && typeof cmsContact.value.section === 'object' && cmsContact.value.section !== null
+    ? cmsContact.value.section as Record<string, unknown>
+    : {},
+)
+const contactCta = computed(() =>
+  contactContent.value.cta && typeof contactContent.value.cta === 'object' && contactContent.value.cta !== null
+    ? contactContent.value.cta as Record<string, unknown>
+    : {},
+)
+const contactTitle = computed(() => toSafeText(contactContent.value.title, ''))
+const contactLabel = computed(() => toSafeText(contactCta.value.label, ''))
+const contactHref = computed(() => toSafeText(contactCta.value.url, ''))
+const contactImage = computed(() => normalizeImageUrl(toSafeText(contactContent.value.background, '')))
+const contactImageAlt = computed(() => toSafeText(contactContent.value.alt, contactTitle.value))
+
+function hasCmsSection(key: string): boolean {
+  return cmsPage.value?.sections.some(section => section.key === key) || false
+}
 
 const service = computed<ServiceHighlight | undefined>(() => {
   const allServices = new Map(
@@ -163,40 +205,29 @@ const heroImageMobile = computed(() =>
   normalizeImageUrl(cmsHero.value?.mobile_image) || normalizeImageUrl(defaultPageBannerMobile.value) || '/images/pg-mobile.webp',
 )
 const heroImageAlt = computed(() => toSafeText(cmsHero.value?.alt, service.value?.alt || serviceTitle.value))
-const fallbackArticles: ArticleSummary[] = content.knowledge.articles.map(article => ({ ...article }))
+const visibleArticles = computed<ArticleSummary[]>(() => {
+  const items = cmsJournal.value?.items
+  if (!Array.isArray(items)) return []
 
-const { data: articleData } = await useAsyncData<ArticleSummary[]>(
-  'construction-service-knowledge',
-  async () => {
-    try {
-      const response = await getPosts({ per_page: 4 })
-      if (response.success && Array.isArray(response.data) && response.data.length) {
-        return response.data.map((post, index) => {
-          const rawImage = typeof post.image === 'string'
-            ? post.image
-            : post.image?.url || post.image?.thumb || ''
-          const rawDate = post.published_at || post.created_at
-          return {
-            id: post.id,
-            title: post.name || post.title || '',
-            slug: post.slug || post.slugable?.key || '',
-            excerpt: post.description || post.excerpt || '',
-            image: normalizeImageUrl(rawImage) || fallbackArticles[index]?.image || '',
-            category: post.categories?.[0]?.name || fallbackArticles[index]?.category || '',
-            date: rawDate || fallbackArticles[index]?.date || '',
-          }
-        })
-      }
-      return fallbackArticles
-    } catch (error) {
-      console.error('[Construction service] Could not load latest articles.', error)
-      return fallbackArticles
+  return items.filter((item): item is Record<string, unknown> =>
+    typeof item === 'object' && item !== null && !Array.isArray(item),
+  ).map((item, index) => {
+    const image = typeof item.image === 'string'
+      ? item.image
+      : typeof item.image === 'object' && item.image !== null
+        ? toSafeText((item.image as Record<string, unknown>).url || (item.image as Record<string, unknown>).thumb, '')
+        : ''
+    return {
+      id: item.id ?? item.slug ?? `cms-construction-article-${index + 1}`,
+      title: toSafeText(item.title ?? item.header, ''),
+      slug: toSafeText(item.slug, ''),
+      excerpt: toSafeText(item.description ?? item.detail, ''),
+      image: normalizeImageUrl(image),
+      category: toSafeText(item.category, ''),
+      date: toSafeText(item.date, ''),
     }
-  },
-  { default: () => fallbackArticles },
-)
-
-const visibleArticles = computed(() => articleData.value?.length ? articleData.value : fallbackArticles)
+  })
+})
 const canonicalUrl = computed(() => {
   const configuredCanonical = toSafeText(cmsPage.value?.seo?.canonical_url)
   if (/^https?:\/\//i.test(configuredCanonical)) return configuredCanonical

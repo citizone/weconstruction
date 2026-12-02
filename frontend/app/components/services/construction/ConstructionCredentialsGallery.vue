@@ -1,6 +1,6 @@
 <template>
   <div class="portfolio-sections">
-    <section id="nang-luc-ho-so" class="construction-section credentials-section">
+    <section v-if="props.showCredentials" id="nang-luc-ho-so" class="construction-section credentials-section">
       <div class="portfolio-shell">
         <header class="portfolio-heading construction-reveal-target">
           <div>
@@ -35,7 +35,7 @@
       </div>
     </section>
 
-    <section id="cong-trinh-i" class="construction-section editorial-gallery-section">
+    <section v-if="props.showProjects" id="cong-trinh-i" class="construction-section editorial-gallery-section">
       <div class="portfolio-shell">
         <header class="gallery-heading construction-reveal-target">
           <div>
@@ -102,6 +102,13 @@ import { constructionServiceContent } from '~/data/constructionServiceContent'
 
 const credentials = constructionServiceContent.credentials
 const gallery = constructionServiceContent.editorialProjects
+const props = withDefaults(defineProps<{
+  showCredentials?: boolean
+  showProjects?: boolean
+}>(), {
+  showCredentials: true,
+  showProjects: true,
+})
 const galleryTrack = ref<HTMLElement | null>(null)
 const activeImage = ref(0)
 
