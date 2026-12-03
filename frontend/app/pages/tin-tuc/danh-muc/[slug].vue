@@ -217,6 +217,74 @@ function normalizePost(item: BlogPost): ArticleSummary {
   }
 }
 
+async function fetchCategoryPostPage(targetPage: number) {
+  const category = currentCategory.value
+  if (!category) {
+    return { posts: [], pageCount: 1 }
+  }
+
+  const expectedPostCount = category.postsCount
+  const requiredPostCount = expectedPostCount > 0
+    ? Math.min(targetPage * pageSize, expectedPostCount)
+    : targetPage * pageSize
+  const matchingPosts: BlogPost[] = []
+  const seenPostIds = new Set<string>()
+  let apiPage = 1
+  let apiLastPage = 1
+
+  do {
+    const response = await getPosts({
+      category_id: category.id,
+      per_page: 50,
+      page: apiPage,
+      order_by: 'created_at',
+      order: 'desc',
+      ...(searchQuery.value ? { keyword: searchQuery.value } : {}),
+    }, { cmsOnly: true })
+
+    if (!response.success || !Array.isArray(response.data)) {
+      throw new Error(response.message || t('blog_page.empty_desc'))
+    }
+
+    response.data.forEach((post) => {
+      const postId = String(post.id)
+      const belongsToCategory = post.categories?.some(
+        postCategory => String(postCategory.id) === String(category.id),
+      )
+
+      if (belongsToCategory && !seenPostIds.has(postId)) {
+        seenPostIds.add(postId)
+        matchingPosts.push(post)
+      }
+    })
+
+    const responseLastPage = Number(response.meta?.last_page)
+    const responseTotal = Number(response.meta?.total)
+    const responsePerPage = Number(response.meta?.per_page) || 50
+    apiLastPage = responseLastPage > 0
+      ? responseLastPage
+      : responseTotal > 0
+        ? Math.ceil(responseTotal / responsePerPage)
+        : response.meta?.has_more
+          ? apiPage + 1
+          : apiPage
+    apiPage += 1
+  } while (apiPage <= apiLastPage && matchingPosts.length < requiredPostCount)
+
+  const apiResultsExhausted = apiPage > apiLastPage
+  const filteredPostCount = apiResultsExhausted
+    ? matchingPosts.length
+    : expectedPostCount || matchingPosts.length
+
+  return {
+    posts: matchingPosts
+      .slice((targetPage - 1) * pageSize, targetPage * pageSize)
+      .map(normalizePost)
+      .filter(post => post.id && post.title),
+    pageCount: Math.max(1, Math.ceil(filteredPostCount / pageSize)),
+  }
+}
+
 async function loadPosts(targetPage = 1): Promise<void> {
   if (!currentCategory.value) {
     loading.value = false
@@ -226,35 +294,11 @@ async function loadPosts(targetPage = 1): Promise<void> {
   loading.value = true
   errorMessage.value = ''
 
-  const params: Record<string, string | number> = {
-    category_id: currentCategory.value.id,
-    per_page: pageSize,
-    page: targetPage,
-  }
-  if (searchQuery.value) params.keyword = searchQuery.value
-
   try {
-    const response = await getPosts(params, { cmsOnly: true })
-    if (!response.success || !Array.isArray(response.data)) {
-      posts.value = []
-      errorMessage.value = response.message || t('blog_page.empty_desc')
-      return
-    }
-
-    posts.value = response.data
-      .map(normalizePost)
-      .filter((post: ArticleSummary) => post.id && post.title)
-
+    const result = await fetchCategoryPostPage(targetPage)
+    posts.value = result.posts
     page.value = targetPage
-    const lastPage = Number(response.meta?.last_page)
-    const total = Number(response.meta?.total)
-    pageCount.value = lastPage > 0
-      ? lastPage
-      : total > 0
-        ? Math.ceil(total / pageSize)
-        : response.meta?.has_more
-          ? targetPage + 1
-          : targetPage
+    pageCount.value = result.pageCount
   } catch (error) {
     console.error('[Category Page] Failed to fetch articles:', error)
     errorMessage.value = error instanceof Error ? error.message : 'Failed to load articles from Admin API.'
@@ -278,21 +322,16 @@ if (currentCategory.value) {
   const { data: initialData } = await useAsyncData(
     `category-posts-${currentCategory.value.id}-${locale.value}`,
     async () => {
-      const response = await getPosts({
-        category_id: currentCategory.value!.id,
-        per_page: pageSize,
-        page: 1,
-      }, { cmsOnly: true })
-      if (!response.success || !Array.isArray(response.data)) {
-        return { posts: [], pageCount: 1, error: response.message || '' }
-      }
-      const loaded = response.data.map(normalizePost).filter(p => p.id && p.title)
-      const last = Number(response.meta?.last_page)
-      const tot = Number(response.meta?.total)
-      return {
-        posts: loaded,
-        pageCount: last > 0 ? last : (tot > 0 ? Math.ceil(tot / pageSize) : 1),
-        error: '',
+      try {
+        const result = await fetchCategoryPostPage(1)
+        return { ...result, error: '' }
+      } catch (error) {
+        console.error('[Category Page] Failed to fetch articles during SSR:', error)
+        return {
+          posts: [],
+          pageCount: 1,
+          error: error instanceof Error ? error.message : 'Failed to load articles from Admin API.',
+        }
       }
     },
     { default: () => ({ posts: [], pageCount: 1, error: '' }) },
