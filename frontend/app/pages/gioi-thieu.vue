@@ -84,6 +84,7 @@ import { useBlog } from '~/composables/useBlog'
 import { useApi } from '~/composables/useApi'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
+import type { BlogPost } from '~/composables/useBlog'
 
 definePageMeta({ alias: ['/about'] })
 
@@ -324,18 +325,38 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
     }
 
     try {
-      const response = await getPosts({
-        per_page: eventsContent.value?.per_page || 4,
-        ...(eventsContent.value?.tag_id ? { tag_id: eventsContent.value.tag_id } : {}),
-        order_by: 'created_at',
-        order: 'desc',
-      }, { cmsOnly: true })
-      if (!response.success || !Array.isArray(response.data)) {
-        console.error('[About page] Latest posts API returned an invalid response.')
-        return []
-      }
+      const eventLimit = eventsContent.value.per_page || 4
+      const tagId = eventsContent.value.tag_id
+      const selectedPosts: BlogPost[] = []
+      let page = 1
+      let lastPage = 1
 
-      return response.data.slice(0, 4).map(post => ({
+      do {
+        const response = await getPosts({
+          per_page: tagId ? 50 : eventLimit,
+          page,
+          ...(tagId ? { tag_id: tagId } : {}),
+          order_by: 'created_at',
+          order: 'desc',
+        }, { cmsOnly: true })
+        if (!response.success || !Array.isArray(response.data)) {
+          console.error('[About page] Latest posts API returned an invalid response.')
+          return []
+        }
+
+        const pagePosts = tagId
+          ? response.data.filter(post => post.tags?.some(tag => String(tag.id) === String(tagId)))
+          : response.data
+        selectedPosts.push(...pagePosts)
+
+        const responseLastPage = Number(response.meta?.last_page)
+        lastPage = Number.isInteger(responseLastPage) && responseLastPage > 0
+          ? responseLastPage
+          : page
+        page += 1
+      } while (tagId && page <= lastPage && selectedPosts.length < eventLimit)
+
+      return selectedPosts.slice(0, eventLimit).map(post => ({
         id: post.id,
         slug: post.slug || post.slugable?.key || String(post.id),
         title: post.name || post.title || '',

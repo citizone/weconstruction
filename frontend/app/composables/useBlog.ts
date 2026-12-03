@@ -12,6 +12,7 @@ export interface BlogPost {
   feature_image?: string | { url?: string; thumb?: string } | null
   thumbnail?: string
   categories?: Array<{ id?: number | string; name?: string; slug?: string; slugable?: { key?: string } }> | null
+  tags?: Array<{ id?: number | string; name?: string; slug?: string }> | null
   created_at?: string
   published_at?: string
   updated_at?: string
