@@ -36,6 +36,7 @@
       v-else-if="isArchitectureDesignService"
       :contact-url="heroContactUrl"
       :sections="cmsPage?.sections || []"
+      :listing-settings="cmsPage?.settings?.listing || {}"
     />
 
     <template v-else-if="!isSpecializedService">
