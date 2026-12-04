@@ -42,14 +42,33 @@ import { computed, ref } from 'vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import { useConstructionContent } from '~/composables/useConstructionContent'
 
+interface ConstructionProject {
+  idProject: string
+  slug: string
+  title: string
+  address: string
+  image: string
+  alt: string
+  kind: string
+}
+
+interface ProjectsContent {
+  eyebrow?: string
+  title?: string
+  viewAll?: string
+  viewProject?: string
+  items?: ConstructionProject[]
+}
+
 const { constructionContent } = useConstructionContent()
-const content = computed(() => (constructionContent.value.projects || {}) as any)
+const content = computed(() => (constructionContent.value.projects || {}) as ProjectsContent)
 const filterKinds = ['HOUSE', 'LAND'] as const
 type ProjectKind = typeof filterKinds[number]
 const activeFilter = ref<ProjectKind | null>(null)
+const projects = computed(() => Array.isArray(content.value.items) ? content.value.items : [])
 const visibleProjects = computed(() => activeFilter.value
-  ? content.items.filter(project => project.kind === activeFilter.value)
-  : content.items)
+  ? projects.value.filter(project => project.kind === activeFilter.value)
+  : projects.value)
 const projectCards = computed(() => visibleProjects.value.map((project, index) => ({
   post: {
     id: project.idProject,
@@ -59,9 +78,9 @@ const projectCards = computed(() => visibleProjects.value.map((project, index) =
     image: project.image,
     imageAlt: project.alt,
     imageIndex: String(index + 1).padStart(2, '0'),
-    imageLinkLabel: `${content.viewProject}: ${project.title}`,
+    imageLinkLabel: `${content.value.viewProject || ''}: ${project.title}`,
     href: `/du-an/${project.slug}`,
-    actionLabel: content.viewProject,
+    actionLabel: content.value.viewProject || '',
     actionIcon: '↗',
     category: project.kind,
     metaItems: [project.address],

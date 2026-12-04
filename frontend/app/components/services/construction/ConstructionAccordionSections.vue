@@ -12,6 +12,34 @@
 import ServiceHandbookFaqSections from '~/components/services/ServiceHandbookFaqSections.vue'
 import { useConstructionContent } from '~/composables/useConstructionContent'
 
+interface GuideDetail {
+  title?: string
+  description?: string
+}
+
+interface GuideItem {
+  question?: string
+  answer?: string
+  details?: GuideDetail[]
+}
+
+interface GuideContent {
+  eyebrow?: string
+  title?: string
+  items?: GuideItem[]
+}
+
+interface FaqItem {
+  question?: string
+  answer?: string
+}
+
+interface FaqContent {
+  eyebrow?: string
+  title?: string
+  items?: FaqItem[]
+}
+
 const props = withDefaults(defineProps<{
   showHandbook?: boolean
   showFaq?: boolean
@@ -21,32 +49,37 @@ const props = withDefaults(defineProps<{
 })
 
 const { constructionContent } = useConstructionContent()
-const guide = computed(() => (constructionContent.value.guide || {}) as any)
-const faqContent = computed(() => (constructionContent.value.faq || {}) as any)
+const guide = computed(() => constructionContent.value.guide as GuideContent | undefined)
+const faqContent = computed(() => constructionContent.value.faq as FaqContent | undefined)
 
-const handbook = {
+const handbook = computed(() => ({
   id: 'cam-nang-thi-cong',
   titleId: 'construction-handbook-title',
   itemIdPrefix: 'construction-guide',
-  eyebrow: guide.eyebrow,
-  title: guide.title,
-  items: guide.items.map(item => ({
-    title: item.question,
-    answer: item.answer,
-    blocks: item.details.map(detail => ({
-      heading: detail.title,
-      text: detail.description,
+  eyebrow: guide.value?.eyebrow || '',
+  title: guide.value?.title || '',
+  items: (Array.isArray(guide.value?.items) ? guide.value.items : []).map(item => ({
+    title: item.question || '',
+    answer: item.answer || '',
+    blocks: (Array.isArray(item.details) ? item.details : []).map(detail => ({
+      heading: detail.title || '',
+      text: detail.description || '',
     })),
   })),
-}
+}))
 
-const faq = {
+const faq = computed(() => ({
   id: 'cau-hoi-thuong-gap',
   titleId: 'construction-faq-title',
   itemIdPrefix: 'construction-faq',
-  eyebrow: faqContent.eyebrow,
-  title: faqContent.title,
+  eyebrow: faqContent.value?.eyebrow || '',
+  title: faqContent.value?.title || '',
   headingPosition: 'right' as const,
-  items: faqContent.items,
-}
+  items: Array.isArray(faqContent.value?.items)
+    ? faqContent.value.items.map(item => ({
+      question: item.question || '',
+      answer: item.answer || '',
+    }))
+    : [],
+}))
 </script>
