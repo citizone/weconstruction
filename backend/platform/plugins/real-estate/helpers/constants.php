@@ -16,6 +16,10 @@ if (! defined('FEATURE_MODULE_SCREEN_NAME')) {
     define('FEATURE_MODULE_SCREEN_NAME', 'property_featured');
 }
 
+if (! defined('PROJECT_STYLE_MODULE_SCREEN_NAME')) {
+    define('PROJECT_STYLE_MODULE_SCREEN_NAME', 'project_style');
+}
+
 if (! defined('INVESTOR_MODULE_SCREEN_NAME')) {
     define('INVESTOR_MODULE_SCREEN_NAME', 'investor');
 }

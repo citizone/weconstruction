@@ -205,7 +205,7 @@ function hasSection(key: string): boolean {
   return props.sections.some(section => section.key === key)
 }
 
-const { getProjects, getCategories } = useRealEstate()
+const { getProjects, getCategories, getStyles } = useRealEstate()
 
 interface DesignCategory {
   id?: number | string
@@ -244,6 +244,26 @@ const { data: adminCategories } = await useAsyncData<DesignCategory[]>(
   { default: () => [] },
 )
 
+interface ProjectStyleOption {
+  id: number
+  name: string
+  slug: string
+}
+
+// Design styles (Phong cách) live in their own admin table (Interior Design >
+// Design Styles) and are exposed by the /styles API endpoint.
+const { data: adminStyles } = await useAsyncData<ProjectStyleOption[]>(
+  'architecture-design-styles',
+  async () => {
+    const response = await getStyles()
+    if (!response?.success || !Array.isArray(response.data)) return []
+    return response.data as ProjectStyleOption[]
+  },
+  { default: () => [] },
+)
+
+const stylesFromTable = computed(() => (adminStyles.value || []).filter(style => style.slug && style.name))
+
 function groupChildren(groupSlug: string): DesignCategory[] | null {
   const group = adminCategories.value.find(category => categorySlug(category) === groupSlug)
   if (!group) return null
@@ -270,6 +290,14 @@ const propertyTypes = computed(() => {
 })
 
 const designStyles = computed(() => {
+  if (stylesFromTable.value.length) {
+    return [
+      { value: 'all', label: 'Tất cả phong cách' },
+      ...stylesFromTable.value.map(style => ({ value: style.slug, label: style.name })),
+    ]
+  }
+  // Transition fallback: the old "phong-cach" category group, until styles
+  // are created in the Design Styles admin table.
   const children = groupChildren(STYLE_GROUP_SLUG)
   return [{ value: 'all', label: 'Tất cả phong cách' }, ...(children ? toFilterOptions(children) : [])]
 })
@@ -304,7 +332,10 @@ function mapProject(item: Record<string, unknown>): DesignProject {
     name: String(item.name || item.title || ''),
     image: normalizeImageUrl(rawImage) || '/images/pg.webp',
     location: String(item.location || city?.name || ''),
-    categoryLabel: categories.map(category => category.name).filter(Boolean).join(' · '),
+    categoryLabel: [
+      ...categories.map(category => category.name),
+      ...((Array.isArray(item.styles) ? item.styles : []) as Array<{ name?: string }>).map(style => style.name),
+    ].filter(Boolean).join(' · '),
   }
 }
 
@@ -317,12 +348,15 @@ interface ProjectsPage {
 const { data: projectsPage, refresh: refreshProjects, pending: projectsPending } = await useAsyncData<ProjectsPage>(
   'architecture-design-projects',
   async () => {
-    const slugs = [selectedTypeSlug.value, selectedStyleSlug.value].filter(slug => slug !== 'all')
+    const typeSlugs = [selectedTypeSlug.value].filter(slug => slug !== 'all')
+    const styleFromTable = stylesFromTable.value.length > 0 && selectedStyleSlug.value !== 'all'
+    if (!styleFromTable && selectedStyleSlug.value !== 'all') typeSlugs.push(selectedStyleSlug.value)
     const response = await getProjects({
       per_page: projectsPerPage.value,
       page: currentPage.value,
       sort: projectsSort.value,
-      ...(slugs.length ? { category_slugs: slugs.join(',') } : {}),
+      ...(typeSlugs.length ? { category_slugs: typeSlugs.join(',') } : {}),
+      ...(styleFromTable ? { style_slug: selectedStyleSlug.value } : {}),
     })
     if (!response?.success || !Array.isArray(response.data)) {
       return { items: [], total: 0, lastPage: 1 }

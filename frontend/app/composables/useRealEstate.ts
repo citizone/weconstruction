@@ -31,6 +31,11 @@ export interface ProjectFilterParams extends PaginationParams {
   state_id?: number
   country_id?: number
   category_id?: number
+  category_slug?: string
+  category_slugs?: string
+  style_id?: number
+  style_slug?: string
+  sort?: string
   investor_id?: number
   min_price?: number
   max_price?: number
@@ -181,6 +186,10 @@ export const useRealEstate = () => {
    * ========================================================================= */
   const getFeatures = async (params: PaginationParams = {}) => {
     return await fetchApi(`features${buildQuery(params)}`)
+  }
+
+  const getStyles = async () => {
+    return await fetchApi('styles')
   }
 
   const getAllFeatures = async () => {
@@ -379,6 +388,7 @@ export const useRealEstate = () => {
 
     // Features & Facilities
     getFeatures,
+    getStyles,
     getAllFeatures,
     getFeature,
     getFacilities,

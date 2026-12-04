@@ -137,6 +137,11 @@ class Project extends BaseModel
         return $this->belongsToMany(Category::class, 're_project_categories');
     }
 
+    public function styles(): BelongsToMany
+    {
+        return $this->belongsToMany(Style::class, 're_project_styles');
+    }
+
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class, 'city_id')->withDefault();

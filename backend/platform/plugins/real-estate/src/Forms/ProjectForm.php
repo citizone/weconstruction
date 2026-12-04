@@ -34,6 +34,7 @@ use Botble\RealEstate\Models\Facility;
 use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Models\Investor;
 use Botble\RealEstate\Models\Project;
+use Botble\RealEstate\Models\Style;
 use Illuminate\Support\Facades\Route;
 use stdClass;
 
@@ -65,7 +66,19 @@ class ProjectForm extends FormAbstract
             $selectedFeatures = $project->features()->pluck('re_features.id')->all();
         }
 
+        $selectedStyles = [];
+        if ($this->getModel()) {
+            /**
+             * @var Project $project
+             */
+            $project = $this->getModel();
+
+            $selectedStyles = $project->styles()->pluck('re_styles.id')->all();
+        }
+
         $features = Feature::query()->select(['id', 'name'])->get();
+
+        $styles = Style::query()->select(['id', 'name'])->get();
 
         $facilities = Facility::query()->select(['id', 'name'])->get();
         if ($this->getModel()) {
@@ -370,6 +383,14 @@ class ProjectForm extends FormAbstract
                         compact('selectedFeatures', 'features')
                     )->render(),
                     'priority' => 1,
+                ],
+                'styles' => [
+                    'title' => trans('plugins/real-estate::project-style.name'),
+                    'content' => view(
+                        'plugins/real-estate::partials.form-styles',
+                        compact('selectedStyles', 'styles')
+                    )->render(),
+                    'priority' => 2,
                 ],
                 'facilities' => [
                     'title' => trans('plugins/real-estate::project.distance_key'),

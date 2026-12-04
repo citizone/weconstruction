@@ -67,6 +67,8 @@ class ProjectController extends BaseController
 
             $project->features()->sync($request->input('features', []));
 
+            $project->styles()->sync($request->input('styles', []));
+
             $saveFacilitiesService->execute($project, $request->input('facilities', []));
 
             $projectCategoryService->execute($request, $project);
@@ -122,6 +124,8 @@ class ProjectController extends BaseController
             }
 
             $project->features()->sync($request->input('features', []));
+
+            $project->styles()->sync($request->input('styles', []));
 
             $saveFacilitiesService->execute($project, $request->input('facilities', []));
 

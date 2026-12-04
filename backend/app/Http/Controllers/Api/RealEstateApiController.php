@@ -7,6 +7,7 @@ use Botble\RealEstate\Models\Facility;
 use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Models\Investor;
 use Botble\RealEstate\Models\Project;
+use Botble\RealEstate\Models\Style;
 use Botble\RealEstate\Models\Property;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -48,7 +49,19 @@ class RealEstateApiController extends BaseApiController
             }
 
             // Filter by city
-            if ($cityId = $request->input('city_id')) {
+            if ($styleId = $request->input('style_id')) {
+            $query->whereHas('styles', function ($q) use ($styleId) {
+                $q->where('re_styles.id', $styleId);
+            });
+        }
+
+        if ($styleSlug = $request->input('style_slug')) {
+            $query->whereHas('styles', function ($q) use ($styleSlug) {
+                $q->where('re_styles.slug', $styleSlug);
+            });
+        }
+
+        if ($cityId = $request->input('city_id')) {
                 $query->where('city_id', $cityId);
             }
 
@@ -113,7 +126,7 @@ class RealEstateApiController extends BaseApiController
     public function getProjects(Request $request): JsonResponse
     {
         $query = Project::query()
-            ->with(['categories.slugable', 'city', 'features', 'investor', 'slugable'])
+            ->with(['categories.slugable', 'styles', 'city', 'features', 'investor', 'slugable'])
             ->whereIn('status', ['selling', 'building', 'completed']);
 
         if ($keyword = $request->input('keyword')) {
@@ -193,7 +206,7 @@ class RealEstateApiController extends BaseApiController
      */
     public function getProject(string $idOrSlug): JsonResponse
     {
-        $project = Project::with(['categories', 'city', 'features', 'facilities', 'investor', 'properties', 'slugable'])
+        $project = Project::with(['categories', 'styles', 'city', 'features', 'facilities', 'investor', 'properties', 'slugable'])
             ->when(is_numeric($idOrSlug), function ($q) use ($idOrSlug) {
                 $q->where('id', $idOrSlug);
             }, function ($q) use ($idOrSlug) {
@@ -233,6 +246,20 @@ class RealEstateApiController extends BaseApiController
     {
         $features = Feature::all();
         return $this->respondSuccess($features, 'Features retrieved successfully');
+    }
+
+    /**
+     * Get design styles list (Phong cách) for project filtering
+     */
+    public function getStyles(): JsonResponse
+    {
+        $styles = Style::query()
+            ->where('status', 'published')
+            ->orderBy('order')
+            ->orderBy('name')
+            ->get();
+
+        return $this->respondSuccess($styles, 'Styles retrieved successfully');
     }
 
     /**

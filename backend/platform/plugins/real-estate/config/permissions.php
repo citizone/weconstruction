@@ -74,6 +74,26 @@ return [
         'parent_flag' => 'property_feature.index',
     ],
     [
+        'name' => 'Project Styles',
+        'flag' => 'project_style.index',
+        'parent_flag' => 'plugins.real-estate',
+    ],
+    [
+        'name' => 'Create',
+        'flag' => 'project_style.create',
+        'parent_flag' => 'project_style.index',
+    ],
+    [
+        'name' => 'Edit',
+        'flag' => 'project_style.edit',
+        'parent_flag' => 'project_style.index',
+    ],
+    [
+        'name' => 'Delete',
+        'flag' => 'project_style.destroy',
+        'parent_flag' => 'project_style.index',
+    ],
+    [
         'name' => 'Investors',
         'flag' => 'investor.index',
         'parent_flag' => 'plugins.real-estate',

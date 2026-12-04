@@ -49,6 +49,12 @@ Route::group(['prefix' => 'property-features', 'as' => 'property_feature.'], fun
         ->parameters(['' => 'property_feature']);
 });
 
+// Project Styles (design styles for interior/architecture projects)
+Route::group(['prefix' => 'project-styles', 'as' => 'project_style.'], function (): void {
+    Route::resource('', 'ProjectStyleController')
+        ->parameters(['' => 'project_style']);
+});
+
 // Facilities
 Route::group(['prefix' => 'facilities', 'as' => 'facility.'], function (): void {
     Route::resource('', 'FacilityController')

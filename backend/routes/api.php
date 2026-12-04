@@ -47,6 +47,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('features', [RealEstateApiController::class, 'getFeatures'])->name('api.features.index');
+    Route::get('styles', [RealEstateApiController::class, 'getStyles'])->name('api.styles.index');
     Route::get('facilities', [RealEstateApiController::class, 'getFacilities'])->name('api.facilities.index');
     Route::get('investors', [RealEstateApiController::class, 'getInvestors'])->name('api.investors.index');
     Route::get('locations', [RealEstateApiController::class, 'getLocations'])->name('api.locations.index');

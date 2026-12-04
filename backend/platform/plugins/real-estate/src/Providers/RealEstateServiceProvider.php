@@ -48,6 +48,7 @@ use Botble\RealEstate\Models\CustomFieldOption;
 use Botble\RealEstate\Models\CustomFieldValue;
 use Botble\RealEstate\Models\Facility;
 use Botble\RealEstate\Models\Feature;
+use Botble\RealEstate\Models\Style;
 use Botble\RealEstate\Models\FrontendPage;
 use Botble\RealEstate\Models\Investor;
 use Botble\RealEstate\Models\Invoice;
@@ -65,6 +66,7 @@ use Botble\RealEstate\Repositories\Eloquent\CurrencyRepository;
 use Botble\RealEstate\Repositories\Eloquent\CustomFieldRepository;
 use Botble\RealEstate\Repositories\Eloquent\FacilityRepository;
 use Botble\RealEstate\Repositories\Eloquent\FeatureRepository;
+use Botble\RealEstate\Repositories\Eloquent\StyleRepository;
 use Botble\RealEstate\Repositories\Eloquent\InvestorRepository;
 use Botble\RealEstate\Repositories\Eloquent\InvoiceRepository;
 use Botble\RealEstate\Repositories\Eloquent\PackageRepository;
@@ -80,6 +82,7 @@ use Botble\RealEstate\Repositories\Interfaces\CurrencyInterface;
 use Botble\RealEstate\Repositories\Interfaces\CustomFieldInterface;
 use Botble\RealEstate\Repositories\Interfaces\FacilityInterface;
 use Botble\RealEstate\Repositories\Interfaces\FeatureInterface;
+use Botble\RealEstate\Repositories\Interfaces\StyleInterface;
 use Botble\RealEstate\Repositories\Interfaces\InvestorInterface;
 use Botble\RealEstate\Repositories\Interfaces\InvoiceInterface;
 use Botble\RealEstate\Repositories\Interfaces\PackageInterface;
@@ -116,6 +119,10 @@ class RealEstateServiceProvider extends ServiceProvider
 
         $this->app->singleton(FeatureInterface::class, function () {
             return new FeatureRepository(new Feature());
+        });
+
+        $this->app->singleton(StyleInterface::class, function () {
+            return new StyleRepository(new Style());
         });
 
         $this->app->bind(InvestorInterface::class, function () {
@@ -277,6 +284,15 @@ class RealEstateServiceProvider extends ServiceProvider
                     'icon' => 'ti ti-star',
                     'url' => fn () => route('property_feature.index'),
                     'permissions' => ['property_feature.index'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-re-project-style',
+                    'priority' => 35,
+                    'parent_id' => 'cms-plugins-real-estate',
+                    'name' => 'plugins/real-estate::project-style.name',
+                    'icon' => 'ti ti-palette',
+                    'url' => fn () => route('project_style.index'),
+                    'permissions' => ['project_style.index'],
                 ])
                 ->registerItem([
                     'id' => 'cms-plugins-facility',
