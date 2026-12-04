@@ -79,20 +79,25 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useConstructionContent } from '~/composables/useConstructionContent'
 
 const { constructionContent } = useConstructionContent()
-const content = computed(() => (constructionContent.value.scope || {}) as any)
+const content = computed(() => constructionContent.value.scope || {})
 const activeColumn = ref<'design' | 'construction'>('design')
-const scopeRows = Array.from(
-  { length: Math.max(content.design.length, content.construction.length) },
-  (_, index) => ({
-    index,
-    design: content.design[index],
-    construction: content.construction[index],
-  }),
-)
+const scopeRows = computed(() => {
+  const design = Array.isArray(content.value.design) ? content.value.design : []
+  const construction = Array.isArray(content.value.construction) ? content.value.construction : []
+
+  return Array.from(
+    { length: Math.max(design.length, construction.length) },
+    (_, index) => ({
+      index,
+      design: design[index],
+      construction: construction[index],
+    }),
+  )
+})
 </script>
 
 <style scoped>

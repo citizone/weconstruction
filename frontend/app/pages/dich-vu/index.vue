@@ -186,7 +186,7 @@ const featuredProjects = computed<HomeImageItem[]>(() => (featuredProjectsConten
   image: normalizeImageUrl(slide.image || ''),
   alt: slide.alt || '',
   detail: slide.detail || '',
-  slug: slide.url?.replace(/^\/du-an\//, '') || '',
+  slug: slide.url?.replace(/^\/?du-an(?:\/|$)/, '') || '',
 })))
 
 const { data: latestArticles } = await useAsyncData<ArticleSummary[]>(

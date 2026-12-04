@@ -19,26 +19,25 @@ const defaultItems: SharedServiceItem[] = []
 export function normalizeServices(apiData: unknown, defaults: SharedServiceItem[] = defaultItems): SharedServiceItem[] {
   if (!Array.isArray(apiData) || apiData.length === 0) return defaults
 
-  const firstDefault = defaults[0]
-  if (!firstDefault) return []
-
   return apiData.map((value, index) => {
     const item: Record<string, unknown> = value && typeof value === 'object'
       ? value as Record<string, unknown>
       : {}
-    const fallback = defaults[index] ?? firstDefault
+    const fallback = defaults[index] ?? defaults[0]
+    const title = toSafeText(item.title, fallback?.title)
+    const slug = toSafeText(item.slug, fallback?.slug)
 
     return {
-      id: fallback.id,
-      title: toSafeText(item.title, fallback.title),
-      description: toSafeText(item.description, fallback.description),
-      image: toSafeText(item.image, fallback.image),
-      alt: toSafeText(item.alt, fallback.alt || fallback.title),
-      category: toSafeText(item.category, fallback.category),
-      slug: toSafeText(item.slug, fallback.slug),
-      href: toSafeText(item.href, fallback.href),
+      id: fallback?.id ?? index + 1,
+      title,
+      description: toSafeText(item.description, fallback?.description),
+      image: toSafeText(item.image, fallback?.image),
+      alt: toSafeText(item.alt, fallback?.alt || title),
+      category: toSafeText(item.category, fallback?.category || String(index + 1).padStart(2, '0')),
+      slug,
+      href: toSafeText(item.href, fallback?.href || (slug ? `/dich-vu/${slug}` : '')),
     }
-  })
+  }).filter(service => service.title && service.slug)
 }
 
 export function useServiceHighlights() {

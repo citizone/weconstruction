@@ -27,7 +27,7 @@ Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function
         'permission' => 'real-estate.settings',
     ]);
 
-    Route::get('frontend-pages/{slug}', [
+    Route::get('frontend-pages/{slug}/edit', [
         'as' => 'frontend-pages.edit',
         'uses' => 'Settings\FrontendPageController@edit',
         'permission' => 'real-estate.settings',
