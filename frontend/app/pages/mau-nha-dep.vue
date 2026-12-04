@@ -35,11 +35,29 @@
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import { useNavigation } from '~/composables/useNavigation'
+import { useContent } from '~/composables/useContent'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 import type { HomeImageItem } from '~/types/content'
 
 const { siteUrl } = useNavigation()
 const canonicalUrl = `${siteUrl.replace(/\/+$/, '')}/mau-nha-dep`
 const heroImage = `${siteUrl.replace(/\/+$/, '')}/images/pg.webp`
+
+// SEO is managed in admin (Frontend Pages > "Mẫu nhà", slug "models");
+// the literals below remain only as fallbacks.
+const { getPage } = useContent()
+const { data: modelsPage } = await useAsyncData('frontend-page-models', async () => {
+  const response = await getPage('models')
+  return response?.success ? response.data : null
+})
+const cmsSeo = computed(() => (modelsPage.value?.seo || {}) as Record<string, string>)
+const seoTitle = computed(() => cmsSeo.value.title || 'Mẫu nhà đẹp: Nhà phố, biệt thự, khách sạn & resort | WECONS')
+const seoDescription = computed(() => cmsSeo.value.description || 'Khám phá bộ sưu tập mẫu nhà đẹp và công trình tiêu biểu: nhà phố, biệt thự, tòa nhà, khách sạn và resort do WECONS tuyển chọn.')
+const seoCanonical = computed(() => {
+  const raw = cmsSeo.value.canonical_url || canonicalUrl
+  return raw.startsWith('http') ? raw : `${siteUrl.replace(/\/+$/, '')}${raw.startsWith('/') ? raw : `/${raw}`}`
+})
+const seoOgImage = computed(() => normalizeImageUrl(cmsSeo.value.og_image) || heroImage)
 
 const sliders: Array<{ id: string; title: string; items: HomeImageItem[] }> = [
   {
@@ -199,29 +217,31 @@ const breadcrumbSchema = {
 }
 
 useHead({
-  title: 'Mẫu nhà đẹp: Nhà phố, biệt thự, khách sạn & resort | WECONS',
+  title: seoTitle,
   meta: [
     {
       name: 'description',
-      content: 'Khám phá bộ sưu tập mẫu nhà đẹp và công trình tiêu biểu: nhà phố, biệt thự, tòa nhà, khách sạn và resort do WECONS tuyển chọn.',
+      content: seoDescription,
     },
+    { name: 'keywords', content: computed(() => cmsSeo.value.keywords || '') },
+    { name: 'robots', content: computed(() => cmsSeo.value.robots || 'index,follow') },
     { property: 'og:type', content: 'website' },
-    { property: 'og:title', content: 'Mẫu nhà đẹp: Nhà phố, biệt thự, khách sạn & resort | WECONS' },
+    { property: 'og:title', content: computed(() => cmsSeo.value.og_title || seoTitle.value) },
     {
       property: 'og:description',
-      content: 'Tham khảo ý tưởng thiết kế nhà phố, biệt thự, tòa nhà, khách sạn và resort trong bộ sưu tập công trình WECONS.',
+      content: computed(() => cmsSeo.value.og_description || 'Tham khảo ý tưởng thiết kế nhà phố, biệt thự, tòa nhà, khách sạn và resort trong bộ sưu tập công trình WECONS.'),
     },
-    { property: 'og:url', content: canonicalUrl },
-    { property: 'og:image', content: heroImage },
-    { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:title', content: 'Mẫu nhà đẹp: Nhà phố, biệt thự, khách sạn & resort | WECONS' },
+    { property: 'og:url', content: seoCanonical },
+    { property: 'og:image', content: seoOgImage },
+    { name: 'twitter:card', content: computed(() => cmsSeo.value.twitter_card || 'summary_large_image') },
+    { name: 'twitter:title', content: computed(() => cmsSeo.value.twitter_title || seoTitle.value) },
     {
       name: 'twitter:description',
-      content: 'Tham khảo các mẫu thiết kế nhà phố, biệt thự, tòa nhà, khách sạn và resort tiêu biểu.',
+      content: computed(() => cmsSeo.value.twitter_description || 'Tham khảo các mẫu thiết kế nhà phố, biệt thự, tòa nhà, khách sạn và resort tiêu biểu.'),
     },
-    { name: 'twitter:image', content: heroImage },
+    { name: 'twitter:image', content: computed(() => normalizeImageUrl(cmsSeo.value.twitter_image) || seoOgImage.value) },
   ],
-  link: [{ rel: 'canonical', href: canonicalUrl }],
+  link: [{ rel: 'canonical', href: seoCanonical }],
   script: [{
     type: 'application/ld+json',
     textContent: JSON.stringify(breadcrumbSchema),

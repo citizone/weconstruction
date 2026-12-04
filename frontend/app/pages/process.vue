@@ -41,15 +41,28 @@ import type { ProcessDetail } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useContent } from '~/composables/useContent'
 
 const { t } = useI18n()
 const { processSteps, settings } = useSiteSettings()
 const processDetails = computed(() => (processSteps.value?.length ? processSteps.value : pageData.processDetails as ProcessDetail[]))
 
 const { siteUrl } = useNavigation()
-const title = t('process_page.meta_title')
-const description = t('process_page.meta_desc')
-const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/process`
+
+// SEO is managed in admin (Frontend Pages > "Quy trình", slug "process");
+// locale strings remain as fallbacks.
+const { getPage } = useContent()
+const { data: processPage } = await useAsyncData('frontend-page-process', async () => {
+  const response = await getPage('process')
+  return response?.success ? response.data : null
+})
+const cmsSeo = computed(() => (processPage.value?.seo || {}) as Record<string, string>)
+const title = computed(() => cmsSeo.value.title || t('process_page.meta_title'))
+const description = computed(() => cmsSeo.value.description || t('process_page.meta_desc'))
+const canonicalUrl = computed(() => {
+  const raw = cmsSeo.value.canonical_url || '/process'
+  return raw.startsWith('http') ? raw : `${siteUrl.replace(/\/$/, '')}${raw.startsWith('/') ? raw : `/${raw}`}`
+})
 
 useHead({
   meta: [
@@ -67,9 +80,9 @@ useHead({
       textContent: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebPage',
-        name: title,
-        description: description,
-        url: canonicalUrl,
+        name: title.value,
+        description: description.value,
+        url: canonicalUrl.value,
         publisher: {
           '@id': 'https://wecons.vn/#organization',
         },

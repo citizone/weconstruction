@@ -1,8 +1,5 @@
 import { createError, defineEventHandler, setResponseHeaders } from 'h3'
 import { useRuntimeConfig } from '#imports'
-import homeData from '../../app/data/homeContent.json'
-import pageData from '../../app/data/pageContent.json'
-import seoArticles from '../../app/data/seoArticles.json'
 
 interface SitemapItem {
   loc: string
@@ -160,49 +157,32 @@ export default defineEventHandler(async (event) => {
 
   const urls = new Map<string, SitemapItem>(staticRoutes.map(item => [item.loc, item]))
 
-  // 1. Thêm 48 bài viết Programmatic SEO từ seoArticles.json (Khắc phục lỗi Indexable page not in sitemap)
-  if (Array.isArray(seoArticles)) {
-    for (const article of seoArticles as Array<{ clean_slug?: string; slug?: string }>) {
-      const cleanSlug = article.clean_slug || article.slug?.replace(/^\/|\/$/g, '')
-      if (!cleanSlug) continue
-      const loc = `${siteUrl}/tin-tuc/${encodeURIComponent(cleanSlug)}`
-      urls.set(loc, {
-        loc,
-        changefreq: 'weekly',
-        priority: 0.8,
-      })
+  // 2. Thêm các trang dịch vụ từ CMS (Frontend Pages trong admin):
+  // mỗi trang dịch vụ published (slug "service-<route>") sinh 1 URL /dich-vu/<route>.
+  // Bài viết SEO đã được seed vào blog nên API /posts ở bước 4 đã bao phủ,
+  // không cần đọc seoArticles.json nữa.
+  try {
+    const pagesResponse = await fetch(`${apiBase}/pages`, {
+      headers: {
+        Accept: 'application/json',
+        ...(apiKey ? { 'X-API-KEY': apiKey } : {}),
+      },
+    })
+    if (pagesResponse.ok) {
+      const pagesPayload = await pagesResponse.json() as {
+        data?: { frontend_pages?: Array<{ slug?: string }> }
+      }
+      for (const page of pagesPayload.data?.frontend_pages || []) {
+        const slug = String(page.slug || '')
+        if (!slug.startsWith('service-')) continue
+        const routeSlug = slug.slice('service-'.length)
+        if (!routeSlug) continue
+        const loc = `${siteUrl}/dich-vu/${encodeURIComponent(routeSlug)}`
+        urls.set(loc, { loc, changefreq: 'monthly', priority: 0.8 })
+      }
     }
-  }
-
-  // 2. Thêm dịch vụ và mẫu thiết kế nội bộ
-  const allServiceSlugs = [
-    'thiet-ke-noi-that',
-    'thi-cong-noi-that',
-    'thiet-ke-kien-truc',
-    'xay-nha-tron-goi',
-    'quan-ly-du-an',
-    'thi-cong-xay-dung',
-    'cai-tao-nha',
-  ]
-  for (const slug of allServiceSlugs) {
-    const loc = `${siteUrl}/dich-vu/${encodeURIComponent(slug)}`
-    urls.set(loc, { loc, changefreq: 'monthly', priority: 0.8 })
-  }
-
-  for (const design of homeData.designs) {
-    if (!design.slug) continue
-    const loc = `${siteUrl}/danh-muc-san-pham/${encodeURIComponent(design.slug)}`
-    urls.set(loc, { loc, changefreq: 'monthly', priority: 0.7 })
-  }
-
-  // 3. Thêm các dự án thiết kế & thi công từ homeContent
-  if (Array.isArray(homeData.projects)) {
-    for (const project of homeData.projects) {
-      const slug = project.idProject
-      if (!slug) continue
-      const loc = `${siteUrl}/du-an/${encodeURIComponent(slug)}`
-      urls.set(loc, { loc, changefreq: 'weekly', priority: 0.8 })
-    }
+  } catch (error) {
+    console.error('[Sitemap] Failed to load CMS service pages:', error)
   }
 
   // 4. Tải thêm từ RESTful API nếu có
