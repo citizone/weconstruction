@@ -140,7 +140,7 @@ const { t } = useI18n()
   align-items: center;
   gap: 12px;
   padding: 0 26px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.4px;
   text-decoration: none;
@@ -177,7 +177,7 @@ const { t } = useI18n()
   display: flex;
   gap: 16px;
   color: rgba(255, 255, 255, 0.4);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.4px;
 }
 

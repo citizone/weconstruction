@@ -82,7 +82,7 @@ const emailSupport = computed(() => settings.value.email_support || 'chanh.pth76
 .contact-card small {
   margin-top: 6px;
   color: var(--color-subtle);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .contact-link {

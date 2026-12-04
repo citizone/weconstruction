@@ -93,7 +93,7 @@ function onImgError(e: Event) {
   padding: 6px 9px;
   background: rgba(9, 9, 9, 0.78);
   color: var(--color-champagne);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1px;
 }
 .model-overlay {

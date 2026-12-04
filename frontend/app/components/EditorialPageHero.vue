@@ -175,7 +175,7 @@ function onImgError() {
   max-width: 900px;
   margin-top: 22px;
   color: var(--color-text);
-  font-size: clamp(46px, 6.6vw, 82px);
+  font-size: clamp(34px, 5vw, 52px);
   font-weight: 500;
   letter-spacing: -2.4px;
   line-height: 1.07;
@@ -255,7 +255,7 @@ function onImgError() {
 }
 
 .editorial-breadcrumb a .fa-house {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .editorial-breadcrumb a:hover,
@@ -297,7 +297,7 @@ function onImgError() {
     text-wrap: balance;
   }
 
-  .editorial-breadcrumb { margin-bottom: 10px; font-size: 11px; }
+  .editorial-breadcrumb { margin-bottom: 10px; font-size: 12px; }
 
 }
 

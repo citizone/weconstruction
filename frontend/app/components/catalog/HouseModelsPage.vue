@@ -523,7 +523,7 @@ function changePage(page: number): void {
   border-bottom: 1px solid transparent;
   background: transparent;
   color: inherit;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -532,7 +532,7 @@ function changePage(page: number): void {
 .page-number:hover,
 .page-number.is-active { border-bottom-color: var(--color-gold); color: var(--color-gold); }
 .page-ellipsis,
-.page-total { color: var(--color-muted); font-size: 11px; }
+.page-total { color: var(--color-muted); font-size: 12px; }
 
 @media (max-width: 900px) {
   .category-tabs { justify-content: flex-start; scrollbar-width: none; }

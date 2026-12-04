@@ -191,7 +191,7 @@ async function handleSubmit(): Promise<void> {
 
 .optional-label {
   color: var(--color-subtle);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -240,7 +240,7 @@ async function handleSubmit(): Promise<void> {
 .field-error {
   margin-top: 5px;
   color: #e3a394;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -248,13 +248,13 @@ async function handleSubmit(): Promise<void> {
   padding: 10px 12px;
   border-left: 2px solid currentColor;
   background: rgba(245, 242, 235, .05);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
 .privacy-note {
   color: var(--color-subtle);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -272,7 +272,7 @@ async function handleSubmit(): Promise<void> {
   border: 1px solid var(--color-gold);
   background: var(--color-gold);
   color: #100f0d;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .6px;
   cursor: pointer;

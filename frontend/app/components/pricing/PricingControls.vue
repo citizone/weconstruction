@@ -161,7 +161,7 @@ function toggleAddon(id: string, checked: boolean): void {
 .calculator-fieldset legend span {
   margin-left: 8px;
   color: var(--color-subtle);
-  font-size: 7px;
+  font-size: 12px;
 }
 
 .choice-list {
@@ -179,7 +179,7 @@ function toggleAddon(id: string, checked: boolean): void {
   align-items: flex-start;
   gap: 10px;
   color: #d6d2ca;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   cursor: pointer;
 }
@@ -218,7 +218,7 @@ function toggleAddon(id: string, checked: boolean): void {
 
 .package-choice strong {
   color: var(--color-text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -242,7 +242,7 @@ function toggleAddon(id: string, checked: boolean): void {
 
 .calculator-field label {
   color: var(--color-text);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .calculator-field input,
@@ -271,7 +271,7 @@ function toggleAddon(id: string, checked: boolean): void {
 .calculator-error {
   margin: -5px 0 20px;
   color: #e3a394;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 @media (max-width: 820px) {

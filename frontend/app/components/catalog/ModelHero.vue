@@ -121,7 +121,7 @@ function onImageError(event: Event): void {
 
 .hero-fact span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--color-gold);

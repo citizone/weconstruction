@@ -104,7 +104,7 @@ const { t } = useI18n()
   padding: 13px 17px;
   background: #090909;
   color: var(--color-champagne);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1px;
 }
 
@@ -138,7 +138,7 @@ const { t } = useI18n()
   flex-wrap: wrap;
   gap: 10px 18px;
   color: var(--color-gold);
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.15px;
 }

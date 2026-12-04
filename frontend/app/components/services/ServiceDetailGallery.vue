@@ -211,7 +211,7 @@ function onImageError(event: Event): void {
 
 .gallery-label {
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 1px;
 }
 
@@ -320,7 +320,7 @@ function onImageError(event: Event): void {
     padding: 0 12px;
     border: 1px solid var(--color-gold);
     color: var(--color-gold);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0;
     text-decoration: none;

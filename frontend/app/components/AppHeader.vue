@@ -474,7 +474,7 @@ onUnmounted(() => {
 }
 
 .hotline-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.8px;
   color: #d6b36a;

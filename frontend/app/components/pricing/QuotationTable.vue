@@ -800,7 +800,7 @@ function normalizeGroupKey(group?: string) {
 
 .item-label small {
   color: #8c8c8c;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -861,7 +861,7 @@ function normalizeGroupKey(group?: string) {
 
 .quotation-total small {
   color: #898989;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .quotation-total-value {
@@ -935,7 +935,7 @@ function normalizeGroupKey(group?: string) {
 .vat-note-line {
   display: block;
   color: #898989;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .vat-selector-card {
@@ -975,7 +975,7 @@ function normalizeGroupKey(group?: string) {
   border: 1px solid #5b4b28;
   border-radius: 4px;
   color: #a0a0a0;
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }

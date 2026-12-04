@@ -644,7 +644,7 @@ watch(() => route.query.category_id, (categoryId) => {
 }
 
 .blog-page :deep(.editorial-hero--compact h1) {
-  font-size: clamp(62px, 7vw, 96px);
+  font-size: clamp(36px, 5vw, 52px);
 }
 
 .blog-content {
@@ -728,7 +728,7 @@ watch(() => route.query.category_id, (categoryId) => {
 
 .category-box-count {
   color: var(--color-champagne);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .categories-state {
@@ -751,7 +751,7 @@ watch(() => route.query.category_id, (categoryId) => {
   margin-bottom: 24px;
   color: #f5f2eb;
   font-family: var(--font-serif);
-  font-size: clamp(36px, 4vw, 58px);
+  font-size: clamp(30px, 4vw, 52px);
   font-weight: 400;
   letter-spacing: -1.5px;
   line-height: 1.12;
@@ -941,7 +941,7 @@ watch(() => route.query.category_id, (categoryId) => {
   border-bottom: 1px solid transparent;
   background: transparent;
   color: rgba(245, 242, 235, .7);
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
   transition: color .2s ease, border-color .2s ease;
 }
@@ -964,7 +964,7 @@ watch(() => route.query.category_id, (categoryId) => {
 
 .pagination-ellipsis {
   color: rgba(245, 242, 235, .65);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .no-results {
@@ -1049,7 +1049,7 @@ watch(() => route.query.category_id, (categoryId) => {
   }
 
   .blog-page :deep(.editorial-hero--compact h1) {
-    font-size: clamp(48px, 13vw, 66px);
+    font-size: clamp(34px, 8vw, 52px);
   }
 
   .blog-content {
@@ -1101,7 +1101,7 @@ watch(() => route.query.category_id, (categoryId) => {
 
   .category-tabs button {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: 12px;
     white-space: nowrap;
   }
 

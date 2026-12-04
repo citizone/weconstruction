@@ -298,7 +298,7 @@ onBeforeUnmount(() => {
 .contact-form-heading h2 {
   color: var(--color-gold);
   font-family: var(--font-serif);
-  font-size: clamp(26px, 3.1vw, 60px);
+  font-size: clamp(28px, 4vw, 52px);
   font-weight: 400;
   line-height: 1.2;
 }
@@ -397,7 +397,7 @@ onBeforeUnmount(() => {
   :deep(.editorial-breadcrumb) {
     gap: 7px;
     margin-bottom: 9px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 300;
     letter-spacing: 0;
     text-transform: none;
@@ -414,7 +414,7 @@ onBeforeUnmount(() => {
   :deep(.editorial-breadcrumb > span[aria-hidden="true"]::after) {
     color: rgba(255, 255, 255, 0.72);
     content: "•";
-    font-size: 10px;
+    font-size: 12px;
   }
 
   :deep(.editorial-breadcrumb [aria-current="page"]) {
@@ -427,7 +427,7 @@ onBeforeUnmount(() => {
 
   :deep(.consultation-field label) {
     margin-bottom: 3px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   :deep(.consultation-field-grid) {
@@ -439,7 +439,7 @@ onBeforeUnmount(() => {
   :deep(.consultation-field textarea) {
     min-height: 38px;
     padding: 7px 0;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   :deep(.consultation-field textarea) {
@@ -451,7 +451,7 @@ onBeforeUnmount(() => {
     margin-top: 2px;
     padding: 0 14px;
     border-radius: 2px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   :deep(.contact-details) {
@@ -482,13 +482,13 @@ onBeforeUnmount(() => {
   :deep(.contact-details-list p) {
     gap: 2px;
     min-width: 0;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.45;
     overflow-wrap: anywhere;
   }
 
   :deep(.contact-details-list strong) {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0;
     text-transform: none;
   }

@@ -129,7 +129,7 @@ const valueOutlineIcons = [
   max-width: 330px;
   margin-top: 10px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
 }
 

@@ -284,7 +284,7 @@ const {
 .company-name {
   margin: 18px 0 14px;
   color: #e8d6ae;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.45px;
   line-height: 1.65;

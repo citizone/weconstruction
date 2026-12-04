@@ -335,7 +335,7 @@ onBeforeUnmount(() => {
 .pricing-note {
   margin: 18px 0 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
 }
 
@@ -405,7 +405,7 @@ onBeforeUnmount(() => {
   right: 8px;
   bottom: 8px;
   left: 8px;
-  font-size: 10px;
+  font-size: 12px;
   text-align: left;
 }
 

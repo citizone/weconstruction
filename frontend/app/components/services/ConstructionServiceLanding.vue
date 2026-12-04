@@ -460,7 +460,7 @@ onBeforeUnmount(() => {
 .center-heading .section-kicker {
   margin-bottom: 14px;
   color: var(--gold);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
 }

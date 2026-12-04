@@ -77,7 +77,7 @@ function onImgError(e: Event) {
   align-items: center;
   gap: 12px;
   color: var(--color-gold);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.1px;
   text-transform: uppercase;
@@ -121,7 +121,7 @@ function onImgError(e: Event) {
 
 .related-copy time {
   color: var(--color-subtle);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .related-title {

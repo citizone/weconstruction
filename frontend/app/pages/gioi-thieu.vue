@@ -155,6 +155,7 @@ interface AboutEventsContent extends Record<string, unknown> {
   view_all_url?: string
   empty_message?: string
   tag_id?: number
+  category_slug?: string
   per_page?: number
   items?: Array<{ id?: number | string; slug?: string }>
 }
@@ -275,7 +276,7 @@ const nonEmptyString = (value: unknown): string | undefined =>
 const pageTitle = computed(() => nonEmptyString(aboutPageData.value?.seo?.title) || '')
 const pageDescription = computed(() => nonEmptyString(aboutPageData.value?.seo?.description) || '')
 
-const { getPost, getPosts } = useBlog()
+const { getPost, getPosts, getCategories } = useBlog()
 const eventsButtonUrl = computed(() => {
   const value = eventsContent.value?.view_all_url?.trim()
   if (!value) return ''
@@ -283,7 +284,7 @@ const eventsButtonUrl = computed(() => {
   return value.startsWith('/') ? value : `/${value}`
 })
 const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
-  `about-featured-events-${(eventsContent.value?.items || []).map(item => item.id ?? item.slug ?? '').join('-') || 'latest'}`,
+  `about-featured-events-${(eventsContent.value?.items || []).map(item => item.id ?? item.slug ?? '').join('-') || eventsContent.value?.category_slug || eventsContent.value?.tag_id || 'latest'}`,
   async () => {
     if (!eventsContent.value) return []
     const configuredItems = eventsContent.value.items
@@ -327,13 +328,28 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
     try {
       const eventLimit = eventsContent.value.per_page || 4
       const tagId = eventsContent.value.tag_id
+      const categorySlug = eventsContent.value.category_slug?.trim()
+      let categoryId: number | string | undefined
+      if (categorySlug && !tagId) {
+        try {
+          const categoriesResponse: any = await getCategories()
+          const categories = categoriesResponse?.data ?? categoriesResponse
+          const match = Array.isArray(categories)
+            ? categories.find((category: any) => (category.slugable?.key || category.slug) === categorySlug)
+            : undefined
+          categoryId = match?.id
+        } catch {
+          categoryId = undefined
+        }
+      }
+      const filterCategory = categoryId !== undefined && categoryId !== null && categoryId !== ''
       const selectedPosts: BlogPost[] = []
       let page = 1
       let lastPage = 1
 
       do {
         const response = await getPosts({
-          per_page: tagId ? 50 : eventLimit,
+          per_page: tagId || filterCategory ? 50 : eventLimit,
           page,
           ...(tagId ? { tag_id: tagId } : {}),
           order_by: 'created_at',
@@ -346,7 +362,9 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
 
         const pagePosts = tagId
           ? response.data.filter(post => post.tags?.some(tag => String(tag.id) === String(tagId)))
-          : response.data
+          : filterCategory
+            ? response.data.filter(post => post.categories?.some(category => String(category.id) === String(categoryId)))
+            : response.data
         selectedPosts.push(...pagePosts)
 
         const responseLastPage = Number(response.meta?.last_page)
@@ -354,7 +372,7 @@ const { data: featuredEvents } = await useAsyncData<ArticleSummary[]>(
           ? responseLastPage
           : page
         page += 1
-      } while (tagId && page <= lastPage && selectedPosts.length < eventLimit)
+      } while ((tagId || filterCategory) && page <= lastPage && selectedPosts.length < eventLimit)
 
       return selectedPosts.slice(0, eventLimit).map(post => ({
         id: post.id,
@@ -534,7 +552,7 @@ useHead(() => {
 
   :deep(.about-hero .editorial-breadcrumb) {
     gap: 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   :deep(.about-overview) {
@@ -631,7 +649,7 @@ useHead(() => {
 
   .about-event-grid :deep(.article-meta) {
     gap: 5px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .about-event-grid :deep(.article-meta svg) {

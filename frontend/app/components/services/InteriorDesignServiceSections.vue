@@ -705,7 +705,7 @@ const interiorFaq = {
 .interior-eyebrow {
   margin: 0 0 14px;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -885,7 +885,7 @@ const interiorFaq = {
 .design-note {
   margin: 14px 0 0;
   color: rgba(245, 242, 235, .55);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .design-empty {
@@ -977,7 +977,7 @@ const interiorFaq = {
 .dossier-grid p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.65;
 }
 
@@ -1041,7 +1041,7 @@ const interiorFaq = {
   border: 1px solid var(--color-gold);
   border-radius: 50%;
   color: var(--color-champagne);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -1089,7 +1089,7 @@ const interiorFaq = {
   padding: 0 25px;
   background: var(--color-gold);
   color: #111;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1px;
   text-decoration: none;
@@ -1175,7 +1175,7 @@ const interiorFaq = {
   .filter-option {
     min-height: 34px;
     padding: 0 11px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .design-gallery {
@@ -1194,7 +1194,7 @@ const interiorFaq = {
 
   .design-card-caption > span,
   .design-card-caption small {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .dossier-grid {

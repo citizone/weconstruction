@@ -231,9 +231,9 @@ onBeforeUnmount(() => {
       linear-gradient(0deg, rgba(9, 9, 9, 0.92) 0%, rgba(9, 9, 9, 0.62) 45%, rgba(9, 9, 9, 0.14) 100%);
   }
 
-  .work-motion > .work-motion-eyebrow { margin-bottom: 12px; font-size: 8px; }
+  .work-motion > .work-motion-eyebrow { margin-bottom: 12px; font-size: 12px; }
   .work-motion-copy h2 { font-size: var(--type-h2); letter-spacing: -0.5px; }
-  .work-motion-description { max-width: 430px; margin-top: 12px; font-size: 11px; line-height: 1.7; }
+  .work-motion-description { max-width: 430px; margin-top: 12px; font-size: 12px; line-height: 1.7; }
 }
 
 @media (prefers-reduced-motion: reduce) {

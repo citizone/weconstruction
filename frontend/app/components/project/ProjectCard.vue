@@ -102,7 +102,7 @@ function onImgError(e: Event) {
   top: 14px;
   left: 14px;
   padding: 6px 9px;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1px;
 }
 .project-open {
@@ -123,7 +123,7 @@ function onImgError(e: Event) {
 }
 .project-copy > p {
   color: var(--color-gold);
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.25px;
 }
@@ -140,7 +140,7 @@ function onImgError(e: Event) {
   display: inline-block;
   margin: 9px 12px 0 0;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 @media (max-width: 650px) {
   .project-image {

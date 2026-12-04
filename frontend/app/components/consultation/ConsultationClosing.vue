@@ -80,7 +80,7 @@ const { t } = useI18n()
   padding: 0 28px;
   background: var(--color-gold);
   color: #0b0b0a;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.4px;
   text-decoration: none;

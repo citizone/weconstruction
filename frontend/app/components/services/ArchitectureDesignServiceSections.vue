@@ -594,7 +594,7 @@ const architectureFaq = {
 .architecture-eyebrow {
   margin: 0 0 14px;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -772,7 +772,7 @@ const architectureFaq = {
 .design-note {
   margin: 14px 0 0;
   color: rgba(245, 242, 235, .55);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .design-empty-state {

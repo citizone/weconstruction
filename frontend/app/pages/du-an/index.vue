@@ -382,7 +382,7 @@ useHead({
   margin-top: 9px;
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: clamp(30px, 4vw, 46px);
+  font-size: clamp(30px, 4vw, 52px);
   font-weight: 400;
   line-height: 1.2;
 }
@@ -576,7 +576,7 @@ useHead({
   border-bottom: 1px solid transparent;
   background: transparent;
   color: inherit;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -585,7 +585,7 @@ useHead({
 .page-number:hover,
 .page-number.is-active { border-bottom-color: var(--color-gold); color: var(--color-gold); }
 .page-ellipsis,
-.page-total { color: var(--color-muted); font-size: 11px; }
+.page-total { color: var(--color-muted); font-size: 12px; }
 
 @media (max-width: 900px) {
   .category-tabs { justify-content: flex-start; scrollbar-width: none; }

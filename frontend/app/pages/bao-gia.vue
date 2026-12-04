@@ -560,7 +560,7 @@ useHead(() => ({
 .quote-intro-eyebrow {
   margin: -12px 0 8px 42px;
   color: #d6b36a;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .12em;
   text-transform: uppercase;
 }

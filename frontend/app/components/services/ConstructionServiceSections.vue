@@ -432,7 +432,7 @@ const faqItems = [
 .eyebrow {
   margin: 0 0 14px;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -527,7 +527,7 @@ const faqItems = [
 
 .price-table thead th {
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -549,7 +549,7 @@ const faqItems = [
   max-width: 980px;
   margin: 18px auto 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
 }
 
@@ -643,7 +643,7 @@ const faqItems = [
 .certificate-placeholder strong {
   max-width: 210px;
   color: var(--color-text);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
   letter-spacing: 1px;
 }
@@ -652,7 +652,7 @@ const faqItems = [
   padding: 4px 8px;
   border: 1px solid rgba(197, 160, 89, .5);
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.2px;
 }
 
@@ -670,7 +670,7 @@ const faqItems = [
 .capability-card p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.75;
 }
 

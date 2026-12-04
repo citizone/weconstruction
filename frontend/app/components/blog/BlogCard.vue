@@ -262,7 +262,7 @@ onMounted(() => {
   gap: 7px;
   margin: 0;
   color: #b7bbc0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -270,7 +270,7 @@ onMounted(() => {
   margin-left: auto;
   overflow: hidden;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: 12px;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;

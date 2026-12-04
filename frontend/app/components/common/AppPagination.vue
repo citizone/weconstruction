@@ -175,7 +175,7 @@ function goToPage(page: number) {
   border-radius: 0;
   background: transparent;
   color: var(--color-text);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: normal;
   transition: color 180ms ease, border-color 180ms ease;
 }
@@ -201,7 +201,7 @@ function goToPage(page: number) {
   min-width: auto;
   height: 34px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 @media (max-width: 640px) {

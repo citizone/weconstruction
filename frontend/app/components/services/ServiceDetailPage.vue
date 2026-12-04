@@ -724,7 +724,7 @@ if (import.meta.server && !serviceFound.value) {
 .section-kicker {
   margin: 0 0 14px;
   color: var(--color-gold);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.8px;
 }
@@ -982,7 +982,7 @@ if (import.meta.server && !serviceFound.value) {
 
   :deep(.editorial-hero--compact .editorial-breadcrumb) {
     gap: 7px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .section-shell {
@@ -1277,7 +1277,7 @@ if (import.meta.server && !serviceFound.value) {
     padding: 0 10px;
     border: 1px solid var(--color-gold);
     color: var(--color-gold);
-    font-size: 10px;
+    font-size: 12px;
     white-space: nowrap;
   }
 

@@ -690,7 +690,7 @@ async function handleCtaClick() {
 .quote-intro-eyebrow {
   margin: -8px 0 8px 34px;
   color: #d6b36a;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -1365,7 +1365,7 @@ async function handleCtaClick() {
     border-radius: 999px;
     background: rgba(214, 179, 106, 0.15);
     color: #f0d99f;
-    font-size: 11px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
     white-space: nowrap;

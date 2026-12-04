@@ -786,7 +786,7 @@ function onTocHintFocusOut(): void {
   flex-wrap: wrap;
   gap: 10px 18px;
   color: var(--color-subtle);
-  font-size: 11px;
+  font-size: 12px;
   align-items: center;
 }
 
@@ -832,7 +832,7 @@ function onTocHintFocusOut(): void {
 .article-author-expertise {
   margin-top: 4px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -906,7 +906,7 @@ function onTocHintFocusOut(): void {
   background: #1b1b1b;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
   color: var(--color-text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: normal;
   line-height: 1.5;
@@ -956,7 +956,7 @@ function onTocHintFocusOut(): void {
 
 .article-toc-chevron {
   flex: 0 0 auto;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
   transition: transform .2s ease;
 }
@@ -968,7 +968,7 @@ function onTocHintFocusOut(): void {
 .sidebar-heading {
   margin-bottom: 16px;
   color: var(--color-gold);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1px;
   line-height: 1.5;
@@ -1081,7 +1081,7 @@ function onTocHintFocusOut(): void {
 
 .article-toc a.is-nested {
   padding-left: 10px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .article-toc a:hover,
@@ -1135,7 +1135,7 @@ function onTocHintFocusOut(): void {
   border: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-champagne);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.2px;
   cursor: pointer;
@@ -1215,7 +1215,7 @@ function onTocHintFocusOut(): void {
     border: 0;
     background: transparent;
     color: var(--color-gold);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 1px;
     text-align: left;

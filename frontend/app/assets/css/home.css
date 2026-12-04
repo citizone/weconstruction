@@ -1,100 +1,22 @@
 /* ==========================================================================
-   [Ghi chú tham khảo] Perkins&Will Typography Stack: PWCentraNo2 (Centra No. 2) & PWSerif
+   [Ghi chú tham khảo] Toàn site dùng duy nhất font Be Vietnam Pro (biến --font-sans, --font-heading)
    (Tạm đóng - Sử dụng Typography mặc định Be Vietnam Pro / Inter)
    ==========================================================================
-@font-face {
-  font-family: 'PWCentraNo2';
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url('/fonts/PWCentraNo2-Light.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'PWCentraNo2';
-  font-style: normal;
-  font-weight: 400 500;
-  font-display: swap;
-  src: url('/fonts/PWCentraNo2-Medium.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'PWCentraNo2';
-  font-style: normal;
-  font-weight: 600 700;
-  font-display: swap;
-  src: url('/fonts/PWCentraNo2-Bold.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'PWCentraNo2';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url('/fonts/PWCentraNo2-Extrabold.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'PWCentraNo2';
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url('/fonts/PWCentraNo2-Black.woff2') format('woff2');
-}
 
-@font-face {
-  font-family: 'PWC-Light';
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url('/fonts/PWCentraNo2-Light.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'PWC-Medium';
-  font-style: normal;
-  font-weight: 400 500;
-  font-display: swap;
-  src: url('/fonts/PWCentraNo2-Medium.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'PWC-Bold';
-  font-style: normal;
-  font-weight: 600 700;
-  font-display: swap;
-  src: url('/fonts/PWCentraNo2-Bold.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'PWC-Extrabold';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url('/fonts/PWCentraNo2-Extrabold.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'PWC-Black';
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url('/fonts/PWCentraNo2-Black.woff2') format('woff2');
-}
 
-@font-face {
-  font-family: 'PWSerif';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/PWSerif.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'PWSerif';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/PWSerif-Bold.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'PWSerif';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/PWSerif-Italic.woff2') format('woff2');
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
    ========================================================================== */
 
 @font-face {
@@ -473,7 +395,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .hero-trust {
   margin-top: 28px;
   color: rgba(245, 242, 235, 0.6);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.2px;
 }
 .hero-trust i {
@@ -489,7 +411,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   display: flex;
   justify-content: space-between;
   color: rgba(245, 242, 235, 0.58);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.5px;
 }
 
@@ -529,7 +451,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .trust-item span {
   margin-top: 8px;
   color: var(--color-muted);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.35px;
 }
 .metric-note {
@@ -537,7 +459,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   right: var(--home-gutter);
   bottom: 10px;
   color: #77746f;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 /* Introduction */
@@ -572,7 +494,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding: 14px 18px;
   background: #141414;
   color: #e8d6ae;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.2px;
 }
 .image-index i {
@@ -713,7 +635,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .card-kicker {
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.35px;
 }
@@ -842,7 +764,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .project-detail {
   margin-top: 10px;
   color: rgba(255, 255, 255, 0.86);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.7;
   opacity: 0;
   transform: translateY(10px);
@@ -940,7 +862,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .benefit-item p {
   max-width: 245px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
 }
 
@@ -969,7 +891,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .recommended-label {
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.5px;
 }
@@ -983,7 +905,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   min-height: 48px;
   margin-top: 8px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
 }
 .price-placeholder {
@@ -1010,7 +932,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   position: relative;
   padding-left: 17px;
   color: #d0ccc4;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
 }
 .price-card li::before {
@@ -1032,7 +954,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding-top: 14px;
   border-top: 1px solid rgba(214, 179, 106, 0.3);
   color: var(--color-champagne) !important;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.3px;
   text-decoration: none;
 }
@@ -1132,7 +1054,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .collection-copy small {
   color: var(--color-champagne);
-  font-size: 7px;
+  font-size: 12px;
   letter-spacing: 1.35px;
 }
 .collection-copy strong {
@@ -1185,7 +1107,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding: 9px 0;
   border-top: 1px solid rgba(214, 179, 106, 0.45);
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.3px;
 }
 .media-pair {
@@ -1218,7 +1140,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   padding: 7px 9px;
   background: rgba(9, 9, 9, 0.74);
   color: #e8d6ae;
-  font-size: 7px;
+  font-size: 12px;
   letter-spacing: 1px;
 }
 .play-mark {
@@ -1304,14 +1226,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   align-items: center;
   gap: 10px;
   margin-top: 12px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .journal-date {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: #a0a0a0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .journal-date-icon {
   stroke: #c5a47e;
@@ -1319,7 +1241,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .journal-category {
   color: #c5a47e;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
@@ -1351,7 +1273,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   min-height: 38px;
   margin-top: 6px;
   color: #8e8e8e;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -1421,14 +1343,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .contact-placeholders span {
   color: var(--color-gold);
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 1.2px;
 }
 .contact-placeholders strong {
   display: block;
   margin-top: 6px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -1466,7 +1388,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   display: block;
   margin: 0 0 7px;
   color: #dfdcd4;
-  font-size: 10px;
+  font-size: 12px;
 }
 .consultation-form label i {
   color: var(--color-gold);
@@ -1484,7 +1406,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   outline: none;
   background: rgba(255, 255, 255, 0.025);
   color: var(--color-text);
-  font-size: 11px;
+  font-size: 12px;
 }
 .consultation-form input::placeholder,
 .consultation-form textarea::placeholder {
@@ -1656,7 +1578,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     left: 22px;
   }
   .hero-eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   #projects .projects-cta {
     font-size: 13px;
@@ -1675,7 +1597,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     min-height: 45px;
     gap: 13px;
     padding: 0 14px;
-    font-size: 8px;
+    font-size: 12px;
   }
   .hero-actions {
     gap: 9px;
@@ -1686,7 +1608,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     min-height: 45px;
     gap: 13px;
     padding: 0 14px;
-    font-size: 8px;
+    font-size: 12px;
   }
   .hero-trust {
     max-width: 310px;
@@ -1697,7 +1619,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     right: 22px;
     bottom: 25px;
     left: 22px;
-    font-size: 7px;
+    font-size: 12px;
   }
   .trust-inner {
     grid-template-columns: 1fr 1fr;
@@ -1716,13 +1638,13 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     font-size: 29px;
   }
   .trust-item span {
-    font-size: 7px;
+    font-size: 12px;
   }
   .metric-note {
     right: 22px;
     bottom: 12px;
     left: 22px;
-    font-size: 7px;
+    font-size: 12px;
   }
   .section-heading {
     margin-bottom: 30px;
@@ -1741,7 +1663,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     font-size: 12px;
   }
   .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 1.4px;
   }
   .intro-section {
@@ -1772,7 +1694,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     font-size: 20px;
   }
   .service-detail {
-    font-size: 11px;
+    font-size: 12px;
   }
   .projects-heading-side .text-link {
     margin-top: 16px;
@@ -1835,7 +1757,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     font-size: var(--type-h3);
   }
   .benefit-item p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .pricing-grid {
     grid-template-columns: 1fr;
@@ -1878,14 +1800,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     gap: 7px;
   }
   .collection-copy small {
-    font-size: 6px;
+    font-size: 12px;
     letter-spacing: 0.8px;
   }
   .collection-copy strong {
     font-size: 15px;
   }
   .collection-copy > span {
-    font-size: 8px;
+    font-size: 12px;
   }
   .stories-section {
     padding-top: 76px;
@@ -1901,7 +1823,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     top: 8px;
     left: 8px;
     padding: 6px;
-    font-size: 6px;
+    font-size: 12px;
   }
   .media-caption {
     right: 8px;
@@ -1912,7 +1834,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   .play-mark {
     width: 39px;
     height: 39px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .journal-grid {
     grid-template-columns: 1fr;
@@ -1943,10 +1865,10 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     margin-top: 28px;
   }
   .contact-placeholders span {
-    font-size: 6px;
+    font-size: 12px;
   }
   .contact-placeholders strong {
-    font-size: 8px;
+    font-size: 12px;
   }
   .consultation-form {
     padding: 22px 17px;
@@ -2487,7 +2409,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   border: 1px solid #c9a24a;
   color: #c9a24a;
   font-family: var(--font-serif);
-  font-size: 10px;
+  font-size: 12px;
   text-decoration: none;
   transition:
     background 0.2s,
@@ -2552,7 +2474,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   bottom: 9px;
   left: clamp(28px, 5.4vw, 78px);
   color: rgba(245, 242, 235, 0.72);
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .projects-section {
@@ -2830,7 +2752,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     left: 12px;
   }
   .projects-section .project-copy .card-kicker {
-    font-size: 10px;
+    font-size: 12px;
   }
   .projects-section .project-copy h3 {
     font-size: var(--type-h3);
@@ -2862,14 +2784,14 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .journal-meta {
   margin-top: 13px;
-  font-size: 7px;
+  font-size: 12px;
 }
 .journal-card h3 {
   font-size: var(--type-h3);
 }
 .journal-card > p {
   min-height: 52px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .home-estimate-section {
@@ -3125,7 +3047,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 .home-estimate-mock-note {
   margin-top: 8px;
   color: #86837d;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .completed-project-selected-title {
@@ -3260,7 +3182,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     bottom: 10px;
     left: 42px;
     right: 42px;
-    font-size: 7px;
+    font-size: 12px;
   }
   .projects-section {
     padding-top: 34px;
@@ -3641,7 +3563,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     padding: 0 10px;
     border: 1px solid rgba(214, 179, 106, 0.72);
     color: var(--color-champagne) !important;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0;
     white-space: nowrap;
@@ -3696,7 +3618,7 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   .journal-date {
     gap: 5px;
     color: rgba(245, 242, 235, 0.58);
-    font-size: 10px;
+    font-size: 12px;
     white-space: nowrap;
   }
 

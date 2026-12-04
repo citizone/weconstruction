@@ -457,7 +457,7 @@ useHead({
   border: 0;
   background: transparent;
   color: var(--color-champagne);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 

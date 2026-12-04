@@ -288,7 +288,7 @@ const quotationAvailable = computed(() => !!quotationSettings.value?.success && 
 .services-page :deep(.services-hero.editorial-hero--compact h1) {
   font-family: var(--font-heading);
   font-size: var(--type-service-hero);
-  font-size: clamp(48px, 6vw, 82px);
+  font-size: clamp(34px, 5vw, 52px);
   font-weight: 600;
   letter-spacing: -0.6px;
   line-height: 1.15;
@@ -346,7 +346,7 @@ const quotationAvailable = computed(() => !!quotationSettings.value?.success && 
 
   :deep(.services-hero .editorial-breadcrumb) {
     gap: 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   :deep(.projects-section) {
@@ -569,7 +569,7 @@ const quotationAvailable = computed(() => !!quotationSettings.value?.success && 
     display: block;
     margin-top: 1px;
     color: var(--color-muted);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.6;
   }
 }

@@ -64,7 +64,7 @@ function formatArea(area: number): string {
 
 .estimate-summary-label {
   color: var(--color-subtle);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.2px;
 }
@@ -129,7 +129,7 @@ function formatArea(area: number): string {
   border: 0;
   background: none;
   color: var(--color-muted);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1px;
   cursor: pointer;
@@ -150,7 +150,7 @@ function formatArea(area: number): string {
   padding: 0 15px;
   background: var(--color-gold);
   color: #100f0d;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1px;
   text-decoration: none;
