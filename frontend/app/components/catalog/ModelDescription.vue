@@ -35,6 +35,7 @@
 
 <script setup lang="ts">
 import type { ProductDetailFallback } from '~/utils/catalogHelper'
+import { getThumbnailVariantUrl } from '~/utils/imageHelper'
 import { localizedFallback } from '~/utils/catalogHelper'
 import { useI18n } from '~/composables/useI18n'
 
@@ -58,12 +59,21 @@ function localized(vi?: string, en?: string): string {
 
 function onImageError(event: Event): void {
   const image = event.target as HTMLImageElement
-  if (props.cmsOnly) {
-    image.hidden = true
-    return
+  if (!image) return
+  // Never hide a failed image (the old cms-only guard did, leaving empty
+  // frames). Retry with the surviving 150x150 thumbnail of the same
+  // upload, then the standard placeholder.
+  if (!image.dataset.thumbTried) {
+    image.dataset.thumbTried = 'true'
+    const thumb = getThumbnailVariantUrl(image.src)
+    if (thumb && thumb !== image.src) {
+      image.src = thumb
+      return
+    }
   }
   if (image.dataset.fallbackApplied) return
   image.dataset.fallbackApplied = 'true'
+  image.hidden = false
   image.src = '/images/pg.webp'
 }
 </script>

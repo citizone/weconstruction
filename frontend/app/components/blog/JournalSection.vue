@@ -55,7 +55,7 @@
               loading="lazy"
               width="900"
               height="620"
-              @error="onImageError($event, props.cmsOnly ? '' : article.image)"
+              @error="onImageError($event)"
             >
             <span aria-hidden="true">↗</span>
           </NuxtLink>
@@ -93,7 +93,7 @@ import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import SectionHeading from '~/components/common/SectionHeading.vue'
 import { useI18n } from '~/composables/useI18n'
 import { usePostCategories } from '~/composables/usePostCategories'
-import { getImageSrcset, getOptimizedImageUrl } from '~/utils/imageHelper'
+import { getImageSrcset, getOptimizedImageUrl, getThumbnailVariantUrl } from '~/utils/imageHelper'
 
 const props = withDefaults(defineProps<{
   articles: ArticleSummary[]
@@ -166,6 +166,9 @@ watch([categories, locale], async () => {
 })
 
 onMounted(() => {
+  document.querySelectorAll<HTMLImageElement>('.journal-image img').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) onImageError({ target: img } as unknown as Event)
+  })
   categoryNavResizeObserver = new ResizeObserver(updateCategoryNav)
   categoryNavMutationObserver = new MutationObserver(refreshCategoryNav)
 
@@ -194,16 +197,25 @@ function formatJournalDate(value: string): string {
   return new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
 }
 
-function onImageError(event: Event, imageFallback: string): void {
+function onImageError(event: Event): void {
   const image = event.target as HTMLImageElement
-  if (!imageFallback) {
-    image.hidden = true
-    return
+  if (!image) return
+  // Drop the srcset first: its width variants point at the same missing file.
+  image.srcset = ''
+  // Never hide a failed image. Retry with the surviving 150x150 thumbnail
+  // of the same upload, then the standard placeholder.
+  if (!image.dataset.thumbTried) {
+    image.dataset.thumbTried = 'true'
+    const thumb = getThumbnailVariantUrl(image.src)
+    if (thumb && thumb !== image.src) {
+      image.src = thumb
+      return
+    }
   }
   if (!image.dataset.fallbackApplied) {
     image.dataset.fallbackApplied = 'true'
-    image.src = imageFallback
-    image.srcset = ''
+    image.hidden = false
+    image.src = '/images/pg.webp'
   }
 }
 </script>

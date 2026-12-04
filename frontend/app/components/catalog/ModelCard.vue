@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { normalizeImageUrl } from '~/utils/imageHelper'
+import { getThumbnailVariantUrl, normalizeImageUrl } from '~/utils/imageHelper'
 import type { HomeImageItem } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
 
@@ -47,10 +47,17 @@ const formattedIndex = computed(() => {
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
   if (!target) return
-  if (props.cmsOnly) {
-    target.hidden = true
-  } else if (!target.dataset.fallbackApplied) {
+  if (!target.dataset.thumbTried) {
+    target.dataset.thumbTried = 'true'
+    const thumb = getThumbnailVariantUrl(target.src)
+    if (thumb && thumb !== target.src) {
+      target.src = thumb
+      return
+    }
+  }
+  if (!target.dataset.fallbackApplied) {
     target.dataset.fallbackApplied = 'true'
+    target.hidden = false
     target.src = '/images/pg.webp'
   }
 }

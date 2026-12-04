@@ -127,6 +127,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { getThumbnailVariantUrl } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 
 const props = withDefaults(defineProps<{
@@ -302,12 +303,21 @@ onBeforeUnmount(() => {
 
 function onImageError(event: Event): void {
   const image = event.target as HTMLImageElement
-  if (props.cmsOnly) {
-    image.hidden = true
-    return
+  if (!image) return
+  // Never hide a failed image (the old cms-only guard did, leaving empty
+  // frames). Retry with the surviving 150x150 thumbnail of the same
+  // upload, then the standard placeholder.
+  if (!image.dataset.thumbTried) {
+    image.dataset.thumbTried = 'true'
+    const thumb = getThumbnailVariantUrl(image.src)
+    if (thumb && thumb !== image.src) {
+      image.src = thumb
+      return
+    }
   }
   if (image.dataset.fallbackApplied) return
   image.dataset.fallbackApplied = 'true'
+  image.hidden = false
   image.src = '/images/pg.webp'
 }
 </script>
