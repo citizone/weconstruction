@@ -57,21 +57,24 @@
         </div>
     @endif
 
-        <ul class="nav nav-tabs mb-4" role="tablist">
+        @php $weHasSections = $page->sections->isNotEmpty(); @endphp
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        @foreach ($page->sections as $navSection)
+            <li class="nav-item">
+                <button class="nav-link {{ $loop->first ? 'active' : '' }}" type="button" data-bs-toggle="tab" data-bs-target="#we-section-{{ $navSection->id }}">
+                    {{ \Botble\RealEstate\Supports\FrontendPageHelper::sectionLabel($navSection->section_key) }}
+                </button>
+            </li>
+        @endforeach
         <li class="nav-item">
-            <button class="nav-link active" type="button" data-bs-toggle="tab" data-bs-target="#we-tab-content">
-                <i class="ti ti-layout-list me-1"></i> Nội dung trang
-            </button>
-        </li>
-        <li class="nav-item">
-            <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#we-tab-config">
+            <button class="nav-link {{ $weHasSections ? '' : 'active' }}" type="button" data-bs-toggle="tab" data-bs-target="#we-tab-config">
                 <i class="ti ti-settings me-1"></i> Cấu hình &amp; SEO
             </button>
         </li>
     </ul>
 
     <div class="tab-content">
-        <div class="tab-pane fade" id="we-tab-config" role="tabpanel">
+        <div class="tab-pane fade {{ $weHasSections ? '' : 'show active' }}" id="we-tab-config" role="tabpanel">
             {!! Form::open(['route' => ['real-estate.settings.frontend-pages.update', $page->slug], 'method' => 'PUT']) !!}
         <div class="card mb-4">
             <div class="card-header">
@@ -198,14 +201,9 @@
     {!! Form::close() !!}
         </div>
 
-        <div class="tab-pane fade show active" id="we-tab-content" role="tabpanel">
+        <div id="we-tab-content">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h2 class="h4 mb-1">{{ trans('plugins/real-estate::real-estate.frontend_pages.sections') }}</h2>
-            <p class="text-muted mb-0">{{ trans('plugins/real-estate::real-estate.frontend_pages.sections_help') }}</p>
-        </div>
-    </div>
+    <p class="text-muted mb-3">Mỗi tab phía trên là một khối (section) trên trang ngoài website — chọn tab để sửa đúng khối bạn cần.</p>
 
     @forelse ($page->sections as $section)
         @php
@@ -263,6 +261,7 @@
                 ? $collectMediaFields($sectionContentData)
                 : [];
         @endphp
+        <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="we-section-{{ $section->id }}" role="tabpanel">
         <div class="card mb-3">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
@@ -492,6 +491,7 @@
                         {!! Form::close() !!}
                     </div>
             </div>
+        </div>
         </div>
     @empty
         <div class="alert alert-info">{{ trans('plugins/real-estate::real-estate.frontend_pages.no_sections') }}</div>
@@ -1162,5 +1162,17 @@
                 }
             });
         });
+    </script>
+
+    <script>
+        // Broken or missing image previews in this editor fall back to a
+        // neutral placeholder instead of showing a broken-image icon.
+        document.addEventListener('error', function (event) {
+            var target = event.target;
+            if (target && target.tagName === 'IMG' && !target.dataset.weImgFallback) {
+                target.dataset.weImgFallback = '1';
+                target.src = 'data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='360'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%233a3a3a'/><stop offset='1' stop-color='%23171717'/></linearGradient></defs><rect width='480' height='360' fill='url(%23g)'/><g fill='none' stroke='%23c9a86a' stroke-width='6'><rect x='176' y='118' width='128' height='96' rx='10'/><circle cx='214' cy='148' r='10' fill='%23c9a86a' stroke='none'/><path d='M184 206 L232 160 L262 188 L286 166 L296 176 L296 206 Z' fill='%23c9a86a' stroke='none'/></g><text x='240' y='262' font-family='Arial, sans-serif' font-size='19' fill='%23e8e2d4' text-anchor='middle'>Chưa có hình ảnh</text></svg>';
+            }
+        }, true);
     </script>
 @endpush

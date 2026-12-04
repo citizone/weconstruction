@@ -431,59 +431,14 @@ class RealEstateServiceProvider extends ServiceProvider
                     'permissions' => ['reports.index'],
                 ])
 
-                // ── FRONTEND PAGES (Single Unified Top-level Menu) ──
-                ->registerItem([
-                    'id' => 'cms-plugins-re-frontend-pages-cms',
-                    'priority' => 6,
-                    'parent_id' => null,
-                    'name' => 'plugins/real-estate::real-estate.frontend_pages.title',
-                    'icon' => 'ti ti-layout-grid',
-                    'url' => fn () => route('real-estate.settings.frontend-pages'),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->registerItem([
-                    'id' => 'cms-plugins-re-frontend-pages-all',
-                    'priority' => 1,
-                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
-                    'name' => 'plugins/real-estate::real-estate.frontend_pages.general_pages',
-                    'icon' => 'ti ti-file-text',
-                    'url' => fn () => route('real-estate.settings.frontend-pages'),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->registerItem([
-                    'id' => 'cms-plugins-re-frontend-pages-services',
-                    'priority' => 2,
-                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
-                    'name' => 'plugins/real-estate::real-estate.frontend_pages.service_pages',
-                    'icon' => 'ti ti-tools',
-                    'url' => fn () => route('real-estate.settings.frontend-pages.services'),
-                    'permissions' => ['real-estate.settings'],
-                ])
-                ->when(
-                    \Illuminate\Support\Facades\Schema::hasTable('frontend_pages')
-                        && \Illuminate\Support\Facades\Schema::hasColumn('frontend_pages', 'page_type'),
-                    function (DashboardMenuSupport $dashboardMenu): void {
-                        FrontendPage::query()
-                            ->where('page_type', 'general')
-                            ->orderBy('name')
-                            ->get(['slug', 'name'])
-                            ->each(function (FrontendPage $page, int $index) use ($dashboardMenu): void {
-                                $dashboardMenu->registerItem([
-                                    'id' => 'cms-plugins-re-frontend-page-' . $page->slug,
-                                    'priority' => ($index + 1) * 10,
-                                    'parent_id' => 'cms-plugins-re-frontend-pages-all',
-                                    'name' => $page->name,
-                                    'icon' => 'ti ti-file',
-                                    'url' => fn () => route('real-estate.settings.frontend-pages.edit', $page->slug),
-                                    'permissions' => ['real-estate.settings'],
-                                ]);
-                            });
-                    }
-                )
+                // ── FRONTEND PAGES: the per-page items used to live here as a second
+                // menu tree, duplicating the "Quản trị Website" menu. That tree was
+                // removed; only the two general settings screens remain, now
+                // grouped under the Settings menu.
                 ->registerItem([
                     'id' => 'cms-plugins-re-page-general-sub',
                     'priority' => 900,
-                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
+                    'parent_id' => 'cms-plugins-re-settings',
                     'name' => 'plugins/real-estate::real-estate.menu.page_general',
                     'icon' => 'ti ti-palette',
                     'url' => fn () => route('real-estate.settings.pages', ['page' => 'general']),
@@ -492,7 +447,7 @@ class RealEstateServiceProvider extends ServiceProvider
                 ->registerItem([
                     'id' => 'cms-plugins-re-page-analytics-sub',
                     'priority' => 920,
-                    'parent_id' => 'cms-plugins-re-frontend-pages-cms',
+                    'parent_id' => 'cms-plugins-re-settings',
                     'name' => 'plugins/real-estate::real-estate.menu.page_analytics',
                     'icon' => 'ti ti-chart-dots',
                     'url' => fn () => route('real-estate.settings.pages', ['page' => 'analytics']),
