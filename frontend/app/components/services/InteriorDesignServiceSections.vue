@@ -63,7 +63,11 @@
         <div v-if="pageProjects.length" class="design-gallery" aria-live="polite">
           <article v-for="sample in pageProjects" :key="sample.id" class="design-card">
             <AppImage class="design-card-media" :src="sample.image" :alt="sample.name" fit="frame" />
-            <div class="design-card-caption">
+            <div
+              class="design-card-caption"
+              tabindex="0"
+              :title="getProjectTooltip(sample)"
+            >
               <span>{{ sample.categoryLabel }}</span>
               <h3>{{ sample.name }}</h3>
               <small v-if="sample.location">{{ sample.location }}</small>
@@ -377,6 +381,10 @@ function mapProject(item: Record<string, unknown>): InteriorProject {
   }
 }
 
+function getProjectTooltip(project: InteriorProject): string {
+  return [project.categoryLabel, project.name, project.location].filter(Boolean).join(' · ')
+}
+
 interface ProjectsPage {
   items: InteriorProject[]
   total: number
@@ -407,8 +415,8 @@ const { data: projectsPage, refresh: refreshProjects, pending: projectsPending }
       .map((item: Record<string, unknown>) => mapProject(item))
     return {
       items,
-      total: Number(response.pagination?.total ?? items.length),
-      lastPage: Math.max(1, Number(response.pagination?.last_page ?? 1)),
+      total: Number(response.meta?.total ?? items.length),
+      lastPage: Math.max(1, Number(response.meta?.last_page ?? 1)),
     }
   },
   { default: () => ({ items: [], total: 0, lastPage: 1 }) },
@@ -828,6 +836,17 @@ const interiorFaq = {
   outline-offset: 3px;
 }
 
+@media (min-width: 541px) {
+  .design-filter .filter-option {
+    box-sizing: border-box;
+    max-width: 160px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .design-gallery {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -863,23 +882,38 @@ const interiorFaq = {
   right: 18px;
   bottom: 17px;
   left: 18px;
+  min-width: 0;
+}
+
+.design-card-caption:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 3px;
 }
 
 .design-card-caption > span,
 .design-card-caption small {
+  display: block;
+  overflow: hidden;
   color: rgba(245, 242, 235, .72);
   font-size: 12px;
   letter-spacing: .8px;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .design-card-caption h3 {
+  display: -webkit-box;
+  overflow: hidden;
   margin: 7px 0;
   color: #fff;
   font-family: var(--font-heading);
   font-size: 17px;
   font-weight: 500;
   line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .design-note {

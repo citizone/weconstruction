@@ -32,7 +32,7 @@
         <span aria-hidden="true">·</span>
         <span aria-current="page">{{ breadcrumbLabel }}</span>
       </nav>
-      <p v-if="!compact" class="editorial-eyebrow"><span></span>{{ eyebrow }}</p>
+      <p v-if="!compact || showDetailsInCompact" class="editorial-eyebrow"><span></span>{{ eyebrow }}</p>
       <h1 :id="titleId">
         <template v-if="mobileTitle">
           <span class="editorial-hero-title-desktop">{{ title }}<em v-if="titleAccent">{{ titleAccent }}</em></span>
@@ -40,12 +40,12 @@
         </template>
         <template v-else>{{ title }}<em v-if="titleAccent">{{ titleAccent }}</em></template>
       </h1>
-      <p v-if="!compact" class="editorial-hero-description">{{ description }}</p>
-      <NuxtLink v-if="ctaLabel && !compact" class="editorial-hero-cta" :to="ctaTo">
+      <p v-if="!compact || showDetailsInCompact" class="editorial-hero-description">{{ description }}</p>
+      <NuxtLink v-if="ctaLabel && (!compact || showDetailsInCompact)" class="editorial-hero-cta" :to="ctaTo">
         {{ ctaLabel }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </div>
-    <p v-if="caption && !compact" class="editorial-hero-caption">{{ caption }}</p>
+    <p v-if="caption && (!compact || showDetailsInCompact)" class="editorial-hero-caption">{{ caption }}</p>
   </section>
 </template>
 
@@ -66,6 +66,7 @@ const props = withDefaults(defineProps<{
   imageMobile?: string
   imageAlt: string
   compact?: boolean
+  showDetailsInCompact?: boolean
   cmsOnly?: boolean
   breadcrumbHome?: string
   breadcrumbParent?: { label: string; to: string }
@@ -80,6 +81,7 @@ const props = withDefaults(defineProps<{
   ctaTo: '/lien-he',
   caption: '',
   compact: false,
+  showDetailsInCompact: false,
   cmsOnly: false,
   breadcrumbHome: '',
   breadcrumbParent: undefined,
