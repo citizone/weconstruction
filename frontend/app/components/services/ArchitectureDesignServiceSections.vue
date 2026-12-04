@@ -205,7 +205,7 @@ function hasSection(key: string): boolean {
   return props.sections.some(section => section.key === key)
 }
 
-const { getProjects, getCategories, getStyles } = useRealEstate()
+const { getDesignProjects, getDesignCategories, getStyles } = useRealEstate()
 
 interface DesignCategory {
   id?: number | string
@@ -237,7 +237,7 @@ function categorySlug(category: DesignCategory): string {
 const { data: adminCategories } = await useAsyncData<DesignCategory[]>(
   'architecture-design-categories',
   async () => {
-    const response = await getCategories()
+    const response = await getDesignCategories()
     if (!response?.success || !Array.isArray(response.data)) return []
     return response.data as DesignCategory[]
   },
@@ -351,7 +351,7 @@ const { data: projectsPage, refresh: refreshProjects, pending: projectsPending }
     const typeSlugs = [selectedTypeSlug.value].filter(slug => slug !== 'all')
     const styleFromTable = stylesFromTable.value.length > 0 && selectedStyleSlug.value !== 'all'
     if (!styleFromTable && selectedStyleSlug.value !== 'all') typeSlugs.push(selectedStyleSlug.value)
-    const response = await getProjects({
+    const response = await getDesignProjects({
       per_page: projectsPerPage.value,
       page: currentPage.value,
       sort: projectsSort.value,

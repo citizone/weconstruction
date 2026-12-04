@@ -41,6 +41,15 @@ Route::prefix('v1')->group(function () {
         Route::get('{idOrSlug}/properties', [RealEstateApiController::class, 'getProjectProperties'])->name('api.projects.properties');
     });
 
+    // Design-section endpoints for the Nuxt service pages. These MUST NOT use
+    // the plain 'projects'/'categories' URIs: the real-estate plugin registers
+    // its own API routes for those URIs later and shadows these routes, which
+    // silently drops the category/style filters and pagination metadata.
+    Route::prefix('frontend')->group(function () {
+        Route::get('projects', [RealEstateApiController::class, 'getProjects'])->name('api.frontend.projects.index');
+        Route::get('categories', [RealEstateApiController::class, 'getCategories'])->name('api.frontend.categories.index');
+    });
+
     Route::prefix('categories')->group(function () {
         Route::get('/', [RealEstateApiController::class, 'getCategories'])->name('api.categories.index');
         Route::get('{idOrSlug}/properties', [RealEstateApiController::class, 'getCategoryProperties'])->name('api.categories.properties');

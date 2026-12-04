@@ -138,6 +138,17 @@ export const useRealEstate = () => {
     return await fetchApi(`projects/${idOrSlug}`)
   }
 
+  // Design sections (interior/architecture service pages) use these endpoints:
+  // the plain 'projects' URI is shadowed by the real-estate plugin's own API
+  // routes, which ignore the category/style filters and pagination metadata.
+  const getDesignProjects = async (params: ProjectFilterParams = {}) => {
+    return await fetchApi(`frontend/projects${buildQuery(params)}`)
+  }
+
+  const getDesignCategories = async () => {
+    return await fetchApi('frontend/categories')
+  }
+
   const getProjectPage = async (idOrSlug: string | number) => {
     return await fetchApi(`pages/projects/${idOrSlug}`)
   }
@@ -372,6 +383,8 @@ export const useRealEstate = () => {
 
     // Projects
     getProjects,
+    getDesignProjects,
+    getDesignCategories,
     getProject,
     getProjectPage,
     getProjectById,

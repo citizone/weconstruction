@@ -240,7 +240,7 @@ const contactDetail = computed(() => toSafeText(contactSection.value.detail))
 const contactButtonLabel = computed(() => toSafeText(contactCta.value.label))
 const contactUrl = computed(() => toSafeText(contactCta.value.url))
 
-const { getProjects, getCategories, getStyles } = useRealEstate()
+const { getDesignProjects, getDesignCategories, getStyles } = useRealEstate()
 
 interface InteriorProjectCategory {
   id?: number | string
@@ -285,7 +285,7 @@ function categorySlug(category: InteriorProjectCategory): string {
 const { data: adminCategories } = await useAsyncData<InteriorProjectCategory[]>(
   'interior-design-categories',
   async () => {
-    const response = await getCategories()
+    const response = await getDesignCategories()
     if (!response?.success || !Array.isArray(response.data)) return []
     return response.data as InteriorProjectCategory[]
   },
@@ -393,7 +393,7 @@ const { data: projectsPage, refresh: refreshProjects, pending: projectsPending }
     const typeSlugs = [selectedTypeSlug.value].filter(slug => slug !== 'all')
     const styleFromTable = stylesFromTable.value.length > 0 && selectedStyleSlug.value !== 'all'
     if (!styleFromTable && selectedStyleSlug.value !== 'all') typeSlugs.push(selectedStyleSlug.value)
-    const response = await getProjects({
+    const response = await getDesignProjects({
       per_page: projectsPerPage.value,
       page: currentPage.value,
       sort: projectsSort.value,
