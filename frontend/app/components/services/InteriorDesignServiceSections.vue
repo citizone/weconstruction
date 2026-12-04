@@ -42,31 +42,32 @@
               :key="type.value"
               type="button"
               class="filter-option"
-              :class="{ 'is-active': selectedPropertyType === type.value }"
-              :aria-pressed="selectedPropertyType === type.value"
-              @click="selectedPropertyType = type.value"
+              :class="{ 'is-active': selectedTypeSlug === type.value }"
+              :aria-pressed="selectedTypeSlug === type.value"
+              @click="selectedTypeSlug = type.value"
             >
               {{ type.label }}
             </button>
           </div>
-          <div class="filter-row" role="group" aria-label="Chọn phong cách thiết kế">
+          <div v-if="designStyles.length > 1" class="filter-row" role="group" aria-label="Chọn phong cách thiết kế">
             <span class="filter-label">Phong cách</span>
             <button
               v-for="style in designStyles"
               :key="style.value"
               type="button"
               class="filter-option"
-              :class="{ 'is-active': selectedStyle === style.value }"
-              :aria-pressed="selectedStyle === style.value"
-              @click="selectedStyle = style.value"
+              :class="{ 'is-active': selectedStyleSlug === style.value }"
+              :aria-pressed="selectedStyleSlug === style.value"
+              @click="selectedStyleSlug = style.value"
             >
               {{ style.label }}
             </button>
           </div>
         </div>
 
-        <div v-if="filteredProjects.length" class="design-gallery" aria-live="polite">
-          <article v-for="sample in filteredProjects" :key="sample.id" class="design-card">
+        <p v-if="projectsPending" class="design-loading" role="status">Đang tải dự án...</p>
+        <div v-if="pageProjects.length" class="design-gallery" aria-live="polite">
+          <article v-for="sample in pageProjects" :key="sample.id" class="design-card">
             <img
               :src="sample.image"
               :alt="sample.name"
@@ -81,9 +82,41 @@
             </div>
           </article>
         </div>
-        <p v-else class="design-empty" role="status">
+        <p v-else-if="!projectsPending" class="design-empty" role="status">
           Chưa có dự án nào thuộc danh mục đã chọn. Vui lòng chọn loại công trình hoặc phong cách khác.
         </p>
+
+        <nav v-if="lastPage > 1" class="design-pagination" aria-label="Phân trang dự án">
+          <button
+            type="button"
+            class="filter-option"
+            :disabled="currentPage <= 1"
+            @click="goToPage(currentPage - 1)"
+          >
+            ← Trước
+          </button>
+          <template v-for="item in pageItems" :key="item.key">
+            <span v-if="item.ellipsis" class="design-pagination__ellipsis">…</span>
+            <button
+              v-else
+              type="button"
+              class="filter-option"
+              :class="{ 'is-active': currentPage === item.page }"
+              :aria-current="currentPage === item.page ? 'page' : undefined"
+              @click="goToPage(item.page)"
+            >
+              {{ item.page }}
+            </button>
+          </template>
+          <button
+            type="button"
+            class="filter-option"
+            :disabled="currentPage >= lastPage"
+            @click="goToPage(currentPage + 1)"
+          >
+            Sau →
+          </button>
+        </nav>
         <p class="design-note">Danh sách dự án thực tế từ mục Interior Design trong admin, được lọc theo đúng danh mục đã gắn cho từng dự án.</p>
       </div>
     </section>
@@ -168,7 +201,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
 import ServiceHandbookFaqSections from '~/components/services/ServiceHandbookFaqSections.vue'
 import { useRealEstate } from '~/composables/useRealEstate'
@@ -203,11 +236,14 @@ const contactDetail = computed(() => toSafeText(contactSection.value.detail))
 const contactButtonLabel = computed(() => toSafeText(contactCta.value.label))
 const contactUrl = computed(() => toSafeText(contactCta.value.url))
 
-const { getProjects } = useRealEstate()
+const { getProjects, getCategories } = useRealEstate()
 
 interface InteriorProjectCategory {
+  id?: number | string
   name?: string
   slug?: string
+  parent_id?: number | string
+  order?: number | string
   slugable?: { key?: string }
 }
 
@@ -217,101 +253,154 @@ interface InteriorProject {
   image: string
   location: string
   categoryLabel: string
-  types: string[]
-  styles: string[]
 }
 
-// Building types are matched from the leading segment of each category slug
-// managed in Admin > Interior Design > Categories (e.g. "biet-thu-hien-dai").
-const propertyTypeDefs = [
-  { value: 'townhouse', label: 'Nhà phố', prefixes: ['nha-pho'] },
-  { value: 'villa', label: 'Biệt thự', prefixes: ['biet-thu'] },
-  { value: 'building', label: 'Tòa nhà', prefixes: ['toa-nha', 'van-phong'] },
-  { value: 'apartment', label: 'Căn hộ', prefixes: ['can-ho'] },
-  { value: 'resort', label: 'Resort', prefixes: ['hotel-resort', 'resort'] },
-  { value: 'fnb', label: 'Nhà hàng - Cà phê', prefixes: ['nha-hang-ca-phe'] },
-] as const
-
-// Design styles are matched from the style segment of each category slug.
-// Order matters: "tan-co-dien" must be checked before "co-dien".
-const designStyleDefs = [
-  { value: 'modern', label: 'Hiện đại', keyword: 'hien-dai' },
-  { value: 'neoclassical', label: 'Tân cổ điển', keyword: 'tan-co-dien' },
-  { value: 'classical', label: 'Cổ điển', keyword: 'co-dien' },
-] as const
+// Filter taxonomy is managed in Admin > Interior Design > Categories as two
+// parent groups: "cong-trinh" (building types) and "phong-cach" (design
+// styles). Every child category of a group becomes a filter button, so admins
+// can add/edit/remove filter values without touching code. Each project is
+// expected to carry one child category from each group.
+const TYPE_GROUP_SLUG = 'cong-trinh'
+const STYLE_GROUP_SLUG = 'phong-cach'
+const PROJECTS_PER_PAGE = 8
 
 function categorySlug(category: InteriorProjectCategory): string {
   return String(category.slugable?.key || category.slug || '').toLowerCase()
 }
 
-function deriveTypes(slugs: string[]): string[] {
-  return propertyTypeDefs
-    .filter(def => slugs.some(slug => def.prefixes.some(prefix => slug === prefix || slug.startsWith(`${prefix}-`))))
-    .map(def => def.value)
-}
-
-function deriveStyles(slugs: string[]): string[] {
-  const styles: string[] = []
-  for (const slug of slugs) {
-    if (slug.includes('tan-co-dien')) styles.push('neoclassical')
-    else if (slug.includes('co-dien')) styles.push('classical')
-    else if (slug.includes('hien-dai')) styles.push('modern')
-  }
-  return [...new Set(styles)]
-}
-
-const { data: interiorProjects } = await useAsyncData<InteriorProject[]>(
-  'interior-design-projects',
+const { data: adminCategories } = await useAsyncData<InteriorProjectCategory[]>(
+  'interior-design-categories',
   async () => {
-    const response = await getProjects({ per_page: 50 })
+    const response = await getCategories()
     if (!response?.success || !Array.isArray(response.data)) return []
-
-    return response.data
-      .filter((item: Record<string, unknown>) => item?.id !== undefined && Boolean(item.name || item.title))
-      .map((item: Record<string, unknown>) => {
-        const categories = (Array.isArray(item.categories) ? item.categories : []) as InteriorProjectCategory[]
-        const slugs = categories.map(categorySlug).filter(Boolean)
-        const rawImage = (typeof item.image === 'string'
-          ? item.image
-          : ((item.image as { url?: string; thumb?: string } | undefined)?.url
-            || (item.image as { url?: string; thumb?: string } | undefined)?.thumb
-            || (Array.isArray(item.images) ? String(item.images[0] || '') : ''))).trim()
-        const city = item.city as { name?: string } | undefined
-
-        return {
-          id: item.id as number | string,
-          name: String(item.name || item.title || ''),
-          image: normalizeImageUrl(rawImage) || '/images/pg.webp',
-          location: String(item.location || city?.name || ''),
-          categoryLabel: categories.map(category => category.name).filter(Boolean).join(' · '),
-          types: deriveTypes(slugs),
-          styles: deriveStyles(slugs),
-        }
-      })
+    return response.data as InteriorProjectCategory[]
   },
   { default: () => [] },
 )
 
-// Filter options are built from the categories actually present on the
-// published projects, so the UI always reflects the admin categories.
-const propertyTypes = computed(() => [
-  { value: 'all', label: 'Tất cả' },
-  ...propertyTypeDefs.filter(def => interiorProjects.value.some(project => project.types.includes(def.value))),
-])
-const designStyles = computed(() => [
-  { value: 'all', label: 'Tất cả phong cách' },
-  ...designStyleDefs.filter(def => interiorProjects.value.some(project => project.styles.includes(def.value))),
-])
+function groupChildren(groupSlug: string): InteriorProjectCategory[] | null {
+  const group = adminCategories.value.find(category => categorySlug(category) === groupSlug)
+  if (!group) return null
+  return adminCategories.value
+    .filter(category => Number(category.parent_id) === Number(group.id))
+    .sort((a, b) => Number(a.order || 0) - Number(b.order || 0))
+}
 
-const selectedPropertyType = ref<string>('all')
-const selectedStyle = ref<string>('all')
+function toFilterOptions(categories: InteriorProjectCategory[]) {
+  return categories
+    .map(category => ({ value: categorySlug(category), label: String(category.name || '') }))
+    .filter(option => option.value && option.label)
+}
 
-const filteredProjects = computed(() =>
-  interiorProjects.value.filter(project =>
-    (selectedPropertyType.value === 'all' || project.types.includes(selectedPropertyType.value))
-    && (selectedStyle.value === 'all' || project.styles.includes(selectedStyle.value)),
-  ),
+// Before the two groups are created in admin, fall back to the top-level
+// categories so the filter row never breaks.
+const propertyTypes = computed(() => {
+  const children = groupChildren(TYPE_GROUP_SLUG)
+  const options = children
+    ? toFilterOptions(children)
+    : toFilterOptions(adminCategories.value.filter(category =>
+        Number(category.parent_id || 0) === 0
+        && categorySlug(category) !== TYPE_GROUP_SLUG
+        && categorySlug(category) !== STYLE_GROUP_SLUG))
+  return [{ value: 'all', label: 'Tất cả' }, ...options]
+})
+
+const designStyles = computed(() => {
+  const children = groupChildren(STYLE_GROUP_SLUG)
+  return [{ value: 'all', label: 'Tất cả phong cách' }, ...(children ? toFilterOptions(children) : [])]
+})
+
+const selectedTypeSlug = ref<string>('all')
+const selectedStyleSlug = ref<string>('all')
+const currentPage = ref(1)
+
+function mapProject(item: Record<string, unknown>): InteriorProject {
+  const categories = (Array.isArray(item.categories) ? item.categories : []) as InteriorProjectCategory[]
+  const rawImage = (typeof item.image === 'string'
+    ? item.image
+    : ((item.image as { url?: string; thumb?: string } | undefined)?.url
+      || (item.image as { url?: string; thumb?: string } | undefined)?.thumb
+      || (Array.isArray(item.images) ? String(item.images[0] || '') : ''))).trim()
+  const city = item.city as { name?: string } | undefined
+
+  return {
+    id: item.id as number | string,
+    name: String(item.name || item.title || ''),
+    image: normalizeImageUrl(rawImage) || '/images/pg.webp',
+    location: String(item.location || city?.name || ''),
+    // Show the project's own admin categories (building type + style).
+    categoryLabel: categories.map(category => category.name).filter(Boolean).join(' · '),
+  }
+}
+
+interface ProjectsPage {
+  items: InteriorProject[]
+  total: number
+  lastPage: number
+}
+
+// Projects are filtered and paginated by the API: category_slugs applies an
+// intersection, so a project must belong to BOTH the selected building type
+// and the selected style.
+const { data: projectsPage, refresh: refreshProjects, pending: projectsPending } = await useAsyncData<ProjectsPage>(
+  'interior-design-projects',
+  async () => {
+    const slugs = [selectedTypeSlug.value, selectedStyleSlug.value].filter(slug => slug !== 'all')
+    const response = await getProjects({
+      per_page: PROJECTS_PER_PAGE,
+      page: currentPage.value,
+      ...(slugs.length ? { category_slugs: slugs.join(',') } : {}),
+    })
+    if (!response?.success || !Array.isArray(response.data)) {
+      return { items: [], total: 0, lastPage: 1 }
+    }
+    const items = response.data
+      .filter((item: Record<string, unknown>) => item?.id !== undefined && Boolean(item.name || item.title))
+      .map((item: Record<string, unknown>) => mapProject(item))
+    return {
+      items,
+      total: Number(response.pagination?.total ?? items.length),
+      lastPage: Math.max(1, Number(response.pagination?.last_page ?? 1)),
+    }
+  },
+  { default: () => ({ items: [], total: 0, lastPage: 1 }) },
 )
+
+const pageProjects = computed(() => projectsPage.value.items)
+const lastPage = computed(() => projectsPage.value.lastPage)
+
+watch([selectedTypeSlug, selectedStyleSlug], () => {
+  currentPage.value = 1
+  refreshProjects()
+})
+
+watch(currentPage, () => {
+  refreshProjects()
+})
+
+function goToPage(page: number) {
+  currentPage.value = Math.min(Math.max(1, page), lastPage.value)
+}
+
+const pageItems = computed(() => {
+  const total = lastPage.value
+  const current = currentPage.value
+  const pages = total <= 7
+    ? Array.from({ length: total }, (_, index) => index + 1)
+    : [...new Set([1, 2, current - 1, current, current + 1, total - 1, total])]
+        .filter(page => page >= 1 && page <= total)
+        .sort((a, b) => a - b)
+  const items: Array<{ key: string; page: number; ellipsis: boolean }> = []
+  let previous = 0
+  for (const page of pages) {
+    if (previous && page - previous > 1) {
+      items.push({ key: `ellipsis-${previous}`, page: previous, ellipsis: true })
+    }
+    items.push({ key: `page-${page}`, page, ellipsis: false })
+    previous = page
+  }
+  return items
+})
 
 const dossierItems = [
   {
@@ -755,6 +844,32 @@ const interiorFaq = {
   font-size: 13px;
   line-height: 1.7;
   text-align: center;
+}
+
+.design-loading {
+  margin: 0;
+  padding: 32px 0;
+  text-align: center;
+  color: #b9b3a8;
+}
+
+.design-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.design-pagination .filter-option:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.design-pagination__ellipsis {
+  color: #b9b3a8;
+  padding: 0 2px;
 }
 
 .dossier-section {

@@ -4,8 +4,10 @@ namespace Botble\RealEstate\Http\Requests;
 
 use Botble\Base\Facades\BaseHelper;
 use Botble\RealEstate\Enums\ProjectStatusEnum;
+use Botble\RealEstate\Models\Category;
 use Botble\Support\Http\Requests\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ProjectRequest extends Request
 {
@@ -41,6 +43,60 @@ class ProjectRequest extends Request
             'custom_fields.*.name' => ['required', 'string', 'max:255'],
             'custom_fields.*.value' => ['nullable', 'string', 'max:255'],
         ];
+    }
+
+    /**
+     * The interior-design page filters projects by two admin-managed category
+     * groups: parent categories with slugs "cong-trinh" (building type) and
+     * "phong-cach" (design style). A project must carry at least one child
+     * category from EACH group so both filters always work. The rule only
+     * applies once both groups exist in admin, so existing saves keep working
+     * until the groups are created.
+     */
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $categoryIds = array_filter((array) $this->input('categories', []));
+
+            if (! $categoryIds) {
+                return; // rules() already reports the required error
+            }
+
+            $groupIds = Category::query()
+                ->whereHas('slugable', function ($query): void {
+                    $query->whereIn('key', ['cong-trinh', 'phong-cach']);
+                })
+                ->pluck('id', 'id');
+
+            if ($groupIds->count() < 2) {
+                return; // Groups not created in admin yet: keep the basic rule only
+            }
+
+            $selectedParentIds = Category::query()
+                ->whereIn('id', $categoryIds)
+                ->pluck('parent_id')
+                ->unique();
+
+            $groupLabels = [
+                'cong-trinh' => 'Công trình',
+                'phong-cach' => 'Phong cách',
+            ];
+
+            foreach ($groupLabels as $slug => $label) {
+                $groupId = Category::query()
+                    ->whereHas('slugable', function ($query) use ($slug): void {
+                        $query->where('key', $slug);
+                    })
+                    ->value('id');
+
+                if ($groupId && ! $selectedParentIds->contains($groupId)) {
+                    $validator->errors()->add(
+                        'categories',
+                        "Dự án phải thuộc ít nhất 1 danh mục con thuộc nhóm {$label}."
+                    );
+                }
+            }
+        });
     }
 
     public function attributes(): array
