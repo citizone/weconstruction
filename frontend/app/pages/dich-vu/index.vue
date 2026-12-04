@@ -10,6 +10,7 @@
       :breadcrumb-label="heroContent.title || ''"
       :eyebrow="heroContent.eyebrow || ''"
       :title="heroContent.title || ''"
+      :title-accent="heroContent.title_accent || ''"
       :mobile-title="heroContent.mobile_title || ''"
       :description="heroContent.description || ''"
       :image="heroImage"
@@ -18,10 +19,14 @@
       :cta-label="heroContent.cta_label || ''"
       :cta-to="heroContent.cta_url || ''"
       :caption="heroContent.caption || ''"
+      show-details-in-compact
     />
 
     <ServiceExplorer
       v-if="servicesOverviewContent"
+      :eyebrow="servicesOverviewContent.eyebrow || ''"
+      :title="servicesOverviewContent.title || ''"
+      :description="servicesOverviewContent.description || ''"
       :service-highlights="serviceHighlights"
     />
 
@@ -29,10 +34,20 @@
       v-if="featuredProjectsContent"
       :projects="featuredProjects"
       :title="featuredProjectsContent.title || ''"
-      :view-all-url="featuredProjectsContent.button_url || ''"
-      :button-text="featuredProjectsContent.button_text || ''"
+      :view-all-url="featuredProjectsContent.button_url || '/du-an'"
+      :button-text="featuredProjectsContent.button_text || t('home.projects.view_all')"
       cms-only
     />
+
+    <section v-if="processSteps.length" class="services-process" aria-labelledby="services-process-title">
+      <div class="services-process-content">
+        <div class="services-process-heading">
+          <h2 id="services-process-title">{{ processContent?.title || '' }}</h2>
+          <p v-if="processContent?.subtitle">{{ processContent.subtitle }}</p>
+        </div>
+        <ProcessTimeline :steps="processSteps" />
+      </div>
+    </section>
 
     <JournalSection
       v-if="journalContent"
@@ -40,7 +55,7 @@
       section-class="services-journal section"
       :title="journalContent.title || ''"
       :link-href="journalContent.view_all_url || ''"
-      :link-text="journalContent.view_all_label || ''"
+      :link-text="journalContent.view_all_label || t('home.journal.view_all')"
       :empty-text="journalContent.empty_message || ''"
       :articles="serviceArticles"
       :cms-only="true"
@@ -55,11 +70,12 @@
 import { computed } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceExplorer from '~/components/services/ServiceExplorer.vue'
+import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
-import type { HomeImageItem } from '~/types/content'
+import type { HomeImageItem, ProcessDetail } from '~/types/content'
 import { useBlog } from '~/composables/useBlog'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
@@ -85,6 +101,9 @@ interface ServicesPageData {
 }
 
 interface ServicesOverviewContent extends Record<string, unknown> {
+  title?: string
+  eyebrow?: string
+  description?: string
   items?: Array<{
     title?: string
     category?: string
@@ -98,6 +117,7 @@ interface ServicesOverviewContent extends Record<string, unknown> {
 interface ServicesHeroContent extends Record<string, unknown> {
   eyebrow?: string
   title?: string
+  title_accent?: string
   mobile_title?: string
   description?: string
   image?: string
@@ -106,6 +126,15 @@ interface ServicesHeroContent extends Record<string, unknown> {
   cta_label?: string
   cta_url?: string
   caption?: string
+}
+
+interface ServicesProcessContent extends Record<string, unknown> {
+  title?: string
+  subtitle?: string
+  items?: Array<{
+    title?: string
+    description?: string
+  }>
 }
 
 interface FeaturedProjectsContent extends Record<string, unknown> {
@@ -158,6 +187,9 @@ const servicesOverviewContent = computed(() => {
   return getCmsSectionContent<ServicesOverviewContent>(servicesPageData.value?.sections, 'service_catalog')
 })
 const heroContent = computed(() => getCmsSectionContent<ServicesHeroContent>(servicesPageData.value?.sections, 'hero') || {})
+const processContent = computed(() =>
+  getCmsSectionContent<ServicesProcessContent>(servicesPageData.value?.sections, 'process'),
+)
 const featuredProjectsContent = computed(() =>
   getCmsSectionContent<FeaturedProjectsContent>(servicesPageData.value?.sections, 'featured_projects_slider'),
 )
@@ -167,6 +199,17 @@ const journalContent = computed(() =>
 
 const { getPosts } = useBlog()
 const serviceItems = computed(() => servicesOverviewContent.value?.items || [])
+const processSteps = computed<ProcessDetail[]>(() => {
+  const items = processContent.value?.items
+  if (!Array.isArray(items)) return []
+
+  return items
+    .map(item => ({
+      title: toSafeText(item.title, ''),
+      description: toSafeText(item.description, ''),
+    }))
+    .filter(item => item.title || item.description)
+})
 const serviceHighlights = computed<SharedServiceItem[]>(() => {
   return serviceItems.value.map((item, index) => ({
     id: index + 1,
@@ -303,6 +346,42 @@ const quotationAvailable = computed(() => !!quotationSettings.value?.success && 
   width: min(1515px, calc(100% - var(--page-gutter) * 2));
   margin: 0 auto;
   padding: clamp(80px, 9vw, 130px) 0 40px;
+}
+
+.services-process {
+  padding: clamp(72px, 8vw, 116px) var(--page-gutter);
+  border-top: 1px solid var(--color-border);
+}
+
+.services-process-content {
+  display: grid;
+  grid-template-columns: minmax(240px, .72fr) minmax(0, 1.28fr);
+  gap: clamp(45px, 9vw, 125px);
+  width: min(1280px, 100%);
+  margin: 0 auto;
+}
+
+.services-process-heading h2 {
+  color: var(--color-text);
+  font-size: clamp(36px, 4.4vw, 58px);
+  font-weight: 500;
+  letter-spacing: -1.8px;
+  line-height: 1.13;
+}
+
+.services-process-heading p {
+  max-width: 390px;
+  margin-top: 19px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+@media (max-width: 760px) {
+  .services-process-content {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
 }
 
 .services-journal :deep(.section-heading) {

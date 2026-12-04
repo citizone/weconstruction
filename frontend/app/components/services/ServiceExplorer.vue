@@ -1,5 +1,17 @@
 <template>
-  <section class="services-overview" :aria-label="t('services_page.section_title')">
+  <section
+    class="services-overview"
+    :aria-labelledby="title ? 'services-catalog-title' : undefined"
+    :aria-label="title ? undefined : t('services_page.section_title')"
+  >
+    <SectionHeading
+      v-if="title"
+      heading-id="services-catalog-title"
+      :eyebrow="eyebrow"
+      :title="title"
+      :intro="description"
+    />
+
     <div class="service-list">
       <ServiceOverviewCard
         v-for="service in serviceHighlights"
@@ -140,6 +152,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, toRef, watch } from 'vue'
 import ServiceOverviewCard from '~/components/services/ServiceOverviewCard.vue'
+import SectionHeading from '~/components/common/SectionHeading.vue'
 import type { SharedServiceItem } from '~/composables/useServiceHighlights'
 import { useI18n } from '~/composables/useI18n'
 import { normalizeImageUrl } from '~/utils/imageHelper'
@@ -147,9 +160,15 @@ import { slugify } from '~/utils/formatters'
 
 const props = withDefaults(defineProps<{
   serviceHighlights: SharedServiceItem[]
+  title?: string
+  eyebrow?: string
+  description?: string
   defaultServiceAlt?: string
   defaultServiceImage?: string
 }>(), {
+  title: '',
+  eyebrow: '',
+  description: '',
   defaultServiceAlt: '',
   defaultServiceImage: '',
 })
