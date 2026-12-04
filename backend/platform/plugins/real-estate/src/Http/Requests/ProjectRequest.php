@@ -28,6 +28,8 @@ class ProjectRequest extends Request
             ],
             'zip_code' => ['nullable', ...BaseHelper::getZipcodeValidationRule(true)],
             'status' => Rule::in(ProjectStatusEnum::values()),
+            'categories' => ['required', 'array', 'min:1'],
+            'categories.*' => ['integer', 'exists:re_categories,id'],
             'unique_id' => 'nullable|string|max:120|unique:re_projects,unique_id,' . $this->route('project'),
             'date_finish' => ['nullable', 'date'],
             'date_sell' => ['nullable', 'date'],

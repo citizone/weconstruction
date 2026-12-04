@@ -113,7 +113,7 @@ class RealEstateApiController extends BaseApiController
     public function getProjects(Request $request): JsonResponse
     {
         $query = Project::query()
-            ->with(['categories', 'city', 'features', 'investor', 'slugable'])
+            ->with(['categories.slugable', 'city', 'features', 'investor', 'slugable'])
             ->whereIn('status', ['selling', 'building', 'completed']);
 
         if ($keyword = $request->input('keyword')) {
@@ -128,6 +128,27 @@ class RealEstateApiController extends BaseApiController
             $query->whereHas('categories', function ($q) use ($categoryId) {
                 $q->where('re_categories.id', $categoryId);
             });
+        }
+
+        if ($categorySlug = $request->input('category_slug')) {
+            $query->whereHas('categories', function ($q) use ($categorySlug) {
+                $q->whereHas('slugable', function ($sub) use ($categorySlug) {
+                    $sub->where('key', $categorySlug);
+                });
+            });
+        }
+
+        // Intersection filter: the project must belong to ALL listed category slugs
+        // (e.g. ?category_slugs=biet-thu,hien-dai to combine building type + design style)
+        if ($categorySlugs = $request->input('category_slugs')) {
+            $slugs = array_filter(array_map('trim', explode(',', (string) $categorySlugs)));
+            foreach ($slugs as $slug) {
+                $query->whereHas('categories', function ($q) use ($slug) {
+                    $q->whereHas('slugable', function ($sub) use ($slug) {
+                        $sub->where('key', $slug);
+                    });
+                });
+            }
         }
 
         if ($cityId = $request->input('city_id')) {

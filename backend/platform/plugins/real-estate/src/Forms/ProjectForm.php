@@ -383,6 +383,7 @@ class ProjectForm extends FormAbstract
             ->add('status', SelectField::class, StatusFieldOption::make()->choices(ProjectStatusEnum::labels())->toArray())
             ->add('categories[]', 'categoryMulti', [
                 'label' => trans('plugins/real-estate::project.form.categories'),
+                'required' => true,
                 'choices' => get_property_categories_with_children(),
                 'value' => old('categories', $selectedCategories),
             ])

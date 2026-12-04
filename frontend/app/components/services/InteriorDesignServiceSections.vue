@@ -65,23 +65,26 @@
           </div>
         </div>
 
-        <div class="design-gallery" aria-live="polite">
-          <article v-for="(sample, index) in designSamples" :key="sample.slug" class="design-card">
+        <div v-if="filteredProjects.length" class="design-gallery" aria-live="polite">
+          <article v-for="sample in filteredProjects" :key="sample.id" class="design-card">
             <img
               :src="sample.image"
-              :alt="sample.alt || `${selectedPropertyTypeLabel} phong cách ${selectedStyleLabel}`"
+              :alt="sample.name"
               loading="lazy"
               width="900"
               height="640"
             >
             <div class="design-card-caption">
-              <span>{{ selectedPropertyTypeLabel }} / {{ selectedStyleLabel }}</span>
-              <h3>Phương án tham khảo</h3>
-              <small>Mẫu tham khảo {{ String(index + 1).padStart(2, '0') }}</small>
+              <span>{{ sample.categoryLabel }}</span>
+              <h3>{{ sample.name }}</h3>
+              <small v-if="sample.location">{{ sample.location }}</small>
             </div>
           </article>
         </div>
-        <p class="design-note">Hình ảnh mang tính tham khảo cho loại công trình và phong cách đã chọn.</p>
+        <p v-else class="design-empty" role="status">
+          Chưa có dự án nào thuộc danh mục đã chọn. Vui lòng chọn loại công trình hoặc phong cách khác.
+        </p>
+        <p class="design-note">Danh sách dự án thực tế từ mục Interior Design trong admin, được lọc theo đúng danh mục đã gắn cho từng dự án.</p>
       </div>
     </section>
 
@@ -168,7 +171,8 @@
 import { computed, ref } from 'vue'
 import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
 import ServiceHandbookFaqSections from '~/components/services/ServiceHandbookFaqSections.vue'
-import homeData from '~/data/homeContent.json'
+import { useRealEstate } from '~/composables/useRealEstate'
+import { normalizeImageUrl } from '~/utils/imageHelper'
 import { toSafeText } from '~/utils/formatters'
 
 interface InteriorCmsSection {
@@ -199,52 +203,115 @@ const contactDetail = computed(() => toSafeText(contactSection.value.detail))
 const contactButtonLabel = computed(() => toSafeText(contactCta.value.label))
 const contactUrl = computed(() => toSafeText(contactCta.value.url))
 
-const propertyTypes = [
-  { value: 'all', label: 'Tất cả' },
-  { value: 'townhouse', label: 'Nhà phố', category: 'nha-pho' },
-  { value: 'villa', label: 'Biệt thự', category: 'biet-thu' },
-  { value: 'building', label: 'Tòa nhà', category: 'van-phong' },
-  { value: 'resort', label: 'Resort', category: 'hotel-resort' },
+const { getProjects } = useRealEstate()
+
+interface InteriorProjectCategory {
+  name?: string
+  slug?: string
+  slugable?: { key?: string }
+}
+
+interface InteriorProject {
+  id: number | string
+  name: string
+  image: string
+  location: string
+  categoryLabel: string
+  types: string[]
+  styles: string[]
+}
+
+// Building types are matched from the leading segment of each category slug
+// managed in Admin > Interior Design > Categories (e.g. "biet-thu-hien-dai").
+const propertyTypeDefs = [
+  { value: 'townhouse', label: 'Nhà phố', prefixes: ['nha-pho'] },
+  { value: 'villa', label: 'Biệt thự', prefixes: ['biet-thu'] },
+  { value: 'building', label: 'Tòa nhà', prefixes: ['toa-nha', 'van-phong'] },
+  { value: 'apartment', label: 'Căn hộ', prefixes: ['can-ho'] },
+  { value: 'resort', label: 'Resort', prefixes: ['hotel-resort', 'resort'] },
+  { value: 'fnb', label: 'Nhà hàng - Cà phê', prefixes: ['nha-hang-ca-phe'] },
 ] as const
-const designStyles = [
-  { value: 'all', label: 'Tất cả phong cách', keyword: '' },
+
+// Design styles are matched from the style segment of each category slug.
+// Order matters: "tan-co-dien" must be checked before "co-dien".
+const designStyleDefs = [
   { value: 'modern', label: 'Hiện đại', keyword: 'hien-dai' },
   { value: 'neoclassical', label: 'Tân cổ điển', keyword: 'tan-co-dien' },
   { value: 'classical', label: 'Cổ điển', keyword: 'co-dien' },
 ] as const
-const selectedPropertyType = ref<(typeof propertyTypes)[number]['value']>('all')
-const selectedStyle = ref<(typeof designStyles)[number]['value']>('all')
-const selectedPropertyTypeLabel = computed(() =>
-  propertyTypes.find(type => type.value === selectedPropertyType.value)?.label || 'Nhà phố',
+
+function categorySlug(category: InteriorProjectCategory): string {
+  return String(category.slugable?.key || category.slug || '').toLowerCase()
+}
+
+function deriveTypes(slugs: string[]): string[] {
+  return propertyTypeDefs
+    .filter(def => slugs.some(slug => def.prefixes.some(prefix => slug === prefix || slug.startsWith(`${prefix}-`))))
+    .map(def => def.value)
+}
+
+function deriveStyles(slugs: string[]): string[] {
+  const styles: string[] = []
+  for (const slug of slugs) {
+    if (slug.includes('tan-co-dien')) styles.push('neoclassical')
+    else if (slug.includes('co-dien')) styles.push('classical')
+    else if (slug.includes('hien-dai')) styles.push('modern')
+  }
+  return [...new Set(styles)]
+}
+
+const { data: interiorProjects } = await useAsyncData<InteriorProject[]>(
+  'interior-design-projects',
+  async () => {
+    const response = await getProjects({ per_page: 50 })
+    if (!response?.success || !Array.isArray(response.data)) return []
+
+    return response.data
+      .filter((item: Record<string, unknown>) => item?.id !== undefined && Boolean(item.name || item.title))
+      .map((item: Record<string, unknown>) => {
+        const categories = (Array.isArray(item.categories) ? item.categories : []) as InteriorProjectCategory[]
+        const slugs = categories.map(categorySlug).filter(Boolean)
+        const rawImage = (typeof item.image === 'string'
+          ? item.image
+          : ((item.image as { url?: string; thumb?: string } | undefined)?.url
+            || (item.image as { url?: string; thumb?: string } | undefined)?.thumb
+            || (Array.isArray(item.images) ? String(item.images[0] || '') : ''))).trim()
+        const city = item.city as { name?: string } | undefined
+
+        return {
+          id: item.id as number | string,
+          name: String(item.name || item.title || ''),
+          image: normalizeImageUrl(rawImage) || '/images/pg.webp',
+          location: String(item.location || city?.name || ''),
+          categoryLabel: categories.map(category => category.name).filter(Boolean).join(' · '),
+          types: deriveTypes(slugs),
+          styles: deriveStyles(slugs),
+        }
+      })
+  },
+  { default: () => [] },
 )
-const selectedStyleLabel = computed(() =>
-  designStyles.find(style => style.value === selectedStyle.value)?.label || 'Hiện đại',
+
+// Filter options are built from the categories actually present on the
+// published projects, so the UI always reflects the admin categories.
+const propertyTypes = computed(() => [
+  { value: 'all', label: 'Tất cả' },
+  ...propertyTypeDefs.filter(def => interiorProjects.value.some(project => project.types.includes(def.value))),
+])
+const designStyles = computed(() => [
+  { value: 'all', label: 'Tất cả phong cách' },
+  ...designStyleDefs.filter(def => interiorProjects.value.some(project => project.styles.includes(def.value))),
+])
+
+const selectedPropertyType = ref<string>('all')
+const selectedStyle = ref<string>('all')
+
+const filteredProjects = computed(() =>
+  interiorProjects.value.filter(project =>
+    (selectedPropertyType.value === 'all' || project.types.includes(selectedPropertyType.value))
+    && (selectedStyle.value === 'all' || project.styles.includes(selectedStyle.value)),
+  ),
 )
-
-const designSamples = computed(() => {
-  const typeIndex = propertyTypes.findIndex(type => type.value === selectedPropertyType.value)
-  const styleIndex = designStyles.findIndex(style => style.value === selectedStyle.value)
-  const type = propertyTypes[typeIndex] || propertyTypes[0]
-  const style = designStyles[styleIndex] || designStyles[0]
-  const typeMatches = type.value === 'all'
-    ? homeData.designs
-    : homeData.designs.filter(sample =>
-        sample.categorySlug === type.category || sample.categorySlug.startsWith(`${type.category}-`),
-      )
-  if (style.value === 'all') return typeMatches.slice(0, 4)
-
-  const styleMatches = typeMatches.filter(sample =>
-    `${sample.title} ${sample.categorySlug}`.toLowerCase().includes(style.keyword),
-  )
-  const preferred = styleMatches.length ? styleMatches : typeMatches
-  const otherSamples = homeData.designs.filter(sample => !preferred.includes(sample))
-  const offset = otherSamples.length
-    ? (typeIndex * designStyles.length + styleIndex) % otherSamples.length
-    : 0
-  const rotatedFallback = [...otherSamples.slice(offset), ...otherSamples.slice(0, offset)]
-
-  return [...preferred, ...rotatedFallback].slice(0, 4)
-})
 
 const dossierItems = [
   {
@@ -678,6 +745,16 @@ const interiorFaq = {
   margin: 14px 0 0;
   color: rgba(245, 242, 235, .55);
   font-size: 11px;
+}
+
+.design-empty {
+  margin: 0;
+  padding: 34px 20px;
+  border: 1px dashed rgba(245, 242, 235, .25);
+  color: rgba(245, 242, 235, .72);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
 }
 
 .dossier-section {
