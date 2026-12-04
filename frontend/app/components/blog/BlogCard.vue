@@ -11,9 +11,8 @@
       :aria-label="post.imageLinkLabel || t('blog_page.read_article_aria', { title: post.title })"
     >
       <img
-        v-if="post.image"
         ref="imageRef"
-        :src="normalizeImageUrl(post.image)"
+        :src="displayImage"
         :alt="post.imageAlt || post.title"
         loading="lazy"
         width="900"
@@ -23,7 +22,7 @@
         @error="onImageError"
       >
       <span
-        v-if="props.imageLoadingEffect && post.image"
+        v-if="props.imageLoadingEffect"
         class="article-image-skeleton"
         aria-hidden="true"
       ></span>
@@ -90,6 +89,8 @@ const props = withDefaults(defineProps<{
 })
 
 const { t } = useI18n()
+const FALLBACK_IMAGE = '/images/pg.webp'
+const displayImage = computed(() => props.post.image ? normalizeImageUrl(props.post.image) : FALLBACK_IMAGE)
 const imageRef = ref<HTMLImageElement | null>(null)
 const imageLoaded = ref(false)
 const imageFailed = ref(false)
@@ -105,19 +106,17 @@ function onImageError(event: Event): void {
 }
 
 function handleImageFailure(image: HTMLImageElement): void {
-  if (props.cmsOnly) {
-    image.hidden = true
-    imageFailed.value = true
-    return
-  }
-
+  // Never hide a failed image: an earlier cms-only guard hid it and left an
+  // empty black frame whenever a CMS image URL was missing on the server.
+  // Always swap once to a fallback image instead.
   if (image.dataset.fallbackApplied) {
     imageFailed.value = true
     return
   }
 
   image.dataset.fallbackApplied = 'true'
-  image.src = getDefaultPostImage(props.post.id || props.post.slug)
+  image.hidden = false
+  image.src = props.cmsOnly ? FALLBACK_IMAGE : getDefaultPostImage(props.post.id || props.post.slug)
 }
 
 watch(() => props.post.image, () => {

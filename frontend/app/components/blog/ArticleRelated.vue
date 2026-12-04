@@ -55,7 +55,10 @@ const { t } = useI18n()
 
 function onImgError(e: Event) {
   const target = e.target as HTMLImageElement
-  if (target) target.hidden = true
+  if (!target || target.dataset.fallbackApplied) return
+  target.dataset.fallbackApplied = 'true'
+  target.hidden = false
+  target.src = '/images/pg.webp'
 }
 </script>
 
