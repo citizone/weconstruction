@@ -5,9 +5,9 @@
       compact
       :breadcrumb-home="t('house_models_page.breadcrumb_home')"
       :breadcrumb-label="t('project_detail.breadcrumb_projects')"
-      :eyebrow="t('projects_page.hero_eyebrow')"
-      :title="t('projects_page.hero_title')"
-      :description="t('projects_page.hero_desc')"
+      :eyebrow="projectsHero.eyebrow || t('projects_page.hero_eyebrow')"
+      :title="projectsHero.title || t('projects_page.hero_title')"
+      :description="projectsHero.description || t('projects_page.hero_desc')"
       :image="heroImage"
       :image-mobile="heroImageMobile"
       :image-alt="t('projects_page.hero_image_alt')"
@@ -16,17 +16,17 @@
     <FeaturedProjectsSlider
       v-if="featuredProjects.length"
       :projects="featuredProjects"
-      :title="t('projects_page.section_title')"
+      :title="projectsHero.section_title || t('projects_page.section_title')"
       view-all-url="/du-an"
-      :button-text="t('projects_page.hero_cta')"
+      :button-text="projectsHero.cta_text || t('projects_page.hero_cta')"
     />
 
     <section class="collection-section" aria-labelledby="projects-list-title">
       <div class="collection-heading">
-        <p class="section-kicker">{{ t('projects_page.section_eyebrow') }}</p>
-        <h2 id="projects-list-title">{{ t('projects_page.section_title') }}</h2>
+        <p class="section-kicker">{{ projectsHero.section_eyebrow || t('projects_page.section_eyebrow') }}</p>
+        <h2 id="projects-list-title">{{ projectsHero.section_title || t('projects_page.section_title') }}</h2>
         <p class="collection-description">
-          {{ t('projects_page.section_desc') }}
+          {{ projectsHero.section_description || t('projects_page.section_desc') }}
         </p>
       </div>
 
@@ -145,6 +145,7 @@ import { useRealEstate } from '~/composables/useRealEstate'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
+import { useContent } from '~/composables/useContent'
 import { useScrollableTabs } from '~/composables/useScrollableTabs'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 
@@ -301,8 +302,20 @@ function changePage(page: number): void {
   currentPage.value = page
 }
 
-const title = computed(() => t('projects_page.meta_title'))
-const description = computed(() => t('projects_page.meta_desc'))
+// SEO and hero texts are managed in admin (Quản trị Website > Dự án);
+// the i18n strings remain as fallbacks.
+const { getPage } = useContent()
+const { data: projectsCmsPage } = await useAsyncData('frontend-page-projects', async () => {
+  const response = await getPage('projects')
+  return response?.success ? response.data : null
+}, { default: () => null })
+const projectsSeo = computed(() => (projectsCmsPage.value?.seo || {}) as Record<string, string>)
+const projectsHero = computed(() => {
+  const section = (projectsCmsPage.value?.sections || []).find((item: { key?: string }) => item.key === 'hero')
+  return (section?.content || {}) as Record<string, string>
+})
+const title = computed(() => projectsSeo.value.title || t('projects_page.meta_title'))
+const description = computed(() => projectsSeo.value.description || t('projects_page.meta_desc'))
 const canonicalUrl = `${siteUrl.replace(/\/$/, '')}/du-an`
 const breadcrumbSchema = computed(() => ({
   '@context': 'https://schema.org',
