@@ -1,7 +1,7 @@
 <template>
   <NuxtLink :to="`/tin-tuc/${post.slug || post.id}`" class="card">
     <div class="card-media">
-      <img :src="getImageUrl(post.image)" :alt="post.name" loading="lazy" width="600" height="400" @error="onImgError" />
+      <AppImage :src="getImageUrl(post.image)" :alt="post.name" fit="frame" />
       <span class="card-badge" v-if="post.categoryName">{{ post.categoryName }}</span>
     </div>
     <div class="card-body">
@@ -56,6 +56,11 @@ function onImgError(e: Event) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.card-media .app-image {
+  position: absolute;
+  inset: 0;
 }
 
 .card-badge {

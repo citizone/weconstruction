@@ -15,13 +15,7 @@
           </p>
         </div>
         <div class="team-image">
-          <img
-            src="/images/image-2.webp"
-            alt="Đội ngũ kiến trúc sư trao đổi bản vẽ thiết kế"
-            width="1024"
-            height="683"
-            fetchpriority="high"
-          >
+          <AppImage src="/images/image-2.webp" alt="Đội ngũ kiến trúc sư trao đổi bản vẽ thiết kế" fit="frame" eager />
         </div>
       </div>
     </section>
@@ -68,13 +62,7 @@
         <p v-if="projectsPending" class="design-loading" role="status">Đang tải dự án...</p>
         <div v-if="pageProjects.length" class="design-gallery" aria-live="polite">
           <article v-for="sample in pageProjects" :key="sample.id" class="design-card">
-            <img
-              :src="sample.image"
-              :alt="sample.name"
-              loading="lazy"
-              width="900"
-              height="640"
-            >
+            <AppImage class="design-card-media" :src="sample.image" :alt="sample.name" fit="frame" />
             <div class="design-card-caption">
               <span>{{ sample.categoryLabel }}</span>
               <h3>{{ sample.name }}</h3>
@@ -655,12 +643,16 @@ const architectureFaq = {
   background: #252525;
 }
 
-.team-image img,
 .design-card img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.design-card .app-image {
+  position: absolute;
+  inset: 0;
 }
 
 .design-section,

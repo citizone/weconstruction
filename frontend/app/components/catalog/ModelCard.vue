@@ -7,15 +7,12 @@
         : '/lien-he#consultation-form'"
       :aria-label="model.slug ? model.title : t('house_models_page.aria_discuss', { name: model.title })"
     >
-      <img
+      <AppImage
         v-if="normalizeImageUrl(model.image) || !props.cmsOnly"
         :src="normalizeImageUrl(model.image)"
         :alt="model.alt"
-        loading="lazy"
-        width="900"
-        height="620"
-        @error="onImgError"
-      >
+        fit="frame"
+      />
       <span class="model-index">{{ formattedIndex }}</span>
       <span class="model-overlay"></span>
       <span class="model-copy">
@@ -80,7 +77,13 @@ function onImgError(e: Event) {
   object-fit: cover;
   transition: transform .55s cubic-bezier(.22, 1, .36, 1);
 }
-.model-card:hover .model-image img {
+
+.model-image .app-image {
+  position: absolute;
+  inset: 0;
+  transition: transform .55s cubic-bezier(.22, 1, .36, 1);
+}
+.model-card:hover .model-image .app-image {
   transform: scale(1.045);
 }
 .model-index {

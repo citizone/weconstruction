@@ -5,15 +5,12 @@
       :to="`/du-an/${project.slug || project.id}`"
       :aria-label="t('projects_page.view_project', { name: project.name })"
     >
-      <img
+      <AppImage
         v-if="project.image"
         :src="getImageUrl(project.image)"
         :alt="project.name"
-        loading="lazy"
-        width="1200"
-        height="900"
-        @error="onImgError"
-      >
+        fit="frame"
+      />
       <span class="project-index">{{ formattedIndex }}</span>
       <span class="project-open" aria-hidden="true">↗</span>
       <div class="project-image-shade"></div>
@@ -77,7 +74,13 @@ function onImgError(e: Event) {
   object-fit: cover;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.project-card:hover .project-image img {
+
+.project-image .app-image {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.project-card:hover .project-image .app-image {
   transform: scale(1.025);
 }
 .project-image-shade {
