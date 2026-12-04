@@ -243,7 +243,7 @@
 
                     $mediaType = preg_match('/(^|_)video(_(url|src|path))?$/i', (string) $key)
                         ? 'video'
-                        : (preg_match('/(^|_)(image|poster|thumbnail|banner|background|cover)(_(url|src|path))?$/i', (string) $key) ? 'image' : null);
+                        : ((preg_match('/(^|_)(image|img|poster|thumbnail|thumb|banner|background|cover|photo|logo|icon)(_|$|[A-Z])/i', (string) $key) || preg_match('/\.(?:jpe?g|png|webp|gif|svg|avif)(?:\?.*)?$/i', trim($value))) ? 'image' : null);
 
                     if ($mediaType) {
                         $fields[] = [

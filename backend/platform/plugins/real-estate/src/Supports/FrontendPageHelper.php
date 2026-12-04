@@ -53,7 +53,20 @@ class FrontendPageHelper
      */
     public static function isImageKey(string $key): bool
     {
-        return (bool) preg_match('/(?:^|_)(?:image|poster|thumbnail|thumb|banner|background|cover|photo|logo)(?:_url|_src|_path)?$/i', $key);
+        // 'image' (or a synonym) as a word segment anywhere in the key, so
+        // keys like image_mobile, mobile_image or hero_image_2x are images
+        // too, not only keys ending exactly in _image/_url/_src/_path.
+        return (bool) preg_match('/(?:^|_)(?:image|img|poster|thumbnail|thumb|banner|background|cover|photo|logo|icon)(?:_|$|[A-Z])/i', $key);
+    }
+
+    /**
+     * Check if a string value itself looks like an image path/URL,
+     * regardless of the key it is stored under.
+     */
+    public static function looksLikeImageValue(mixed $value): bool
+    {
+        return is_string($value)
+            && (bool) preg_match('/\.(?:jpe?g|png|webp|gif|svg|avif)(?:\?.*)?$/i', trim($value));
     }
 
     /**
@@ -162,7 +175,7 @@ class FrontendPageHelper
                 $type = 'text';
                 if (self::isCategoryKey($strKey)) {
                     $type = 'category';
-                } elseif (self::isImageKey($strKey)) {
+                } elseif (self::isImageKey($strKey) || self::looksLikeImageValue($value)) {
                     $type = 'image';
                 } elseif (self::isVideoKey($strKey)) {
                     $type = 'video';
