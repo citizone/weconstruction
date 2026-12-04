@@ -13,6 +13,7 @@ class FrontendPage extends BaseModel
 
     protected $casts = [
         'seo' => 'array',
+        'settings' => 'array',
     ];
 
     public function sections(): HasMany

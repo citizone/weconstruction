@@ -26,6 +26,7 @@
     <InteriorDesignServiceSections
       v-if="isInteriorDesignService"
       :sections="cmsPage?.sections || []"
+      :listing-settings="cmsPage?.settings?.listing || {}"
     />
     <ConstructionServiceSections
       v-else-if="isConstructionService"
@@ -168,6 +169,12 @@ interface ServiceCmsPage {
   slug: string
   name: string
   seo?: Record<string, string>
+  settings?: {
+    listing?: {
+      design_samples_per_page?: number
+      design_samples_sort?: string
+    }
+  }
   sections: Array<{
     key: string
     content: Record<string, unknown>

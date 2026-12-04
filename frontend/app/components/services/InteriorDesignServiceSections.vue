@@ -215,6 +215,10 @@ interface InteriorCmsSection {
 
 const props = defineProps<{
   sections: InteriorCmsSection[]
+  listingSettings?: {
+    design_samples_per_page?: number
+    design_samples_sort?: string
+  }
 }>()
 
 function hasSection(key: string): boolean {
@@ -262,7 +266,17 @@ interface InteriorProject {
 // expected to carry one child category from each group.
 const TYPE_GROUP_SLUG = 'cong-trinh'
 const STYLE_GROUP_SLUG = 'phong-cach'
-const PROJECTS_PER_PAGE = 8
+// Pagination size and sort order come from the page's listing settings in
+// admin (Frontend Pages > edit page > Cấu hình danh sách); 8 / newest are the
+// fallbacks until an admin changes them.
+const projectsPerPage = computed(() => {
+  const value = Number(props.listingSettings?.design_samples_per_page)
+  return Number.isFinite(value) && value >= 1 ? Math.min(50, Math.floor(value)) : 8
+})
+const projectsSort = computed(() => {
+  const value = String(props.listingSettings?.design_samples_sort || 'newest')
+  return ['newest', 'oldest', 'name_asc', 'name_desc', 'featured'].includes(value) ? value : 'newest'
+})
 
 function categorySlug(category: InteriorProjectCategory): string {
   return String(category.slugable?.key || category.slug || '').toLowerCase()
@@ -347,8 +361,9 @@ const { data: projectsPage, refresh: refreshProjects, pending: projectsPending }
   async () => {
     const slugs = [selectedTypeSlug.value, selectedStyleSlug.value].filter(slug => slug !== 'all')
     const response = await getProjects({
-      per_page: PROJECTS_PER_PAGE,
+      per_page: projectsPerPage.value,
       page: currentPage.value,
+      sort: projectsSort.value,
       ...(slugs.length ? { category_slugs: slugs.join(',') } : {}),
     })
     if (!response?.success || !Array.isArray(response.data)) {

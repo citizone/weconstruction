@@ -147,6 +147,38 @@
             </div>
         </div>
 
+        @php $listing = old('settings.listing', $page->settings['listing'] ?? []); @endphp
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>Cấu hình danh sách</strong>
+                <span class="text-muted ms-2">Áp dụng cho các danh sách trên trang này (ví dụ: Mẫu thiết kế ở trang Thiết kế nội thất)</span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="design-samples-per-page">Số dự án mỗi trang (phân trang)</label>
+                        <input
+                            id="design-samples-per-page"
+                            class="form-control"
+                            type="number"
+                            name="settings[listing][design_samples_per_page]"
+                            value="{{ $listing['design_samples_per_page'] ?? 8 }}"
+                            min="1"
+                            max="50"
+                        >
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="design-samples-sort">Thứ tự sắp xếp mặc định</label>
+                        <select id="design-samples-sort" class="form-select" name="settings[listing][design_samples_sort]">
+                            @foreach (['newest' => 'Mới nhất trước', 'oldest' => 'Cũ nhất trước', 'name_asc' => 'Tên A → Z', 'name_desc' => 'Tên Z → A', 'featured' => 'Nổi bật trước'] as $sortValue => $sortLabel)
+                                <option value="{{ $sortValue }}" @selected(($listing['design_samples_sort'] ?? 'newest') === $sortValue)>{{ $sortLabel }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <button class="btn btn-primary mb-4" type="submit">{{ trans('plugins/real-estate::real-estate.frontend_pages.save_page') }}</button>
     {!! Form::close() !!}
 

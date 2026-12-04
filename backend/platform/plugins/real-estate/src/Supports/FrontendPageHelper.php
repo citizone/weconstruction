@@ -243,6 +243,7 @@ class FrontendPageHelper
             'name' => $page->name,
             'status' => $page->status,
             'seo' => $page->seo ?? [],
+            'settings' => $page->settings ?? [],
             'sections_count' => $page->sections->count(),
             'sections' => $page->sections->map(fn ($section) => self::formatSectionForApi($section))->values()->all(),
             'updated_at' => $page->updated_at?->toIso8601String(),

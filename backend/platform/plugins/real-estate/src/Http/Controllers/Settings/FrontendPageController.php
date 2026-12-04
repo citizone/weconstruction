@@ -136,12 +136,22 @@ class FrontendPageController extends BaseController
             'seo.twitter_title' => ['nullable', 'string', 'max:500'],
             'seo.twitter_description' => ['nullable', 'string', 'max:2000'],
             'seo.twitter_image' => ['nullable', 'string', 'max:1000'],
+            'settings.listing.design_samples_per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'settings.listing.design_samples_sort' => ['nullable', Rule::in(['newest', 'oldest', 'name_asc', 'name_desc', 'featured'])],
         ]);
+
+        $listingSettings = array_filter(
+            $validated['settings']['listing'] ?? [],
+            fn ($value) => $value !== null && $value !== ''
+        );
 
         $page->update([
             'name' => $validated['name'],
             'status' => $validated['status'],
             'seo' => array_merge($page->seo ?? [], $validated['seo']),
+            'settings' => array_merge($page->settings ?? [], [
+                'listing' => array_merge($page->settings['listing'] ?? [], $listingSettings),
+            ]),
         ]);
 
         try {

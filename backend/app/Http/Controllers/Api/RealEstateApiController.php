@@ -163,8 +163,27 @@ class RealEstateApiController extends BaseApiController
             $query->where('is_featured', true);
         }
 
+        // Sort order is configurable per page in admin (listing settings) and
+        // passed by the frontend as ?sort=...; default stays newest first.
+        switch ($request->input('sort', 'newest')) {
+            case 'oldest':
+                $query->oldest('id');
+                break;
+            case 'name_asc':
+                $query->orderBy('name');
+                break;
+            case 'name_desc':
+                $query->orderByDesc('name');
+                break;
+            case 'featured':
+                $query->orderByDesc('is_featured')->latest('id');
+                break;
+            default:
+                $query->latest('id');
+        }
+
         $perPage = min((int) $request->input('per_page', 12), 50);
-        $paginator = $query->latest('id')->paginate($perPage);
+        $paginator = $query->paginate($perPage);
 
         return $this->respondSuccess($paginator->items(), 'Projects retrieved successfully', $this->paginationMeta($paginator));
     }
@@ -320,8 +339,27 @@ class RealEstateApiController extends BaseApiController
                   ->orWhere('status', 'renting');
             });
 
+        // Sort order is configurable per page in admin (listing settings) and
+        // passed by the frontend as ?sort=...; default stays newest first.
+        switch ($request->input('sort', 'newest')) {
+            case 'oldest':
+                $query->oldest('id');
+                break;
+            case 'name_asc':
+                $query->orderBy('name');
+                break;
+            case 'name_desc':
+                $query->orderByDesc('name');
+                break;
+            case 'featured':
+                $query->orderByDesc('is_featured')->latest('id');
+                break;
+            default:
+                $query->latest('id');
+        }
+
         $perPage = min((int) $request->input('per_page', 12), 50);
-        $paginator = $query->latest('id')->paginate($perPage);
+        $paginator = $query->paginate($perPage);
 
         return $this->respondSuccess($paginator->items(), 'Project properties retrieved successfully', $this->paginationMeta($paginator));
     }
@@ -357,8 +395,27 @@ class RealEstateApiController extends BaseApiController
                   ->orWhere('status', 'renting');
             });
 
+        // Sort order is configurable per page in admin (listing settings) and
+        // passed by the frontend as ?sort=...; default stays newest first.
+        switch ($request->input('sort', 'newest')) {
+            case 'oldest':
+                $query->oldest('id');
+                break;
+            case 'name_asc':
+                $query->orderBy('name');
+                break;
+            case 'name_desc':
+                $query->orderByDesc('name');
+                break;
+            case 'featured':
+                $query->orderByDesc('is_featured')->latest('id');
+                break;
+            default:
+                $query->latest('id');
+        }
+
         $perPage = min((int) $request->input('per_page', 12), 50);
-        $paginator = $query->latest('id')->paginate($perPage);
+        $paginator = $query->paginate($perPage);
 
         return $this->respondSuccess($paginator->items(), 'Category properties retrieved successfully', $this->paginationMeta($paginator));
     }
@@ -457,8 +514,27 @@ class RealEstateApiController extends BaseApiController
             $query->where('is_featured', true);
         }
 
+        // Sort order is configurable per page in admin (listing settings) and
+        // passed by the frontend as ?sort=...; default stays newest first.
+        switch ($request->input('sort', 'newest')) {
+            case 'oldest':
+                $query->oldest('id');
+                break;
+            case 'name_asc':
+                $query->orderBy('name');
+                break;
+            case 'name_desc':
+                $query->orderByDesc('name');
+                break;
+            case 'featured':
+                $query->orderByDesc('is_featured')->latest('id');
+                break;
+            default:
+                $query->latest('id');
+        }
+
         $perPage = min((int) $request->input('per_page', 12), 50);
-        $paginator = $query->latest('id')->paginate($perPage);
+        $paginator = $query->paginate($perPage);
 
         return $this->respondSuccess($paginator->items(), 'Agents retrieved successfully', $this->paginationMeta($paginator));
     }
