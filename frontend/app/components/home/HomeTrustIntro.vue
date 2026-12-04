@@ -38,7 +38,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import homeData from '~/data/homeContent.json'
 import { getOptimizedImageUrl, getImageSrcset } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
@@ -46,6 +45,6 @@ import { useSiteSettings } from '~/composables/useSiteSettings'
 const { t } = useI18n()
 const { metrics: siteMetrics, homeValues, trustIntroImage } = useSiteSettings()
 
-const displayMetrics = computed(() => (siteMetrics.value?.length ? siteMetrics.value : homeData.metrics))
-const displayValues = computed(() => (homeValues.value?.length ? homeValues.value : homeData.values))
+const displayMetrics = computed(() => siteMetrics.value || [])
+const displayValues = computed(() => homeValues.value || [])
 </script>

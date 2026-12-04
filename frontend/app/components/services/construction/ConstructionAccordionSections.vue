@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import ServiceHandbookFaqSections from '~/components/services/ServiceHandbookFaqSections.vue'
-import { constructionServiceContent } from '~/data/constructionServiceContent'
+import { useConstructionContent } from '~/composables/useConstructionContent'
 
 const props = withDefaults(defineProps<{
   showHandbook?: boolean
@@ -20,8 +20,9 @@ const props = withDefaults(defineProps<{
   showFaq: true,
 })
 
-const guide = constructionServiceContent.guide
-const faqContent = constructionServiceContent.faq
+const { constructionContent } = useConstructionContent()
+const guide = computed(() => (constructionContent.value.guide || {}) as any)
+const faqContent = computed(() => (constructionContent.value.faq || {}) as any)
 
 const handbook = {
   id: 'cam-nang-thi-cong',

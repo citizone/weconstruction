@@ -40,9 +40,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
-import { constructionServiceContent } from '~/data/constructionServiceContent'
+import { useConstructionContent } from '~/composables/useConstructionContent'
 
-const content = constructionServiceContent.projects
+const { constructionContent } = useConstructionContent()
+const content = computed(() => (constructionContent.value.projects || {}) as any)
 const filterKinds = ['HOUSE', 'LAND'] as const
 type ProjectKind = typeof filterKinds[number]
 const activeFilter = ref<ProjectKind | null>(null)

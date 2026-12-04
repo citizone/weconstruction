@@ -140,8 +140,6 @@ import ModelGallery from '~/components/catalog/ModelGallery.vue'
 import ModelDescription from '~/components/catalog/ModelDescription.vue'
 import ModelClosingCta from '~/components/catalog/ModelClosingCta.vue'
 import ModelCard from '~/components/catalog/ModelCard.vue'
-import defaultSettings from '~/data/defaultSettings.json'
-import homeData from '~/data/homeContent.json'
 import { useI18n } from '~/composables/useI18n'
 import { useNavigation } from '~/composables/useNavigation'
 import { useRealEstate } from '~/composables/useRealEstate'
@@ -180,13 +178,13 @@ const {
   refreshTabs: refreshOtherProjectsScroll,
 } = useScrollableTabs()
 
-const fallbackProjectsList = (homeData.projects || []) as Array<HomeImageItem & { slug?: string; idProject?: string }>
+const fallbackProjectsList = [] as Array<HomeImageItem & { slug?: string; idProject?: string }>
 const fallbackProject = computed(() => {
   return fallbackProjectsList.find(item => item.idProject === slug.value || item.slug === slug.value) || null
 })
 
-const fallbackContent = defaultSettings.product_detail_fallback
-const productDetailFallbacks = (defaultSettings.product_detail_by_slug || {}) as Record<string, ProductDetailFallback>
+const fallbackContent = { story: '', architecture_documents: [] as string[], description: '' }
+const productDetailFallbacks = {} as Record<string, ProductDetailFallback>
 const defaultDetailFallback = productDetailFallbacks['biet-thu-tan-co-dien-thanh-lich'] || null
 const specificDetailFallback = computed(() => productDetailFallbacks[slug.value] || null)
 const detailFallback = computed(() => specificDetailFallback.value || defaultDetailFallback)

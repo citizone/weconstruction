@@ -36,7 +36,6 @@
 import { computed } from 'vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
-import pageData from '~/data/pageContent.json'
 import type { ProcessDetail } from '~/types/content'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
@@ -45,7 +44,7 @@ import { useContent } from '~/composables/useContent'
 
 const { t } = useI18n()
 const { processSteps, settings } = useSiteSettings()
-const processDetails = computed(() => (processSteps.value?.length ? processSteps.value : pageData.processDetails as ProcessDetail[]))
+const processDetails = computed(() => (processSteps.value || []) as ProcessDetail[])
 
 const { siteUrl } = useNavigation()
 

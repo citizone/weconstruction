@@ -95,8 +95,7 @@ import ConstructionPricingSection from '~/components/services/construction/Const
 import ConstructionProjectsSection from '~/components/services/construction/ConstructionProjectsSection.vue'
 import ConstructionScopeSection from '~/components/services/construction/ConstructionScopeSection.vue'
 import ConstructionStandardsSection from '~/components/services/construction/ConstructionStandardsSection.vue'
-import pageData from '~/data/pageContent.json'
-import { constructionServiceContent } from '~/data/constructionServiceContent'
+import { useConstructionContent } from '~/composables/useConstructionContent'
 import type { ServiceHighlight } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
 import { useNavigation } from '~/composables/useNavigation'
@@ -107,7 +106,8 @@ import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { toSafeText } from '~/utils/formatters'
 
-const content = constructionServiceContent
+const { constructionContent } = useConstructionContent()
+const content = computed(() => constructionContent.value as any)
 const { t } = useI18n()
 const { siteUrl } = useNavigation()
 const { fetchApi } = useApi()
@@ -234,7 +234,7 @@ function hasCmsSection(key: string): boolean {
 
 const service = computed<ServiceHighlight | undefined>(() => {
   const allServices = new Map(
-    (pageData.serviceHighlights as ServiceHighlight[]).map(item => [item.slug, item]),
+    ([] as ServiceHighlight[]).map(item => [item.slug, item]),
   )
   for (const item of siteServices.value || []) allServices.set(item.slug, item)
   return allServices.get('thi-cong-xay-dung')

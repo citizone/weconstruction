@@ -139,7 +139,6 @@ import ModelCard from '~/components/catalog/ModelCard.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import AppFeedbackState from '~/components/common/AppFeedbackState.vue'
-import homeData from '~/data/homeContent.json'
 import type { HomeImageItem } from '~/types/content'
 import type { ApiProject } from '~/types/project'
 import { useRealEstate } from '~/composables/useRealEstate'
@@ -184,7 +183,7 @@ const errorMessage = computed(() => {
 })
 
 const defaultProjects = computed<ProjectCardItem[]>(() => {
-  const fallbackList = homeData.projects || []
+  const fallbackList: Array<Record<string, any>> = []
   return fallbackList.map((item, index) => ({
     title: item.title || t('project_detail.breadcrumb_fallback'),
     category: item.category || t('projects_page.default_category'),

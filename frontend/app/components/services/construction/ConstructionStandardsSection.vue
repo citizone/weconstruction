@@ -57,9 +57,10 @@
 </template>
 
 <script setup lang="ts">
-import { constructionServiceContent } from '~/data/constructionServiceContent'
+import { useConstructionContent } from '~/composables/useConstructionContent'
 
-const content = constructionServiceContent.standards
+const { constructionContent } = useConstructionContent()
+const content = computed(() => (constructionContent.value.standards || {}) as any)
 
 function onImageError(event: Event): void {
   const image = event.target as HTMLImageElement

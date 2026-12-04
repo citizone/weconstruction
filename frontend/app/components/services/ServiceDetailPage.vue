@@ -135,8 +135,6 @@ import ServiceDetailGallery from '~/components/services/ServiceDetailGallery.vue
 import ServiceDetailReasons from '~/components/services/ServiceDetailReasons.vue'
 import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
-import homeData from '~/data/homeContent.json'
-import pageData from '~/data/pageContent.json'
 import type { CompanyValue, HomeImageItem, ProcessDetail, ServiceHighlight } from '~/types/content'
 import type { ApiProject } from '~/types/project'
 import { useBlog } from '~/composables/useBlog'
@@ -162,9 +160,17 @@ const {
   servicesBanner,
   defaultPageBannerMobile,
 } = useSiteSettings()
-const fallbackProjects = homeData.projects as Array<HomeImageItem & { idProject: string }>
-const homeServices = homeData.services as HomeImageItem[]
-const detailContent = pageData.serviceDetailPage
+const fallbackProjects = [] as Array<HomeImageItem & { idProject: string }>
+const homeServices = computed(() => (siteServices.value || []) as unknown as HomeImageItem[])
+// Section fallback texts were removed with pageContent.json — all section
+// content is managed per service page in admin (CMS sections).
+const detailContent = {
+  process: { eyebrow: '', titleFirstLine: '', titleSecondLine: '', description: '', steps: [] as Array<{ title: string; description: string }> },
+  reasons: { eyebrow: '', title: '', items: [] as Array<{ title: string; description: string; image: string; alt: string }> },
+  gallery: { eyebrow: '', title: '', description: '', fallbackCategory: '', fallbackTitle: '' },
+  estimateTitle: '',
+  articles: [] as Array<Record<string, unknown>>,
+}
 
 interface ServiceCmsPage {
   slug: string
@@ -264,9 +270,7 @@ const cmsKnowledge = computed(() =>
 )
 
 const allServices = computed<ServiceHighlight[]>(() => {
-  const services = new Map(
-    (pageData.serviceHighlights as ServiceHighlight[]).map(service => [service.slug, service]),
-  )
+  const services = new Map<string, ServiceHighlight>()
 
   for (const service of siteServices.value || []) {
     services.set(service.slug, service)

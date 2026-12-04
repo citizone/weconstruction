@@ -80,9 +80,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { constructionServiceContent } from '~/data/constructionServiceContent'
+import { useConstructionContent } from '~/composables/useConstructionContent'
 
-const content = constructionServiceContent.scope
+const { constructionContent } = useConstructionContent()
+const content = computed(() => (constructionContent.value.scope || {}) as any)
 const activeColumn = ref<'design' | 'construction'>('design')
 const scopeRows = Array.from(
   { length: Math.max(content.design.length, content.construction.length) },

@@ -144,7 +144,6 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import homeData from '~/data/homeContent.json'
 import { useI18n } from '~/composables/useI18n'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 
@@ -196,27 +195,18 @@ const getFontAwesomeClasses = (value?: string): string[] => {
 const benefits = computed(() => {
   const items = props.section?.items
   if (!Array.isArray(items) || items.length === 0) {
-    if (props.cmsOnly) return []
-
-    return homeData.benefits.slice(0, icons.length).map((benefit, index) => ({
-      title: benefit.title,
-      body: benefit.body,
-      image: fallbackBenefitImages[index] || '/images/pg.webp',
-      gallery: [],
-      alt: benefit.title,
-      iconClass: '',
-      price: '',
-    }))
+    // Benefits content is managed in admin (CMS sections); no static fallback.
+    return []
   }
 
   const visibleItems = props.cmsOnly ? items : items.slice(0, icons.length)
   return visibleItems.map((item, index) => ({
-    title: item.title?.trim() || (props.cmsOnly ? '' : homeData.benefits[index]?.title || ''),
-    body: item.description?.trim() || (props.cmsOnly ? '' : item.title?.trim() || homeData.benefits[index]?.body || ''),
+    title: item.title?.trim() || '',
+    body: item.description?.trim() || item.title?.trim() || '',
     price: item.price?.trim() || '',
     image: getBenefitImage(item.image, index, props.cmsOnly),
     gallery: item.gallery?.map(image => getBenefitImage(image, index, props.cmsOnly)) || [],
-    alt: item.alt?.trim() || item.title?.trim() || (props.cmsOnly ? '' : homeData.benefits[index]?.title || ''),
+    alt: item.alt?.trim() || item.title?.trim() || '',
     iconClass: getFontAwesomeClasses(item.icon).join(' '),
   }))
 })

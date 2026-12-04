@@ -54,9 +54,10 @@
 </template>
 
 <script setup lang="ts">
-import { constructionServiceContent } from '~/data/constructionServiceContent'
+import { useConstructionContent } from '~/composables/useConstructionContent'
 
-const content = constructionServiceContent.pricing
+const { constructionContent } = useConstructionContent()
+const content = computed(() => (constructionContent.value.pricing || {}) as any)
 </script>
 
 <style scoped>

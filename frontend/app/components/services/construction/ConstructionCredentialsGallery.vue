@@ -98,10 +98,11 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { constructionServiceContent } from '~/data/constructionServiceContent'
+import { useConstructionContent } from '~/composables/useConstructionContent'
 
-const credentials = constructionServiceContent.credentials
-const gallery = constructionServiceContent.editorialProjects
+const { constructionContent } = useConstructionContent()
+const credentials = computed(() => constructionContent.value.credentials || [])
+const gallery = computed(() => constructionContent.value.editorialProjects || [])
 const props = withDefaults(defineProps<{
   showCredentials?: boolean
   showProjects?: boolean
