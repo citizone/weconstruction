@@ -1391,6 +1391,7 @@
                 }
             });
         });
+    </script>
     <script>
         // Barem editor (pricing page): add/remove list rows.
         document.querySelectorAll('[data-barem-add]').forEach(function (btn) {
@@ -1418,6 +1419,5 @@
                 }
             }
         });
-    </script>
     </script>
 @endpush
