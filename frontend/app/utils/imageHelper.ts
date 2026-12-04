@@ -141,3 +141,20 @@ export function getImageSrcset(src?: string, widths = [480, 800, 1100], quality 
   return undefined
 }
 
+
+/**
+ * Botble stores a 150x150 thumbnail next to every uploaded image
+ * (file-150x150.ext). Some older uploads lost their original file on the
+ * server while the thumbnail survived (the admin only ever previews the
+ * thumbnail, so the loss is invisible there). When an original image
+ * fails to load, this thumbnail is the best first fallback.
+ */
+export function getThumbnailVariantUrl(src?: string | null): string {
+  if (!src) return ''
+  const trimmed = String(src).trim()
+  if (!trimmed || trimmed.startsWith('data:')) return ''
+  if (/-\d+x\d+(?:-cropped)?\.(?:png|jpe?g|webp|gif|avif)$/i.test(trimmed)) return ''
+  const match = trimmed.match(/^(.*)\.(png|jpe?g|webp|gif|avif)$/i)
+  if (!match) return ''
+  return `${match[1]}-150x150.${match[2]}`
+}

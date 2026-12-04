@@ -161,7 +161,6 @@
               fetchpriority="high"
               width="1440"
               height="900"
-              @error="onCoverError"
             >
           </figure>
 
@@ -191,6 +190,7 @@ import ArticleRelated from '~/components/blog/ArticleRelated.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import type { RelatedArticle } from '~/components/blog/ArticleRelated.vue'
 import { useBlog, type BlogPost } from '~/composables/useBlog'
+import { getThumbnailVariantUrl } from '~/utils/imageHelper'
 import { usePostCategories } from '~/composables/usePostCategories'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'
@@ -582,9 +582,25 @@ const postCategories = computed<Array<{ id?: number | string; name: string; slug
   return [...categoryMap.values()]
 })
 
-function onCoverError(e: Event) {
-  const target = e.target as HTMLImageElement
-  if (target) target.hidden = true
+// Cover and in-article images: never hide a failed image (an earlier
+// handler did, leaving a black box). Retry with the surviving 150x150
+// thumbnail of the same upload, then the standard placeholder. One
+// delegated capture-phase listener covers the cover and every image the
+// article body renders.
+function handleArticleImageError(event: Event): void {
+  const target = event.target as HTMLImageElement
+  if (!target || target.tagName !== 'IMG' || !target.closest('.article-content')) return
+  if (!target.dataset.thumbTried) {
+    target.dataset.thumbTried = 'true'
+    const thumb = getThumbnailVariantUrl(target.src)
+    if (thumb && thumb !== target.src) {
+      target.src = thumb
+      return
+    }
+  }
+  if (target.dataset.fallbackApplied) return
+  target.dataset.fallbackApplied = 'true'
+  target.src = '/images/pg.webp'
 }
 
 const seoImage = computed(() => post.value?.image || '')
@@ -681,12 +697,14 @@ watch(contentBlocks, () => {
 }, { flush: 'post' })
 
 onMounted(() => {
+  document.addEventListener('error', handleArticleImageError, true)
   void nextTick(updateTocObserver)
   window.addEventListener('scroll', updateActiveTocPopoverPosition, true)
   window.addEventListener('resize', updateActiveTocPopoverPosition)
 })
 
 onBeforeUnmount(() => {
+  document.removeEventListener('error', handleArticleImageError, true)
   tocObserver?.disconnect()
   window.removeEventListener('scroll', updateActiveTocPopoverPosition, true)
   window.removeEventListener('resize', updateActiveTocPopoverPosition)

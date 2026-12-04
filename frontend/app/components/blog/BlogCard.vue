@@ -62,7 +62,7 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 import { formatDate } from '~/utils/formatters'
-import { normalizeImageUrl } from '~/utils/imageHelper'
+import { getThumbnailVariantUrl, normalizeImageUrl } from '~/utils/imageHelper'
 import { getDefaultPostImage } from '~/composables/useBlog'
 import type { ArticleSummary } from './BlogFeaturedCard.vue'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -108,7 +108,17 @@ function onImageError(event: Event): void {
 function handleImageFailure(image: HTMLImageElement): void {
   // Never hide a failed image: an earlier cms-only guard hid it and left an
   // empty black frame whenever a CMS image URL was missing on the server.
-  // Always swap once to a fallback image instead.
+  // First retry with the surviving 150x150 thumbnail of the same upload,
+  // then swap once to a fallback image.
+  if (!image.dataset.thumbTried) {
+    image.dataset.thumbTried = 'true'
+    const thumb = getThumbnailVariantUrl(image.src)
+    if (thumb && thumb !== image.src) {
+      image.src = thumb
+      return
+    }
+  }
+
   if (image.dataset.fallbackApplied) {
     imageFailed.value = true
     return
@@ -122,7 +132,10 @@ function handleImageFailure(image: HTMLImageElement): void {
 watch(() => props.post.image, () => {
   imageLoaded.value = false
   imageFailed.value = false
-  if (imageRef.value) delete imageRef.value.dataset.fallbackApplied
+  if (imageRef.value) {
+    delete imageRef.value.dataset.fallbackApplied
+    delete imageRef.value.dataset.thumbTried
+  }
 })
 
 onMounted(() => {
