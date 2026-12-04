@@ -1,0 +1,22 @@
+# WECONS — Docker build context exclusions (context = repo root)
+# Runtime media is served through host volume mounts (see
+# docker-compose.frontend.yml), so it must never be baked into images.
+
+# Git & tooling
+.git
+.github
+
+# Dependencies & build outputs (rebuilt inside Docker)
+**/node_modules
+frontend/.nuxt
+frontend/.output
+backend/vendor
+
+# Runtime media & on-disk backups inside the frontend public folder
+# (frontend/public/storage is a symlink to backend storage on the server;
+# copying it into the image bloats the build and can fill the disk)
+frontend/public/storage
+frontend/public/storage_backup_*
+
+# Database backup dumps kept in the repo
+database_backup_*/
