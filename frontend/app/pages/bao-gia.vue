@@ -354,16 +354,18 @@ function handleRequestQuote(data: EstimateSummaryData) {
     `[DỰ TOÁN BÁO GIÁ XÂY DỰNG WECONS]\n` +
     `- Diện tích xây dựng thực tế: ${data.landArea} m²\n` +
     `- Loại hình công trình: ${data.buildingTypeName || data.buildingType}\n` +
-    `- Gói dịch vụ thi công: ${data.selectedPackageName}\n` +
+    `- Gói xây dựng: ${data.selectedPackageName}\n` +
+    `- Option thi công: ${data.constructionOptionsNames?.join(', ') || 'Chưa chọn'}\n` +
     `- Số tầng: ${data.selectedFloors.join(', ') || 'Chưa chọn'} (${data.floors} tầng)\n` +
     `- Gác lửng: ${data.mezzanineName || 'Không có'}\n` +
     `- Tầng hầm: ${data.basementName || 'Không có'}\n` +
-    `- Móng nhà: ${data.foundationName || 'Tiêu chuẩn'}\n` +
-    `- Mái nhà: ${data.roofName || 'Tiêu chuẩn'}\n` +
-    `- Sân: ${data.yardName || 'Không có'}\n` +
     `- Đơn giá áp dụng: ${formatNumber(data.unitPrice || data.selectedPrice)} đ/m²\n` +
     `- Tổng diện tích quy đổi: ${data.convertedArea} m²\n` +
-    `- Tổng dự toán kinh phí: ${formatNumber(data.totalCost)} đồng`
+    `- Thành tiền tạm tính: ${formatNumber(data.subtotalCost || data.totalCost)} đồng\n` +
+    (data.surchargePercent
+      ? `- Phụ phí số tầng (+${data.surchargePercent}%): + ${formatNumber(data.surchargeAmount || 0)} đồng\n`
+      : '') +
+    `- Thành tiền cuối cùng: ${formatNumber(data.totalCost)} đồng`
 
   const formEl = document.getElementById('investor-form-section')
   if (formEl) {

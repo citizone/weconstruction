@@ -9,77 +9,80 @@
     <div ref="estimatePanel" class="home-estimate-panel">
       <div class="home-estimate-controls">
         <div class="home-estimate-field">
-          <label for="home-land-area">{{ t('home.estimate.land_area') }}</label>
+          <label for="home-land-area">Diện tích xây dựng (m²/sàn)</label>
           <div class="home-estimate-input-wrap">
-            <input id="home-land-area" v-model.number="landArea" type="number" min="20" max="2000" step="1" inputmode="numeric">
+            <input id="home-land-area" v-model.number="landArea" type="number" min="20" max="5000" step="1" inputmode="numeric">
             <span aria-hidden="true">m²</span>
           </div>
         </div>
 
         <div class="home-estimate-field">
-          <label for="home-foundation">{{ t('home.estimate.foundation') }}</label>
-          <select id="home-foundation" v-model="foundation">
-            <option v-for="option in foundationOptions" :key="option.value" :value="option.value">
-              {{ option.label }} ({{ Math.round(option.ratio * 100) }}%)
+          <label for="home-building-type">Loại hình công trình</label>
+          <select id="home-building-type" v-model="buildingType">
+            <option v-for="option in buildingTypeOptions" :key="option.value" :value="option.value">
+              {{ option.label }}
             </option>
           </select>
         </div>
 
         <div class="home-estimate-field">
-          <label for="home-floor-count">{{ t('home.estimate.floor_count') }}</label>
+          <label for="home-floor-count">Số tầng (1 – 18)</label>
           <select id="home-floor-count" v-model.number="floorCount">
-            <option v-for="floors in floorOptions" :key="floors" :value="floors">{{ floors }}</option>
+            <option v-for="floors in floorOptions" :key="floors" :value="floors">{{ floors }} tầng</option>
           </select>
         </div>
 
         <div class="home-estimate-field">
-          <label for="home-basement-count">{{ t('home.estimate.basement_count') }}</label>
+          <label for="home-basement-count">Số tầng hầm</label>
           <select id="home-basement-count" v-model.number="basementCount">
-            <option v-for="count in basementOptions" :key="count" :value="count">{{ count }} {{ t('home.estimate.basements_suffix') }}</option>
+            <option v-for="count in basementOptions" :key="count" :value="count">{{ count }} hầm</option>
           </select>
         </div>
 
-        <div class="home-estimate-field home-estimate-field--basement-area">
-          <label for="home-basement-area">{{ t('home.estimate.basement_area') }}</label>
-          <div class="home-estimate-input-wrap">
-            <input id="home-basement-area" v-model.number="basementArea" type="number" min="0" max="2000" step="1" inputmode="numeric">
-            <span aria-hidden="true">m²</span>
-          </div>
-        </div>
-
-        <div class="home-estimate-field">
-          <label for="home-ground-floor-height">{{ t('home.estimate.ground_floor_height') }}</label>
-          <select id="home-ground-floor-height" v-model.number="groundFloorHeight">
-            <option v-for="height in groundFloorHeightOptions" :key="height" :value="height">{{ height }} m</option>
-          </select>
-        </div>
-
-        <div class="home-estimate-field">
-          <label for="home-roof">{{ t('home.estimate.roof') }}</label>
-          <select id="home-roof" v-model="roof">
-            <option v-for="option in roofOptions" :key="option.value" :value="option.value">
-              {{ option.label || roofLabel(option.value) }} ({{ Math.round(option.ratio * 100) }}%)
+        <div v-if="basementCount > 0" class="home-estimate-field">
+          <label for="home-basement-depth">Độ sâu tầng hầm</label>
+          <select id="home-basement-depth" v-model="basementDepth">
+            <option v-for="option in basementDepthOptions" :key="option.value" :value="option.value">
+              {{ option.label }} ({{ option.percent }}%)
             </option>
           </select>
         </div>
 
         <div class="home-estimate-field">
-          <label for="home-yard">{{ t('home.estimate.yard') }}</label>
-          <select id="home-yard" v-model="yard">
-            <option v-for="option in yardOptions" :key="option.value" :value="option.value">
-              {{ option.label || yardLabel(option.value, option.ratio) }}<template v-if="option.ratio > 0"> ({{ Math.round(option.ratio * 100) }}%)</template>
-            </option>
-          </select>
+          <label class="home-estimate-checkbox" for="home-mezzanine">
+            <input id="home-mezzanine" v-model="hasMezzanine" type="checkbox">
+            <span>Có gác lửng (tính 50% diện tích sàn)</span>
+          </label>
         </div>
 
         <fieldset class="calculator-fieldset">
-          <legend>{{ t('home.estimate.package') }}</legend>
+          <legend>Gói xây dựng</legend>
           <div class="home-package-options">
-            <label v-for="option in materialPackages" :key="option.value" class="home-package-option" :class="{ 'is-selected': packageType === option.value }">
+            <label v-for="option in packages" :key="option.value" class="home-package-option" :class="{ 'is-selected': packageType === option.value }">
               <input v-model="packageType" type="radio" name="homeConstructionPackage" :value="option.value">
-              <span>{{ option.label || packageLabel(option.value) }}</span>
+              <span>{{ option.label }}</span>
             </label>
           </div>
+        </fieldset>
+
+        <fieldset class="calculator-fieldset">
+          <legend>Option thi công</legend>
+          <div class="home-package-options">
+            <label
+              v-for="option in constructionOptions"
+              :key="option.value"
+              class="home-package-option"
+              :class="{ 'is-selected': selectedOptions.includes(option.value) }"
+            >
+              <input
+                type="checkbox"
+                :checked="selectedOptions.includes(option.value)"
+                @change="toggleOption(option.value, ($event.target as HTMLInputElement).checked)"
+              >
+              <span>{{ option.label }}</span>
+            </label>
+          </div>
+          <p class="home-estimate-note">Chọn Tổng thầu trọn gói sẽ không cộng thêm 3 option còn lại.</p>
         </fieldset>
 
         <p v-if="showMobileDisclaimer" class="home-estimate-disclaimer services-estimate-disclaimer">
@@ -96,17 +99,15 @@
         <h3>{{ t('home.estimate.summary_title') }}</h3>
         <p class="home-estimate-total"><strong>{{ formatNumber(estimatedTotal) }}</strong><span>{{ t('common.currency') }}</span></p>
         <dl>
-          <div><dt>{{ t('home.estimate.land_area') }}</dt><dd>{{ formatArea(landArea) }}</dd></div>
-          <div><dt>{{ t('home.estimate.floor_area') }}</dt><dd>{{ formatArea(floorArea) }} ({{ floorCount }} {{ t('home.estimate.floors_suffix') }})</dd></div>
-          <!-- <div><dt>{{ t('home.estimate.basement_count') }}</dt><dd>{{ basementCount }} {{ t('home.estimate.basements_suffix') }}</dd></div> -->
-          <!-- <div><dt>{{ t('home.estimate.basement_area') }}</dt><dd>{{ formatArea(basementArea) }}</dd></div> -->
-          <!-- <div><dt>{{ t('home.estimate.ground_floor_height') }}</dt><dd>{{ groundFloorHeight }} m</dd></div> -->
-          <div><dt>{{ t('home.estimate.equivalent_area') }}</dt><dd>{{ formatArea(equivalentArea) }}</dd></div>
-          <div><dt>{{ t('home.estimate.applied_rate') }}</dt><dd>{{ formatNumber(effectiveUnitPrice) }} {{ t('common.unit_rate') }}</dd></div>
+          <div><dt>Diện tích xây dựng quy đổi</dt><dd>{{ formatArea(totalConvertedArea) }}</dd></div>
+          <div><dt>Đơn giá áp dụng</dt><dd>{{ formatNumber(effectiveUnitPrice) }} {{ t('common.unit_rate') }}</dd></div>
+          <div><dt>Thành tiền tạm tính</dt><dd>{{ formatNumber(subtotal) }} {{ t('common.currency') }}</dd></div>
+          <div v-if="surchargePercent > 0">
+            <dt>Phụ phí số tầng (+{{ surchargePercent }}%)</dt>
+            <dd>+ {{ formatNumber(surchargeAmount) }} {{ t('common.currency') }}</dd>
+          </div>
         </dl>
-        <!-- <p class="home-estimate-disclaimer">{{ t('home.estimate.disclaimer') }}</p> -->
         <NuxtLink class="home-estimate-cta" :to="ctaLink || '/lien-he#consultation-form'">{{ ctaText || t('home.estimate.cta') }} <span aria-hidden="true">↗</span></NuxtLink>
-        <!-- <p class="home-estimate-mock-note">{{ t('home.estimate.mock_note') }}</p> -->
       </aside>
     </div>
   </section>
@@ -131,25 +132,25 @@ let stickyExitScrollY: number | null = null
 
 const {
   landArea,
+  buildingType,
+  packageType,
+  selectedOptions,
+  toggleOption,
   floorCount,
   basementCount,
-  basementArea,
-  groundFloorHeight,
-  foundation,
-  roof,
-  yard,
-  packageType,
-  materialPackages,
-  foundationOptions,
-  roofOptions,
-  yardOptions,
+  basementDepth,
+  hasMezzanine,
+  buildingTypeOptions,
+  constructionOptions,
+  packages,
+  basementDepthOptions,
   floorOptions,
   basementOptions,
-  groundFloorHeightOptions,
-  floorArea,
-  equivalentArea,
+  totalConvertedArea,
   effectiveUnitPrice,
-  selectedPackage,
+  subtotal,
+  surchargePercent,
+  surchargeAmount,
   estimatedTotal,
   formatNumber,
   formatArea,
@@ -206,28 +207,4 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', updateSummaryStickyState)
   window.removeEventListener('resize', updateSummaryStickyState)
 })
-
-const roofLabel = (value: string) => {
-  if (value === 'reinforced') return t('home.estimate.roof_reinforced')
-  const list = (roofOptions as any)?.value || roofOptions
-  return list?.find((option: any) => option.value === value)?.label || value
-}
-
-const yardLabel = (value: string, ratio: number) => {
-  if (value === 'none') return t('home.estimate.yard_none')
-  return t('home.estimate.yard_with_area', { percentage: Math.round(ratio * 100) })
-}
-
-const packageLabel = (value: string) => {
-  const labels: Record<string, string> = {
-    structural: 'Thi công phần thô',
-    goi_tho: 'Thi công phần thô',
-    standard: t('home.estimate.package_standard'),
-    goi_tieu_chuan: 'Trọn gói tiêu chuẩn',
-    premium: t('home.estimate.package_premium'),
-    goi_nang_cao: 'Trọn gói cao cấp',
-    luxury: t('home.estimate.package_luxury'),
-  }
-  return labels[value] || value
-}
 </script>

@@ -39,61 +39,69 @@
         </div>
 
         <div class="quote-calc-field">
-          <label for="quote-construction-package">3. Gói dịch vụ thi công</label>
+          <label for="quote-construction-package">3. Gói xây dựng</label>
           <CustomSelect
             id="quote-construction-package"
             size="compact"
-            :model-value="String(calcSelectedPrice)"
+            :model-value="selectedPackage"
             :options="packageOptions"
-            :disabled="!packageList?.length"
-            @update:model-value="calcSelectedPrice = Number($event)"
+            @update:model-value="selectedPackage = $event"
           />
         </div>
 
         <div class="quote-calc-field">
-          <label for="quote-foundation">4. Móng nhà</label>
-          <CustomSelect
-            id="quote-foundation"
-            size="compact"
-            :model-value="String(calcFoundation)"
-            :options="foundationOptions"
-            :disabled="!foundationList?.length"
-            @update:model-value="calcFoundation = Number($event)"
-          />
+          <span class="quote-calc-field__label" id="quote-construction-options-label">4. Option thi công</span>
+          <div class="quote-option-group" role="group" aria-labelledby="quote-construction-options-label">
+            <label
+              v-for="option in constructionOptions"
+              :key="option.value"
+              class="quote-checkbox-field"
+            >
+              <input
+                type="checkbox"
+                :checked="selectedOptions.includes(option.value)"
+                @change="toggleOption(option.value, ($event.target as HTMLInputElement).checked)"
+              >
+              <span>{{ option.label }}</span>
+            </label>
+          </div>
+          <p class="quote-calc-hint">Chọn Tổng thầu trọn gói sẽ không cộng thêm 3 option còn lại.</p>
         </div>
 
-        <div class="quote-calc-field">
-          <label for="quote-roof">5. Mái nhà</label>
-          <CustomSelect
-            id="quote-roof"
-            size="compact"
-            :model-value="String(calcRoof)"
-            :options="roofOptions"
-            :disabled="!roofList?.length"
-            @update:model-value="calcRoof = Number($event)"
-          />
-        </div>
 
-        <div class="quote-calc-field">
-          <label for="quote-yard">6. Sân trước / Sân sau</label>
-          <CustomSelect
-            id="quote-yard"
-            size="compact"
-            :model-value="String(calcYard)"
-            :options="yardOptions"
-            @update:model-value="calcYard = Number($event)"
-          />
-        </div>
+
 
         <div class="quote-check-row">
           <div class="quote-check-card quote-check-card--selector">
-            <label class="quote-floor-count-label" for="quote-floor-count">6. Số tầng</label>
+            <label class="quote-floor-count-label" for="quote-floor-count">5. Số tầng</label>
             <CustomSelect
               id="quote-floor-count"
               size="compact"
               :model-value="String(selectedFloorCount)"
               :options="floorCountOptions"
               @update:model-value="selectedFloorCount = Number($event)"
+            />
+          </div>
+
+          <div class="quote-check-card quote-check-card--selector">
+            <label class="quote-floor-count-label" for="quote-basement-count">6. Số tầng hầm</label>
+            <CustomSelect
+              id="quote-basement-count"
+              size="compact"
+              :model-value="String(basementCount)"
+              :options="basementCountOptions"
+              @update:model-value="basementCount = Number($event)"
+            />
+          </div>
+
+          <div v-if="basementCount > 0" class="quote-check-card quote-check-card--selector">
+            <label class="quote-floor-count-label" for="quote-basement-depth">Độ sâu tầng hầm</label>
+            <CustomSelect
+              id="quote-basement-depth"
+              size="compact"
+              :model-value="basementDepth"
+              :options="basementDepthOptions"
+              @update:model-value="basementDepth = $event"
             />
           </div>
 
@@ -106,14 +114,6 @@
                   type="checkbox"
                 >
                 <span>7. Gác lửng</span>
-              </label>
-              <label class="quote-checkbox-field" for="quote-basement-checkbox">
-                <input
-                  id="quote-basement-checkbox"
-                  v-model="basementEnabled"
-                  type="checkbox"
-                >
-                <span>8. Tầng hầm</span>
               </label>
             </div>
           </div>
@@ -134,6 +134,16 @@
         <div class="quote-summary-panel__meta">
           <span>Diện tích quy đổi</span>
           <strong>{{ formatArea(totalConvertedArea) }}</strong>
+        </div>
+
+        <div class="quote-summary-panel__meta">
+          <span>Thành tiền tạm tính</span>
+          <strong>{{ formatNumber(subtotalCost) }} đ</strong>
+        </div>
+
+        <div v-if="surchargePercent > 0" class="quote-summary-panel__meta">
+          <span>Phụ phí số tầng (+{{ surchargePercent }}%)</span>
+          <strong>+ {{ formatNumber(surchargeAmount) }} đ</strong>
         </div>
 
         <label class="quote-vat-field" for="quote-vat-checkbox">
@@ -245,6 +255,17 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CustomSelect from '~/components/common/CustomSelect.vue'
 import { formatArea, formatNumber } from '~/utils/formatters'
+import {
+  ESTIMATE_BUILDING_TYPES,
+  ESTIMATE_CONSTRUCTION_OPTIONS,
+  ESTIMATE_PACKAGES,
+  ESTIMATE_BASEMENT_DEPTHS,
+  ESTIMATE_MAX_FLOORS,
+  ESTIMATE_MAX_BASEMENTS,
+  ESTIMATE_MEZZANINE_PERCENT,
+  getAppliedUnitPrice,
+  getFloorSurchargePercent,
+} from '~/data/estimateBarem'
 
 interface BuildingTypeOption {
   id?: string
@@ -297,6 +318,11 @@ export interface EstimateSummaryData {
   unitPrice: number
   mezzanineName: string
   basementName: string
+  constructionOptionsNames?: string[]
+  basementDepthLabel?: string
+  subtotalCost?: number
+  surchargePercent?: number
+  surchargeAmount?: number
   foundationName: string
   roofName: string
   yardName: string
@@ -342,21 +368,35 @@ const quoteCalcSection = ref<HTMLElement | null>(null)
 const quoteSummaryPanel = ref<HTMLElement | null>(null)
 const isSummaryExpanded = ref(false)
 const summaryPanelCollapsedHeight = 80
-const calcFoundation = ref(50)
-const selectedFloorCount = ref(Math.max(1, Math.min(5, Number(props.floors) || 2)))
+const selectedFloorCount = ref(Math.max(1, Math.min(ESTIMATE_MAX_FLOORS, Number(props.floors) || 2)))
 const calcFloors = ref<number>(selectedFloorCount.value)
-const calcRoof = ref(50)
 const calcMezzanine = ref(0)
-const calcYard = ref(0)
-const calcSelectedPrice = ref(0)
-const selectedBuildingType = ref('townhouse')
+const selectedBuildingType = ref('nha_pho')
+const selectedPackage = ref('co_ban')
+const selectedOptions = ref<string[]>(['tong_thau'])
+const basementCount = ref(0)
+const basementDepth = ref(ESTIMATE_BASEMENT_DEPTHS[0]?.value || 'sau_1_1_3')
 const mezzanineEnabled = computed({
   get: () => Number(calcMezzanine.value) > 0,
   set: (value: boolean) => {
-    calcMezzanine.value = value ? (props.mezzanineList?.find(option => option.percent > 0)?.percent ?? 50) : 0
+    calcMezzanine.value = value ? ESTIMATE_MEZZANINE_PERCENT : 0
   },
 })
-const basementEnabled = ref(false)
+
+/** Chọn/bỏ chọn option thi công — Tổng thầu trọn gói là option độc quyền. */
+function toggleOption(value: string, checked: boolean) {
+  const option = ESTIMATE_CONSTRUCTION_OPTIONS.find(item => item.value === value)
+  if (checked) {
+    selectedOptions.value = option?.exclusive
+      ? [value]
+      : [...selectedOptions.value.filter(item =>
+          item !== value
+          && !ESTIMATE_CONSTRUCTION_OPTIONS.find(entry => entry.value === item)?.exclusive,
+        ), value]
+  } else {
+    selectedOptions.value = selectedOptions.value.filter(item => item !== value)
+  }
+}
 const isVatEnabled = ref(props.vatEnabledDefault ?? false)
 const vatPercent = ref(
   Number.isFinite(Number(props.vatPercent)) ? Math.max(0, Number(props.vatPercent)) : 10,
@@ -410,52 +450,27 @@ function makeSelectOptions<T>(
   return items.map(item => ({ value: String(getValue(item)), label: getLabel(item) }))
 }
 
-const buildingTypeOptions = computed(() => {
-  if (props.buildingTypeList && props.buildingTypeList.length) {
-    return props.buildingTypeList.map(bt => ({
-      value: bt.id || bt.name,
-      label: `${bt.name} (${formatNumber(bt.unit_price)} đ/m²)`,
-    }))
-  }
-  return [
-    { value: 'townhouse', label: 'Nhà phố (5.500.000 đ/m²)' },
-    { value: 'villa', label: 'Biệt thự (6.800.000 đ/m²)' },
-    { value: 'luxury_villa', label: 'Villa / Biệt thự cao cấp (8.500.000 đ/m²)' },
-    { value: 'high_rise', label: 'Nhà cao tầng (6.000.000 đ/m²)' },
-  ]
-})
+const buildingTypeOptions = computed(() =>
+  ESTIMATE_BUILDING_TYPES.map(type => ({ value: type.value, label: type.label })),
+)
+
+const constructionOptions = ESTIMATE_CONSTRUCTION_OPTIONS
 
 const packageOptions = computed(() =>
-  makeSelectOptions(
-    props.packageList,
-    option => option.price,
-    option => `${option.name}${option.price ? ` (+${formatNumber(option.price)} đ/m²)` : ''}`,
-  ),
+  ESTIMATE_PACKAGES.map(pkg => ({ value: pkg.value, label: pkg.label })),
 )
 
-const foundationOptions = computed(() =>
-  makeSelectOptions(props.foundationList, option => option.percent, option => `${option.name} (${option.percent}%)`),
-)
+const basementCountOptions: SelectOption[] = Array.from({ length: ESTIMATE_MAX_BASEMENTS + 1 }, (_, index) => ({
+  value: String(index),
+  label: index === 0 ? 'Không có hầm' : `${index} hầm`,
+}))
 
-const roofOptions = computed(() =>
-  makeSelectOptions(props.roofList, option => option.percent, option => `${option.name} (${option.percent}%)`),
-)
+const basementDepthOptions: SelectOption[] = ESTIMATE_BASEMENT_DEPTHS.map(depth => ({
+  value: depth.value,
+  label: `${depth.label} (${depth.percent}%)`,
+}))
 
-const yardOptions = computed(() => {
-  if (props.yardList && props.yardList.length) {
-    return props.yardList.map(y => ({
-      value: String(y.percent),
-      label: y.percent > 0 ? `${y.name} (${y.percent}%)` : y.name,
-    }))
-  }
-  return [
-    { value: '0', label: 'Không có sân (0%)' },
-    { value: '50', label: 'Sân trước và sân sau (50%)' },
-    { value: '70', label: 'Sân trước và sân sau (70%)' },
-  ]
-})
-
-const floorCountOptions: SelectOption[] = Array.from({ length: 5 }, (_, index) => ({
+const floorCountOptions: SelectOption[] = Array.from({ length: ESTIMATE_MAX_FLOORS }, (_, index) => ({
   value: String(index + 1),
   label: `Tầng ${index + 1}`,
 }))
@@ -470,16 +485,15 @@ const selectedFloorNames = computed(() =>
   }),
 )
 
-const selectedBasementOption = computed(() =>
-  props.basementList?.find(option => option.count === 1 && option.percent)
-    || props.basementList?.find(option => option.count > 0 && option.percent)
+const selectedDepth = computed(() =>
+  ESTIMATE_BASEMENT_DEPTHS.find(depth => depth.value === basementDepth.value) || ESTIMATE_BASEMENT_DEPTHS[0],
 )
 
 // Đồng bộ watchers
 watch(calcLandArea, (val) => emit('update:landArea', Number(val) || 0))
 watch(calcFloors, (val) => emit('update:floors', Math.max(0, Number(val) || 0)))
 watch(selectedFloorCount, (value) => {
-  const count = Math.max(1, Math.min(5, Number(value) || 1))
+  const count = Math.max(1, Math.min(ESTIMATE_MAX_FLOORS, Number(value) || 1))
   if (count !== value) selectedFloorCount.value = count
   calcFloors.value = count
 }, { immediate: true })
@@ -498,67 +512,43 @@ watch(() => props.vatEnabledDefault, (value) => {
 })
 watch(() => props.floors, (value) => {
   if (value && value !== selectedFloorCount.value) {
-    selectedFloorCount.value = Math.max(1, Math.min(5, Number(value) || 1))
+    selectedFloorCount.value = Math.max(1, Math.min(ESTIMATE_MAX_FLOORS, Number(value) || 1))
   }
 })
 
-watch(() => props.buildingTypeList, (list) => {
-  if (list && list.length && !list.some(b => (b.id || b.name) === selectedBuildingType.value)) {
-    selectedBuildingType.value = list[0]?.id || list[0]?.name || ''
-  }
-}, { immediate: true })
 
-watch(() => props.foundationList, (list) => {
-  if (list && list.length && !list.some(option => option.percent === calcFoundation.value)) {
-    calcFoundation.value = list[0]?.percent ?? 50
-  }
-}, { immediate: true })
 
-watch(() => props.roofList, (list) => {
-  if (list && list.length && !list.some(option => option.percent === calcRoof.value)) {
-    calcRoof.value = list[0]?.percent ?? 50
-  }
-}, { immediate: true })
 
-watch(() => props.packageList, (list) => {
-  if (list && list.length && !list.some(option => option.price === calcSelectedPrice.value)) {
-    calcSelectedPrice.value = list[0]?.price ?? 0
-  }
-}, { immediate: true })
 
-// 8 BƯỚC TÍNH DIỆN TÍCH QUY ĐỔI CHI TIẾT (THEO BẢNG XHOME)
+
+
+
+
+// CÔNG THỨC DỰ TOÁN WECONS (barem: ~/data/estimateBarem.ts)
+// DTXD quy đổi = sàn x số tầng + sàn x số hầm x hệ số độ sâu + gác lửng (50% sàn)
+// Đơn giá = tổng barem các option thi công đã chọn theo [loại hình x option x gói]
+// Tạm tính = DTXD x đơn giá; Cuối cùng = Tạm tính + phụ phí số tầng (nếu thuộc dải)
 const selectedBuildingTypeObj = computed(() => {
-  return props.buildingTypeList?.find(b => (b.id || b.name) === selectedBuildingType.value)
+  return ESTIMATE_BUILDING_TYPES.find(type => type.value === selectedBuildingType.value)
 })
 
 const selectedBuildingTypeName = computed(() => {
-  return selectedBuildingTypeObj.value?.name || (selectedBuildingType.value === 'villa' ? 'Biệt thự' : 'Nhà phố')
+  return selectedBuildingTypeObj.value?.label || 'Nhà phố'
 })
 
-const selectedBuildingTypePrice = computed(() => {
-  return selectedBuildingTypeObj.value?.unit_price ?? 5500000
+const selectedPackageObj = computed(() => {
+  return ESTIMATE_PACKAGES.find(pkg => pkg.value === selectedPackage.value)
 })
 
 const effectiveUnitPrice = computed(() => {
-  return selectedBuildingTypePrice.value + (Number(calcSelectedPrice.value) || 0)
+  return getAppliedUnitPrice(selectedBuildingType.value, selectedOptions.value, selectedPackage.value)
 })
 
 const breakdownRows = computed(() => {
-  const base = Math.max(1, Number(calcLandArea.value) || 0)
+  const base = Math.max(0, Number(calcLandArea.value) || 0)
   const rows: Array<{ name: string; real_area: number; factor: number; converted_area: number }> = []
 
-  // 1. Móng
-  const foundOpt = props.foundationList?.find(f => f.percent === calcFoundation.value)
-  const foundName = foundOpt ? foundOpt.name : 'Móng'
-  const fPercent = Number(calcFoundation.value) || 50
-  rows.push({
-    name: `${foundName} (chưa gồm cọc)`,
-    real_area: base,
-    factor: fPercent,
-    converted_area: Math.round(base * (fPercent / 100) * 10) / 10,
-  })
-
-  // Số tầng được tính lũy kế từ tầng 1 đến tầng đã chọn, mỗi tầng đúng một lần.
+  // Các tầng nổi: mỗi tầng tính 100% diện tích sàn
   selectedFloorNames.value.forEach((floorName) => {
     rows.push({
       name: floorName,
@@ -568,50 +558,26 @@ const breakdownRows = computed(() => {
     })
   })
 
-  // Tầng hầm chỉ được tính khi khách hàng bật lựa chọn.
-  if (basementEnabled.value) {
-    const basementPercent = Number(selectedBasementOption.value?.percent) || 150
+  // Tầng hầm: số hầm x hệ số độ sâu đã chọn
+  const bCount = Number(basementCount.value) || 0
+  if (bCount > 0) {
+    const depthPercent = selectedDepth.value?.percent || 150
     rows.push({
-      name: selectedBasementOption.value?.name || 'Tầng hầm',
-      real_area: base,
-      factor: basementPercent,
-      converted_area: Math.round(base * (basementPercent / 100) * 10) / 10,
+      name: `Tầng hầm (${bCount} hầm · ${selectedDepth.value?.label || ''})`,
+      real_area: Math.round(base * bCount * 10) / 10,
+      factor: depthPercent,
+      converted_area: Math.round(base * bCount * (depthPercent / 100) * 10) / 10,
     })
   }
 
-  // 4. Gác lửng (nếu có)
+  // Gác lửng (nếu có)
   const mezPercent = Number(calcMezzanine.value) || 0
   if (mezPercent > 0) {
-    const mezOpt = props.mezzanineList?.find(m => m.percent === mezPercent)
     rows.push({
-      name: mezOpt?.name || 'Gác lửng',
+      name: 'Gác lửng',
       real_area: base,
       factor: mezPercent,
       converted_area: Math.round(base * (mezPercent / 100) * 10) / 10,
-    })
-  }
-
-  // 5. Mái
-  const roofPercent = Number(calcRoof.value) || 50
-  if (roofPercent > 0) {
-    const roofOpt = props.roofList?.find(r => r.percent === roofPercent)
-    rows.push({
-      name: roofOpt?.name || 'Mái bê tông cốt thép',
-      real_area: base,
-      factor: roofPercent,
-      converted_area: Math.round(base * (roofPercent / 100) * 10) / 10,
-    })
-  }
-
-  // 6. Sân trước / sân sau (nếu có)
-  const yardPercent = Number(calcYard.value) || 0
-  if (yardPercent > 0) {
-    const yardOpt = props.yardList?.find(y => y.percent === yardPercent)
-    rows.push({
-      name: yardOpt?.name || 'Sân trước và sân sau',
-      real_area: base,
-      factor: yardPercent,
-      converted_area: Math.round(base * (yardPercent / 100) * 10) / 10,
     })
   }
 
@@ -622,19 +588,20 @@ const totalConvertedArea = computed(() => {
   return Math.round(breakdownRows.value.reduce((sum, r) => sum + r.converted_area, 0) * 10) / 10
 })
 
-const totalEstimatedCost = computed(() => {
+const subtotalCost = computed(() => {
   return Math.round(totalConvertedArea.value * effectiveUnitPrice.value)
 })
 
-const grandTotalWithVat = computed(() => {
-  const base = Number(totalEstimatedCost.value) || 0
-  const vatRate = Math.max(0, Number(vatPercent.value) || 0) / 100
-  return isVatEnabled.value ? base + vatAmount.value : base
+const surchargePercent = computed(() => {
+  return getFloorSurchargePercent(selectedBuildingType.value, selectedFloorCount.value)
 })
-const vatAmount = computed(() => {
-  const base = Number(totalEstimatedCost.value) || 0
-  const vatRate = Math.max(0, Number(vatPercent.value) || 0) / 100
-  return Math.round(base * vatRate)
+
+const surchargeAmount = computed(() => {
+  return Math.round(subtotalCost.value * (surchargePercent.value / 100))
+})
+
+const totalEstimatedCost = computed(() => {
+  return subtotalCost.value + surchargeAmount.value
 })
 
 watch(totalEstimatedCost, (val) => emit('update:totalCost', Number(val) || 0))
@@ -649,11 +616,9 @@ const ctaButtonText = computed(() => {
 })
 
 async function handleCtaClick() {
-  const selectedPkg = props.packageList?.find(p => p.price === calcSelectedPrice.value)
-  const selectedFound = props.foundationList?.find(f => f.percent === calcFoundation.value)
-  const selectedRoof = props.roofList?.find(r => r.percent === calcRoof.value)
-  const selectedMez = props.mezzanineList?.find(m => m.percent === calcMezzanine.value)
-  const selectedY = props.yardList?.find(y => y.percent === calcYard.value)
+  const optionNames = selectedOptions.value
+    .map(value => ESTIMATE_CONSTRUCTION_OPTIONS.find(option => option.value === value)?.label)
+    .filter(Boolean) as string[]
 
   emit('request-quote', {
     landArea: calcLandArea.value,
@@ -662,14 +627,21 @@ async function handleCtaClick() {
     buildingType: selectedBuildingType.value,
     buildingTypeName: selectedBuildingTypeName.value,
     designStyle: designStyleOptions.find(option => option.value === designStyle.value)?.label || 'Hiện đại',
-    selectedPackageName: selectedPkg?.name || 'Gói tiêu chuẩn',
-    selectedPrice: calcSelectedPrice.value,
+    selectedPackageName: selectedPackageObj.value?.label || 'Cơ bản',
+    selectedPrice: effectiveUnitPrice.value,
     unitPrice: effectiveUnitPrice.value,
-    mezzanineName: selectedMez?.name || (calcMezzanine.value ? `${calcMezzanine.value}%` : 'Không có'),
-    basementName: basementEnabled.value ? selectedBasementOption.value?.name || 'Tầng hầm' : 'Không có',
-    foundationName: selectedFound?.name || `${calcFoundation.value}%`,
-    roofName: selectedRoof?.name || `${calcRoof.value}%`,
-    yardName: selectedY?.name || (calcYard.value ? `${calcYard.value}%` : 'Không có'),
+    mezzanineName: calcMezzanine.value ? `Có gác lửng (${calcMezzanine.value}%)` : 'Không có',
+    basementName: basementCount.value > 0
+      ? `${basementCount.value} hầm · ${selectedDepth.value?.label || ''} (${selectedDepth.value?.percent || 150}%)`
+      : 'Không có',
+    foundationName: 'Không áp dụng',
+    roofName: 'Không áp dụng',
+    yardName: 'Không áp dụng',
+    constructionOptionsNames: optionNames,
+    basementDepthLabel: basementCount.value > 0 ? (selectedDepth.value?.label || '') : '',
+    subtotalCost: subtotalCost.value,
+    surchargePercent: surchargePercent.value,
+    surchargeAmount: surchargeAmount.value,
     convertedArea: totalConvertedArea.value,
     totalCost: totalEstimatedCost.value,
   })
