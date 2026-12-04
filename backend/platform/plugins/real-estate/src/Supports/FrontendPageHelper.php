@@ -300,4 +300,39 @@ class FrontendPageHelper
 
         return $result;
     }
+
+    /**
+     * Friendly Vietnamese labels for section keys, shown in the admin page
+     * editor so non-technical admins can find the right block to update.
+     */
+    public static function sectionLabel(string $key): string
+    {
+        $labels = [
+            'hero' => 'Banner đầu trang',
+            'metrics' => 'Số liệu nổi bật',
+            'trust_intro' => 'Giới thiệu / Niềm tin',
+            'services' => 'Danh sách dịch vụ',
+            'benefits' => 'Lợi ích / Vì sao chọn WECONS',
+            'featured_projects' => 'Dự án nổi bật',
+            'journal' => 'Bài viết / Tạp chí',
+            'knowledge' => 'Kiến thức / Nội dung giới thiệu',
+            'estimate' => 'Dự toán / Báo giá',
+            'process' => 'Quy trình làm việc',
+            'gallery' => 'Thư viện hình ảnh / Mẫu thiết kế',
+            'reasons' => 'Lý do lựa chọn',
+            'cta' => 'Kêu gọi liên hệ (CTA)',
+            'faq' => 'Câu hỏi thường gặp',
+            'testimonials' => 'Đánh giá khách hàng',
+            'contact' => 'Thông tin liên hệ',
+            'intro' => 'Phần giới thiệu',
+            'content' => 'Nội dung chính',
+            'construction_content' => 'Nội dung trang Thi công (toàn bộ khối)',
+        ];
+
+        if (isset($labels[$key])) {
+            return $labels[$key];
+        }
+
+        return ucfirst(str_replace(['_', '-'], ' ', $key));
+    }
 }

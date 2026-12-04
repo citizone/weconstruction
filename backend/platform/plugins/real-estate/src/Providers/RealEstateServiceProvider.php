@@ -227,6 +227,70 @@ class RealEstateServiceProvider extends ServiceProvider
             }
         });
 
+        // ── Website admin menu: mirrors the frontend sitemap so non-technical
+        // admins can find exactly where to update each page/section.
+        DashboardMenu::beforeRetrieving(function (): void {
+            $menu = DashboardMenu::make()
+                ->registerItem([
+                    'id' => 'cms-plugins-website-admin',
+                    'priority' => 1,
+                    'parent_id' => null,
+                    'name' => 'Quản trị Website',
+                    'icon' => 'ti ti-world-www',
+                    'url' => fn () => route('real-estate.settings.frontend-pages'),
+                    'permissions' => ['plugins.real-estate'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-website-projects',
+                    'priority' => 90,
+                    'parent_id' => 'cms-plugins-website-admin',
+                    'name' => 'Dự án / Mẫu thiết kế',
+                    'icon' => 'ti ti-building',
+                    'url' => fn () => route('project.index'),
+                    'permissions' => ['project.index'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-website-styles',
+                    'priority' => 91,
+                    'parent_id' => 'cms-plugins-website-admin',
+                    'name' => 'Phong cách thiết kế',
+                    'icon' => 'ti ti-palette',
+                    'url' => fn () => route('project_style.index'),
+                    'permissions' => ['project_style.index'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-website-categories',
+                    'priority' => 92,
+                    'parent_id' => 'cms-plugins-website-admin',
+                    'name' => 'Danh mục công trình',
+                    'icon' => 'ti ti-category',
+                    'url' => fn () => route('property_category.index'),
+                    'permissions' => ['property_category.index'],
+                ]);
+
+            try {
+                $websitePages = FrontendPage::query()
+                    ->orderBy('page_type')
+                    ->orderBy('name')
+                    ->get(['slug', 'name', 'page_type']);
+
+                $priority = 10;
+                foreach ($websitePages as $websitePage) {
+                    $menu->registerItem([
+                        'id' => 'cms-plugins-website-page-' . $websitePage->slug,
+                        'priority' => $priority++,
+                        'parent_id' => 'cms-plugins-website-admin',
+                        'name' => $websitePage->name,
+                        'icon' => $websitePage->page_type === 'service' ? 'ti ti-tool' : 'ti ti-file-text',
+                        'url' => fn () => route('real-estate.settings.frontend-pages.edit', $websitePage->slug),
+                        'permissions' => ['plugins.real-estate'],
+                    ]);
+                }
+            } catch (\Throwable) {
+                // Frontend pages table may not exist yet during install/migration.
+            }
+        });
+
         SlugHelper::registering(function (): void {
             SlugHelper::registerModule(Property::class, fn () => trans('plugins/real-estate::property.properties'));
             SlugHelper::registerModule(Category::class, fn () => trans('plugins/real-estate::category.property_categories'));

@@ -57,7 +57,22 @@
         </div>
     @endif
 
-    {!! Form::open(['route' => ['real-estate.settings.frontend-pages.update', $page->slug], 'method' => 'PUT']) !!}
+        <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" type="button" data-bs-toggle="tab" data-bs-target="#we-tab-content">
+                <i class="ti ti-layout-list me-1"></i> Nội dung trang
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#we-tab-config">
+                <i class="ti ti-settings me-1"></i> Cấu hình &amp; SEO
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade" id="we-tab-config" role="tabpanel">
+            {!! Form::open(['route' => ['real-estate.settings.frontend-pages.update', $page->slug], 'method' => 'PUT']) !!}
         <div class="card mb-4">
             <div class="card-header">
                 <h2 class="h5 mb-0">{{ trans('plugins/real-estate::real-estate.frontend_pages.page_settings') }}</h2>
@@ -181,6 +196,9 @@
 
         <button class="btn btn-primary mb-4" type="submit">{{ trans('plugins/real-estate::real-estate.frontend_pages.save_page') }}</button>
     {!! Form::close() !!}
+        </div>
+
+        <div class="tab-pane fade show active" id="we-tab-content" role="tabpanel">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
@@ -248,8 +266,8 @@
         <div class="card mb-3">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
-                    <strong>{{ $section->section_key }}</strong>
-                    <span class="text-muted ms-2">{{ $section->section_type }}</span>
+                    <strong>{{ \Botble\RealEstate\Supports\FrontendPageHelper::sectionLabel($section->section_key) }}</strong>
+                    <span class="text-muted ms-2">{{ $section->section_key }} · {{ $section->section_type }}</span>
                 </div>
                 <span class="badge {{ $section->status === 'published' ? 'bg-success' : 'bg-secondary' }}">
                     {{ trans('plugins/real-estate::real-estate.frontend_pages.status_' . $section->status) }}
@@ -507,6 +525,9 @@
                     </div>
                 </div>
             {!! Form::close() !!}
+        </div>
+    </div>
+
         </div>
     </div>
 

@@ -320,11 +320,22 @@ const projectsSort = computed(() => {
 
 function mapProject(item: Record<string, unknown>): DesignProject {
   const categories = (Array.isArray(item.categories) ? item.categories : []) as DesignCategory[]
-  const rawImage = (typeof item.image === 'string'
+  // Representative image: the FIRST image of the project's gallery
+  // (admin Images field) so every project card looks distinct; the single
+  // Image field is only a fallback.
+  const gallery = Array.isArray(item.images) ? item.images : []
+  const firstGalleryImage = gallery
+    .map(entry => (typeof entry === 'string'
+      ? entry
+      : ((entry as { url?: string; thumb?: string } | undefined)?.url
+        || (entry as { url?: string; thumb?: string } | undefined)?.thumb
+        || '')))
+    .find(entry => entry.trim()) || ''
+  const rawImage = (firstGalleryImage || (typeof item.image === 'string'
     ? item.image
     : ((item.image as { url?: string; thumb?: string } | undefined)?.url
       || (item.image as { url?: string; thumb?: string } | undefined)?.thumb
-      || (Array.isArray(item.images) ? String(item.images[0] || '') : ''))).trim()
+      || ''))).trim()
   const city = item.city as { name?: string } | undefined
 
   return {
