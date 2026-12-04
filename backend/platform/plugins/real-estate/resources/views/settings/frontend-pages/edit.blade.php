@@ -61,20 +61,20 @@
     <ul class="nav nav-tabs mb-4" role="tablist">
         @foreach ($page->sections as $navSection)
             <li class="nav-item">
-                <button class="nav-link {{ $loop->first ? 'active' : '' }}" type="button" data-bs-toggle="tab" data-bs-target="#we-section-{{ $navSection->id }}">
+                <button class="nav-link we-tab-btn {{ $loop->first ? 'active' : '' }}" type="button" data-we-target="we-section-{{ $navSection->id }}">
                     {{ \Botble\RealEstate\Supports\FrontendPageHelper::sectionLabel($navSection->section_key) }}
                 </button>
             </li>
         @endforeach
         <li class="nav-item">
-            <button class="nav-link {{ $weHasSections ? '' : 'active' }}" type="button" data-bs-toggle="tab" data-bs-target="#we-tab-config">
+            <button class="nav-link we-tab-btn {{ $weHasSections ? '' : 'active' }}" type="button" data-we-target="we-tab-config">
                 <i class="ti ti-settings me-1"></i> Cấu hình &amp; SEO
             </button>
         </li>
     </ul>
 
     <div class="tab-content">
-        <div class="tab-pane fade {{ $weHasSections ? '' : 'show active' }}" id="we-tab-config" role="tabpanel">
+        <div class="we-section-pane" id="we-tab-config" style="display: {{ $weHasSections ? 'none' : 'block' }}">
             {!! Form::open(['route' => ['real-estate.settings.frontend-pages.update', $page->slug], 'method' => 'PUT']) !!}
         <div class="card mb-4">
             <div class="card-header">
@@ -261,7 +261,7 @@
                 ? $collectMediaFields($sectionContentData)
                 : [];
         @endphp
-        <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="we-section-{{ $section->id }}" role="tabpanel">
+        <div class="we-section-pane" id="we-section-{{ $section->id }}" style="display: {{ $loop->first ? 'block' : 'none' }}">
         <div class="card mb-3">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
@@ -1174,5 +1174,21 @@
                 target.src = 'data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='360'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%233a3a3a'/><stop offset='1' stop-color='%23171717'/></linearGradient></defs><rect width='480' height='360' fill='url(%23g)'/><g fill='none' stroke='%23c9a86a' stroke-width='6'><rect x='176' y='118' width='128' height='96' rx='10'/><circle cx='214' cy='148' r='10' fill='%23c9a86a' stroke='none'/><path d='M184 206 L232 160 L262 188 L286 166 L296 176 L296 206 Z' fill='%23c9a86a' stroke='none'/></g><text x='240' y='262' font-family='Arial, sans-serif' font-size='19' fill='%23e8e2d4' text-anchor='middle'>Chưa có hình ảnh</text></svg>';
             }
         }, true);
+    </script>
+    <script>
+        // Section tabs for this editor: plain show/hide switching, kept
+        // independent from the theme's tab plugin (the panes are nested
+        // inside another tab container, which that plugin does not handle).
+        document.querySelectorAll('.we-tab-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.we-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                document.querySelectorAll('.we-section-pane').forEach(function (pane) { pane.style.display = 'none'; });
+                var target = document.getElementById(btn.getAttribute('data-we-target'));
+                if (target) {
+                    target.style.display = 'block';
+                }
+            });
+        });
     </script>
 @endpush
