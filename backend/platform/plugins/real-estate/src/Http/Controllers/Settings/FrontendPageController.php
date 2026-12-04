@@ -138,6 +138,7 @@ class FrontendPageController extends BaseController
             'seo.twitter_image' => ['nullable', 'string', 'max:1000'],
             'settings.listing.design_samples_per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
             'settings.listing.design_samples_sort' => ['nullable', Rule::in(['newest', 'oldest', 'name_asc', 'name_desc', 'featured'])],
+            'settings.estimate_barem' => ['nullable', 'array'],
         ]);
 
         $listingSettings = array_filter(
@@ -145,13 +146,19 @@ class FrontendPageController extends BaseController
             fn ($value) => $value !== null && $value !== ''
         );
 
+        $settings = array_merge($page->settings ?? [], [
+            'listing' => array_merge($page->settings['listing'] ?? [], $listingSettings),
+        ]);
+
+        if ($request->has('settings.estimate_barem')) {
+            $settings['estimate_barem'] = $this->sanitizeEstimateBarem($request->input('settings.estimate_barem'));
+        }
+
         $page->update([
             'name' => $validated['name'],
             'status' => $validated['status'],
             'seo' => array_merge($page->seo ?? [], $validated['seo']),
-            'settings' => array_merge($page->settings ?? [], [
-                'listing' => array_merge($page->settings['listing'] ?? [], $listingSettings),
-            ]),
+            'settings' => $settings,
         ]);
 
         try {
@@ -295,6 +302,120 @@ class FrontendPageController extends BaseController
             'twitter_title' => '',
             'twitter_description' => '',
             'twitter_image' => '',
+        ];
+    }
+
+    /**
+     * Sanitize the estimate barem submitted from the pricing page editor:
+     * keep only well-formed rows, slug-like keys and non-negative numbers.
+     * The frontend merges the result over its static defaults, so partial
+     * data is safe.
+     */
+    private function sanitizeEstimateBarem(mixed $input): array
+    {
+        if (! is_array($input)) {
+            return [];
+        }
+
+        $key = fn (mixed $value): string => trim((string) preg_replace('/[^a-z0-9_]+/i', '_', (string) $value), '_');
+        $text = fn (mixed $value): string => is_string($value) ? trim($value) : '';
+        $number = fn (mixed $value): float => is_numeric($value) ? (float) $value : 0;
+
+        $namedList = function (mixed $rows, bool $withPercent = false, bool $withExclusive = false) use ($key, $text, $number): array {
+            $result = [];
+
+            foreach (is_array($rows) ? $rows : [] as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+
+                $value = $key($row['value'] ?? '');
+
+                if ($value === '') {
+                    continue;
+                }
+
+                $item = [
+                    'value' => $value,
+                    'label' => $text($row['label'] ?? '') ?: $value,
+                    'description' => $text($row['description'] ?? ''),
+                ];
+
+                if ($withPercent) {
+                    $item['percent'] = $number($row['percent'] ?? 0);
+                }
+
+                if ($withExclusive) {
+                    $item['exclusive'] = ! empty($row['exclusive']);
+                }
+
+                $result[] = $item;
+            }
+
+            return $result;
+        };
+
+        $prices = [];
+
+        foreach (is_array($input['price_matrix'] ?? null) ? $input['price_matrix'] : [] as $type => $byOption) {
+            $typeKey = $key($type);
+
+            if ($typeKey === '' || ! is_array($byOption)) {
+                continue;
+            }
+
+            foreach ($byOption as $option => $byPackage) {
+                $optionKey = $key($option);
+
+                if ($optionKey === '' || ! is_array($byPackage)) {
+                    continue;
+                }
+
+                foreach ($byPackage as $package => $price) {
+                    $packageKey = $key($package);
+
+                    if ($packageKey !== '') {
+                        $prices[$typeKey][$optionKey][$packageKey] = max(0, $number($price));
+                    }
+                }
+            }
+        }
+
+        $rules = [];
+
+        foreach (is_array($input['floor_surcharge_rules'] ?? null) ? $input['floor_surcharge_rules'] : [] as $rule) {
+            if (! is_array($rule)) {
+                continue;
+            }
+
+            $types = $rule['building_types'] ?? [];
+
+            if (is_string($types)) {
+                $types = explode(',', $types);
+            }
+
+            $types = array_values(array_filter(array_map(fn ($type) => $key($type), is_array($types) ? $types : [])));
+
+            if ($types) {
+                $rules[] = [
+                    'building_types' => $types,
+                    'min_floors' => max(0, (int) $number($rule['min_floors'] ?? 0)),
+                    'max_floors' => max(0, (int) $number($rule['max_floors'] ?? 0)),
+                    'percent' => $number($rule['percent'] ?? 0),
+                ];
+            }
+        }
+
+        return [
+            'building_types' => $namedList($input['building_types'] ?? []),
+            'construction_options' => $namedList($input['construction_options'] ?? [], false, true),
+            'packages' => $namedList($input['packages'] ?? []),
+            'basement_depths' => $namedList($input['basement_depths'] ?? [], true),
+            'price_matrix' => $prices,
+            'floor_surcharge_rules' => $rules,
+            'max_floors' => min(100, max(1, (int) $number($input['max_floors'] ?? 18))),
+            'max_basements' => min(20, max(0, (int) $number($input['max_basements'] ?? 3))),
+            'mezzanine_percent' => min(100, max(0, $number($input['mezzanine_percent'] ?? 50))),
         ];
     }
 

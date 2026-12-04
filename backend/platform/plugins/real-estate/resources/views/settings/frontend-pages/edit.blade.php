@@ -197,6 +197,207 @@
             </div>
         </div>
 
+        @if ($page->slug === 'pricing')
+            @php
+                $barem = old('settings.estimate_barem', $page->settings['estimate_barem'] ?? []);
+                if (! is_array($barem) || empty($barem)) {
+                    $barem = [
+                        'building_types' => [
+                            ['value' => 'nha_pho', 'label' => 'Nhà phố', 'description' => ''],
+                            ['value' => 'toa_nha', 'label' => 'Tòa nhà', 'description' => ''],
+                            ['value' => 'biet_thu', 'label' => 'Biệt thự', 'description' => ''],
+                            ['value' => 'cong_trinh_khac', 'label' => 'Các công trình khác', 'description' => ''],
+                        ],
+                        'construction_options' => [
+                            ['value' => 'thiet_ke', 'label' => 'Thiết kế (2D + 3D)', 'description' => '', 'exclusive' => false],
+                            ['value' => 'thi_cong_tho', 'label' => 'Thi công thô', 'description' => '', 'exclusive' => false],
+                            ['value' => 'hoan_thien', 'label' => 'Hoàn thiện', 'description' => '', 'exclusive' => false],
+                            ['value' => 'tong_thau', 'label' => 'Tổng thầu trọn gói', 'description' => '', 'exclusive' => true],
+                        ],
+                        'packages' => [
+                            ['value' => 'co_ban', 'label' => 'Cơ bản', 'description' => ''],
+                            ['value' => 'nang_cao', 'label' => 'Nâng cao', 'description' => ''],
+                            ['value' => 'cao_cap', 'label' => 'Cao cấp', 'description' => ''],
+                        ],
+                        'basement_depths' => [
+                            ['value' => 'sau_1_1_3', 'label' => 'Sâu 1 – 1,3m', 'percent' => 150],
+                            ['value' => 'sau_1_3_1_7', 'label' => 'Sâu 1,3 – 1,7m', 'percent' => 170],
+                            ['value' => 'sau_1_7_2', 'label' => 'Sâu 1,7 – 2m', 'percent' => 190],
+                            ['value' => 'sau_tren_2', 'label' => 'Sâu trên 2m', 'percent' => 220],
+                        ],
+                        'price_matrix' => [],
+                        'floor_surcharge_rules' => [],
+                        'max_floors' => 18,
+                        'max_basements' => 3,
+                        'mezzanine_percent' => 50,
+                    ];
+                }
+                $baremTypes = $barem['building_types'] ?? [];
+                $baremOptions = $barem['construction_options'] ?? [];
+                $baremPackages = $barem['packages'] ?? [];
+                $baremDepths = $barem['basement_depths'] ?? [];
+                $baremPrices = $barem['price_matrix'] ?? [];
+                $baremRules = $barem['floor_surcharge_rules'] ?? [];
+            @endphp
+            <div class="card mb-4">
+                <div class="card-header">
+                    <strong>Barem dự toán</strong>
+                    <span class="text-muted ms-2">Đơn giá, hệ số % và các lựa chọn cho công cụ dự toán ở trang chủ và trang Báo giá. Sửa xong bấm nút lưu ở cuối tab này.</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-2">
+                        <div class="col-md-4">
+                            <label class="form-label">Số tầng tối đa</label>
+                            <input class="form-control" type="number" min="1" max="100" name="settings[estimate_barem][max_floors]" value="{{ $barem['max_floors'] ?? 18 }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Số tầng hầm tối đa</label>
+                            <input class="form-control" type="number" min="0" max="20" name="settings[estimate_barem][max_basements]" value="{{ $barem['max_basements'] ?? 3 }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Gác lửng tính % diện tích sàn</label>
+                            <input class="form-control" type="number" min="0" max="100" step="0.5" name="settings[estimate_barem][mezzanine_percent]" value="{{ $barem['mezzanine_percent'] ?? 50 }}">
+                        </div>
+                    </div>
+
+                    @foreach ([
+                        'building_types' => ['title' => 'Loại hình công trình', 'rows' => $baremTypes, 'kind' => 'named'],
+                        'construction_options' => ['title' => 'Hạng mục thi công', 'rows' => $baremOptions, 'kind' => 'option'],
+                        'packages' => ['title' => 'Gói xây dựng', 'rows' => $baremPackages, 'kind' => 'named'],
+                        'basement_depths' => ['title' => 'Độ sâu tầng hầm (hệ số % quy đổi diện tích)', 'rows' => $baremDepths, 'kind' => 'depth'],
+                    ] as $listKey => $listDef)
+                        <h6 class="mt-4">{{ $listDef['title'] }}</h6>
+                        <div data-barem-list="{{ $listKey }}">
+                            @foreach ($listDef['rows'] as $rowIdx => $row)
+                                <div class="row g-2 mb-2" data-barem-row>
+                                    <div class="col-md-2">
+                                        <input class="form-control" name="settings[estimate_barem][{{ $listKey }}][{{ $rowIdx }}][value]" value="{{ $row['value'] ?? '' }}" placeholder="Mã (vd: nha_pho)">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input class="form-control" name="settings[estimate_barem][{{ $listKey }}][{{ $rowIdx }}][label]" value="{{ $row['label'] ?? '' }}" placeholder="Tên hiển thị">
+                                    </div>
+                                    @if ($listDef['kind'] === 'depth')
+                                        <div class="col-md-3">
+                                            <input class="form-control" type="number" min="0" step="1" name="settings[estimate_barem][{{ $listKey }}][{{ $rowIdx }}][percent]" value="{{ $row['percent'] ?? 0 }}" placeholder="Hệ số % (vd: 150)">
+                                        </div>
+                                    @else
+                                        <div class="col-md-4">
+                                            <input class="form-control" name="settings[estimate_barem][{{ $listKey }}][{{ $rowIdx }}][description]" value="{{ $row['description'] ?? '' }}" placeholder="Mô tả ngắn">
+                                        </div>
+                                    @endif
+                                    @if ($listDef['kind'] === 'option')
+                                        <div class="col-md-2 d-flex align-items-center">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="1" name="settings[estimate_barem][{{ $listKey }}][{{ $rowIdx }}][exclusive]" @checked(! empty($row['exclusive']))>
+                                                <label class="form-check-label">Trọn gói (độc quyền)</label>
+                                            </div>
+                                        </div>
+                                    @endif
+                                    <div class="col-md-1">
+                                        <button class="btn btn-outline-danger" type="button" data-barem-remove title="Xoá dòng này"><i class="ti ti-trash"></i></button>
+                                    </div>
+                                </div>
+                            @endforeach
+                            <template data-barem-template>
+                                <div class="row g-2 mb-2" data-barem-row>
+                                    <div class="col-md-2">
+                                        <input class="form-control" name="settings[estimate_barem][{{ $listKey }}][__INDEX__][value]" placeholder="Mã (vd: nha_pho)">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input class="form-control" name="settings[estimate_barem][{{ $listKey }}][__INDEX__][label]" placeholder="Tên hiển thị">
+                                    </div>
+                                    @if ($listDef['kind'] === 'depth')
+                                        <div class="col-md-3">
+                                            <input class="form-control" type="number" min="0" step="1" name="settings[estimate_barem][{{ $listKey }}][__INDEX__][percent]" placeholder="Hệ số % (vd: 150)">
+                                        </div>
+                                    @else
+                                        <div class="col-md-4">
+                                            <input class="form-control" name="settings[estimate_barem][{{ $listKey }}][__INDEX__][description]" placeholder="Mô tả ngắn">
+                                        </div>
+                                    @endif
+                                    @if ($listDef['kind'] === 'option')
+                                        <div class="col-md-2 d-flex align-items-center">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" value="1" name="settings[estimate_barem][{{ $listKey }}][__INDEX__][exclusive]">
+                                                <label class="form-check-label">Trọn gói (độc quyền)</label>
+                                            </div>
+                                        </div>
+                                    @endif
+                                    <div class="col-md-1">
+                                        <button class="btn btn-outline-danger" type="button" data-barem-remove title="Xoá dòng này"><i class="ti ti-trash"></i></button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary" type="button" data-barem-add="{{ $listKey }}"><i class="ti ti-plus"></i> Thêm dòng</button>
+                    @endforeach
+
+                    <h6 class="mt-4">Bảng đơn giá (đ/m² diện tích quy đổi)</h6>
+                    <p class="text-muted small">Mỗi hàng = một loại hình × một hạng mục thi công; các ô là đơn giá theo từng gói. Sau khi thêm loại hình / hạng mục / gói mới ở trên, hãy lưu trang rồi mở lại để nhập giá cho mục mới.</p>
+                    @foreach ($baremTypes as $type)
+                        @foreach ($baremOptions as $option)
+                            <div class="row g-2 mb-2 align-items-end">
+                                <div class="col-md-3">
+                                    <strong>{{ $type['label'] ?? $type['value'] }}</strong>
+                                    <span class="text-muted">· {{ $option['label'] ?? $option['value'] }}</span>
+                                </div>
+                                @foreach ($baremPackages as $pkg)
+                                    <div class="col">
+                                        <label class="form-label small mb-1">{{ $pkg['label'] ?? $pkg['value'] }}</label>
+                                        <input class="form-control" type="number" min="0" step="1000" name="settings[estimate_barem][price_matrix][{{ $type['value'] }}][{{ $option['value'] }}][{{ $pkg['value'] }}]" value="{{ $baremPrices[$type['value']][$option['value']][$pkg['value']] ?? 0 }}">
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endforeach
+                    @endforeach
+
+                    <h6 class="mt-4">Phụ phí theo số tầng</h6>
+                    <p class="text-muted small">Áp dụng cho các loại hình liệt kê (cách nhau bằng dấu phẩy, dùng mã loại hình) khi số tầng nằm trong khoảng Từ – Đến.</p>
+                    <div data-barem-list="floor_surcharge_rules">
+                        @foreach ($baremRules as $ruleIdx => $rule)
+                            <div class="row g-2 mb-2" data-barem-row>
+                                <div class="col-md-5">
+                                    <input class="form-control" name="settings[estimate_barem][floor_surcharge_rules][{{ $ruleIdx }}][building_types]" value="{{ is_array($rule['building_types'] ?? null) ? implode(',', $rule['building_types']) : ($rule['building_types'] ?? '') }}" placeholder="Mã loại hình, cách nhau bằng dấu phẩy">
+                                </div>
+                                <div class="col-md-2">
+                                    <input class="form-control" type="number" min="0" name="settings[estimate_barem][floor_surcharge_rules][{{ $ruleIdx }}][min_floors]" value="{{ $rule['min_floors'] ?? 0 }}" placeholder="Từ tầng">
+                                </div>
+                                <div class="col-md-2">
+                                    <input class="form-control" type="number" min="0" name="settings[estimate_barem][floor_surcharge_rules][{{ $ruleIdx }}][max_floors]" value="{{ $rule['max_floors'] ?? 0 }}" placeholder="Đến tầng">
+                                </div>
+                                <div class="col-md-2">
+                                    <input class="form-control" type="number" min="0" step="0.5" name="settings[estimate_barem][floor_surcharge_rules][{{ $ruleIdx }}][percent]" value="{{ $rule['percent'] ?? 0 }}" placeholder="% phụ phí">
+                                </div>
+                                <div class="col-md-1">
+                                    <button class="btn btn-outline-danger" type="button" data-barem-remove title="Xoá dòng này"><i class="ti ti-trash"></i></button>
+                                </div>
+                            </div>
+                        @endforeach
+                        <template data-barem-template>
+                            <div class="row g-2 mb-2" data-barem-row>
+                                <div class="col-md-5">
+                                    <input class="form-control" name="settings[estimate_barem][floor_surcharge_rules][__INDEX__][building_types]" placeholder="Mã loại hình, cách nhau bằng dấu phẩy">
+                                </div>
+                                <div class="col-md-2">
+                                    <input class="form-control" type="number" min="0" name="settings[estimate_barem][floor_surcharge_rules][__INDEX__][min_floors]" placeholder="Từ tầng">
+                                </div>
+                                <div class="col-md-2">
+                                    <input class="form-control" type="number" min="0" name="settings[estimate_barem][floor_surcharge_rules][__INDEX__][max_floors]" placeholder="Đến tầng">
+                                </div>
+                                <div class="col-md-2">
+                                    <input class="form-control" type="number" min="0" step="0.5" name="settings[estimate_barem][floor_surcharge_rules][__INDEX__][percent]" placeholder="% phụ phí">
+                                </div>
+                                <div class="col-md-1">
+                                    <button class="btn btn-outline-danger" type="button" data-barem-remove title="Xoá dòng này"><i class="ti ti-trash"></i></button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary" type="button" data-barem-add="floor_surcharge_rules"><i class="ti ti-plus"></i> Thêm quy tắc phụ phí</button>
+                </div>
+            </div>
+        @endif
+
         <button class="btn btn-primary mb-4" type="submit">{{ trans('plugins/real-estate::real-estate.frontend_pages.save_page') }}</button>
     {!! Form::close() !!}
         </div>
@@ -1190,5 +1391,33 @@
                 }
             });
         });
+    <script>
+        // Barem editor (pricing page): add/remove list rows.
+        document.querySelectorAll('[data-barem-add]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var list = document.querySelector('[data-barem-list="' + btn.getAttribute('data-barem-add') + '"]');
+                if (!list) {
+                    return;
+                }
+                var template = list.querySelector('[data-barem-template]');
+                if (!template) {
+                    return;
+                }
+                var index = 1000 + list.querySelectorAll('[data-barem-row]').length + Math.floor(Math.random() * 500);
+                var wrapper = document.createElement('div');
+                wrapper.innerHTML = template.innerHTML.replaceAll('__INDEX__', String(index)).trim();
+                list.insertBefore(wrapper.firstElementChild, template);
+            });
+        });
+        document.addEventListener('click', function (event) {
+            var btn = event.target.closest('[data-barem-remove]');
+            if (btn) {
+                var row = btn.closest('[data-barem-row]');
+                if (row) {
+                    row.remove();
+                }
+            }
+        });
+    </script>
     </script>
 @endpush

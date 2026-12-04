@@ -266,6 +266,10 @@ import {
   getAppliedUnitPrice,
   getFloorSurchargePercent,
 } from '~/data/estimateBarem'
+import { useEstimateBarem } from '~/composables/useEstimateBarem'
+
+// Barem giá từ admin (trang Báo giá) — nạp trước mọi hằng số barem bên dưới.
+await useEstimateBarem()
 
 interface BuildingTypeOption {
   id?: string

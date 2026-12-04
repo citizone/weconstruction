@@ -6,7 +6,9 @@
  *  - "Dự toán xây nhà" ở trang chủ (HomeEstimateCalculator)
  *  - Trang /bao-gia (DirectEstimateCalculator)
  *
- * >>> MUỐN SỬA GIÁ: chỉ sửa trong file này (bảng PRICE_MATRIX bên dưới). <<<
+ * >>> GIÁ ĐƯỢC QUẢN LÝ TRONG ADMIN (Quản trị Website → Báo giá → tab
+ * Cấu hình & SEO → Barem dự toán). File này chỉ giữ giá trị mặc định dự
+ * phòng, dùng khi API/CMS không khả dụng. <<<
  * Đơn giá tính theo đ/m² diện tích xây dựng quy đổi.
  *
  * CÔNG THỨC:
@@ -82,11 +84,11 @@ export const ESTIMATE_PACKAGES: EstimatePackage[] = [
 ]
 
 /** Tổng số tầng tối đa */
-export const ESTIMATE_MAX_FLOORS = 18
+export let ESTIMATE_MAX_FLOORS = 18
 /** Tổng số tầng hầm tối đa */
-export const ESTIMATE_MAX_BASEMENTS = 3
+export let ESTIMATE_MAX_BASEMENTS = 3
 /** Gác lửng tính 50% diện tích sàn (sửa tại đây nếu thay đổi chính sách) */
-export const ESTIMATE_MEZZANINE_PERCENT = 50
+export let ESTIMATE_MEZZANINE_PERCENT = 50
 
 /** Hệ số quy đổi diện tích tầng hầm theo độ sâu */
 export const ESTIMATE_BASEMENT_DEPTHS: BasementDepthOption[] = [
@@ -163,4 +165,135 @@ export function getFloorSurchargePercent(buildingType: string, floors: number): 
     item.buildingTypes.includes(buildingType) && floors >= item.minFloors && floors <= item.maxFloors,
   )
   return rule?.percent || 0
+}
+
+/**
+ * ============================================================================
+ * BAREM ĐỘNG TỪ ADMIN (CMS)
+ * ----------------------------------------------------------------------------
+ * Trang Báo giá trong admin lưu toàn bộ barem vào settings.estimate_barem.
+ * useEstimateBarem() tải dữ liệu đó và gọi applyEstimateBarem() TRƯỚC khi
+ * các component đọc hằng số ở trên, nên mọi tính toán dùng số liệu mới nhất
+ * từ admin; phần nào thiếu/không hợp lệ trong dữ liệu CMS sẽ giữ mặc định.
+ * ============================================================================
+ */
+export interface EstimateBaremData {
+  building_types: EstimateBuildingType[]
+  construction_options: EstimateConstructionOption[]
+  packages: EstimatePackage[]
+  basement_depths: BasementDepthOption[]
+  price_matrix: Record<string, Record<string, Record<string, number>>>
+  floor_surcharge_rules: FloorSurchargeRule[]
+  max_floors: number
+  max_basements: number
+  mezzanine_percent: number
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value)
+
+const cleanNamedList = <T,>(input: unknown, map: (item: Record<string, unknown>) => T | null): T[] =>
+  Array.isArray(input)
+    ? input.map(item => (isRecord(item) ? map(item) : null)).filter((item): item is T => item !== null)
+    : []
+
+export function applyEstimateBarem(input: unknown): void {
+  if (!isRecord(input)) {
+    return
+  }
+
+  const types = cleanNamedList(input.building_types, item => {
+    const value = String(item.value ?? '').trim()
+    return value
+      ? { value, label: String(item.label ?? value), description: item.description ? String(item.description) : undefined }
+      : null
+  })
+  if (types.length) {
+    ESTIMATE_BUILDING_TYPES.splice(0, ESTIMATE_BUILDING_TYPES.length, ...types)
+  }
+
+  const options = cleanNamedList(input.construction_options, item => {
+    const value = String(item.value ?? '').trim()
+    return value
+      ? {
+          value,
+          label: String(item.label ?? value),
+          description: item.description ? String(item.description) : undefined,
+          exclusive: item.exclusive === true || item.exclusive === 1 || item.exclusive === '1',
+        }
+      : null
+  })
+  if (options.length) {
+    ESTIMATE_CONSTRUCTION_OPTIONS.splice(0, ESTIMATE_CONSTRUCTION_OPTIONS.length, ...options)
+  }
+
+  const packages = cleanNamedList(input.packages, item => {
+    const value = String(item.value ?? '').trim()
+    return value
+      ? { value, label: String(item.label ?? value), description: item.description ? String(item.description) : undefined }
+      : null
+  })
+  if (packages.length) {
+    ESTIMATE_PACKAGES.splice(0, ESTIMATE_PACKAGES.length, ...packages)
+  }
+
+  const depths = cleanNamedList(input.basement_depths, item => {
+    const value = String(item.value ?? '').trim()
+    const percent = Number(item.percent)
+    return value && Number.isFinite(percent)
+      ? { value, label: String(item.label ?? value), percent }
+      : null
+  })
+  if (depths.length) {
+    ESTIMATE_BASEMENT_DEPTHS.splice(0, ESTIMATE_BASEMENT_DEPTHS.length, ...depths)
+  }
+
+  if (isRecord(input.price_matrix)) {
+    for (const key of Object.keys(ESTIMATE_PRICE_MATRIX)) {
+      delete ESTIMATE_PRICE_MATRIX[key]
+    }
+    for (const [type, byOption] of Object.entries(input.price_matrix)) {
+      if (!isRecord(byOption)) continue
+      const typePrices: Record<string, Record<string, number>> = {}
+      for (const [option, byPackage] of Object.entries(byOption)) {
+        if (!isRecord(byPackage)) continue
+        const optionPrices: Record<string, number> = {}
+        for (const [pkg, price] of Object.entries(byPackage)) {
+          const num = Number(price)
+          if (Number.isFinite(num) && num >= 0) optionPrices[pkg] = num
+        }
+        typePrices[option] = optionPrices
+      }
+      ESTIMATE_PRICE_MATRIX[type] = typePrices
+    }
+  }
+
+  const rules = cleanNamedList(input.floor_surcharge_rules, item => {
+    const rawTypes = item.building_types ?? item.buildingTypes
+    const buildingTypes = Array.isArray(rawTypes)
+      ? rawTypes.map(entry => String(entry).trim()).filter(Boolean)
+      : String(rawTypes ?? '').split(',').map(entry => entry.trim()).filter(Boolean)
+    const minFloors = Number(item.min_floors ?? item.minFloors)
+    const maxFloors = Number(item.max_floors ?? item.maxFloors)
+    const percent = Number(item.percent)
+    return buildingTypes.length && Number.isFinite(minFloors) && Number.isFinite(maxFloors) && Number.isFinite(percent)
+      ? { buildingTypes, minFloors, maxFloors, percent }
+      : null
+  })
+  if (rules.length) {
+    ESTIMATE_FLOOR_SURCHARGE_RULES.splice(0, ESTIMATE_FLOOR_SURCHARGE_RULES.length, ...rules)
+  }
+
+  const maxFloors = Number(input.max_floors)
+  if (Number.isFinite(maxFloors) && maxFloors >= 1) {
+    ESTIMATE_MAX_FLOORS = Math.floor(maxFloors)
+  }
+  const maxBasements = Number(input.max_basements)
+  if (Number.isFinite(maxBasements) && maxBasements >= 0) {
+    ESTIMATE_MAX_BASEMENTS = Math.floor(maxBasements)
+  }
+  const mezzanine = Number(input.mezzanine_percent)
+  if (Number.isFinite(mezzanine) && mezzanine >= 0) {
+    ESTIMATE_MEZZANINE_PERCENT = mezzanine
+  }
 }

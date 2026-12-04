@@ -117,6 +117,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import { useEstimateCalculator } from '~/composables/useEstimateCalculator'
+import { useEstimateBarem } from '~/composables/useEstimateBarem'
 
 withDefaults(defineProps<{
   showMobileDisclaimer?: boolean
@@ -129,6 +130,9 @@ const estimatePanel = ref<HTMLElement | null>(null)
 const estimateSummary = ref<HTMLElement | null>(null)
 const isSummarySticky = ref(false)
 let stickyExitScrollY: number | null = null
+
+// Barem giá từ admin (trang Báo giá) — nạp trước khi khởi tạo bộ tính toán.
+await useEstimateBarem()
 
 const {
   landArea,
