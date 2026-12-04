@@ -242,7 +242,7 @@ class FrontendPageHelper
             'slug' => $page->slug,
             'name' => $page->name,
             'status' => $page->status,
-            'seo' => $page->seo ?? [],
+            'seo' => self::resolveMedia($page->seo ?? []),
             'settings' => $page->settings ?? [],
             'sections_count' => $page->sections->count(),
             'sections' => $page->sections->map(fn ($section) => self::formatSectionForApi($section))->values()->all(),

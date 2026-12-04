@@ -136,7 +136,7 @@
                     </div>
                     <div class="col-12 col-lg-6">
                         <label class="form-label">{{ trans('plugins/real-estate::real-estate.frontend_pages.og_image') }}</label>
-                        <input class="form-control" name="seo[og_image]" value="{{ $seo['og_image'] ?? '' }}" maxlength="1000">
+                        {!! Form::mediaImage('seo[og_image]', $seo['og_image'] ?? null) !!}
                     </div>
                     <div class="col-12">
                         <label class="form-label">{{ trans('plugins/real-estate::real-estate.frontend_pages.og_description') }}</label>
@@ -159,7 +159,7 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label">{{ trans('plugins/real-estate::real-estate.frontend_pages.twitter_image') }}</label>
-                        <input class="form-control" name="seo[twitter_image]" value="{{ $seo['twitter_image'] ?? '' }}" maxlength="1000">
+                        {!! Form::mediaImage('seo[twitter_image]', $seo['twitter_image'] ?? null) !!}
                     </div>
                 </div>
             </div>
