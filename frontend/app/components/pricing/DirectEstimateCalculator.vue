@@ -375,9 +375,20 @@ const summaryPanelCollapsedHeight = 80
 const selectedFloorCount = ref(Math.max(1, Math.min(ESTIMATE_MAX_FLOORS, Number(props.floors) || 2)))
 const calcFloors = ref<number>(selectedFloorCount.value)
 const calcMezzanine = ref(0)
-const selectedBuildingType = ref('nha_pho')
-const selectedPackage = ref('co_ban')
-const selectedOptions = ref<string[]>(['tong_thau'])
+const selectedBuildingType = ref(
+  ESTIMATE_BUILDING_TYPES.find(type => type.value === 'nha_pho')?.value
+    || ESTIMATE_BUILDING_TYPES[0]?.value
+    || 'nha_pho',
+)
+const selectedPackage = ref(
+  ESTIMATE_PACKAGES.find(pkg => pkg.value === 'co_ban')?.value
+    || ESTIMATE_PACKAGES[0]?.value
+    || 'co_ban',
+)
+const defaultConstructionOption = ESTIMATE_CONSTRUCTION_OPTIONS.find(option => option.value === 'tong_thau')
+  || ESTIMATE_CONSTRUCTION_OPTIONS.find(option => option.exclusive)
+  || ESTIMATE_CONSTRUCTION_OPTIONS[0]
+const selectedOptions = ref<string[]>(defaultConstructionOption ? [defaultConstructionOption.value] : [])
 const basementCount = ref(0)
 const basementDepth = ref(ESTIMATE_BASEMENT_DEPTHS[0]?.value || 'sau_1_1_3')
 const mezzanineEnabled = computed({

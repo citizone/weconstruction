@@ -166,6 +166,7 @@ Route::get('reports', 'ReportController@index');
 // 17. App boot config & Settings
 Route::get('settings', 'SettingController@index');
 Route::get('settings/ui', 'SettingController@ui');
+Route::get('settings/estimate-barem', 'FrontendPageApiController@estimateBarem');
 Route::put('settings', 'SettingController@update');
 Route::post('settings', 'SettingController@update');
 Route::put('settings/ui', 'SettingController@update');
