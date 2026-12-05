@@ -1,5 +1,6 @@
 <template>
   <section
+    ref="estimateSection"
     v-if="config && !configurationError && isCalculationApiAvailable"
     id="pricing"
     class="section home-estimate-section"
@@ -17,7 +18,12 @@
       class="home-estimate-panel"
       :aria-busy="isCalculating"
     >
-      <div class="home-estimate-controls">
+      <div
+        ref="estimateControls"
+        class="home-estimate-controls"
+        @focusin="handleControlsFocusIn"
+        @focusout="handleControlsFocusOut"
+      >
         <div class="home-estimate-field">
           <label for="home-land-width">{{ t('home.estimate.land_width') }}</label>
           <div class="home-estimate-input-wrap">
@@ -93,8 +99,7 @@
       <aside
         ref="estimateSummary"
         class="home-estimate-summary"
-        :class="{ 'is-sticky': isSummarySticky }"
-        aria-live="polite"
+        :aria-live="barVisible ? 'off' : 'polite'"
       >
         <h3>{{ t('home.estimate.summary_title') }}</h3>
         <p class="home-estimate-total">
@@ -108,23 +113,9 @@
           {{ calculationError }}
         </p>
         <dl>
-          <div>
-            <dt>{{ t('home.estimate.land_area') }}</dt>
-            <dd>{{ result ? formatArea(result.land_area) : '—' }}</dd>
-          </div>
-          <div>
-            <dt>{{ t('home.estimate.floor_area') }}</dt>
-            <dd>
-              {{ result ? `${formatArea(result.building_area)} (${result.floors} ${t('home.estimate.floors_suffix')})` : '—' }}
-            </dd>
-          </div>
-          <div>
-            <dt>{{ t('home.estimate.equivalent_area') }}</dt>
-            <dd>{{ result ? formatArea(result.total_converted_area) : '—' }}</dd>
-          </div>
-          <div>
-            <dt>{{ t('home.estimate.applied_rate') }}</dt>
-            <dd>{{ result ? `${formatNumber(result.package_price)} ${t('common.unit_rate')}` : '—' }}</dd>
+          <div v-for="row in estimateDetails" :key="row.label">
+            <dt>{{ row.label }}</dt>
+            <dd>{{ row.value }}</dd>
           </div>
         </dl>
         <p v-if="config.note" class="home-estimate-disclaimer">{{ config.note }}</p>
@@ -133,13 +124,23 @@
         </NuxtLink>
       </aside>
     </div>
+
+    <HomeEstimateStickyBar
+      :is-mobile="isMobile"
+      :visible="barVisible"
+      :price="compactPrice"
+      :rows="estimateDetails"
+      :disclaimer="config.note"
+      :cta-link="ctaLink"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import { useEstimateCalculator } from '~/composables/useEstimateCalculator'
+import { formatCompactVND } from '~/utils/formatCompactVND'
 
 withDefaults(defineProps<{
   showMobileDisclaimer?: boolean
@@ -168,58 +169,148 @@ const {
   ctaLink,
 } = await useEstimateCalculator()
 
-const estimatePanel = ref<HTMLElement | null>(null)
+const estimateSection = ref<HTMLElement | null>(null)
+const estimateControls = ref<HTMLElement | null>(null)
 const estimateSummary = ref<HTMLElement | null>(null)
-const isSummarySticky = ref(false)
-let stickyExitScrollY: number | null = null
+const isMobile = ref(false)
+const sectionInView = ref(false)
+const summaryInView = ref(false)
+const inputFocused = ref(false)
+const mobileMenuOpen = ref(false)
 
-function updateSummaryStickyState() {
-  const panel = estimatePanel.value
-  const summary = estimateSummary.value
-  if (!panel || !summary) return
+const validTotal = computed(() => result.value?.total_price)
+const priceIsValid = computed(() =>
+  typeof validTotal.value === 'number'
+  && Number.isFinite(validTotal.value)
+  && validTotal.value > 0,
+)
+const compactPrice = computed(() => formatCompactVND(validTotal.value))
+const estimateDetails = computed(() => [
+  {
+    label: t('home.estimate.land_area'),
+    value: result.value ? formatArea(result.value.land_area) : '—',
+  },
+  {
+    label: t('home.estimate.floor_area'),
+    value: result.value
+      ? `${formatArea(result.value.building_area)} (${result.value.floors} ${t('home.estimate.floors_suffix')})`
+      : '—',
+  },
+  {
+    label: t('home.estimate.equivalent_area'),
+    value: result.value ? formatArea(result.value.total_converted_area) : '—',
+  },
+  {
+    label: t('home.estimate.applied_rate'),
+    value: result.value ? `${formatNumber(result.value.package_price)} ${t('common.unit_rate')}` : '—',
+  },
+])
+const barVisible = computed(() =>
+  isMobile.value
+  && sectionInView.value
+  && !summaryInView.value
+  && !inputFocused.value
+  && priceIsValid.value
+  && !mobileMenuOpen.value,
+)
 
-  const summaryBounds = summary.getBoundingClientRect()
-  if (!window.matchMedia('(max-width: 600px)').matches) {
-    stickyExitScrollY = null
-    isSummarySticky.value = false
-    return
-  }
+let intersectionObserver: IntersectionObserver | undefined
+let mobileMenuObserver: MutationObserver | undefined
+let focusoutTimer: ReturnType<typeof setTimeout> | undefined
+let mobileMediaQuery: MediaQueryList | undefined
+let observedSection: HTMLElement | null = null
+let observedSummary: HTMLElement | null = null
 
-  const isCompact = summary.classList.contains('is-sticky')
-  const panelBottom = panel.getBoundingClientRect().bottom
-  const isPinnedToBottom = Math.abs(summaryBounds.bottom - window.innerHeight) <= 2
-  const canStick = isPinnedToBottom && panelBottom > window.innerHeight + 2
+function handleIntersection(entries: IntersectionObserverEntry[]) {
+  for (const entry of entries) {
+    const intersectsViewport = entry.isIntersecting
+      && entry.intersectionRect.width > 0
+      && entry.intersectionRect.height > 0
 
-  if (isCompact) {
-    if (canStick) {
-      isSummarySticky.value = true
-      return
+    if (entry.target === observedSection) {
+      sectionInView.value = intersectsViewport
+    } else if (entry.target === observedSummary) {
+      summaryInView.value = intersectsViewport
     }
-
-    stickyExitScrollY = window.scrollY
-    isSummarySticky.value = false
-    return
   }
-
-  if (stickyExitScrollY !== null) {
-    if (window.scrollY < stickyExitScrollY - 12 && canStick) {
-      stickyExitScrollY = null
-      isSummarySticky.value = true
-    }
-    return
-  }
-
-  isSummarySticky.value = canStick
 }
 
+function handleMobileChange(event: MediaQueryListEvent) {
+  isMobile.value = event.matches
+  if (!event.matches) {
+    inputFocused.value = false
+    if (focusoutTimer) clearTimeout(focusoutTimer)
+  }
+}
+
+function handleControlsFocusIn(event: FocusEvent) {
+  if (!(event.target instanceof Element) || !event.target.matches('input, select, textarea')) return
+  if (focusoutTimer) clearTimeout(focusoutTimer)
+  inputFocused.value = true
+}
+
+function handleControlsFocusOut(event: FocusEvent) {
+  if (!(event.target instanceof Element) || !event.target.matches('input, select, textarea')) return
+  if (focusoutTimer) clearTimeout(focusoutTimer)
+
+  focusoutTimer = setTimeout(() => {
+    const activeElement = document.activeElement
+    inputFocused.value = !!activeElement
+      && !!estimateControls.value?.contains(activeElement)
+      && activeElement instanceof Element
+      && activeElement.matches('input, select, textarea')
+  }, 100)
+}
+
+watch(isCalculationApiAvailable, async (isAvailable) => {
+  intersectionObserver?.disconnect()
+  observedSection = null
+  observedSummary = null
+  sectionInView.value = false
+  summaryInView.value = false
+
+  if (!isAvailable) return
+
+  await nextTick()
+  observedSection = estimateSection.value
+  observedSummary = estimateSummary.value
+  if (!observedSection || !observedSummary) return
+
+  // Exclude the bar area so the summary counts as visible only above the fixed bar.
+  intersectionObserver = new IntersectionObserver(handleIntersection, {
+    threshold: 0,
+    rootMargin: '0px 0px -64px 0px',
+  })
+  intersectionObserver.observe(observedSection)
+  intersectionObserver.observe(observedSummary)
+}, { flush: 'post' })
+
 onMounted(() => {
-  updateSummaryStickyState()
-  window.addEventListener('scroll', updateSummaryStickyState, { passive: true })
-  window.addEventListener('resize', updateSummaryStickyState)
+  mobileMediaQuery = window.matchMedia('(max-width: 768px)')
+  isMobile.value = mobileMediaQuery.matches
+  mobileMediaQuery.addEventListener('change', handleMobileChange)
+
+  const mobileMenuToggle = document.querySelector<HTMLButtonElement>(
+    '.mobile-toggle[aria-controls="primary-navigation"]',
+  )
+  if (mobileMenuToggle) {
+    const updateMenuState = () => {
+      mobileMenuOpen.value = mobileMenuToggle.getAttribute('aria-expanded') === 'true'
+    }
+    updateMenuState()
+    mobileMenuObserver = new MutationObserver(updateMenuState)
+    mobileMenuObserver.observe(mobileMenuToggle, {
+      attributes: true,
+      attributeFilter: ['aria-expanded'],
+    })
+  }
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('scroll', updateSummaryStickyState)
-  window.removeEventListener('resize', updateSummaryStickyState)
+  intersectionObserver?.disconnect()
+  mobileMenuObserver?.disconnect()
+  mobileMediaQuery?.removeEventListener('change', handleMobileChange)
+  if (focusoutTimer) clearTimeout(focusoutTimer)
 })
+
 </script>
