@@ -65,7 +65,7 @@
               <span>{{ option.label }}</span>
             </label>
           </div>
-          <p class="quote-calc-hint">Chọn Tổng thầu trọn gói sẽ không cộng thêm 3 option còn lại.</p>
+          <p class="quote-calc-hint">Cần chọn ít nhất 1 option. Tổng thầu trọn gói thay thế 3 option còn lại.</p>
         </div>
 
 
@@ -409,7 +409,12 @@ function toggleOption(value: string, checked: boolean) {
           && !ESTIMATE_CONSTRUCTION_OPTIONS.find(entry => entry.value === item)?.exclusive,
         ), value]
   } else {
-    selectedOptions.value = selectedOptions.value.filter(item => item !== value)
+    const remainingOptions = selectedOptions.value.filter(item => item !== value)
+    selectedOptions.value = remainingOptions.length
+      ? remainingOptions
+      : defaultConstructionOption
+        ? [defaultConstructionOption.value]
+        : []
   }
 }
 const isVatEnabled = ref(props.vatEnabledDefault ?? false)
@@ -619,6 +624,14 @@ const totalEstimatedCost = computed(() => {
   return subtotalCost.value + surchargeAmount.value
 })
 
+const vatAmount = computed(() =>
+  isVatEnabled.value ? Math.round(totalEstimatedCost.value * (vatPercent.value / 100)) : 0,
+)
+
+const grandTotalWithVat = computed(() =>
+  totalEstimatedCost.value + vatAmount.value,
+)
+
 watch(totalEstimatedCost, (val) => emit('update:totalCost', Number(val) || 0))
 onMounted(() => emit('update:totalCost', Number(totalEstimatedCost.value) || 0))
 
@@ -788,15 +801,16 @@ async function handleCtaClick() {
   flex-direction: row;
   align-items: center;
   gap: 10px;
-  margin-right: 24px;
 }
 
 .quote-check-card--selector > label {
-  flex: 1;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .quote-check-card--selector > .custom-select {
-  flex: 2;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .quote-check-card--stacked {
@@ -827,8 +841,14 @@ async function handleCtaClick() {
   cursor: pointer;
 }
 
+.quote-option-group {
+  display: grid;
+  gap: 8px;
+}
+
 .quote-checkbox-field input {
   appearance: none;
+  flex: 0 0 18px;
   width: 18px;
   height: 18px;
   margin: 0;
