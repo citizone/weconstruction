@@ -111,7 +111,7 @@ interface CompletedProjectsContent extends Record<string, unknown> {
   items?: Array<{
     title?: string
     detail?: string
-    'image-bg'?: string
+    image?: string
     video_url?: string
   }>
 }

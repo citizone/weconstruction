@@ -112,13 +112,6 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/api-proxy/**': {
-      cache: {} 
-      // {
-      //   maxAge: 300,
-      //   swr: true
-      // }
-    },
     '/blog-api/**': {
       cache: {}
       // {
@@ -148,7 +141,7 @@ export default defineNuxtConfig({
         'Cache-Control': 'public, max-age=31536000, immutable'
       }
     },
-    '/images/**': {
+    '/images/**': { 
       headers: {
         'Cache-Control': 'public, max-age=31536000, immutable'
       }

@@ -71,7 +71,7 @@ interface CompletedProjectsSection {
   items?: Array<{
     title?: string
     detail?: string
-    'image-bg'?: string
+    image?: string
     video_url?: string
   }>
 }
@@ -120,7 +120,7 @@ const completedProjects = computed<HomeProjectItem[]>(() => {
       idProject: `api-completed-project-${index}-${title}`,
       title,
       category: '',
-      image: normalizeImageUrl(item['image-bg']?.trim() || ''),
+      image: normalizeImageUrl(item.image?.trim() || ''),
       alt: title,
       detail: item.detail?.trim() || '',
       slug: '',

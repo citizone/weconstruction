@@ -115,12 +115,21 @@ export default defineEventHandler(async (event) => {
   const backendHost = process.env.BACKEND_HOST || (config?.public?.adminUrl ? new URL(config.public.adminUrl as string).host : 'admin.wecons.vn')
   const storageBase = (config?.public?.storageBaseUrl || process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (config?.public?.adminUrl ? `${config.public.adminUrl}/storage` : 'https://admin.wecons.vn/storage')).replace(/\/$/, '')
 
+  const isCostEstimationRequest = path === 'settings/cost-estimation'
+    || path === 'settings/cost-estimation/calculate'
+  const apiBases = isCostEstimationRequest
+    ? [publicBase]
+    : [internalBase, publicBase]
+
   let lastError: unknown
   let allNotFound = true
-  for (const base of [...new Set([internalBase, publicBase])]) {
+  for (const base of [...new Set(apiBases)]) {
     try {
       const isInternal = base.includes('://backend')
       const reqHeaders = { ...headers }
+      if (isCostEstimationRequest && body !== undefined) {
+        reqHeaders['Content-Type'] = 'application/json'
+      }
       if (isInternal) {
         reqHeaders['Host'] = backendHost
       }
