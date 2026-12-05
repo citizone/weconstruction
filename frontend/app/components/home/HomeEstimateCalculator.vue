@@ -1,88 +1,88 @@
 <template>
-  <section id="pricing" class="section home-estimate-section" aria-labelledby="home-estimate-title">
+  <section
+    v-if="config && !configurationError && isCalculationApiAvailable"
+    id="pricing"
+    class="section home-estimate-section"
+    aria-labelledby="home-estimate-title"
+  >
     <div class="section-heading">
       <div>
-        <h2 id="home-estimate-title">{{ t('home.estimate.title') }}</h2>
+        <h2 id="home-estimate-title">{{ config.title }}</h2>
+        <p v-if="config?.subtitle" class="section-intro">{{ config.subtitle }}</p>
       </div>
     </div>
 
-    <div ref="estimatePanel" class="home-estimate-panel">
+    <div
+      ref="estimatePanel"
+      class="home-estimate-panel"
+      :aria-busy="isCalculating"
+    >
       <div class="home-estimate-controls">
         <div class="home-estimate-field">
-          <label for="home-land-area">Diện tích xây dựng (m²/sàn)</label>
+          <label for="home-land-width">{{ t('home.estimate.land_width') }}</label>
           <div class="home-estimate-input-wrap">
-            <input id="home-land-area" v-model.number="landArea" type="number" min="20" max="5000" step="1" inputmode="numeric">
-            <span aria-hidden="true">m²</span>
+            <input id="home-land-width" v-model.number="width" type="number" min="0.1" step="0.1" inputmode="decimal">
+            <span aria-hidden="true">m</span>
           </div>
         </div>
 
         <div class="home-estimate-field">
-          <label for="home-building-type">Loại hình công trình</label>
-          <select id="home-building-type" v-model="buildingType">
-            <option v-for="option in buildingTypeOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
+          <label for="home-land-length">{{ t('home.estimate.land_length') }}</label>
+          <div class="home-estimate-input-wrap">
+            <input id="home-land-length" v-model.number="length" type="number" min="0.1" step="0.1" inputmode="decimal">
+            <span aria-hidden="true">m</span>
+          </div>
+        </div>
+
+        <div class="home-estimate-field">
+          <label for="home-foundation">{{ t('home.estimate.foundation') }}</label>
+          <select id="home-foundation" v-model="foundationId">
+            <option v-for="option in config.foundations" :key="option.id" :value="option.id">
+              {{ option.name }} ({{ option.percent }}%)
             </option>
           </select>
         </div>
 
         <div class="home-estimate-field">
-          <label for="home-floor-count">Số tầng (1 – 18)</label>
-          <select id="home-floor-count" v-model.number="floorCount">
-            <option v-for="floors in floorOptions" :key="floors" :value="floors">{{ floors }} tầng</option>
-          </select>
-        </div>
-
-        <div class="home-estimate-field">
-          <label for="home-basement-count">Số tầng hầm</label>
-          <select id="home-basement-count" v-model.number="basementCount">
-            <option v-for="count in basementOptions" :key="count" :value="count">{{ count }} hầm</option>
-          </select>
-        </div>
-
-        <div v-if="basementCount > 0" class="home-estimate-field">
-          <label for="home-basement-depth">Độ sâu tầng hầm</label>
-          <select id="home-basement-depth" v-model="basementDepth">
-            <option v-for="option in basementDepthOptions" :key="option.value" :value="option.value">
-              {{ option.label }} ({{ option.percent }}%)
+          <label for="home-floor-count">{{ t('home.estimate.floor_count') }}</label>
+          <select id="home-floor-count" v-model="floorId">
+            <option v-for="option in config.floors" :key="option.id" :value="option.id">
+              {{ option.name }}
             </option>
           </select>
         </div>
 
         <div class="home-estimate-field">
-          <label class="home-estimate-checkbox" for="home-mezzanine">
-            <input id="home-mezzanine" v-model="hasMezzanine" type="checkbox">
-            <span>Có gác lửng (tính 50% diện tích sàn)</span>
-          </label>
+          <label for="home-roof">{{ t('home.estimate.roof') }}</label>
+          <select id="home-roof" v-model="roofId">
+            <option v-for="option in config.roofs" :key="option.id" :value="option.id">
+              {{ option.name }} ({{ option.percent }}%)
+            </option>
+          </select>
+        </div>
+
+        <div class="home-estimate-field">
+          <label for="home-yard">{{ t('home.estimate.yard') }}</label>
+          <select id="home-yard" v-model="yardId">
+            <option v-for="option in config.yards" :key="option.id" :value="option.id">
+              {{ option.name }} ({{ option.percent }}%)
+            </option>
+          </select>
         </div>
 
         <fieldset class="calculator-fieldset">
-          <legend>Gói xây dựng</legend>
-          <div class="home-package-options">
-            <label v-for="option in packages" :key="option.value" class="home-package-option" :class="{ 'is-selected': packageType === option.value }">
-              <input v-model="packageType" type="radio" name="homeConstructionPackage" :value="option.value">
-              <span>{{ option.label }}</span>
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset class="calculator-fieldset">
-          <legend>Option thi công</legend>
+          <legend>{{ t('home.estimate.package') }}</legend>
           <div class="home-package-options">
             <label
-              v-for="option in constructionOptions"
-              :key="option.value"
+              v-for="option in config.packages"
+              :key="option.id"
               class="home-package-option"
-              :class="{ 'is-selected': selectedOptions.includes(option.value) }"
+              :class="{ 'is-selected': packageId === option.id }"
             >
-              <input
-                type="checkbox"
-                :checked="selectedOptions.includes(option.value)"
-                @change="toggleOption(option.value, ($event.target as HTMLInputElement).checked)"
-              >
-              <span>{{ option.label }}</span>
+              <input v-model="packageId" type="radio" name="homeCostEstimationPackage" :value="option.id">
+              <span>{{ option.name }}</span>
             </label>
           </div>
-          <p class="home-estimate-note">Chọn Tổng thầu trọn gói sẽ không cộng thêm 3 option còn lại.</p>
         </fieldset>
 
         <p v-if="showMobileDisclaimer" class="home-estimate-disclaimer services-estimate-disclaimer">
@@ -97,17 +97,40 @@
         aria-live="polite"
       >
         <h3>{{ t('home.estimate.summary_title') }}</h3>
-        <p class="home-estimate-total"><strong>{{ formatNumber(estimatedTotal) }}</strong><span>{{ t('common.currency') }}</span></p>
+        <p class="home-estimate-total">
+          <strong>{{ result ? formatNumber(result.total_price) : '—' }}</strong>
+          <span>{{ t('common.currency') }}</span>
+        </p>
+        <p v-if="isCalculating" class="home-estimate-note" role="status">
+          {{ t('common.loading') }}
+        </p>
+        <p v-if="calculationError" class="home-estimate-disclaimer" role="alert">
+          {{ calculationError }}
+        </p>
         <dl>
-          <div><dt>Diện tích xây dựng quy đổi</dt><dd>{{ formatArea(totalConvertedArea) }}</dd></div>
-          <div><dt>Đơn giá áp dụng</dt><dd>{{ formatNumber(effectiveUnitPrice) }} {{ t('common.unit_rate') }}</dd></div>
-          <div><dt>Thành tiền tạm tính</dt><dd>{{ formatNumber(subtotal) }} {{ t('common.currency') }}</dd></div>
-          <div v-if="surchargePercent > 0">
-            <dt>Phụ phí số tầng (+{{ surchargePercent }}%)</dt>
-            <dd>+ {{ formatNumber(surchargeAmount) }} {{ t('common.currency') }}</dd>
+          <div>
+            <dt>{{ t('home.estimate.land_area') }}</dt>
+            <dd>{{ result ? formatArea(result.land_area) : '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('home.estimate.floor_area') }}</dt>
+            <dd>
+              {{ result ? `${formatArea(result.building_area)} (${result.floors} ${t('home.estimate.floors_suffix')})` : '—' }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ t('home.estimate.equivalent_area') }}</dt>
+            <dd>{{ result ? formatArea(result.total_converted_area) : '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('home.estimate.applied_rate') }}</dt>
+            <dd>{{ result ? `${formatNumber(result.package_price)} ${t('common.unit_rate')}` : '—' }}</dd>
           </div>
         </dl>
-        <NuxtLink class="home-estimate-cta" :to="ctaLink || '/lien-he#consultation-form'">{{ ctaText || t('home.estimate.cta') }} <span aria-hidden="true">↗</span></NuxtLink>
+        <p v-if="config.note" class="home-estimate-disclaimer">{{ config.note }}</p>
+        <NuxtLink v-if="ctaText && ctaLink" class="home-estimate-cta" :to="ctaLink">
+          {{ ctaText }} <span aria-hidden="true">↗</span>
+        </NuxtLink>
       </aside>
     </div>
   </section>
@@ -117,7 +140,6 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import { useEstimateCalculator } from '~/composables/useEstimateCalculator'
-import { useEstimateBarem } from '~/composables/useEstimateBarem'
 
 withDefaults(defineProps<{
   showMobileDisclaimer?: boolean
@@ -126,41 +148,30 @@ withDefaults(defineProps<{
 })
 
 const { t } = useI18n()
+const {
+  config,
+  configurationError,
+  calculationError,
+  isCalculating,
+  isCalculationApiAvailable,
+  result,
+  width,
+  length,
+  foundationId,
+  floorId,
+  roofId,
+  yardId,
+  packageId,
+  formatNumber,
+  formatArea,
+  ctaText,
+  ctaLink,
+} = await useEstimateCalculator()
+
 const estimatePanel = ref<HTMLElement | null>(null)
 const estimateSummary = ref<HTMLElement | null>(null)
 const isSummarySticky = ref(false)
 let stickyExitScrollY: number | null = null
-
-// Barem giá từ admin (trang Báo giá) — nạp trước khi khởi tạo bộ tính toán.
-await useEstimateBarem()
-
-const {
-  landArea,
-  buildingType,
-  packageType,
-  selectedOptions,
-  toggleOption,
-  floorCount,
-  basementCount,
-  basementDepth,
-  hasMezzanine,
-  buildingTypeOptions,
-  constructionOptions,
-  packages,
-  basementDepthOptions,
-  floorOptions,
-  basementOptions,
-  totalConvertedArea,
-  effectiveUnitPrice,
-  subtotal,
-  surchargePercent,
-  surchargeAmount,
-  estimatedTotal,
-  formatNumber,
-  formatArea,
-  ctaText,
-  ctaLink
-} = useEstimateCalculator()
 
 function updateSummaryStickyState() {
   const panel = estimatePanel.value

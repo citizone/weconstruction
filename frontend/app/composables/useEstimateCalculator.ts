@@ -1,216 +1,315 @@
-import { ref, computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRealEstate } from './useRealEstate'
-import {
-  ESTIMATE_BUILDING_TYPES,
-  ESTIMATE_CONSTRUCTION_OPTIONS,
-  ESTIMATE_PACKAGES,
-  ESTIMATE_BASEMENT_DEPTHS,
-  ESTIMATE_MAX_FLOORS,
-  ESTIMATE_MAX_BASEMENTS,
-  ESTIMATE_MEZZANINE_PERCENT,
-  getAppliedUnitPrice,
-  getFloorSurchargePercent,
-} from '../data/estimateBarem'
 
-export interface BreakdownRow {
+interface NamedOption {
+  id: string
   name: string
-  real_area: number
-  factor: number
-  converted_area: number
+  description?: string
 }
 
-const round1 = (value: number) => Math.round(value * 10) / 10
+interface PercentageOption extends NamedOption {
+  percent: number
+}
 
-/**
- * Công thức dự toán WECONS (nguồn barem: ~/data/estimateBarem.ts):
- *  DTXD quy đổi = sàn × số tầng + sàn × số hầm × hệ số độ sâu + gác lửng (50% sàn)
- *  Đơn giá = tổng barem các option thi công đã chọn (trọn gói = độc quyền)
- *  Tạm tính = DTXD × đơn giá; Cuối cùng = Tạm tính + phụ phí tầng (nếu có)
- */
-export const useEstimateCalculator = () => {
-  const landArea = ref(80)
-  const buildingType = ref('nha_pho')
-  const packageType = ref('co_ban')
-  const selectedOptions = ref<string[]>(['tong_thau'])
-  const floorCount = ref(3)
-  const basementCount = ref(0)
-  const basementDepth = ref(ESTIMATE_BASEMENT_DEPTHS[0]?.value || 'sau_1_1_3')
-  const hasMezzanine = ref(false)
+interface FloorOption extends NamedOption {
+  value: number
+}
 
-  const { getCostEstimation, getQuotationSettings } = useRealEstate()
+interface PackageOption extends NamedOption {
+  price: number
+}
 
-  const { data: costEstimationRes } = useAsyncData(
+interface CostEstimationConfig {
+  title: string
+  subtitle: string
+  note: string
+  cta_text: string
+  cta_link: string
+  foundations: PercentageOption[]
+  floors: FloorOption[]
+  roofs: PercentageOption[]
+  yards: PercentageOption[]
+  packages: PackageOption[]
+}
+
+interface CostEstimationResult {
+  land_area: number
+  floors: number
+  building_area: number
+  foundation_area: number
+  roof_area: number
+  yard_area: number
+  total_converted_area: number
+  package_price: number
+  total_price: number
+  formatted_total_price: string
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value)
+
+const isNamedOption = (value: unknown): value is NamedOption =>
+  isRecord(value)
+  && typeof value.id === 'string'
+  && typeof value.name === 'string'
+
+const isPercentageOption = (value: unknown): value is PercentageOption =>
+  isNamedOption(value)
+  && isRecord(value)
+  && typeof value.percent === 'number'
+  && Number.isFinite(value.percent)
+
+const isFloorOption = (value: unknown): value is FloorOption =>
+  isNamedOption(value)
+  && isRecord(value)
+  && typeof value.value === 'number'
+  && Number.isFinite(value.value)
+
+const isPackageOption = (value: unknown): value is PackageOption =>
+  isNamedOption(value)
+  && isRecord(value)
+  && typeof value.price === 'number'
+  && Number.isFinite(value.price)
+
+const isOptionList = <T>(value: unknown, isOption: (item: unknown) => item is T): value is T[] =>
+  Array.isArray(value) && value.every(isOption)
+
+const isCostEstimationConfig = (value: unknown): value is CostEstimationConfig =>
+  isRecord(value)
+  && typeof value.title === 'string'
+  && !!value.title.trim()
+  && typeof value.subtitle === 'string'
+  && typeof value.note === 'string'
+  && typeof value.cta_text === 'string'
+  && !!value.cta_text.trim()
+  && typeof value.cta_link === 'string'
+  && !!value.cta_link.trim()
+  && isOptionList(value.foundations, isPercentageOption)
+  && isOptionList(value.floors, isFloorOption)
+  && isOptionList(value.roofs, isPercentageOption)
+  && isOptionList(value.yards, isPercentageOption)
+  && isOptionList(value.packages, isPackageOption)
+
+const isCostEstimationResult = (value: unknown): value is CostEstimationResult =>
+  isRecord(value)
+  && [
+    'land_area',
+    'floors',
+    'building_area',
+    'foundation_area',
+    'roof_area',
+    'yard_area',
+    'total_converted_area',
+    'package_price',
+    'total_price',
+  ].every(key => typeof value[key] === 'number' && Number.isFinite(value[key]))
+  && typeof value.formatted_total_price === 'string'
+
+const responseMessage = (value: unknown): string | undefined =>
+  isRecord(value) && typeof value.message === 'string' ? value.message : undefined
+
+export const useEstimateCalculator = async () => {
+  const { getCostEstimation, calculateCostEstimation } = useRealEstate()
+  const configRequest = useAsyncData(
     'home-cost-estimation-settings',
     () => getCostEstimation(),
     { default: () => null },
   )
 
-  const { data: quotationRes } = useAsyncData(
-    'home-quotation-fallback-settings',
-    () => getQuotationSettings(),
-    { default: () => null },
+  const config = ref<CostEstimationConfig | null>(null)
+  const configurationError = ref('')
+  const calculationError = ref('')
+  const isCalculating = ref(false)
+  const isCalculationApiAvailable = ref(false)
+  const result = ref<CostEstimationResult | null>(null)
+
+  const width = ref(5)
+  const length = ref(20)
+  const foundationId = ref('')
+  const floorId = ref('')
+  const roofId = ref('')
+  const yardId = ref('')
+  const packageId = ref('')
+
+  const selectedFoundation = computed(() =>
+    config.value?.foundations.find(option => option.id === foundationId.value),
   )
-
-  const dynamicConfig = computed(() => {
-    const res = costEstimationRes?.value as any
-    if (res?.success && res.data) return res.data
-    if (res?.data && typeof res.data === 'object') return res.data
-    return null
-  })
-
-  const quotationConfig = computed(() => {
-    const res = quotationRes?.value as any
-    if (res?.success && res.data) return res.data
-    if (res?.data && typeof res.data === 'object') return res.data
-    return null
-  })
-
-  const buildingTypeOptions = ESTIMATE_BUILDING_TYPES
-  const constructionOptions = ESTIMATE_CONSTRUCTION_OPTIONS
-  const packages = ESTIMATE_PACKAGES
-  const basementDepthOptions = ESTIMATE_BASEMENT_DEPTHS
-  const floorOptions = Array.from({ length: ESTIMATE_MAX_FLOORS }, (_, index) => index + 1)
-  const basementOptions = Array.from({ length: ESTIMATE_MAX_BASEMENTS + 1 }, (_, index) => index)
-
-  const selectedBuildingType = computed(() =>
-    buildingTypeOptions.find(type => type.value === buildingType.value) || buildingTypeOptions[0],
+  const selectedFloor = computed(() =>
+    config.value?.floors.find(option => option.id === floorId.value),
+  )
+  const selectedRoof = computed(() =>
+    config.value?.roofs.find(option => option.id === roofId.value),
+  )
+  const selectedYard = computed(() =>
+    config.value?.yards.find(option => option.id === yardId.value),
   )
   const selectedPackage = computed(() =>
-    packages.find(pkg => pkg.value === packageType.value) || packages[0],
-  )
-  const selectedDepth = computed(() =>
-    basementDepthOptions.find(depth => depth.value === basementDepth.value) || basementDepthOptions[0],
+    config.value?.packages.find(option => option.id === packageId.value),
   )
 
-  /** Chọn/bỏ chọn option thi công — option trọn gói là độc quyền. */
-  const toggleOption = (value: string, checked: boolean) => {
-    const option = constructionOptions.find(item => item.value === value)
-    if (checked) {
-      selectedOptions.value = option?.exclusive
-        ? [value]
-        : [...selectedOptions.value.filter(item =>
-            item !== value
-            && !constructionOptions.find(entry => entry.value === item)?.exclusive,
-          ), value]
-    } else {
-      selectedOptions.value = selectedOptions.value.filter(item => item !== value)
+  const formatNumber = (value: number): string =>
+    new Intl.NumberFormat('vi-VN').format(Number.isFinite(value) ? value : 0)
+
+  const formatArea = (value: number): string =>
+    `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value)} m²`
+
+  const ctaText = computed(() => config.value?.cta_text ?? '')
+  const ctaLink = computed(() => config.value?.cta_link ?? '')
+
+  let requestVersion = 0
+  let calculationTimer: ReturnType<typeof setTimeout> | undefined
+  let isInitialized = false
+
+  const calculate = async (version: number) => {
+    const areaWidth = Number(width.value)
+    const areaLength = Number(length.value)
+    const foundationPercent = selectedFoundation.value?.percent
+    const floorCount = selectedFloor.value?.value
+    const roofPercent = selectedRoof.value?.percent
+    const yardPercent = selectedYard.value?.percent
+    const packagePrice = selectedPackage.value?.price
+
+    if (
+      !Number.isFinite(areaWidth)
+      || areaWidth <= 0
+      || !Number.isFinite(areaLength)
+      || areaLength <= 0
+      || foundationPercent === undefined
+      || floorCount === undefined
+      || roofPercent === undefined
+      || yardPercent === undefined
+      || packagePrice === undefined
+    ) {
+      if (version === requestVersion) {
+        result.value = null
+        calculationError.value = 'Vui lòng nhập kích thước hợp lệ và chọn đầy đủ thông tin dự toán.'
+        isCalculating.value = false
+      }
+      return
+    }
+
+    try {
+      const calculationResponse = await calculateCostEstimation({
+        width: areaWidth,
+        length: areaLength,
+        foundation_percent: foundationPercent,
+        floors: floorCount,
+        roof_percent: roofPercent,
+        yard_percent: yardPercent,
+        package_price: packagePrice,
+      })
+
+      if (version !== requestVersion) return
+
+      if (!calculationResponse?.success || !isCostEstimationResult(calculationResponse.data)) {
+        result.value = null
+        isCalculationApiAvailable.value = false
+        calculationError.value = responseMessage(calculationResponse)
+          || 'Không thể tính dự toán. Vui lòng thử lại.'
+        return
+      }
+
+      result.value = calculationResponse.data
+      isCalculationApiAvailable.value = true
+      calculationError.value = ''
+    } catch (error) {
+      if (version === requestVersion) {
+        result.value = null
+        isCalculationApiAvailable.value = false
+        calculationError.value = error instanceof Error
+          ? error.message
+          : 'Không thể tính dự toán. Vui lòng thử lại.'
+      }
+    } finally {
+      if (version === requestVersion) {
+        isCalculating.value = false
+      }
     }
   }
 
-  const validatedArea = computed(() => Math.max(0, Number(landArea.value) || 0))
-  const clampedFloors = computed(() =>
-    Math.max(1, Math.min(ESTIMATE_MAX_FLOORS, Number(floorCount.value) || 1)),
-  )
-  const clampedBasements = computed(() =>
-    Math.max(0, Math.min(ESTIMATE_MAX_BASEMENTS, Number(basementCount.value) || 0)),
+  const scheduleCalculation = () => {
+    requestVersion += 1
+    const version = requestVersion
+    if (calculationTimer) clearTimeout(calculationTimer)
+
+    result.value = null
+    calculationError.value = ''
+
+    if (!isInitialized || !config.value || configurationError.value) {
+      isCalculating.value = false
+      return
+    }
+
+    isCalculating.value = true
+    calculationTimer = setTimeout(() => {
+      void calculate(version)
+    }, 250)
+  }
+
+  watch(
+    [width, length, foundationId, floorId, roofId, yardId, packageId],
+    scheduleCalculation,
+    { flush: 'sync' },
   )
 
-  // Diện tích sàn các tầng nổi
-  const floorArea = computed(() => round1(validatedArea.value * clampedFloors.value))
-  // Diện tích quy đổi tầng hầm (theo hệ số độ sâu)
-  const basementArea = computed(() =>
-    clampedBasements.value > 0
-      ? round1(validatedArea.value * clampedBasements.value * ((selectedDepth.value?.percent || 150) / 100))
-      : 0,
-  )
-  // Diện tích quy đổi gác lửng
-  const mezzanineArea = computed(() =>
-    hasMezzanine.value ? round1(validatedArea.value * (ESTIMATE_MEZZANINE_PERCENT / 100)) : 0,
-  )
-
-  const breakdownRows = computed<BreakdownRow[]>(() => {
-    const base = validatedArea.value
-    const rows: BreakdownRow[] = [{
-      name: `Diện tích sàn các tầng (${clampedFloors.value} tầng)`,
-      real_area: floorArea.value,
-      factor: 100,
-      converted_area: floorArea.value,
-    }]
-    if (clampedBasements.value > 0) {
-      rows.push({
-        name: `Tầng hầm (${clampedBasements.value} hầm · ${selectedDepth.value?.label || ''})`,
-        real_area: round1(base * clampedBasements.value),
-        factor: selectedDepth.value?.percent || 150,
-        converted_area: basementArea.value,
-      })
-    }
-    if (hasMezzanine.value) {
-      rows.push({
-        name: 'Gác lửng',
-        real_area: base,
-        factor: ESTIMATE_MEZZANINE_PERCENT,
-        converted_area: mezzanineArea.value,
-      })
-    }
-    return rows
+  onBeforeUnmount(() => {
+    if (calculationTimer) clearTimeout(calculationTimer)
   })
 
-  const totalConvertedArea = computed(() =>
-    round1(floorArea.value + basementArea.value + mezzanineArea.value),
-  )
-  const equivalentArea = computed(() => totalConvertedArea.value)
-
-  const effectiveUnitPrice = computed(() =>
-    getAppliedUnitPrice(buildingType.value, selectedOptions.value, packageType.value),
-  )
-
-  const subtotal = computed(() => Math.round(totalConvertedArea.value * effectiveUnitPrice.value))
-
-  const surchargePercent = computed(() =>
-    getFloorSurchargePercent(buildingType.value, clampedFloors.value),
-  )
-  const surchargeAmount = computed(() => Math.round(subtotal.value * (surchargePercent.value / 100)))
-
-  const estimatedTotal = computed(() => subtotal.value + surchargeAmount.value)
-
-  const formatNumber = (val: number): string => {
-    const num = isNaN(val) ? 0 : Number(val)
-    return new Intl.NumberFormat('vi-VN').format(num)
+  const { data: configResponse, error: configFetchError } = await configRequest
+  const response = configResponse.value
+  if (response?.success && isCostEstimationConfig(response.data)) {
+    config.value = response.data
+    if (
+      !config.value.foundations.length
+      || !config.value.floors.length
+      || !config.value.roofs.length
+      || !config.value.yards.length
+      || !config.value.packages.length
+    ) {
+      configurationError.value = 'Cấu hình dự toán chưa có đủ lựa chọn để tính toán.'
+    } else {
+      foundationId.value = config.value.foundations[1]?.id ?? config.value.foundations[0]?.id ?? ''
+      floorId.value = config.value.floors[2]?.id ?? config.value.floors[0]?.id ?? ''
+      roofId.value = config.value.roofs[1]?.id ?? config.value.roofs[0]?.id ?? ''
+      yardId.value = config.value.yards[0]?.id ?? ''
+      packageId.value = config.value.packages[1]?.id ?? config.value.packages[0]?.id ?? ''
+      isInitialized = true
+    }
+  } else {
+    configurationError.value = configFetchError.value?.message
+      || responseMessage(response)
+      || 'Không thể tải cấu hình dự toán. Vui lòng thử lại sau.'
   }
 
-  const formatArea = (val: number): string => {
-    const num = isNaN(val) ? 0 : Number(val)
-    return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(num)} m²`
+  if (config.value && !configurationError.value) {
+    requestVersion += 1
+    isCalculating.value = true
+    void calculate(requestVersion)
   }
-
-  const ctaText = computed(() => dynamicConfig.value?.cta_text || quotationConfig.value?.cta_text || '')
-  const ctaLink = computed(() => dynamicConfig.value?.cta_link || quotationConfig.value?.cta_link || '/lien-he#consultation-form')
 
   return {
-    landArea,
-    buildingType,
-    packageType,
-    selectedOptions,
-    toggleOption,
-    floorCount,
-    basementCount,
-    basementDepth,
-    hasMezzanine,
-    buildingTypeOptions,
-    constructionOptions,
-    packages,
-    basementDepthOptions,
-    floorOptions,
-    basementOptions,
-    selectedBuildingType,
+    config,
+    configurationError,
+    calculationError,
+    isCalculating,
+    isCalculationApiAvailable,
+    result,
+    width,
+    length,
+    foundationId,
+    floorId,
+    roofId,
+    yardId,
+    packageId,
+    selectedFoundation,
+    selectedFloor,
+    selectedRoof,
+    selectedYard,
     selectedPackage,
-    selectedDepth,
-    breakdownRows,
-    floorArea,
-    basementArea,
-    mezzanineArea,
-    totalConvertedArea,
-    equivalentArea,
-    effectiveUnitPrice,
-    subtotal,
-    surchargePercent,
-    surchargeAmount,
-    estimatedTotal,
     formatNumber,
     formatArea,
     ctaText,
     ctaLink,
-    dynamicConfig,
-    quotationConfig,
   }
 }
