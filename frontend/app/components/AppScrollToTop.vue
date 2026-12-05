@@ -67,12 +67,16 @@ onBeforeUnmount(() => {
   background: var(--color-bg-soft);
   color: var(--color-champagne);
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, bottom 220ms ease-out;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .scroll-top-button {
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--quotation-sticky-bar-offset, 0px));
+    bottom: calc(
+      16px
+      + max(env(safe-area-inset-bottom, 0px), var(--estimate-bar-offset, 0px))
+      + var(--quotation-sticky-bar-offset, 0px)
+    );
   }
 }
 

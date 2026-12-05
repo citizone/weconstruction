@@ -50,6 +50,7 @@ const messengerUrl = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  transition: bottom 220ms ease-out;
 }
 
 .floating-contact {
@@ -179,7 +180,6 @@ const messengerUrl = computed(() => {
 @media (max-width: 767px) {
   .floating-contacts {
     right: 9px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--quotation-sticky-bar-offset, 0px));
     gap: 10px;
   }
 
@@ -202,7 +202,18 @@ const messengerUrl = computed(() => {
   }
 }
 
+@media (max-width: 768px) {
+  .floating-contacts {
+    bottom: calc(
+      12px
+      + max(env(safe-area-inset-bottom, 0px), var(--estimate-bar-offset, 0px))
+      + var(--quotation-sticky-bar-offset, 0px)
+    );
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .floating-contacts,
   .floating-contact {
     transition: none;
     animation: none;
