@@ -94,6 +94,8 @@ return [
         'pages_retrieved_successfully' => 'Lấy danh sách trang thành công.',
         'page_retrieved_successfully' => 'Lấy thông tin trang thành công.',
         'page_not_found' => 'Không tìm thấy trang yêu cầu.',
+        'estimate_barem_retrieved_successfully' => 'Lấy cấu hình barem dự toán thành công.',
+        'estimate_barem_not_configured' => 'Barem dự toán chưa được cấu hình.',
         'section_retrieved_successfully' => 'Lấy thông tin section thành công.',
         'section_not_found' => 'Không tìm thấy section yêu cầu.',
         'predefined' => [

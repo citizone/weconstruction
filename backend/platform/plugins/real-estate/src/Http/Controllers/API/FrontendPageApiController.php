@@ -64,6 +64,40 @@ class FrontendPageApiController extends BaseController
     }
 
     /**
+     * Get the detailed construction estimate barem configured on the pricing page.
+     */
+    public function estimateBarem(): JsonResponse
+    {
+        $page = FrontendPage::query()
+            ->where('slug', 'pricing')
+            ->where('status', 'published')
+            ->first();
+
+        if (! $page) {
+            return response()->json([
+                'success' => false,
+                'data' => null,
+                'message' => trans('plugins/real-estate::real-estate.frontend_pages.page_not_found'),
+            ], 404);
+        }
+
+        $barem = $page->settings['estimate_barem'] ?? null;
+        if (! is_array($barem) || $barem === []) {
+            return response()->json([
+                'success' => false,
+                'data' => null,
+                'message' => trans('plugins/real-estate::real-estate.frontend_pages.estimate_barem_not_configured'),
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $barem,
+            'message' => trans('plugins/real-estate::real-estate.frontend_pages.estimate_barem_retrieved_successfully'),
+        ]);
+    }
+
+    /**
      * Get a specific section of a frontend page
      */
     public function getSection(string $slug, string $key): JsonResponse

@@ -94,6 +94,8 @@ return [
         'pages_retrieved_successfully' => 'Frontend pages retrieved successfully.',
         'page_retrieved_successfully' => 'Frontend page retrieved successfully.',
         'page_not_found' => 'Frontend page not found.',
+        'estimate_barem_retrieved_successfully' => 'Estimate barem retrieved successfully.',
+        'estimate_barem_not_configured' => 'Estimate barem has not been configured.',
         'section_retrieved_successfully' => 'Section retrieved successfully.',
         'section_not_found' => 'Section not found.',
         'predefined' => [
