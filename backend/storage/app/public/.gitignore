@@ -3,8 +3,10 @@
 # being wiped by untracked-file cleanup steps (e.g. `git clean -fd`)
 # during deploys. Files already tracked in git are not affected.
 *
-# ...but keep subdirectories traversable and this file itself tracked
-!*/
+# Subdirectories are ignored too, on purpose: if they were un-ignored,
+# `git clean -d` would still remove whole upload folders (with the
+# ignored files inside them) during deploy cleanup. Only this file
+# itself stays tracked.
 !.gitignore
 
 # Ignore generated thumbnail cache files (already covered by "*" above)
