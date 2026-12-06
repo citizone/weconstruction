@@ -1,5 +1,12 @@
 <template>
   <section class="editorial-hero" :class="{ 'editorial-hero--compact': compact }" :aria-labelledby="titleId">
+    <img
+      v-if="currentImageSrc || currentImageMobile"
+      class="editorial-hero-backdrop"
+      :src="currentImageMobile || currentImageSrc"
+      alt=""
+      aria-hidden="true"
+    >
     <picture v-if="currentImageSrc || currentImageMobile" class="editorial-hero-picture">
       <source
         v-if="currentImageMobile"
@@ -149,6 +156,19 @@ function onImgError() {
 }
 
 .editorial-hero-picture { position: absolute; z-index: -1; inset: 0; display: block; overflow: hidden; }
+/* Mobile frame fill (Cách 1): blurred copy of the hero image behind the
+   full, uncropped image. Only visible where the mobile source applies. */
+.editorial-hero-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(22px) brightness(0.5);
+  transform: scale(1.2);
+}
 .editorial-hero-picture .editorial-hero-image { position: absolute; }
 .editorial-hero-image { object-fit: cover; object-position: center 52%; overflow: hidden; color: transparent; font-size: 0; }
 .editorial-hero-shade {
@@ -303,7 +323,15 @@ function onImgError() {
 
 }
 
+/* Same condition as the mobile <source>: full image (contain) over the
+   blurred fill instead of a cropped cover on small screens. */
+@media (max-width: 768px), (orientation: landscape) and (max-height: 520px) {
+  .editorial-hero-backdrop { display: block; }
+  .editorial-hero-image { object-fit: contain; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .editorial-hero-cta { transition: none; }
 }
 </style>
+

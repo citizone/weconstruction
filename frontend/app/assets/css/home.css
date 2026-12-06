@@ -345,6 +345,18 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   object-fit: cover;
   object-position: center 54%;
 }
+/* Mobile frame fill (Cách 1): blurred copy of the hero image behind the
+   full, uncropped image. Only visible under the mobile breakpoint. */
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  background-size: cover;
+  background-position: center;
+  filter: blur(22px) brightness(0.5);
+  transform: scale(1.2);
+}
 .hero-shade {
   z-index: 1;
   background:
@@ -4035,3 +4047,18 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     transition-duration: 0.01ms;
   }
 }
+
+/* Hero on mobile (Cách 1): show the FULL hero image/video (contain, never
+   cropped) over a blurred copy of the same image filling the frame.
+   Desktop and tablet keep the full-bleed cover treatment. Placed last so
+   it overrides the object-position tweaks in the 820px/600px tiers. */
+@media (max-width: 768px) {
+  .hero-backdrop {
+    display: block;
+  }
+  .hero-image {
+    object-fit: contain;
+    object-position: center;
+  }
+}
+

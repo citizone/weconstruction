@@ -1,6 +1,12 @@
 <template>
   <div class="hero-scroll-track" aria-hidden="true">
     <div class="hero-section">
+      <span
+        v-if="resolvedPoster"
+        class="hero-backdrop"
+        :style="{ backgroundImage: `url('${resolvedPoster}')` }"
+        aria-hidden="true"
+      ></span>
       <img
         v-if="resolvedPoster"
         class="hero-image"
@@ -84,3 +90,4 @@ const onVideoError = () => {
   hasVideoError.value = true
 }
 </script>
+

@@ -2,6 +2,15 @@
   <section class="closing-cta content-shell">
     <img
       v-if="image || props.cmsOnly !== true"
+      class="cta-backdrop"
+      :src="image"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      @error="onImageError"
+    >
+    <img
+      v-if="image || props.cmsOnly !== true"
       class="cta-image"
       :src="image"
       alt=""
@@ -84,6 +93,30 @@ function onImageError(event: Event): void {
   height: 100%;
   object-fit: cover;
   z-index: 1;
+}
+
+/* Mobile frame fill (Cách 1): blurred copy of the banner image behind the
+   full, uncropped image. Only visible under the mobile breakpoint. */
+.cta-backdrop {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(22px) brightness(0.5);
+  transform: scale(1.2);
+  z-index: 1;
+}
+
+@media (max-width: 768px) {
+  .cta-backdrop {
+    display: block;
+  }
+
+  .cta-image {
+    object-fit: contain;
+  }
 }
 
 .cta-overlay {
@@ -189,3 +222,4 @@ function onImageError(event: Event): void {
   }
 }
 </style>
+

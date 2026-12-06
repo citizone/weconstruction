@@ -63,6 +63,14 @@
     <section v-if="hasCmsSection('contact_transition_shade_stcxd')" class="contact-transition" aria-labelledby="construction-contact-title">
       <img
         v-if="contactImage"
+        class="contact-transition-backdrop"
+        :src="contactImage"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+      >
+      <img
+        v-if="contactImage"
         class="contact-transition-image"
         :src="contactImage"
         :alt="contactImageAlt"
@@ -545,6 +553,30 @@ onBeforeUnmount(() => {
   filter: saturate(.62);
 }
 
+/* Mobile frame fill (Cách 1): blurred copy of the band image behind the
+   full, uncropped image. Only visible under the mobile breakpoint. */
+.contact-transition-backdrop {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(22px) brightness(0.5) saturate(.62);
+  transform: scale(1.2);
+  opacity: .35;
+}
+
+@media (max-width: 768px) {
+  .contact-transition-backdrop {
+    display: block;
+  }
+
+  .contact-transition-image {
+    object-fit: contain;
+  }
+}
+
 .contact-transition-shade {
   background:
     linear-gradient(90deg, rgba(14, 14, 13, .9), rgba(14, 14, 13, .46), rgba(14, 14, 13, .88)),
@@ -763,3 +795,4 @@ onBeforeUnmount(() => {
   }
 }
 </style>
+
