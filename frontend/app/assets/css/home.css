@@ -116,6 +116,19 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   background: #292929;
 }
 
+.home-estimate-shell {
+  width: min(var(--home-width), calc(100% - var(--home-gutter) * 2));
+  margin: 0 auto;
+  padding-bottom: clamp(86px, 10.8vw, 154px);
+}
+
+@media (max-width: 600px) {
+  .home-estimate-shell {
+    width: 100%;
+    padding: 0 20px 58px;
+  }
+}
+
 .section {
   width: min(var(--home-width), calc(100% - var(--home-gutter) * 2));
   margin: 0 auto;

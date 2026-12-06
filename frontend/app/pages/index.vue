@@ -24,7 +24,14 @@
       />
       <div v-if="journalContent" class="home-journal-estimate">
         <LazyHomeGalleryJournal :section="journalContent" />
-        <DirectEstimateCalculator />
+        <section class="home-estimate-shell" aria-labelledby="home-estimate-title">
+          <SectionHeading
+            heading-id="home-estimate-title"
+            eyebrow="BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO"
+            title="Dự toán xây nhà"
+          />
+          <DirectEstimateCalculator />
+        </section>
       </div>
     </div>
   </div>
@@ -38,6 +45,7 @@ import HomeHero from '~/components/home/HomeHero.vue'
 import HomeHeroContent from '~/components/home/HomeHeroContent.vue'
 import HomeServicesProjects from '~/components/home/HomeServicesProjects.vue'
 import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
+import SectionHeading from '~/components/common/SectionHeading.vue'
 
 interface FrontendHomeSection<TContent = Record<string, unknown>> {
   key: string

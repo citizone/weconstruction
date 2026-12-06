@@ -456,7 +456,7 @@ onBeforeUnmount(() => {
 }
 
 .estimator-section .section-shell {
-  width: min(1515px, calc(100% - clamp(28px, 7vw, 112px) * 2));
+  width: min(1440px, calc(100% - clamp(28px, 7vw, 112px) * 2));
   margin: 0 auto;
 }
 
@@ -483,7 +483,7 @@ onBeforeUnmount(() => {
 }
 
 .estimator-section :deep(.quote-calc-section) {
-  max-width: 1200px;
+  max-width: none;
   margin-inline: auto;
 }
 
@@ -699,6 +699,10 @@ onBeforeUnmount(() => {
   }
 
   .construction-landing :deep(.knowledge-shell) {
+    width: calc(100% - 40px);
+  }
+
+  .estimator-section .section-shell {
     width: calc(100% - 40px);
   }
 

@@ -61,8 +61,15 @@
       :cms-only="true"
     />
 
-    <section class="services-estimate-section">
-      <DirectEstimateCalculator />
+    <section class="services-estimate-section" aria-labelledby="services-estimate-title">
+      <div class="services-estimate-shell">
+        <SectionHeading
+          heading-id="services-estimate-title"
+          eyebrow="BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO"
+          title="Dự toán xây nhà"
+        />
+        <DirectEstimateCalculator />
+      </div>
     </section>
   </main>
   <p v-else-if="servicesPageError" class="cms-page-error" role="alert">{{ servicesPageError }}</p>
@@ -75,6 +82,7 @@ import ServiceExplorer from '~/components/services/ServiceExplorer.vue'
 import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
 import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
+import SectionHeading from '~/components/common/SectionHeading.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import type { HomeImageItem, ProcessDetail } from '~/types/content'
@@ -395,9 +403,12 @@ const heroImageMobile = computed(() => {
 }
 
 .services-estimate-section {
-  width: min(1200px, calc(100% - var(--page-gutter) * 2));
+  padding: clamp(40px, 6vw, 80px) var(--page-gutter);
+}
+
+.services-estimate-shell {
+  max-width: 1515px;
   margin: 0 auto;
-  padding: clamp(40px, 6vw, 72px) 0;
 }
 
 @media (max-width: 600px) {
