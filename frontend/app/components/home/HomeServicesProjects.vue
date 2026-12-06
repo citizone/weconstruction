@@ -32,6 +32,8 @@
 import { computed } from "vue";
 import type { HomeImageItem } from "~/types/content";
 import { normalizeImageUrl } from "~/utils/imageHelper";
+import { useRealEstate } from "~/composables/useRealEstate";
+import { getImage } from "~/utils/catalogHelper";
 import HomeServiceCards from "~/components/home/HomeServiceCards.vue";
 import HomeCompletedProjects from "~/components/home/HomeCompletedProjects.vue";
 import HomeBenefitsPricingProcess from '~/components/home/HomeBenefitsPricingProcess.vue'
@@ -95,6 +97,70 @@ const props = defineProps<{
   projectsSection?: FeaturedProjectsSection
 }>()
 
+interface ProjectApiResponse {
+  success?: boolean
+  data?: Record<string, any> | null
+}
+
+const { getProject, getProjectPage } = useRealEstate()
+
+function cleanProjectSlug(value?: string): string {
+  return (value || "")
+    .trim()
+    .replace(/^\/?du-an\/+/, "")
+    .replace(/^\/+|\/+$/g, "")
+}
+
+function extractProject(response: ProjectApiResponse | null | undefined): Record<string, any> | null {
+  if (!response?.success || !response.data) return null
+  const projectData = response.data.data || response.data
+  if (!projectData || Array.isArray(projectData)) return null
+  const project = projectData.project || projectData
+  return project && !Array.isArray(project) ? project : null
+}
+
+function firstGalleryImage(project: Record<string, any> | null): string {
+  if (!project) return ""
+  // Project galleries arrive either as an array or as a 1-based object
+  // ({"1": path, "2": path, ...}) depending on the endpoint - accept both.
+  const gallery = Array.isArray(project.images)
+    ? project.images
+    : (project.images && typeof project.images === "object" ? Object.values(project.images) : [])
+  return gallery.map(getImage).find(Boolean) || ""
+}
+
+async function resolveFeaturedProjectCover(slug: string): Promise<string> {
+  try {
+    const pageCover = firstGalleryImage(extractProject(await getProjectPage(slug) as ProjectApiResponse))
+    if (pageCover) return pageCover
+  } catch {
+    // Fall through to the plain project endpoint below.
+  }
+  try {
+    return firstGalleryImage(extractProject(await getProject(slug) as ProjectApiResponse))
+  } catch {
+    return ""
+  }
+}
+
+const featuredProjectSlugs = computed(() =>
+  [...new Set((props.projectsSection?.items || []).map((item) => cleanProjectSlug(item.slug)).filter(Boolean))],
+)
+
+// Featured project covers come from each project's own gallery (looked up by
+// the slug configured in the CMS section), not from the section's manually
+// entered image field - that field is only kept as a fallback below.
+const { data: featuredProjectCovers } = await useAsyncData<Record<string, string>>(
+  `home-featured-project-covers-${featuredProjectSlugs.value.join("|") || "none"}`,
+  async () => {
+    const entries = await Promise.all(
+      featuredProjectSlugs.value.map(async (slug) => [slug, await resolveFeaturedProjectCover(slug)] as const),
+    )
+    return Object.fromEntries(entries.filter(([, cover]) => cover))
+  },
+  { default: () => ({}), watch: [featuredProjectSlugs] },
+)
+
 interface HomeProjectItem extends HomeImageItem {
   idProject: string;
   videoUrl?: string;
@@ -132,10 +198,11 @@ const completedProjects = computed<HomeProjectItem[]>(() => {
 const featuredProjects = computed<HomeImageItem[]>(() => {
   return (props.projectsSection?.items || []).map((item) => {
     const projectName = item.title?.trim() || ''
+    const galleryCover = featuredProjectCovers.value?.[cleanProjectSlug(item.slug)] || ''
     return {
       title: projectName,
       category: '',
-      image: normalizeImageUrl(item.image?.trim() || ''),
+      image: normalizeImageUrl(galleryCover || item.image?.trim() || ''),
       alt: projectName,
       detail: item.detail?.trim() || '',
       slug: item.slug?.trim() || '',
