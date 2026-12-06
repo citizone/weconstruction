@@ -108,7 +108,7 @@
               >
                 {{ category.label }}
               </NuxtLink>
-              <NuxtLink to="/danh-muc-san-pham" class="submenu-item submenu-all" @click="closeMobileMenu">
+              <NuxtLink to="/du-an" class="submenu-item submenu-all" @click="closeMobileMenu">
                 Hiển thị tất cả
               </NuxtLink>
             </template>
