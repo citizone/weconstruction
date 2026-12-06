@@ -75,6 +75,7 @@ interface CompletedProjectsSection {
     detail?: string
     image?: string
     video_url?: string
+    slug?: string
   }>
 }
 
@@ -102,7 +103,7 @@ interface ProjectApiResponse {
   data?: Record<string, any> | null
 }
 
-const { getProject, getProjectPage } = useRealEstate()
+const { getProject, getProjectPage, getProjects } = useRealEstate()
 
 function cleanProjectSlug(value?: string): string {
   return (value || "")
@@ -161,6 +162,33 @@ const { data: featuredProjectCovers } = await useAsyncData<Record<string, string
   { default: () => ({}), watch: [featuredProjectSlugs] },
 )
 
+// Completed-project CMS items carry no slug of their own, so resolve each
+// item's project slug by matching its title against the projects list - the
+// completed-projects preview image links to /du-an/<slug> of the project it
+// shows (an explicit slug on the CMS item, when present, wins).
+const { data: completedProjectSlugs } = await useAsyncData<Record<string, string>>(
+  'home-completed-project-slugs',
+  async () => {
+    try {
+      const response = await getProjects({ per_page: 60 }) as { data?: any }
+      const payload = response?.data
+      const list: Array<Record<string, any>> = Array.isArray(payload)
+        ? payload
+        : (Array.isArray(payload?.data) ? payload.data : [])
+      const slugsByTitle: Record<string, string> = {}
+      for (const project of list) {
+        const name = (project?.name || project?.title || '').trim()
+        const slug = cleanProjectSlug(project?.slug || project?.slugable?.key || '')
+        if (name && slug && !slugsByTitle[name]) slugsByTitle[name] = slug
+      }
+      return slugsByTitle
+    } catch {
+      return {}
+    }
+  },
+  { default: () => ({}) },
+)
+
 interface HomeProjectItem extends HomeImageItem {
   idProject: string;
   videoUrl?: string;
@@ -189,7 +217,7 @@ const completedProjects = computed<HomeProjectItem[]>(() => {
       image: normalizeImageUrl(item.image?.trim() || ''),
       alt: title,
       detail: item.detail?.trim() || '',
-      slug: '',
+      slug: cleanProjectSlug(item.slug) || completedProjectSlugs.value?.[title] || '',
       videoUrl: item.video_url?.trim() || '',
     }
   })

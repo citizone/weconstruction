@@ -67,6 +67,12 @@
         @play="videoIsPlaying = true"
         @pause="videoIsPlaying = false"
       ></video>
+      <NuxtLink
+        v-if="selectedProjectDetailUrl"
+        class="completed-project-detail-link"
+        :to="selectedProjectDetailUrl"
+        :aria-label="selectedProject.title"
+      />
       <button
         class="completed-project-play"
         type="button"
@@ -119,6 +125,13 @@ const initialProject: HomeCompletedProject = props.projects[0] || {
   detail: '',
 }
 const selectedProject = ref<HomeCompletedProject>(initialProject)
+const selectedProjectDetailUrl = computed(() => {
+  const slug = (selectedProject.value.slug || '')
+    .trim()
+    .replace(/^\/?du-an\/+/, '')
+    .replace(/^\/+|\/+$/g, '')
+  return slug ? `/du-an/${slug}` : ''
+})
 const videoIsPlaying = ref(false)
 const showProjectImage = ref(!!props.cmsOnly && !initialProject.videoUrl)
 const isMobileLayout = ref(false)

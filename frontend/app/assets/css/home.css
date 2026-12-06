@@ -2441,6 +2441,15 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   height: 100%;
   object-fit: cover;
 }
+.completed-project-detail-link {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.completed-project-detail-link:focus-visible {
+  outline: 2px solid #c9a24a;
+  outline-offset: -2px;
+}
 .completed-project-play {
   position: absolute;
   top: 50%;
