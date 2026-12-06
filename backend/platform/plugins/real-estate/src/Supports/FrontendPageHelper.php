@@ -200,6 +200,74 @@ class FrontendPageHelper
     }
 
     /**
+     * Whether a frontend page section is a hero/banner section.
+     *
+     * Every hero across the site uses the section key "hero"; its section
+     * type is "hero" on general pages and "service_hero" on service
+     * detail pages.
+     */
+    public static function isHeroSection(?string $sectionKey, ?string $sectionType): bool
+    {
+        if ($sectionKey === 'hero') {
+            return true;
+        }
+
+        $type = (string) $sectionType;
+
+        return $type === 'hero' || str_ends_with($type, '_hero');
+    }
+
+    /**
+     * Guarantee the fields the section editor must always offer, even when
+     * the stored content predates them.
+     *
+     * Hero sections always expose an "image_mobile" field: the visual
+     * editor only renders controls for keys already present in the stored
+     * content, so content saved before the unified mobile-image key
+     * existed would otherwise show no mobile image upload at all. The
+     * adjusted content is only used to build the edit form — nothing is
+     * persisted until the admin actually saves the section.
+     */
+    public static function ensureHeroEditorContent(mixed $content, ?string $sectionKey, ?string $sectionType): mixed
+    {
+        if (! self::isHeroSection($sectionKey, $sectionType)) {
+            return $content;
+        }
+
+        if (is_string($content)) {
+            $decoded = json_decode($content, true);
+            $content = is_array($decoded) ? $decoded : [];
+        } elseif (! is_array($content)) {
+            return $content;
+        }
+
+        if (array_key_exists('image_mobile', $content)) {
+            return $content;
+        }
+
+        // Keep the mobile image next to the other hero images in the form.
+        $afterKey = array_key_exists('poster', $content)
+            ? 'poster'
+            : (array_key_exists('image', $content) ? 'image' : null);
+
+        $result = [];
+
+        foreach ($content as $key => $value) {
+            $result[$key] = $value;
+
+            if ($key === $afterKey) {
+                $result['image_mobile'] = '';
+            }
+        }
+
+        if ($afterKey === null) {
+            $result['image_mobile'] = '';
+        }
+
+        return $result;
+    }
+
+    /**
      * Normalize content input from either visual form fields or raw JSON string.
      */
     public static function normalizeContentInput(Request $request, array $originalContent = []): array

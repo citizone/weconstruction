@@ -40,6 +40,19 @@ class FrontendPageController extends BaseController
     public function edit(string $slug): View
     {
         $page = FrontendPage::query()->where('slug', $slug)->with('sections')->firstOrFail();
+
+        // Hero sections always expose a mobile image field in the editor,
+        // even when the stored content predates the "image_mobile" key.
+        // This only adjusts the in-memory copy used to build the form;
+        // nothing is written until the section itself is saved.
+        foreach ($page->sections as $section) {
+            $section->content = FrontendPageHelper::ensureHeroEditorContent(
+                $section->content,
+                $section->section_key,
+                $section->section_type
+            );
+        }
+
         $pages = FrontendPage::query()
             ->where('page_type', $page->page_type)
             ->orderBy('name')
