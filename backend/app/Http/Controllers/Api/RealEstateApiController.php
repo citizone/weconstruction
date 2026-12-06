@@ -127,7 +127,7 @@ class RealEstateApiController extends BaseApiController
     {
         $query = Project::query()
             ->with(['categories.slugable', 'styles', 'city', 'features', 'investor', 'slugable'])
-            ->whereIn('status', ['selling', 'building', 'completed']);
+            ->whereIn('status', ['selling', 'building', 'completed', 'sold']);
 
         if ($keyword = $request->input('keyword')) {
             $query->where(function ($q) use ($keyword) {
