@@ -62,16 +62,17 @@
         <p v-if="projectsPending" class="design-loading" role="status">Đang tải dự án...</p>
         <div v-if="pageProjects.length" class="design-gallery" aria-live="polite">
           <article v-for="sample in pageProjects" :key="sample.id" class="design-card">
-            <AppImage class="design-card-media" :src="sample.image" :alt="sample.name" fit="frame" />
-            <div
-              class="design-card-caption"
-              tabindex="0"
-              :title="getProjectTooltip(sample)"
-            >
-              <span>{{ sample.categoryLabel }}</span>
-              <h3>{{ sample.name }}</h3>
-              <small v-if="sample.location">{{ sample.location }}</small>
-            </div>
+            <NuxtLink class="design-card-link" :to="sample.detailUrl" :aria-label="sample.name">
+              <AppImage class="design-card-media" :src="sample.image" :alt="sample.name" fit="frame" />
+              <div
+                class="design-card-caption"
+                :title="getProjectTooltip(sample)"
+              >
+                <span>{{ sample.categoryLabel }}</span>
+                <h3>{{ sample.name }}</h3>
+                <small v-if="sample.location">{{ sample.location }}</small>
+              </div>
+            </NuxtLink>
           </article>
         </div>
         <p v-else-if="!projectsPending" class="design-empty" role="status">
@@ -249,6 +250,7 @@ interface InteriorProject {
   image: string
   location: string
   categoryLabel: string
+  detailUrl: string
 }
 
 // Filter taxonomy is managed in Admin > Interior Design > Categories as two
@@ -371,10 +373,15 @@ function mapProject(item: Record<string, unknown>): InteriorProject {
       || (item.image as { url?: string; thumb?: string } | undefined)?.thumb
       || ''))).trim()
   const city = item.city as { name?: string } | undefined
+  // Detail page lives at /du-an/<slug> (same slug formula as du-an/index.vue:
+  // the /frontend/projects payload carries the slug in slugable.key).
+  const slugable = item.slugable as { key?: string } | undefined
+  const projectSlug = String(item.slug || slugable?.key || item.id || '')
 
   return {
     id: item.id as number | string,
     name: String(item.name || item.title || ''),
+    detailUrl: `/du-an/${projectSlug}`,
     image: normalizeImageUrl(rawImage) || '/images/pg.webp',
     location: String(item.location || city?.name || ''),
     // Show the project's own categories (building type) + design styles.
@@ -870,6 +877,20 @@ const interiorFaq = {
   inset: 30% 0 0;
   background: linear-gradient(transparent, rgba(0, 0, 0, .82));
   content: "";
+  pointer-events: none;
+}
+
+.design-card-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.design-card-link:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: -2px;
 }
 
 .design-card img {
