@@ -1,10 +1,15 @@
-# Allow this .gitignore file to be tracked
+# Uploaded media files live only on the server, never in git.
+# Ignoring everything in this directory also protects new uploads from
+# being wiped by untracked-file cleanup steps (e.g. `git clean -fd`)
+# during deploys. Files already tracked in git are not affected.
+*
+# ...but keep subdirectories traversable and this file itself tracked
+!*/
 !.gitignore
 
-# Ignore generated thumbnail cache files
+# Ignore generated thumbnail cache files (already covered by "*" above)
 *-150x150.*
 *-1024xauto.*
 *-400xauto.*
 *-640xauto.*
 *-autox610.*
-
