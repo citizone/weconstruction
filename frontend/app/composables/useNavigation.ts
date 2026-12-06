@@ -32,7 +32,7 @@ export const useNavigation = () => {
       { title: t('nav.home', 'Trang Chủ'), url: '/' },
       { title: t('nav.about', 'Giới Thiệu'), url: '/gioi-thieu' },
       { title: t('nav.services', 'Dịch Vụ'), url: '/danh-muc-dich-vu' },
-      { title: t('nav.products', 'Mẫu nhà đẹp'), url: '/danh-muc-san-pham' },
+      { title: t('nav.products', 'Mẫu nhà đẹp'), url: '/du-an' },
       { title: t('nav.news', 'Tin tức'), url: '/tin-tuc' },
       { title: t('nav.contact', 'Liên Hệ'), url: '/lien-he' },
     ]

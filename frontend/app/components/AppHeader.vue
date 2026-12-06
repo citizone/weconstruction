@@ -235,7 +235,7 @@ const navItems = computed(() => {
   return [
     { label: t('nav.header_about'), pageHref: '/gioi-thieu' },
     { label: t('nav.header_services'), pageHref: '/dich-vu' },
-    { label: t('nav.header_house_models'), pageHref: '/danh-muc-san-pham' },
+    { label: t('nav.header_house_models'), pageHref: '/du-an' },
     { label: t('nav.header_quote'), pageHref: '/bao-gia' },
     { label: t('nav.header_news'), pageHref: '/tin-tuc' },
     { label: t('nav.header_contact'), pageHref: '/lien-he' },
