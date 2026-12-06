@@ -138,6 +138,7 @@ interface ConstructionHeroContent extends Record<string, unknown> {
   description?: string
   image?: string
   alt?: string
+  image_mobile?: string
   mobile_image?: string
 }
 
@@ -251,7 +252,10 @@ const heroImage = computed(() =>
   normalizeImageUrl(cmsHero.value?.image) || normalizeImageUrl(service.value?.image) || servicesBanner.value || '/images/pg.webp',
 )
 const heroImageMobile = computed(() =>
-  normalizeImageUrl(cmsHero.value?.mobile_image) || normalizeImageUrl(defaultPageBannerMobile.value) || '/images/pg-mobile.webp',
+  normalizeImageUrl(cmsHero.value?.image_mobile) ||
+  normalizeImageUrl(cmsHero.value?.mobile_image) ||
+  normalizeImageUrl(defaultPageBannerMobile.value) ||
+  '/images/pg-mobile.webp',
 )
 const heroImageAlt = computed(() => toSafeText(cmsHero.value?.alt, service.value?.alt || serviceTitle.value))
 const visibleArticles = computed<ArticleSummary[]>(() => {

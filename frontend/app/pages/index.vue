@@ -9,6 +9,7 @@
       <HomeHero
         :video-url="heroContent.video_url"
         :poster="heroContent.poster || heroContent.image"
+        :image-mobile="heroContent.image_mobile"
         :image-alt="heroContent.image_alt || ''"
       />
       <HomeHeroContent :content="heroContent" />
@@ -77,6 +78,7 @@ interface HeroContent extends Record<string, unknown> {
   video_url?: string
   poster?: string
   image?: string
+  image_mobile?: string
   image_alt?: string
   eyebrow?: string
   title_1?: string

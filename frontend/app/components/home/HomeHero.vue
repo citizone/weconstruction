@@ -2,22 +2,30 @@
   <div class="hero-scroll-track" aria-hidden="true">
     <div class="hero-section">
       <span
-        v-if="resolvedPoster"
+        v-if="backdropImage"
         class="hero-backdrop"
-        :style="{ backgroundImage: `url('${resolvedPoster}')` }"
+        :style="{ backgroundImage: `url('${backdropImage}')` }"
         aria-hidden="true"
       ></span>
-      <img
-        v-if="resolvedPoster"
-        class="hero-image"
-        :src="resolvedPoster"
-        :alt="props.imageAlt || ''"
-        width="1920"
-        height="1080"
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
+      <picture
+        v-if="resolvedPoster || resolvedImageMobile"
+        class="hero-image hero-picture"
       >
+        <source
+          v-if="resolvedImageMobile"
+          media="(max-width: 768px)"
+          :srcset="resolvedImageMobile"
+        >
+        <img
+          :src="resolvedPoster || resolvedImageMobile"
+          :alt="props.imageAlt || ''"
+          width="1920"
+          height="1080"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        >
+      </picture>
       <video
         v-if="hasValidVideo && !hasVideoError"
         class="hero-image"
@@ -45,6 +53,7 @@ import { computed, ref } from 'vue'
 const props = defineProps<{
   videoUrl?: string
   poster?: string
+  imageMobile?: string
   imageAlt?: string
 }>()
 
@@ -74,6 +83,16 @@ const resolvedPoster = computed(() => {
 
   return ''
 })
+
+const resolvedImageMobile = computed(() => {
+  const url = props.imageMobile?.trim()
+  if (url && isImageUrl(url)) return url
+  return ''
+})
+
+// Blurred frame fill behind the hero image: on mobile it mirrors the
+// image actually shown there (the dedicated mobile image when set).
+const backdropImage = computed(() => resolvedImageMobile.value || resolvedPoster.value)
 
 const hasValidVideo = computed(() => {
   const url = props.videoUrl?.trim()

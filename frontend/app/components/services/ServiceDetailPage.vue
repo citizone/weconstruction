@@ -193,6 +193,7 @@ interface ServiceHeroContent extends Record<string, unknown> {
   description?: string
   image?: string
   alt?: string
+  image_mobile?: string
   mobile_image?: string
 }
 
@@ -324,7 +325,10 @@ const currentService = computed<ServiceHighlight>(() => {
 
 const heroImage = computed(() => normalizeImageUrl(currentService.value.image) || servicesBanner.value || '/images/pg.webp')
 const heroImageMobile = computed(() =>
-  normalizeImageUrl(cmsHero.value?.mobile_image) || defaultPageBannerMobile.value || '/images/pg-mobile.webp',
+  normalizeImageUrl(cmsHero.value?.image_mobile) ||
+  normalizeImageUrl(cmsHero.value?.mobile_image) ||
+  defaultPageBannerMobile.value ||
+  '/images/pg-mobile.webp',
 )
 const heroContactUrl = computed(() => `/lien-he?service=${encodeURIComponent(currentService.value.slug || 'service')}#consultation-form`)
 

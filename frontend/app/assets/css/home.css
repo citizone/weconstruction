@@ -358,6 +358,13 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   object-fit: cover;
   object-position: center 54%;
 }
+.hero-picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 54%;
+}
 /* Mobile frame fill (Cách 1): blurred copy of the hero image behind the
    full, uncropped image. Only visible under the mobile breakpoint. */
 .hero-backdrop {
@@ -1496,6 +1503,9 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   .hero-image {
     object-position: 57% center;
   }
+  .hero-picture > img {
+    object-position: 57% center;
+  }
   .hero-shade {
     background:
       linear-gradient(90deg, rgba(7, 7, 7, 0.89), rgba(7, 7, 7, 0.36)),
@@ -1590,6 +1600,9 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     padding: 0;
   }
   .hero-image {
+    object-position: 59% center;
+  }
+  .hero-picture > img {
     object-position: 59% center;
   }
   .hero-shade {
@@ -4070,6 +4083,10 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     display: block;
   }
   .hero-image {
+    object-fit: contain;
+    object-position: center;
+  }
+  .hero-picture > img {
     object-fit: contain;
     object-position: center;
   }

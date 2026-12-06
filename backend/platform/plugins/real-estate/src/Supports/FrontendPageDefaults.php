@@ -225,6 +225,7 @@ class FrontendPageDefaults
                     'video_url' => 'https://admin.wecons.vn/storage/introwecons.mp4',
                     'image' => '/images/pg.webp',
                     'poster' => '/images/pg.webp',
+                    'image_mobile' => '',
                 ],
             ],
             [
