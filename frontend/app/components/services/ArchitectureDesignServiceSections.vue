@@ -311,7 +311,11 @@ function mapProject(item: Record<string, unknown>): DesignProject {
   // Representative image: the FIRST image of the project's gallery
   // (admin Images field) so every project card looks distinct; the single
   // Image field is only a fallback.
-  const gallery = Array.isArray(item.images) ? item.images : []
+  // The API can return the gallery as a 1-based object ({"1": path, ...},
+  // Botble/PHP serialization) instead of an array - normalize both shapes.
+  const gallery = Array.isArray(item.images)
+    ? item.images
+    : (item.images && typeof item.images === 'object' ? Object.values(item.images) : [])
   const firstGalleryImage = gallery
     .map(entry => (typeof entry === 'string'
       ? entry

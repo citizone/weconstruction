@@ -103,7 +103,12 @@ export function normalizeProperty(
     .filter(block => block.kind === 'image')
     .map(block => block.text)
     .filter(Boolean)
-  const apiImages = Array.isArray(item.images) ? item.images.map(getImage).filter(Boolean) : []
+  // Property images can also arrive as a 1-based object ({"1": path, ...})
+  // instead of an array - normalize both shapes before mapping.
+  const apiImageValues = Array.isArray(item.images)
+    ? item.images
+    : (item.images && typeof item.images === 'object' ? Object.values(item.images) : [])
+  const apiImages = apiImageValues.map(getImage).filter(Boolean)
   const images = [...new Set([...apiImages, ...contentImages])]
   const image = getImage(item.image || item.thumbnail || item.feature_image)
     || images[0]
