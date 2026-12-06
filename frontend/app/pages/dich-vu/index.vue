@@ -61,7 +61,9 @@
       :cms-only="true"
     />
 
-    <HomeEstimateCalculator v-if="quotationAvailable" class="services-estimate" :show-mobile-disclaimer="true" />
+    <section class="services-estimate-section">
+      <DirectEstimateCalculator />
+    </section>
   </main>
   <p v-else-if="servicesPageError" class="cms-page-error" role="alert">{{ servicesPageError }}</p>
 </template>
@@ -72,7 +74,7 @@ import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceExplorer from '~/components/services/ServiceExplorer.vue'
 import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
-import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
+import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 import type { HomeImageItem, ProcessDetail } from '~/types/content'
@@ -84,7 +86,6 @@ import type { SharedServiceItem } from '~/composables/useServiceHighlights'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 import { toSafeText } from '~/utils/formatters'
 import { getSectionContent as getCmsSectionContent } from '~/utils/cmsHelper'
-import { useRealEstate } from '~/composables/useRealEstate'
 
 definePageMeta({ alias: ['/services'] })
 
@@ -160,7 +161,6 @@ interface ServicesJournalContent extends Record<string, unknown> {
 }
 
 const servicesPageError = ref('')
-const { getQuotationSettings } = useRealEstate()
 
 const { data: servicesPageData } = await useAsyncData<ServicesPageData | null>(
   'frontend-page-services',
@@ -311,13 +311,6 @@ const heroImage = computed(() => {
 const heroImageMobile = computed(() => {
   return normalizeImageUrl(heroContent.value.image_mobile || '')
 })
-
-const { data: quotationSettings } = await useAsyncData(
-  'services-page-quotation-settings',
-  () => getQuotationSettings(),
-  { default: () => null },
-)
-const quotationAvailable = computed(() => !!quotationSettings.value?.success && !!quotationSettings.value.data)
 </script>
 
 <style scoped>
@@ -399,6 +392,12 @@ const quotationAvailable = computed(() => !!quotationSettings.value?.success && 
 .services-journal :deep(.section-heading) {
   max-width: 1515px;
   margin: 0 auto 28px;
+}
+
+.services-estimate-section {
+  width: min(1200px, calc(100% - var(--page-gutter) * 2));
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 72px) 0;
 }
 
 @media (max-width: 600px) {
@@ -545,111 +544,5 @@ const quotationAvailable = computed(() => !!quotationSettings.value?.success && 
     white-space: nowrap;
   }
 
-  :deep(.services-estimate.home-estimate-section) {
-    padding: 36px 16px 48px;
-  }
-
-  :deep(.services-estimate > .section-heading) {
-    justify-content: center;
-    margin-bottom: 18px;
-    text-align: center;
-  }
-
-  :deep(.services-estimate > .section-heading h2) {
-    font-size: var(--type-h2);
-    line-height: 1.2;
-    text-align: center;
-  }
-
-  :deep(.services-estimate .home-estimate-panel) {
-    gap: 20px;
-    padding: 18px 14px;
-    border-color: rgba(214, 179, 106, .28);
-    background-color: var(--color-bg-soft);
-  }
-
-  :deep(.services-estimate .home-estimate-controls) {
-    gap: 14px;
-  }
-
-  :deep(.services-estimate .home-estimate-field--basement-area) {
-    display: none;
-  }
-
-  :deep(.services-estimate .home-estimate-field label),
-  :deep(.services-estimate .home-estimate-controls .calculator-fieldset legend) {
-    font-size: 13px;
-    font-weight: 500;
-  }
-
-  :deep(.services-estimate .home-estimate-field input),
-  :deep(.services-estimate .home-estimate-field select) {
-    min-height: 48px;
-    border-color: rgba(245, 242, 235, .24);
-    background-color: #161616;
-    font-size: 14px;
-  }
-
-  :deep(.services-estimate .home-package-option) {
-    min-height: 48px;
-    padding: 6px 4px;
-    font-size: 12px;
-  }
-
-  :deep(.services-estimate .home-estimate-summary) {
-    padding: 18px 14px;
-    border-color: rgba(245, 242, 235, .18);
-    background: #202020;
-  }
-
-  :deep(.services-estimate .home-estimate-summary h3) {
-    font-size: var(--type-h3);
-  }
-
-  :deep(.services-estimate .home-estimate-total) {
-    gap: 5px;
-    margin-top: 14px;
-  }
-
-  :deep(.services-estimate .home-estimate-total strong) {
-    color: var(--color-gold);
-    font-size: clamp(28px, 8vw, 38px);
-  }
-
-  :deep(.services-estimate .home-estimate-total span) {
-    color: var(--color-gold);
-  }
-
-  :deep(.services-estimate .home-estimate-summary dl) {
-    gap: 10px;
-    margin-top: 14px;
-  }
-
-  :deep(.services-estimate .home-estimate-summary dl > div) {
-    align-items: flex-start;
-    font-size: 12px;
-    line-height: 1.45;
-  }
-
-  :deep(.services-estimate .home-estimate-summary dd) {
-    max-width: 55%;
-  }
-
-  :deep(.services-estimate .home-estimate-cta) {
-    min-height: 48px;
-    margin-top: 14px;
-    padding: 8px 12px;
-    background: var(--color-gold);
-    color: #100f0d !important;
-    font-size: 13px;
-  }
-
-  :deep(.services-estimate .services-estimate-disclaimer) {
-    display: block;
-    margin-top: 1px;
-    color: var(--color-muted);
-    font-size: 12px;
-    line-height: 1.6;
-  }
 }
 </style>

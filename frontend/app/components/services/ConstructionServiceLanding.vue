@@ -37,7 +37,7 @@
           <p class="section-kicker">{{ calculatorLabel }}</p>
           <h2 id="construction-estimate-title">{{ calculatorTitle }}</h2>
         </header>
-        <HomeEstimateCalculator />
+        <DirectEstimateCalculator />
       </div>
     </section>
 
@@ -86,7 +86,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
-import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
+import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import ConstructionAccordionSections from '~/components/services/construction/ConstructionAccordionSections.vue'
@@ -474,17 +474,9 @@ onBeforeUnmount(() => {
   line-height: 1.12;
 }
 
-.estimator-section :deep(.home-estimate-section) {
-  width: 100%;
-  padding: 0;
-}
-
-.estimator-section :deep(.home-estimate-section > .section-heading) {
-  display: none;
-}
-
-.estimator-section :deep(.home-estimate-panel) {
-  margin: 0;
+.estimator-section :deep(.quote-calc-section) {
+  max-width: 1200px;
+  margin-inline: auto;
 }
 
 .construction-landing :deep(.service-detail-hero.editorial-hero--compact h1) {
