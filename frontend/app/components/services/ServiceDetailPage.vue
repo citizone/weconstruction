@@ -105,7 +105,7 @@
           <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
           <h2>{{ estimateTitle }}</h2>
         </header>
-        <HomeEstimateCalculator />
+        <DirectEstimateCalculator />
       </div>
     </section>
   </main>
@@ -126,7 +126,7 @@ import { setResponseStatus } from 'h3'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import HomeCompletedProjects from '~/components/home/HomeCompletedProjects.vue'
 import HomeServiceCards from '~/components/home/HomeServiceCards.vue'
-import HomeEstimateCalculator from '~/components/home/HomeEstimateCalculator.vue'
+import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import ConstructionServiceSections from '~/components/services/ConstructionServiceSections.vue'
 import InteriorDesignServiceSections from '~/components/services/InteriorDesignServiceSections.vue'
@@ -819,13 +819,9 @@ if (import.meta.server && !serviceFound.value) {
   background: #292929;
 }
 
-.estimator-section :deep(.home-estimate-section) {
-  width: 100%;
-  padding: 0;
-}
-
-.estimator-section :deep(.home-estimate-section > .section-heading) {
-  display: none;
+.estimator-section :deep(.quote-calc-section) {
+  max-width: 1200px;
+  margin-inline: auto;
 }
 
 .service-detail-page.construction-service-page :deep(.knowledge-section .section-heading) {
@@ -843,10 +839,6 @@ if (import.meta.server && !serviceFound.value) {
   max-width: none;
   align-items: center;
   text-align: center;
-}
-
-.estimator-section :deep(.home-estimate-panel) {
-  margin: 0;
 }
 
 .featured-gallery-mobile,
@@ -944,14 +936,6 @@ if (import.meta.server && !serviceFound.value) {
 
   .estimator-section {
     padding: 42px 0 58px;
-  }
-
-  .estimator-section :deep(.home-estimate-panel) {
-    padding: 20px 14px;
-  }
-
-  .estimator-section :deep(.home-estimate-controls) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .service-detail-page {
@@ -1289,28 +1273,6 @@ if (import.meta.server && !serviceFound.value) {
     display: none;
   }
 
-  .estimator-section :deep(.home-estimate-panel) {
-    border: 1px solid rgba(214, 179, 106, .22);
-    background: #161616;
-  }
-
-  .estimator-section :deep(.home-package-option) {
-    min-height: 44px;
-    border-color: rgba(245, 242, 235, .2);
-  }
-
-  .estimator-section :deep(.home-package-option.is-selected) {
-    border-color: var(--color-gold);
-  }
-
-  .estimator-section :deep(.home-estimate-summary) {
-    border: 1px solid rgba(245, 242, 235, .12);
-    background: #202020;
-  }
-
-  .estimator-section :deep(.home-estimate-cta) {
-    min-height: 48px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

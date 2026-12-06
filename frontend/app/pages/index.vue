@@ -24,7 +24,7 @@
       />
       <div v-if="journalContent" class="home-journal-estimate">
         <LazyHomeGalleryJournal :section="journalContent" />
-        <LazyHomeEstimateCalculator />
+        <DirectEstimateCalculator />
       </div>
     </div>
   </div>
@@ -37,6 +37,7 @@ import { useNavigation } from '~/composables/useNavigation'
 import HomeHero from '~/components/home/HomeHero.vue'
 import HomeHeroContent from '~/components/home/HomeHeroContent.vue'
 import HomeServicesProjects from '~/components/home/HomeServicesProjects.vue'
+import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
 
 interface FrontendHomeSection<TContent = Record<string, unknown>> {
   key: string
@@ -175,10 +176,8 @@ const revealTargetSelector = [
   '.work-motion > .work-motion-eyebrow',
   '.work-motion-frame',
   '.consultation-inner > *',
-  '.home-estimate-section > .section-heading',
-  '.home-estimate-panel > *',
-  '.home-estimate-field',
-  '.calculator-fieldset',
+  '.quote-calc-section',
+  '.quote-calc-field',
   '.journal-section .section-heading',
   '.journal-category-nav',
   '.journal-card',

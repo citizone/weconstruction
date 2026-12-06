@@ -2,9 +2,9 @@
  * ============================================================================
  * BAREM GIÁ & CÔNG THỨC DỰ TOÁN WECONS
  * ----------------------------------------------------------------------------
- * Đây là NGUỒN DỮ LIỆU DUY NHẤT cho cả hai công cụ:
- *  - "Dự toán xây nhà" ở trang chủ (HomeEstimateCalculator)
- *  - Trang /bao-gia (DirectEstimateCalculator)
+ * Đây là NGUỒN DỮ LIỆU DUY NHẤT cho công cụ "Dự toán xây nhà"
+ * (DirectEstimateCalculator) — dùng ở trang chủ, trang /bao-gia, trang
+ * dịch vụ và các trang chi tiết dịch vụ.
  *
  * >>> GIÁ ĐƯỢC QUẢN LÝ TRONG ADMIN (Quản trị Website → Báo giá → tab
  * Cấu hình & SEO → Barem dự toán). File này chỉ giữ giá trị mặc định dự
