@@ -260,7 +260,13 @@ const getSubmenuType = (item: { label: string; pageHref: string }): SubmenuType 
     || label.includes('blog')
     || label.includes('news')
   ) return 'articles'
-  // if (href === '/danh-muc-san-pham' || label.includes('mau nha dep')) return 'houseModels'
+  if (
+    href === '/du-an'
+    || href === '/danh-muc-san-pham'
+    || label.includes('mau nha dep')
+    || label.includes('mau nha đep')
+    || label.includes('house model')
+  ) return 'houseModels'
   return null
 }
 
