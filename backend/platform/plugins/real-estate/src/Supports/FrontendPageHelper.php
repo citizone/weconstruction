@@ -268,6 +268,62 @@ class FrontendPageHelper
     }
 
     /**
+     * Whether a frontend page section is the home page's completed
+     * projects section, whose items can be linked to a RealEstate project.
+     */
+    public static function isCompletedProjectSection(?string $sectionKey, ?string $sectionType): bool
+    {
+        return $sectionType === 'completed-project-section' || $sectionKey === 'completed-project-section';
+    }
+
+    /**
+     * Guarantee every item of the completed projects section carries a
+     * "project_id" key, so the visual editor can render the project
+     * picker for it. Items saved before the picker existed have no such
+     * key and would otherwise show no project control at all. As with the
+     * hero content above, the adjusted content is only used to build the
+     * edit form — nothing is persisted until the admin actually saves
+     * the section.
+     */
+    public static function ensureCompletedProjectEditorContent(mixed $content, ?string $sectionKey, ?string $sectionType): mixed
+    {
+        if (! self::isCompletedProjectSection($sectionKey, $sectionType)) {
+            return $content;
+        }
+
+        if (is_string($content)) {
+            $decoded = json_decode($content, true);
+            $content = is_array($decoded) ? $decoded : [];
+        } elseif (! is_array($content)) {
+            return $content;
+        }
+
+        $items = $content['items'] ?? null;
+
+        if (! is_array($items) || $items === []) {
+            return $content;
+        }
+
+        $isList = array_keys($items) === range(0, count($items) - 1);
+
+        if ($isList) {
+            foreach ($items as $index => $item) {
+                if (is_array($item) && ! array_key_exists('project_id', $item)) {
+                    // The picker goes first in the item form so it is the
+                    // first thing the admin sees for each item.
+                    $items[$index] = ['project_id' => ''] + $item;
+                }
+            }
+        } elseif (! array_key_exists('project_id', $items)) {
+            $items = ['project_id' => ''] + $items;
+        }
+
+        $content['items'] = $items;
+
+        return $content;
+    }
+
+    /**
      * Normalize content input from either visual form fields or raw JSON string.
      */
     public static function normalizeContentInput(Request $request, array $originalContent = []): array

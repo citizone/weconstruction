@@ -632,6 +632,17 @@
                                                                 <div data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="image">
                                                                     {!! Form::mediaImage('obj_media_' . $section->id . '_' . $objArray['key'] . '_' . $itemIdx . '_' . $subStrKey, is_string($subVal) ? $subVal : '') !!}
                                                                 </div>
+                                                            @elseif ($subStrKey === 'project_id' && \Botble\RealEstate\Supports\FrontendPageHelper::isCompletedProjectSection($section->section_key ?? null, $section->section_type ?? null))
+                                                                <select class="form-select form-select-sm" data-object-subfield data-subfield-key="project_id" data-subfield-type="select">
+                                                                    <option value="">— Chọn dự án —</option>
+                                                                    @foreach ($reProjects ?? [] as $reProject)
+                                                                        <option value="{{ $reProject->id }}" @selected((string) $subVal === (string) $reProject->id)>{{ $reProject->name }}</option>
+                                                                    @endforeach
+                                                                    @if ($subVal !== '' && $subVal !== null && !collect($reProjects ?? [])->contains(fn ($projectOption) => (string) $projectOption->id === (string) $subVal))
+                                                                        <option value="{{ $subVal }}" selected>Dự án #{{ $subVal }} (giá trị hiện tại)</option>
+                                                                    @endif
+                                                                </select>
+                                                                <small class="form-text text-muted">Ảnh hiển thị và link chi tiết sẽ lấy theo dự án này; ô Image chỉ dùng khi muốn ghi đè ảnh mặc định của dự án.</small>
                                                             @elseif (\Botble\RealEstate\Supports\FrontendPageHelper::isCategoryKey($subStrKey))
                                                                 <select class="form-select form-select-sm" data-object-subfield data-subfield-key="{{ $subStrKey }}" data-subfield-type="select">
                                                                     <option value="">-- {{ trans('plugins/real-estate::real-estate.frontend_pages.select_category') ?? 'Chọn danh mục' }} --</option>

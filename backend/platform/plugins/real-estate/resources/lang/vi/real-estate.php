@@ -155,6 +155,7 @@ return [
         'license_note' => 'Ghi chú giấy phép / Pháp lý',
         'values' => 'Danh sách giá trị',
         'items' => 'Danh sách các mục',
+        'project_id' => 'Dự án liên kết',
         'features' => 'Danh sách đặc điểm nổi bật',
         'slides' => 'Danh sách slide',
         'steps' => 'Danh sách các bước',

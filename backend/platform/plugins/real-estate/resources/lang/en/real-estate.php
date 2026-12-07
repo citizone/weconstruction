@@ -155,6 +155,7 @@ return [
         'license_note' => 'License / Legal Note',
         'values' => 'Core Values List',
         'items' => 'Items List',
+        'project_id' => 'Linked Project',
         'features' => 'Key Features List',
         'slides' => 'Slides List',
         'steps' => 'Process Steps List',

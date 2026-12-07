@@ -42,11 +42,18 @@ class FrontendPageController extends BaseController
         $page = FrontendPage::query()->where('slug', $slug)->with('sections')->firstOrFail();
 
         // Hero sections always expose a mobile image field in the editor,
-        // even when the stored content predates the "image_mobile" key.
+        // even when the stored content predates the "image_mobile" key,
+        // and every item of the completed projects section always carries
+        // a "project_id" key so the project picker can render for it.
         // This only adjusts the in-memory copy used to build the form;
         // nothing is written until the section itself is saved.
         foreach ($page->sections as $section) {
             $section->content = FrontendPageHelper::ensureHeroEditorContent(
+                $section->content,
+                $section->section_key,
+                $section->section_type
+            );
+            $section->content = FrontendPageHelper::ensureCompletedProjectEditorContent(
                 $section->content,
                 $section->section_key,
                 $section->section_type
@@ -72,7 +79,13 @@ class FrontendPageController extends BaseController
             }
         }
 
-        return view('plugins/real-estate::settings.frontend-pages.edit', compact('page', 'pages', 'reCategories', 'blogCategories'));
+        $reProjects = collect();
+        try {
+            $reProjects = \Botble\RealEstate\Models\Project::query()->orderBy('name')->get(['id', 'name']);
+        } catch (\Throwable) {
+        }
+
+        return view('plugins/real-estate::settings.frontend-pages.edit', compact('page', 'pages', 'reCategories', 'blogCategories', 'reProjects'));
     }
 
     public function store(Request $request): RedirectResponse
