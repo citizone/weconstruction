@@ -780,19 +780,27 @@ const architectureFaq = {
 
 .design-card-caption > span,
 .design-card-caption small {
+  display: block;
+  overflow: hidden;
   color: rgba(245, 242, 235, .72);
   font-size: 12px;
   letter-spacing: .8px;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .design-card-caption h3 {
+  display: -webkit-box;
+  overflow: hidden;
   margin: 7px 0;
   color: #fff;
   font-family: var(--font-heading);
   font-size: 17px;
   font-weight: 500;
   line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .design-note {
@@ -975,6 +983,7 @@ const architectureFaq = {
   }
 
   .design-gallery {
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
 
