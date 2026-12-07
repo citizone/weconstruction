@@ -76,6 +76,7 @@ interface CompletedProjectsSection {
     image?: string
     video_url?: string
     slug?: string
+    project_id?: number | string
   }>
 }
 
@@ -162,35 +163,52 @@ const { data: featuredProjectCovers } = await useAsyncData<Record<string, string
   { default: () => ({}), watch: [featuredProjectSlugs] },
 )
 
-// Completed-project CMS items carry no slug of their own, so resolve each
-// item's project slug by matching its title against the projects list - the
-// completed-projects preview image links to /du-an/<slug> of the project it
-// shows (an explicit slug on the CMS item, when present, wins).
-const { data: completedProjectSlugs } = await useAsyncData<Record<string, string>>(
-  'home-completed-project-slugs',
+// Completed-project CMS items can be linked to a RealEstate project via
+// project_id (picked in the admin section editor). Index the projects list
+// by id and by exact name so each item resolves its project's slug (for
+// the /du-an/<slug> detail links) and its first gallery image (used when
+// the item has no image of its own). Items without a project_id fall back
+// to the exact title match, as before; an explicit slug on the CMS item,
+// when present, still wins.
+interface CompletedProjectRef {
+  slug: string
+  image: string
+}
+
+const { data: completedProjectIndex } = await useAsyncData<{ byId: Record<string, CompletedProjectRef>, byTitle: Record<string, CompletedProjectRef> }>(
+  'home-completed-project-index',
   async () => {
+    const byId: Record<string, CompletedProjectRef> = {}
+    const byTitle: Record<string, CompletedProjectRef> = {}
     try {
       const response = await getProjects({ per_page: 60 }) as { data?: any }
       const payload = response?.data
       const list: Array<Record<string, any>> = Array.isArray(payload)
         ? payload
         : (Array.isArray(payload?.data) ? payload.data : [])
-      const slugsByTitle: Record<string, string> = {}
       for (const project of list) {
-        const name = (project?.name || project?.title || '').trim()
         const slug = cleanProjectSlug(project?.slug || project?.slugable?.key || '')
-        if (name && slug && !slugsByTitle[name]) slugsByTitle[name] = slug
+        const image = firstGalleryImage(project) || (project?.image ? getImage(project.image) : '')
+        if (!slug && !image) continue
+        const ref: CompletedProjectRef = { slug, image }
+        const id = project?.id
+        if ((typeof id === 'number' || (typeof id === 'string' && id !== '')) && !byId[String(id)]) {
+          byId[String(id)] = ref
+        }
+        const name = (project?.name || project?.title || '').trim()
+        if (name && !byTitle[name]) byTitle[name] = ref
       }
-      return slugsByTitle
     } catch {
-      return {}
+      // Keep the empty indexes; items then render unresolved.
     }
+    return { byId, byTitle }
   },
-  { default: () => ({}) },
+  { default: () => ({ byId: {}, byTitle: {} }) },
 )
 
 interface HomeProjectItem extends HomeImageItem {
   idProject: string;
+  projectImage?: string;
   videoUrl?: string;
 }
 
@@ -210,14 +228,20 @@ const services = computed<HomeImageItem[]>(() => {
 const completedProjects = computed<HomeProjectItem[]>(() => {
   return (props.completedProjectSection?.items || []).map((item, index) => {
     const title = item.title?.trim() || ''
+    const indexData = completedProjectIndex.value
+    const linked = item.project_id !== undefined && item.project_id !== null && item.project_id !== ''
+      ? indexData?.byId[String(item.project_id)]
+      : undefined
+    const resolved = linked || (title ? indexData?.byTitle[title] : undefined)
     return {
       idProject: `api-completed-project-${index}-${title}`,
       title,
       category: '',
       image: normalizeImageUrl(item.image?.trim() || ''),
+      projectImage: normalizeImageUrl(resolved?.image || ''),
       alt: title,
       detail: item.detail?.trim() || '',
-      slug: cleanProjectSlug(item.slug) || completedProjectSlugs.value?.[title] || '',
+      slug: cleanProjectSlug(item.slug) || resolved?.slug || '',
       videoUrl: item.video_url?.trim() || '',
     }
   })

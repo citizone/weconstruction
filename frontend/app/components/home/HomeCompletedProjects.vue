@@ -16,8 +16,8 @@
           @click="selectProject(project.idProject)"
         >
           <img
-            v-if="project.image || !cmsOnly"
-            :src="getOptimizedImageUrl(project.image, 120, 80, cmsOnly ? '' : '/images/pg.webp')"
+            v-if="displayImage(project) || !cmsOnly"
+            :src="getOptimizedImageUrl(displayImage(project), 120, 80, cmsOnly ? '' : '/images/pg.webp')"
             :alt="project.alt"
             loading="lazy"
             width="64"
@@ -25,7 +25,13 @@
             @error="onThumbnailError"
           >
           <span class="completed-project-item-copy">
-            <span class="completed-project-item-title">{{ project.title }}</span>
+            <NuxtLink
+              v-if="detailUrlForSlug(project.slug)"
+              class="completed-project-item-title"
+              :to="detailUrlForSlug(project.slug)"
+              @click.stop
+            >{{ project.title }}</NuxtLink>
+            <span v-else class="completed-project-item-title">{{ project.title }}</span>
             <span class="completed-project-item-detail">{{ project.detail }}</span>
           </span>
         </button>
@@ -41,10 +47,10 @@
 
     <div class="completed-project-preview">
       <img
-        v-if="showProjectImage && (selectedProject.image || !cmsOnly)"
+        v-if="showProjectImage && (displayImage(selectedProject) || !cmsOnly)"
         class="completed-project-poster"
-        :src="getOptimizedImageUrl(selectedProject.image, 1000, 80, cmsOnly ? '' : '/images/pg.webp')"
-        :srcset="getImageSrcset(selectedProject.image, [640, 960, 1200])"
+        :src="getOptimizedImageUrl(displayImage(selectedProject), 1000, 80, cmsOnly ? '' : '/images/pg.webp')"
+        :srcset="getImageSrcset(displayImage(selectedProject), [640, 960, 1200])"
         sizes="(max-width: 768px) 100vw, 900px"
         :alt="selectedProject.alt"
         width="1200"
@@ -56,7 +62,7 @@
         class="completed-project-video"
         v-show="!showProjectImage && (selectedProject.videoUrl || (!cmsOnly && heroVideoUrl))"
         :src="selectedProject.videoUrl || (cmsOnly ? '' : heroVideoUrl)"
-        :poster="getOptimizedImageUrl(selectedProject.image, 900, 80, cmsOnly ? '' : '/images/pg.webp')"
+        :poster="getOptimizedImageUrl(displayImage(selectedProject), 900, 80, cmsOnly ? '' : '/images/pg.webp')"
         muted
         loop
         playsinline
@@ -102,6 +108,7 @@ import { getImageSrcset, getOptimizedImageUrl } from '~/utils/imageHelper'
 
 interface HomeCompletedProject extends HomeImageItem {
   idProject: string
+  projectImage?: string
   videoUrl?: string
 }
 
@@ -125,13 +132,21 @@ const initialProject: HomeCompletedProject = props.projects[0] || {
   detail: '',
 }
 const selectedProject = ref<HomeCompletedProject>(initialProject)
-const selectedProjectDetailUrl = computed(() => {
-  const slug = (selectedProject.value.slug || '')
+function detailUrlForSlug(slug?: string): string {
+  const cleaned = (slug || '')
     .trim()
     .replace(/^\/?du-an\/+/, '')
     .replace(/^\/+|\/+$/g, '')
-  return slug ? `/du-an/${slug}` : ''
-})
+  return cleaned ? `/du-an/${cleaned}` : ''
+}
+
+// The item's own image wins; the resolved project's gallery cover is the
+// default when the admin left the item image empty.
+function displayImage(project: HomeCompletedProject): string {
+  return project.image || project.projectImage || ''
+}
+
+const selectedProjectDetailUrl = computed(() => detailUrlForSlug(selectedProject.value.slug))
 const videoIsPlaying = ref(false)
 const showProjectImage = ref(!!props.cmsOnly && !initialProject.videoUrl)
 const isMobileLayout = ref(false)
@@ -239,3 +254,10 @@ onBeforeUnmount(() => {
   videoObserver?.disconnect()
 })
 </script>
+
+<style scoped>
+.completed-project-item-title {
+  color: inherit;
+  text-decoration: none;
+}
+</style>
