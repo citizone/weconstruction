@@ -267,3 +267,161 @@ Artisan::command('wecons:seed-project-spec-fields {--dry-run}', function () {
 
     return 0;
 })->purpose('Seed the "Quy mô", "Năm thực hiện" and "Gói thi công" custom field definitions for projects');
+
+// One-off bulk update (run manually, not scheduled): apply the default
+// values of the three project spec custom fields — "Quy mô" = "Cao Cấp",
+// "Năm thực hiện" = "2014", "Gói thi công" = "Gói trọn gói cao cấp" —
+// to EVERY RealEstate project, creating the value rows that are missing
+// and overwriting the ones that already exist, so every project starts
+// from the same baseline and admins fine-tune individual projects in
+// the form afterwards. Requires the field definitions created by
+// wecons:seed-project-spec-fields. Values are written through the exact
+// same mechanics as the admin form (ProjectController::saveCustomFields):
+// CustomFieldValue::formatCustomFields() builds the value models and the
+// customFields() MorphMany (saveMany) stamps reference_id /
+// reference_type on them; unlike the form save, other custom fields of
+// a project are left untouched. Run with --dry-run first to preview.
+Artisan::command('wecons:apply-default-project-spec-values {--dry-run}', function () {
+    $dryRun = (bool) $this->option('dry-run');
+
+    $customFieldModel = \Botble\RealEstate\Models\CustomField::class;
+    $customFieldValueModel = \Botble\RealEstate\Models\CustomFieldValue::class;
+    $projectModel = \Botble\RealEstate\Models\Project::class;
+
+    if (! class_exists($customFieldModel) || ! class_exists($customFieldValueModel) || ! class_exists($projectModel)) {
+        $this->error('RealEstate plugin models are not available.');
+        return 1;
+    }
+
+    $defaults = [
+        'Quy mô' => 'Cao Cấp',
+        'Năm thực hiện' => '2014',
+        'Gói thi công' => 'Gói trọn gói cao cấp',
+    ];
+
+    $fields = [];
+    $missing = [];
+
+    foreach (array_keys($defaults) as $name) {
+        $field = $customFieldModel::query()->where('name', $name)->first();
+
+        if ($field) {
+            $fields[$name] = $field;
+        } else {
+            $missing[] = $name;
+        }
+    }
+
+    if ($missing) {
+        foreach ($missing as $name) {
+            $this->error(sprintf('Custom field "%s" not found.', $name));
+        }
+
+        $this->error('Run "php artisan wecons:seed-project-spec-fields" first to create the field definitions. Nothing was changed.');
+        return 1;
+    }
+
+    $projects = $projectModel::query()->with('customFields')->get();
+
+    $created = 0;
+    $updated = 0;
+    $unchanged = 0;
+
+    foreach ($projects as $project) {
+        $existingByFieldId = [];
+
+        foreach ($project->customFields as $value) {
+            $existingByFieldId[(int) $value->custom_field_id][] = $value;
+        }
+
+        $itemsToSave = [];
+
+        foreach ($defaults as $name => $defaultValue) {
+            $field = $fields[$name];
+            $existing = $existingByFieldId[(int) $field->id] ?? [];
+
+            if (! $existing) {
+                $created++;
+                $itemsToSave[] = [
+                    'name' => $name,
+                    'value' => $defaultValue,
+                    'custom_field_id' => $field->id,
+                ];
+
+                $this->line(sprintf(
+                    '  [OK] %s "%s" = "%s" on project #%d "%s"',
+                    $dryRun ? 'Would create' : 'Created',
+                    $name,
+                    $defaultValue,
+                    $project->id,
+                    $project->name
+                ));
+
+                continue;
+            }
+
+            $pairChanged = false;
+
+            foreach ($existing as $value) {
+                if ((string) $value->getRawOriginal('value') !== $defaultValue
+                    || (string) $value->getRawOriginal('name') !== $name) {
+                    $pairChanged = true;
+                }
+            }
+
+            if (! $pairChanged) {
+                $unchanged++;
+                continue;
+            }
+
+            $updated++;
+
+            foreach ($existing as $value) {
+                $itemsToSave[] = [
+                    'id' => $value->id,
+                    'name' => $name,
+                    'value' => $defaultValue,
+                    'custom_field_id' => $field->id,
+                ];
+            }
+
+            $this->line(sprintf(
+                '  [OK] %s "%s" = "%s" on project #%d "%s"',
+                $dryRun ? 'Would update' : 'Updated',
+                $name,
+                $defaultValue,
+                $project->id,
+                $project->name
+            ));
+        }
+
+        if ($dryRun || ! $itemsToSave) {
+            continue;
+        }
+
+        $project->customFields()->saveMany($customFieldValueModel::formatCustomFields($itemsToSave));
+    }
+
+    $this->info(sprintf(
+        'Summary: %d project(s) processed; %d value(s) created, %d value(s) updated, %d value(s) already at the default.',
+        $projects->count(),
+        $created,
+        $updated,
+        $unchanged
+    ));
+
+    if ($dryRun) {
+        $this->info('Dry-run: nothing was saved.');
+        return 0;
+    }
+
+    if ($created > 0 || $updated > 0) {
+        try {
+            \Botble\RealEstate\Services\FrontendCacheService::purgeBackendCache();
+            \Botble\RealEstate\Services\FrontendCacheService::purgeFrontendCache();
+        } catch (\Throwable) {
+        }
+    }
+
+    return 0;
+})->purpose('Apply the default "Quy mô" / "Năm thực hiện" / "Gói thi công" custom field values to every project');
