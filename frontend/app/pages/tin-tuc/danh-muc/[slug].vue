@@ -173,7 +173,7 @@ const currentCategory = computed(() => {
 const notFound = computed(() => !categoriesError.value && !currentCategory.value)
 
 const heroImage = computed(() => settings.value?.news_banner || '')
-const heroImageMobile = computed(() => settings.value?.default_page_banner_mobile || '')
+const heroImageMobile = computed(() => settings.value?.news_banner || settings.value?.default_page_banner_mobile || '')
 
 const posts = ref<ArticleSummary[]>([])
 const loading = ref(true)
