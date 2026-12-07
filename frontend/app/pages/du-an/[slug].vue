@@ -495,44 +495,53 @@ const closingParagraphs = computed(() => localizedList(
   detailFallback.value?.closing_paragraphs_en,
 ))
 
+function customFieldValueMap(fields: unknown): Map<string, string> {
+  const map = new Map<string, string>()
+  if (Array.isArray(fields)) {
+    fields.forEach((field: any) => {
+      const name = getString(field?.name).trim().toLowerCase()
+      const value = getString(field?.value).trim()
+      if (name && value) {
+        map.set(name, value)
+      }
+    })
+  }
+  return map
+}
+
 const heroFacts = computed(() => {
   if (!model.value) return []
+
+  let scale = ''
+  let implementationYear = ''
+  let designStyle = ''
+  let constructionPackage = ''
+
   if (apiProject.value) {
     const projectData = apiProject.value
-    const statusValue = getString(projectData.status?.value || projectData.status).toLowerCase()
-    const statusLabel = statusValue === 'selling'
-      ? t('project_detail.status_selling')
-      : statusValue === 'upcoming'
-        ? t('project_detail.status_upcoming')
-        : statusValue === 'sold'
-          ? t('project_detail.status_sold')
-          : getString(projectData.status)
-    const numberFormat = new Intl.NumberFormat(locale.value === 'vi' ? 'vi-VN' : 'en-US')
-    const priceFrom = projectData.price_from
-    const priceTo = projectData.price_to
-    const prices = priceFrom === null || priceFrom === undefined || priceTo === null || priceTo === undefined
-      ? []
-      : [Number(priceFrom), Number(priceTo)]
-    const priceRange = prices.length === 2 && prices.every(Number.isFinite)
-      ? prices.sort((first, second) => first - second).map(price => numberFormat.format(price)).join(' – ')
+    const customFields = customFieldValueMap(projectData.custom_fields)
+    scale = customFields.get('quy mô') || ''
+    implementationYear = customFields.get('năm thực hiện') || ''
+    constructionPackage = customFields.get('gói thi công') || ''
+    designStyle = Array.isArray(projectData.styles)
+      ? projectData.styles
+          .map((style: any) => getString(typeof style === 'string' ? style : style?.name))
+          .filter(Boolean)
+          .join(' · ')
       : ''
-
-    return [
-      { label: t('project_detail.categories'), value: model.value.category },
-      { label: t('project_detail.blocks'), value: getString(projectData.number_block) },
-      { label: t('product_detail.floors'), value: getString(projectData.number_floor) },
-      { label: t('project_detail.units'), value: getString(projectData.number_flat) },
-      { label: t('project_detail.price_range'), value: priceRange },
-      { label: t('project_detail.status'), value: statusLabel },
-    ].map(fact => ({ ...fact, value: fact.value || '—' }))
+  } else {
+    implementationYear = model.value.year
+    designStyle = model.value.style || model.value.heroStyle || ''
   }
 
-  // Chỉ show year + area + location — không lặp lại với bảng dưới
   return [
-    model.value.year ? { label: t('product_detail.year'), value: model.value.year } : null,
-    model.value.area ? { label: t('product_detail.area'), value: model.value.area } : null,
-    model.value.location ? { label: t('product_detail.location'), value: model.value.location } : null,
-  ].filter((fact): fact is { label: string; value: string } => Boolean(fact))
+    { label: t('project_detail.name'), value: model.value.projectName },
+    { label: t('project_detail.scale'), value: scale },
+    { label: t('project_detail.location'), value: model.value.location },
+    { label: t('project_detail.implementation_year'), value: implementationYear },
+    { label: t('project_detail.design_style'), value: designStyle },
+    { label: t('project_detail.construction_package'), value: constructionPackage },
+  ].map(fact => ({ ...fact, value: fact.value || '—' }))
 })
 
 const detailRows = computed(() => {
@@ -553,7 +562,6 @@ const detailRows = computed(() => {
     const investor = getString(projectData.investor?.name || projectData.investor)
 
     return [
-      { label: t('product_detail.location'), value: model.value.location },
       { label: t('project_detail.finish_date'), value: formatProjectDate(projectData.date_finish) },
       { label: t('project_detail.sale_date'), value: formatProjectDate(projectData.date_sell) },
       { label: t('project_detail.investor'), value: investor },
