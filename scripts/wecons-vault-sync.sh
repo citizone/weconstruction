@@ -1,13 +1,24 @@
 #!/usr/bin/env bash
 # =============================================================================
-# wecons-vault-sync.sh — Đồng bộ kho bản gốc (originals vault) cho ảnh upload WECONS
+# wecons-vault-sync.sh — Đồng bộ kho bản gốc (originals vault) cho WECONS
 #
 # Mục đích:
-#   Ảnh upload của website được ghi vào thư mục phục vụ /www/wwwroot/wecons-uploads
-#   (bind mount vào container backend). Script này sao chép các file đó sang kho
-#   bản gốc /www/wwwroot/wecons-originals để luôn có một bản lưu độc lập — nằm
-#   ngoài cây git và ngoài Docker. Nếu lớp phục vụ bị mất file (lỗi, sập,
-#   rebuild...) thì chỉ cần đồng bộ ngược từ kho về là khôi phục được.
+#   Script có 2 giai đoạn, cùng đưa dữ liệu vào kho bản gốc
+#   /www/wwwroot/wecons-originals (nằm ngoài cây git và ngoài Docker):
+#
+#   GIAI ĐOẠN 1 — ẢNH UPLOAD:
+#     Ảnh upload của website được ghi vào thư mục phục vụ
+#     /www/wwwroot/wecons-uploads (bind mount vào container backend). Giai
+#     đoạn này sao chép các file đó sang kho để luôn có một bản lưu độc lập.
+#     Nếu lớp phục vụ bị mất file (lỗi, sập, rebuild...) thì chỉ cần đồng bộ
+#     ngược từ kho về là khôi phục được.
+#
+#   GIAI ĐOẠN 2 — BACKUP DATABASE:
+#     Job backup DB hằng ngày ghi file database-YYYY-MM-DD.sql vào
+#     backend/storage/app/backups/ rồi xoá bản hôm trước (tại nguồn chỉ giữ
+#     đúng 1 bản). Giai đoạn này chép mỗi file dump sang thư mục db-backups/
+#     trong kho, để kho tích luỹ mỗi ngày một file dump riêng — cần bản của
+#     ngày nào thì lấy đúng bản ngày đó ra dùng.
 #
 # Nguyên tắc CHỈ THÊM — KHÔNG BAO GIỜ XOÁ THEO LỚP PHỤC VỤ:
 #   rsync chạy với --ignore-existing và KHÔNG có --delete: file đã vào kho thì
@@ -17,8 +28,11 @@
 # Cài cron mẫu (chạy mỗi 15 phút):
 #   */15 * * * * /bin/bash /www/wwwroot/weconstruction/scripts/wecons-vault-sync.sh >/dev/null 2>&1
 #
-# Khôi phục khi lớp phục vụ mất file:
+# Khôi phục ảnh khi lớp phục vụ mất file:
 #   rsync -a --ignore-existing /www/wwwroot/wecons-originals/ /www/wwwroot/wecons-uploads/ && chown -R 82:82 /www/wwwroot/wecons-uploads
+#
+# Lấy một bản backup DB trong kho ra dùng:
+#   cp /www/wwwroot/wecons-originals/db-backups/database-YYYY-MM-DD.sql /root/
 # =============================================================================
 
 set -u
@@ -27,6 +41,10 @@ SRC="/www/wwwroot/wecons-uploads/"
 DST="/www/wwwroot/wecons-originals/"
 LOG="/var/log/wecons-vault-sync.log"
 LOCK="/var/lock/wecons-vault-sync.lock"
+
+# Giai đoạn 2 — nơi job backup DB ghi file dump, và thư mục lưu trữ trong kho.
+DB_SRC="/www/wwwroot/weconstruction/backend/storage/app/backups/"
+DB_DST="/www/wwwroot/wecons-originals/db-backups/"
 
 log_line() {
     echo "$1" | tee -a "$LOG"
@@ -48,7 +66,7 @@ fi
 
 mkdir -p "$DST"
 
-# Đồng bộ CHỈ THÊM: không ghi đè file đã có trong kho, không xoá gì cả.
+# --- GIAI ĐOẠN 1: đồng bộ ảnh upload — CHỈ THÊM, không ghi đè, không xoá ---
 rsync -a --ignore-existing "$SRC" "$DST"
 RSYNC_CODE=$?
 
@@ -59,5 +77,28 @@ else
     RESULT="FAIL"
 fi
 log_line "$(date '+%Y-%m-%d %H:%M:%S') rsync ${RESULT} (exit=${RSYNC_CODE}) — tổng số file trong kho: ${TOTAL}"
+
+# --- GIAI ĐOẠN 2: lưu trữ backup database vào kho — CHỈ THÊM, không xoá ---
+# Giai đoạn này KHÔNG được làm fail cả lần chạy: không thấy file dump (job
+# backup chưa chạy, hoặc thư mục nguồn chưa có) thì chỉ ghi WARN, mã thoát
+# tổng vẫn theo giai đoạn ảnh ở trên.
+if [ -d "$DB_SRC" ] && [ "$(find "$DB_SRC" -maxdepth 1 -type f -name 'database-*.sql' 2>/dev/null | wc -l)" -ge 1 ]; then
+    mkdir -p "$DB_DST"
+    rsync -a --ignore-existing --include='database-*.sql' --exclude='*' "$DB_SRC" "$DB_DST"
+    DB_CODE=$?
+    DB_TOTAL=$(find "$DB_DST" -type f -name 'database-*.sql' 2>/dev/null | wc -l)
+    if [ "$DB_CODE" -eq 0 ]; then
+        DB_RESULT="OK"
+    else
+        DB_RESULT="FAIL"
+    fi
+    log_line "$(date '+%Y-%m-%d %H:%M:%S') [DB] rsync ${DB_RESULT} (exit=${DB_CODE}) — tổng số file dump trong kho: ${DB_TOTAL}"
+else
+    DB_TOTAL=0
+    if [ -d "$DB_DST" ]; then
+        DB_TOTAL=$(find "$DB_DST" -type f -name 'database-*.sql' 2>/dev/null | wc -l)
+    fi
+    log_line "$(date '+%Y-%m-%d %H:%M:%S') [DB] WARN — không thấy file backup DB nào để chép — tổng số file dump trong kho: ${DB_TOTAL}"
+fi
 
 exit "$RSYNC_CODE"
