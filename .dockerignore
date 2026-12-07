@@ -18,5 +18,9 @@ backend/vendor
 frontend/public/storage
 frontend/public/storage_backup_*
 
+# Backend uploaded media (từ nay nằm ngoài cây git, phục vụ qua bind mount
+# /www/wwwroot/wecons-uploads — xem docker-compose.backend.yml)
+backend/storage/app/public
+
 # Database backup dumps kept in the repo
 database_backup_*/

@@ -25,6 +25,7 @@ services:
       CMS_ENABLE_SYSTEM_UPDATER: "false"
     volumes:
       - ./backend:/var/www/html
+      - /www/wwwroot/wecons-uploads:/var/www/html/storage/app/public
     depends_on:
       mysql:
         condition: service_healthy
@@ -60,6 +61,7 @@ services:
       CMS_ENABLE_SYSTEM_UPDATER: "false"
     volumes:
       - ./backend:/var/www/html
+      - /www/wwwroot/wecons-uploads:/var/www/html/storage/app/public
       - ./docker/cron/crontab:/etc/crontabs/root:ro
     entrypoint: ["crond", "-f", "-l", "2"]
     depends_on:

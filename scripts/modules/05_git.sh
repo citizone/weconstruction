@@ -20,34 +20,34 @@ do_git_push() {
     echo -e "${GREEN}✅ Đã push thành công!${NC}"
 }
 
-# Pull an toàn: Tự động stash untracked/storage để không bao giờ bị abort
+# Pull an toàn: chỉ thử git pull MỘT lần duy nhất.
+# Nếu pull thất bại thì DỪNG HẲN và báo lỗi để xử lý thủ công.
+# Tuyệt đối KHÔNG tự động "git stash" hay "git reset --hard": các lệnh này từng
+# làm mất file upload/dữ liệu trên server vì stash không bao giờ được khôi phục.
 safe_git_pull() {
     local branch="${1:-$DEFAULT_BRANCH}"
     echo -e "${YELLOW}📥 Đang kéo code mới từ origin/${branch}...${NC}"
 
-    # 1. Thử git pull bình thường
+    # Thử git pull một lần duy nhất
     if git pull origin "${branch}"; then
         ensure_env
         echo -e "${GREEN}✓ Đã cập nhật code mới từ Git thành công!${NC}"
         return 0
     fi
 
-    # 2. Xử lý xung đột do untracked files hoặc local storage changes
-    echo -e "${YELLOW}⚠️ Phát hiện xung đột tệp cục bộ (untracked files/storage). Tự động dọn dẹp để cập nhật an toàn...${NC}"
-    git stash --include-untracked -m "auto-stash-storage-$(date +%s)" 2>/dev/null || git stash 2>/dev/null || true
-
-    if git pull origin "${branch}"; then
-        ensure_env
-        echo -e "${GREEN}✓ Kéo code mới thành công sau khi xử lý xung đột!${NC}"
-        return 0
-    fi
-
-    # 3. Fallback: đồng bộ sạch theo origin/branch
-    echo -e "${YELLOW}⚠️ Đang tự động fetch và đồng bộ theo origin/${branch}...${NC}"
-    git fetch origin "${branch}"
-    git reset --hard "origin/${branch}"
-    ensure_env
-    echo -e "${GREEN}✓ Đã đồng bộ sạch theo origin/${branch}!${NC}"
+    # Pull thất bại -> DỪNG HẲN, không tự ý stash/reset để bảo vệ dữ liệu trên server
+    echo -e "${RED}========================================================================${NC}"
+    echo -e "${RED}❌ GIT PULL THẤT BẠI — ĐÃ DỪNG CẬP NHẬT!${NC}"
+    echo -e "${RED}========================================================================${NC}"
+    echo -e "${YELLOW}Nguyên nhân thường gặp: file trên server đã bị thay đổi cục bộ hoặc xung đột với code mới.${NC}"
+    echo -e "${CYAN}Trạng thái working tree hiện tại (git status --porcelain):${NC}"
+    git status --porcelain | head -n 20
+    echo -e "${YELLOW}👉 Hướng xử lý thủ công:${NC}"
+    echo -e "   1. Xem danh sách file ở trên: file nào là dữ liệu/upload quan trọng thì sao lưu ra nơi an toàn trước."
+    echo -e "   2. Xử lý từng thay đổi/xung đột cục bộ theo trường hợp cụ thể (commit, di chuyển, hoặc xoá file rác)."
+    echo -e "   3. Khi working tree đã sạch, chạy lại cập nhật."
+    echo -e "${RED}⚠️ Script KHÔNG tự động 'git stash' hay 'git reset --hard' để bảo vệ dữ liệu trên server.${NC}"
+    return 1
 }
 
 # Kéo code mới
@@ -148,7 +148,10 @@ do_git_fetch_pull_smart_update() {
     fi
 
     echo -e "${YELLOW}📥 [2/4] Đang kéo code mới (git pull origin ${DEFAULT_BRANCH})...${NC}"
-    safe_git_pull "${DEFAULT_BRANCH}"
+    if ! safe_git_pull "${DEFAULT_BRANCH}"; then
+        echo -e "${RED}❌ Đã dừng Smart Update vì git pull thất bại. Hãy xử lý xung đột theo hướng dẫn ở trên rồi chạy lại.${NC}"
+        return 1
+    fi
 
     local new_commit=""
     new_commit="$(git rev-parse HEAD 2>/dev/null || true)"
@@ -226,9 +229,10 @@ do_git_fetch_pull_smart_update() {
         fi
 
         if echo "$changed_files" | grep -qE 'backend/storage/|frontend/public/images/|backend/platform/plugins/real-estate'; then
-            echo -e "${YELLOW}  🖼️ Phát hiện cập nhật media/ảnh -> Tự động đồng bộ Media Gallery...${NC}"
+            echo -e "${YELLOW}  🖼️ Phát hiện cập nhật media/ảnh -> Tạo lại liên kết storage...${NC}"
             $COMPOSE exec -T backend php artisan storage:link 2>/dev/null || true
-            $COMPOSE exec -T backend php artisan cms:real-estate:sync-media 2>/dev/null || true
+            # ĐÃ GỠ lệnh tự động "cms:real-estate:sync-media": lệnh này ghi đè/xoá file ảnh
+            # trong storage nên rất nguy hiểm khi chạy tự động. Chỉ chạy THỦ CÔNG khi thật cần.
         fi
 
         $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true

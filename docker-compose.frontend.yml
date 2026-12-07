@@ -29,7 +29,7 @@ services:
       BACKEND_API_INTERNAL_URL: ${BACKEND_API_INTERNAL_URL:-http://backend:80/api}
     volumes:
       - ./frontend/public/images:/app/.output/public/images
-      - ./frontend/public/storage:/app/.output/public/storage
+      - /www/wwwroot/wecons-uploads:/app/.output/public/storage
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     networks:
