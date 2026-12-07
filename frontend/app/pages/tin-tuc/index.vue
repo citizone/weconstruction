@@ -762,7 +762,6 @@ watch(() => route.query.category_id, (categoryId) => {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: 22px;
   row-gap: 42px;
-  align-items: start;
 }
 
 .article-toolbar {

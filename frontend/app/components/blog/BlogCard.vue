@@ -11,8 +11,15 @@
       :aria-label="post.imageLinkLabel || t('blog_page.read_article_aria', { title: post.title })"
     >
       <img
+        class="article-image-backdrop"
+        :src="currentImageSrc"
+        alt=""
+        aria-hidden="true"
+      >
+      <img
         ref="imageRef"
-        :src="displayImage"
+        class="article-image-main"
+        :src="currentImageSrc"
         :alt="post.imageAlt || post.title"
         loading="lazy"
         :class="{ 'is-loaded': imageLoaded, 'has-failed': imageFailed }"
@@ -89,6 +96,11 @@ const props = withDefaults(defineProps<{
 const { t } = useI18n()
 const FALLBACK_IMAGE = '/images/pg.webp'
 const displayImage = computed(() => props.post.image ? normalizeImageUrl(props.post.image) : FALLBACK_IMAGE)
+// Single reactive source shared by the blurred backdrop and the main image,
+// so the error fallback chain below swaps both layers to the same URL.
+const currentImageSrc = ref(displayImage.value)
+const thumbTried = ref(false)
+const fallbackApplied = ref(false)
 const imageRef = ref<HTMLImageElement | null>(null)
 const imageLoaded = ref(false)
 const imageFailed = ref(false)
@@ -99,41 +111,41 @@ function markImageLoaded(): void {
   imageFailed.value = false
 }
 
-function onImageError(event: Event): void {
-  handleImageFailure(event.target as HTMLImageElement)
+function onImageError(): void {
+  handleImageFailure()
 }
 
-function handleImageFailure(image: HTMLImageElement): void {
+function handleImageFailure(): void {
   // Never hide a failed image: an earlier cms-only guard hid it and left an
   // empty black frame whenever a CMS image URL was missing on the server.
   // First retry with the surviving 150x150 thumbnail of the same upload,
-  // then swap once to a fallback image.
-  if (!image.dataset.thumbTried) {
-    image.dataset.thumbTried = 'true'
-    const thumb = getThumbnailVariantUrl(image.src)
-    if (thumb && thumb !== image.src) {
-      image.src = thumb
+  // then swap once to a fallback image. Both image layers bind to
+  // currentImageSrc, so every swap updates the backdrop and the main
+  // image together.
+  if (!thumbTried.value) {
+    thumbTried.value = true
+    const thumb = getThumbnailVariantUrl(currentImageSrc.value)
+    if (thumb && thumb !== currentImageSrc.value) {
+      currentImageSrc.value = thumb
       return
     }
   }
 
-  if (image.dataset.fallbackApplied) {
+  if (fallbackApplied.value) {
     imageFailed.value = true
     return
   }
 
-  image.dataset.fallbackApplied = 'true'
-  image.hidden = false
-  image.src = props.cmsOnly ? FALLBACK_IMAGE : getDefaultPostImage(props.post.id || props.post.slug)
+  fallbackApplied.value = true
+  currentImageSrc.value = props.cmsOnly ? FALLBACK_IMAGE : getDefaultPostImage(props.post.id || props.post.slug)
 }
 
 watch(() => props.post.image, () => {
   imageLoaded.value = false
   imageFailed.value = false
-  if (imageRef.value) {
-    delete imageRef.value.dataset.fallbackApplied
-    delete imageRef.value.dataset.thumbTried
-  }
+  thumbTried.value = false
+  fallbackApplied.value = false
+  currentImageSrc.value = displayImage.value
 })
 
 onMounted(() => {
@@ -141,13 +153,14 @@ onMounted(() => {
   if (!image?.complete) return
 
   if (image.naturalWidth > 0) markImageLoaded()
-  else handleImageFailure(image)
+  else handleImageFailure()
 })
 </script>
 
 <style scoped>
 .article-card {
   min-width: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -155,13 +168,29 @@ onMounted(() => {
 .article-image {
   position: relative;
   display: block;
+  aspect-ratio: 1200 / 850;
+  overflow: hidden;
   background: #222;
 }
 
-.article-image img {
+.article-image-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(22px) brightness(0.5);
+  transform: scale(1.2);
+  pointer-events: none;
+}
+
+.article-image-main {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
 }
 
 .article-image.has-loading-effect img {
@@ -215,7 +244,7 @@ onMounted(() => {
   padding-top: 12px;
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
+  flex: 1;
 }
 
 .featured-label {
@@ -295,7 +324,8 @@ onMounted(() => {
   align-items: center;
   align-self: flex-start;
   gap: 7px;
-  margin-top: 17px;
+  margin-top: auto;
+  padding-top: 17px;
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(245, 242, 235, .75);
   color: #f5f2eb;
@@ -322,9 +352,9 @@ onMounted(() => {
     align-items: stretch;
   }
 
-  .article-image img {
+  .article-image-main {
     width: 100%;
-    height: auto;
+    height: 100%;
   }
 }
 
