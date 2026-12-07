@@ -273,7 +273,7 @@ class PageApiController extends BaseController
                     $sub->where('key', $slugOrId);
                 });
             })
-            ->with(['investor', 'features', 'facilities', 'categories'])
+            ->with(['investor', 'features', 'facilities', 'categories', 'styles', 'customFields.customField'])
             ->first();
 
         if (! $project) {
@@ -282,6 +282,18 @@ class PageApiController extends BaseController
                 'message' => trans('plugins/real-estate::real-estate.defaults.project_not_found'),
             ], 404);
         }
+
+        // Expose custom fields in the same {id, name, value} shape as ProjectResource
+        // (the raw relation would serialize extra columns and override this key).
+        $project->setAttribute('custom_fields', $project->customFields
+            ->map(fn ($field) => [
+                'id' => $field->id,
+                'name' => $field->customField?->name ?: $field->name,
+                'value' => $field->value,
+            ])
+            ->values()
+            ->all());
+        $project->unsetRelation('customFields');
 
         $properties = Property::query()
             ->where('project_id', $project->id)

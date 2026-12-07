@@ -181,6 +181,7 @@ class RealEstateHelper
             'investor',
             'features',
             'facilities',
+            'styles',
             'customFields.customField',
             'properties' => fn ($query) => $query
                 ->where($this->getPropertyDisplayQueryConditions())

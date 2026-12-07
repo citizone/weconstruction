@@ -87,6 +87,13 @@ class ProjectResource extends JsonResource
             'categories' => $this->whenLoaded('categories', function () {
                 return CategoryResource::collection($this->categories);
             }),
+            'styles' => $this->whenLoaded('styles', function () {
+                return $this->styles->map(fn ($style) => [
+                    'id' => $style->id,
+                    'name' => $style->name,
+                    'slug' => $style->slug,
+                ]);
+            }),
             'custom_fields' => $this->whenLoaded('customFields', function () {
                 return $this->customFields->map(fn ($field) => [
                     'id' => $field->id,
