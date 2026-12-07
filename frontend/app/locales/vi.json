@@ -304,6 +304,8 @@
     "gallery_close": "Đóng bộ sưu tập ảnh",
     "gallery_previous": "Ảnh trước",
     "gallery_next": "Ảnh tiếp theo",
+    "gallery_zoom_in": "Phóng to ảnh",
+    "gallery_zoom_out": "Thu nhỏ ảnh",
     "information_title": "Thông tin dự án",
     "project_name": "Tên dự án",
     "type": "Loại hình",

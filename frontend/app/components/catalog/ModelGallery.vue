@@ -84,20 +84,56 @@
           tabindex="-1"
           :aria-label="t('product_detail.gallery_image', { number: activeIndex + 1 })"
         >
-          <img
-            class="gallery-lightbox-image"
-            :src="activeImage"
-            :alt="t('product_detail.gallery_image', { number: activeIndex + 1 })"
-            @error="onImageError"
+          <div
+            ref="lightboxStage"
+            class="gallery-lightbox-stage"
+            :class="{ 'is-zoomed': zoomScale > MIN_ZOOM, 'is-dragging': isDragging }"
+            @click.self="onStageClick"
+            @dblclick="onLightboxDoubleClick"
+            @pointerdown="onLightboxPointerDown"
+            @pointermove="onLightboxPointerMove"
+            @pointerup="onLightboxPointerEnd"
+            @pointercancel="onLightboxPointerEnd"
           >
-          <button
-            type="button"
-            class="gallery-lightbox-button gallery-lightbox-close"
-            :aria-label="t('product_detail.gallery_close')"
-            @click="closeLightbox"
-          >
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
+            <img
+              ref="lightboxImage"
+              class="gallery-lightbox-image"
+              :src="activeImage"
+              :alt="t('product_detail.gallery_image', { number: activeIndex + 1 })"
+              :style="lightboxImageStyle"
+              draggable="false"
+              @error="onImageError"
+            >
+          </div>
+          <div class="gallery-lightbox-toolbar">
+            <span class="gallery-lightbox-zoom-level" aria-live="polite">{{ zoomPercent }}%</span>
+            <button
+              type="button"
+              class="gallery-lightbox-button"
+              :aria-label="t('product_detail.gallery_zoom_out')"
+              :disabled="zoomScale <= MIN_ZOOM"
+              @click="zoomOut"
+            >
+              <i class="fa-solid fa-minus" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="gallery-lightbox-button"
+              :aria-label="t('product_detail.gallery_zoom_in')"
+              :disabled="zoomScale >= MAX_ZOOM"
+              @click="zoomIn"
+            >
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="gallery-lightbox-button gallery-lightbox-close"
+              :aria-label="t('product_detail.gallery_close')"
+              @click="closeLightbox"
+            >
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
           <button
             v-if="images.length > 1"
             type="button"
@@ -147,7 +183,136 @@ const isLightboxOpen = ref(false)
 const galleryMain = ref<HTMLElement | null>(null)
 const galleryThumbnails = ref<HTMLElement | null>(null)
 const lightboxDialog = ref<HTMLElement | null>(null)
+const lightboxStage = ref<HTMLElement | null>(null)
+const lightboxImage = ref<HTMLImageElement | null>(null)
 const lightboxTrigger = ref<HTMLElement | null>(null)
+
+// Lightbox zoom/pan state. The image element is laid out at its
+// contain-fitted size (max-width/max-height: 100%), so a CSS transform of
+// translate(pan) scale(zoom) with a centre origin maps cleanly: a point at
+// screen offset `origin` from the stage centre stays put when the pan is
+// recomputed as origin - (origin - pan) * (nextZoom / zoom).
+const MIN_ZOOM = 1
+const MAX_ZOOM = 4
+const ZOOM_STEP = 0.5
+const DOUBLE_CLICK_ZOOM = 2.5
+const zoomScale = ref(MIN_ZOOM)
+const panX = ref(0)
+const panY = ref(0)
+const isDragging = ref(false)
+let dragStart: { pointerId: number, startX: number, startY: number, panX: number, panY: number } | null = null
+
+const zoomPercent = computed(() => Math.round(zoomScale.value * 100))
+const lightboxImageStyle = computed(() => ({
+  transform: `translate(${panX.value}px, ${panY.value}px) scale(${zoomScale.value})`,
+  transition: isDragging.value || prefersReducedMotion.value ? 'none' : 'transform .2s ease',
+}))
+
+function resetZoom(): void {
+  zoomScale.value = MIN_ZOOM
+  panX.value = 0
+  panY.value = 0
+  dragStart = null
+  isDragging.value = false
+}
+
+function clampPan(): void {
+  const stage = lightboxStage.value
+  const image = lightboxImage.value
+  if (!stage || !image) return
+  const stageRect = stage.getBoundingClientRect()
+  const maxX = Math.max(0, (image.offsetWidth * zoomScale.value - stageRect.width) / 2)
+  const maxY = Math.max(0, (image.offsetHeight * zoomScale.value - stageRect.height) / 2)
+  panX.value = Math.min(maxX, Math.max(-maxX, panX.value))
+  panY.value = Math.min(maxY, Math.max(-maxY, panY.value))
+}
+
+function applyZoom(targetScale: number, originX = 0, originY = 0): void {
+  const nextScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, targetScale))
+  const ratio = nextScale / zoomScale.value
+  if (ratio !== 1) {
+    panX.value = originX - (originX - panX.value) * ratio
+    panY.value = originY - (originY - panY.value) * ratio
+    zoomScale.value = nextScale
+  }
+  if (nextScale === MIN_ZOOM) {
+    panX.value = 0
+    panY.value = 0
+    return
+  }
+  clampPan()
+}
+
+function zoomIn(): void {
+  applyZoom(zoomScale.value + ZOOM_STEP)
+}
+
+function zoomOut(): void {
+  applyZoom(zoomScale.value - ZOOM_STEP)
+}
+
+function stagePointOrigin(event: MouseEvent | WheelEvent): { x: number, y: number } {
+  const stage = lightboxStage.value
+  if (!stage) return { x: 0, y: 0 }
+  const rect = stage.getBoundingClientRect()
+  return {
+    x: event.clientX - (rect.left + rect.width / 2),
+    y: event.clientY - (rect.top + rect.height / 2),
+  }
+}
+
+function onLightboxWheel(event: WheelEvent): void {
+  event.preventDefault()
+  const origin = stagePointOrigin(event)
+  const factor = event.deltaY < 0 ? 1.2 : 1 / 1.2
+  applyZoom(zoomScale.value * factor, origin.x, origin.y)
+}
+
+function onLightboxDoubleClick(event: MouseEvent): void {
+  if (zoomScale.value > MIN_ZOOM) {
+    applyZoom(MIN_ZOOM)
+    return
+  }
+  const origin = stagePointOrigin(event)
+  applyZoom(DOUBLE_CLICK_ZOOM, origin.x, origin.y)
+}
+
+function onLightboxPointerDown(event: PointerEvent): void {
+  if (zoomScale.value <= MIN_ZOOM || event.button > 0) return
+  const stage = lightboxStage.value
+  if (!stage) return
+  event.preventDefault()
+  dragStart = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    panX: panX.value,
+    panY: panY.value,
+  }
+  isDragging.value = true
+  stage.setPointerCapture(event.pointerId)
+}
+
+function onLightboxPointerMove(event: PointerEvent): void {
+  if (!dragStart || event.pointerId !== dragStart.pointerId) return
+  panX.value = dragStart.panX + (event.clientX - dragStart.startX)
+  panY.value = dragStart.panY + (event.clientY - dragStart.startY)
+  clampPan()
+}
+
+function onLightboxPointerEnd(event: PointerEvent): void {
+  if (!dragStart || event.pointerId !== dragStart.pointerId) return
+  dragStart = null
+  isDragging.value = false
+}
+
+function onStageClick(): void {
+  // Clicking the empty stage area closes the lightbox, as the padded
+  // backdrop did before. Only at zoom 1: after a pan drag the pointer is
+  // captured by the stage, so the click lands here too — but a drag only
+  // starts while zoomed, so the guard keeps that click from closing.
+  if (zoomScale.value === MIN_ZOOM) closeLightbox()
+}
 const galleryMainHeight = ref(0)
 const canScrollThumbnails = ref(false)
 const hasMoreThumbnailsBelow = ref(false)
@@ -231,13 +396,21 @@ function onMotionPreferenceChange(event: MediaQueryListEvent): void {
 
 function openLightbox(index: number, event: Event): void {
   activeIndex.value = index
+  resetZoom()
   lightboxTrigger.value = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
   isLightboxOpen.value = true
   updateAutoplay()
-  nextTick(() => lightboxDialog.value?.focus())
+  nextTick(() => {
+    lightboxDialog.value?.focus()
+    // Attached imperatively so the listener is non-passive and
+    // preventDefault() reliably stops the page scrolling behind.
+    lightboxStage.value?.addEventListener('wheel', onLightboxWheel, { passive: false })
+  })
 }
 
 function closeLightbox(): void {
+  lightboxStage.value?.removeEventListener('wheel', onLightboxWheel)
+  resetZoom()
   isLightboxOpen.value = false
   updateAutoplay()
   nextTick(() => lightboxTrigger.value?.focus())
@@ -246,6 +419,7 @@ function closeLightbox(): void {
 function navigateLightbox(direction: -1 | 1): void {
   if (props.images.length < 2) return
   activeIndex.value = (activeIndex.value + direction + props.images.length) % props.images.length
+  resetZoom()
 }
 
 function trapLightboxFocus(event: KeyboardEvent): void {
@@ -298,6 +472,7 @@ onBeforeUnmount(() => {
   galleryResizeObserver?.disconnect()
   motionPreference?.removeEventListener('change', onMotionPreferenceChange)
   document.removeEventListener('visibilitychange', onVisibilityChange)
+  lightboxStage.value?.removeEventListener('wheel', onLightboxWheel)
   if (autoplayTimer) clearInterval(autoplayTimer)
 })
 
@@ -438,27 +613,71 @@ function onImageError(event: Event): void {
   position: fixed;
   z-index: 2000;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: clamp(16px, 4vw, 48px);
-  background: rgba(0, 0, 0, .92);
+  width: 100dvw;
+  height: 100dvh;
+  background: rgba(0, 0, 0, .94);
 }
 
 .gallery-lightbox-dialog {
   position: relative;
-  display: grid;
-  width: min(1400px, 100%);
-  height: min(88vh, 1000px);
-  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
   outline: none;
+}
+
+.gallery-lightbox-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: none;
+}
+
+.gallery-lightbox-stage.is-zoomed {
+  cursor: grab;
+}
+
+.gallery-lightbox-stage.is-dragging {
+  cursor: grabbing;
 }
 
 .gallery-lightbox-image {
   display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  transform-origin: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gallery-lightbox-toolbar {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gallery-lightbox-toolbar .gallery-lightbox-button {
+  position: static;
+}
+
+.gallery-lightbox-zoom-level {
+  min-width: 54px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  text-align: center;
 }
 
 .gallery-lightbox-button {
@@ -483,9 +702,14 @@ function onImageError(event: Event): void {
   background: rgba(0, 0, 0, .85);
 }
 
-.gallery-lightbox-close {
-  top: 0;
-  right: 0;
+.gallery-lightbox-button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.gallery-lightbox-button:disabled:hover {
+  border-color: rgba(255, 255, 255, .5);
+  background: rgba(0, 0, 0, .55);
 }
 
 .gallery-lightbox-previous,
@@ -495,17 +719,26 @@ function onImageError(event: Event): void {
 }
 
 .gallery-lightbox-previous {
-  left: 0;
+  left: 14px;
 }
 
 .gallery-lightbox-next {
-  right: 0;
+  right: 14px;
 }
 
 .gallery-lightbox-count {
-  margin: 12px 0 0;
+  position: absolute;
+  z-index: 2;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
   color: #fff;
   font-size: 14px;
+  line-height: 1;
   text-align: center;
 }
 
@@ -533,12 +766,10 @@ function onImageError(event: Event): void {
     gap: 8px;
   }
 
-  .gallery-lightbox {
-    padding: 12px;
-  }
-
-  .gallery-lightbox-dialog {
-    height: min(82vh, 1000px);
+  .gallery-lightbox-toolbar {
+    top: 10px;
+    right: 10px;
+    gap: 8px;
   }
 
   .gallery-lightbox-button {

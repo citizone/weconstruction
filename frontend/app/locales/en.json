@@ -304,6 +304,8 @@
     "gallery_close": "Close image gallery",
     "gallery_previous": "Previous image",
     "gallery_next": "Next image",
+    "gallery_zoom_in": "Zoom in",
+    "gallery_zoom_out": "Zoom out",
     "information_title": "Project information",
     "project_name": "Project name",
     "type": "Type",
