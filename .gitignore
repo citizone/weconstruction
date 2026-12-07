@@ -78,3 +78,5 @@ docker/certbot/conf/.orphaned*
 graphify-out
 graphify-out/*backend/storage/app/analytics-credentials.json
 backend/storage/app/backups/
+# Certbot runtime data — certificates and private keys stay on the server only
+docker/certbot/conf/
