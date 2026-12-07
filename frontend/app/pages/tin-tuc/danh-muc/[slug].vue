@@ -638,6 +638,7 @@ useHead({
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px 20px;
+  align-items: start;
 }
 
 .no-results {

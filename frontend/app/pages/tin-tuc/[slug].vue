@@ -159,8 +159,6 @@
               :src="post.image"
               :alt="post.title"
               fetchpriority="high"
-              width="1440"
-              height="900"
             >
           </figure>
 
@@ -865,15 +863,12 @@ function onTocHintFocusOut(): void {
 .article-cover {
   margin: 28px 0 32px;
   background: var(--color-surface);
-  aspect-ratio: 1.78;
-  overflow: hidden;
 }
 
 .article-cover img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
 }
 
 .article-toc {
@@ -1290,10 +1285,6 @@ function onTocHintFocusOut(): void {
 
   .article-header h1 {
     font-size: var(--type-article-title);
-  }
-
-  .article-cover {
-    aspect-ratio: 1.35;
   }
 }
 </style>

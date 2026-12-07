@@ -15,8 +15,6 @@
         :src="displayImage"
         :alt="post.imageAlt || post.title"
         loading="lazy"
-        width="900"
-        height="620"
         :class="{ 'is-loaded': imageLoaded, 'has-failed': imageFailed }"
         @load="markImageLoaded"
         @error="onImageError"
@@ -157,37 +155,22 @@ onMounted(() => {
 .article-image {
   position: relative;
   display: block;
-  overflow: hidden;
   background: #222;
-  aspect-ratio: 1.48;
 }
 
 .article-image img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.article-image:hover img {
-  transform: scale(1.025);
+  height: auto;
 }
 
 .article-image.has-loading-effect img {
   opacity: 0;
-  transform: scale(1.035);
-  transition:
-    opacity 550ms ease,
-    transform 900ms cubic-bezier(.2, .8, .2, 1);
+  transition: opacity 550ms ease;
 }
 
 .article-image.has-loading-effect.is-loaded img {
   opacity: 1;
-  transform: scale(1);
-}
-
-.article-image.has-loading-effect.is-loaded:hover img {
-  transform: scale(1.025);
 }
 
 .article-image-skeleton {
@@ -335,30 +318,13 @@ onMounted(() => {
 
 @media (max-width: 600px) {
   .article-card {
-    flex-direction: row;
-    justify-content: space-evenly;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
   }
-  .article-image {
-    aspect-ratio: 1.5;
-    flex: 12;
-    height: fit-content;
-  }
-  .article-image > img {
-    width: 120px;
-    height: 60px;
-  }
-  .article-card .article-card-copy {
-    padding-left: 12px;
-    padding-top: 0;
-    flex-grow: 1;
-    width: 70%;
-  }
-  .article-card .article-card-copy h3 a {
-    font-size: var(--type-h3);
-  }
-  .article-card .text-link {
-    display: none;
+
+  .article-image img {
+    width: 100%;
+    height: auto;
   }
 }
 
