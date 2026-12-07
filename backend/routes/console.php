@@ -145,3 +145,125 @@ Artisan::command('wecons:backfill-completed-project-ids {--dry-run}', function (
     $this->info('Section content saved.');
     return 0;
 })->purpose('Backfill project_id on the home completed-projects section items by exact title match');
+
+// One-off seed (run manually, not scheduled): create the three global
+// RealEstate custom field definitions that the project detail page's
+// spec grid reads by exact name — "Quy mô" (text), "Năm thực hiện"
+// (text) and "Gói thi công" (dropdown with three package options) — so
+// they appear in the Custom Fields metabox of the project form and
+// admins only have to fill in the values per project. Idempotent:
+// fields and options that already exist (matched by name/label) are
+// skipped and never overwritten. Run with --dry-run first to preview.
+Artisan::command('wecons:seed-project-spec-fields {--dry-run}', function () {
+    $dryRun = (bool) $this->option('dry-run');
+
+    $customFieldModel = \Botble\RealEstate\Models\CustomField::class;
+
+    if (! class_exists($customFieldModel)) {
+        $this->error('RealEstate plugin models are not available.');
+        return 1;
+    }
+
+    $definitions = [
+        [
+            'name' => 'Quy mô',
+            'type' => \Botble\RealEstate\Enums\CustomFieldEnum::TEXT,
+            'options' => [],
+        ],
+        [
+            'name' => 'Năm thực hiện',
+            'type' => \Botble\RealEstate\Enums\CustomFieldEnum::TEXT,
+            'options' => [],
+        ],
+        [
+            'name' => 'Gói thi công',
+            'type' => \Botble\RealEstate\Enums\CustomFieldEnum::DROPDOWN,
+            'options' => [
+                'Gói thi công thô',
+                'Gói trọn gói tiêu chuẩn',
+                'Gói trọn gói cao cấp',
+            ],
+        ],
+    ];
+
+    $createdFields = 0;
+    $skippedFields = 0;
+    $createdOptions = 0;
+    $skippedOptions = 0;
+
+    foreach ($definitions as $definition) {
+        $field = $customFieldModel::query()->where('name', $definition['name'])->first();
+
+        if (! $field) {
+            $createdFields++;
+
+            if ($dryRun) {
+                $this->line(sprintf('  [OK] Would create field "%s" (%s, global)', $definition['name'], $definition['type']));
+            } else {
+                // Mirror the admin UI (CustomFieldController@store): fields
+                // created there are always global (hidden is_global=1 input
+                // in the form) and get the table-default order of 999.
+                $field = new $customFieldModel();
+                $field->fill([
+                    'name' => $definition['name'],
+                    'type' => $definition['type'],
+                    'order' => 999,
+                    'is_global' => true,
+                ]);
+                $field->save();
+
+                $this->line(sprintf('  [OK] Created field "%s" (%s, global)', $definition['name'], $definition['type']));
+            }
+        } else {
+            $skippedFields++;
+            $this->line(sprintf('  [SKIP] Field "%s" already exists (#%d)', $definition['name'], $field->id));
+        }
+
+        if (! $definition['options']) {
+            continue;
+        }
+
+        if ($field && (string) $field->getRawOriginal('type') !== $definition['type']) {
+            $this->warn(sprintf('  [SKIP] Field "%s" exists but is not a dropdown; its options were not checked.', $definition['name']));
+            continue;
+        }
+
+        foreach ($definition['options'] as $order => $label) {
+            $exists = $field && $field->options()->where('label', $label)->exists();
+
+            if ($exists) {
+                $skippedOptions++;
+                $this->line(sprintf('  [SKIP] Option "%s" already exists on field "%s"', $label, $definition['name']));
+                continue;
+            }
+
+            $createdOptions++;
+
+            if ($dryRun) {
+                $this->line(sprintf('  [OK] Would create option "%s" on field "%s"', $label, $definition['name']));
+            } else {
+                $field->options()->create([
+                    'label' => $label,
+                    'value' => $label,
+                    'order' => $order,
+                ]);
+
+                $this->line(sprintf('  [OK] Created option "%s" on field "%s"', $label, $definition['name']));
+            }
+        }
+    }
+
+    $this->info(sprintf(
+        'Summary: %d field(s) created, %d field(s) skipped; %d option(s) created, %d option(s) skipped.',
+        $createdFields,
+        $skippedFields,
+        $createdOptions,
+        $skippedOptions
+    ));
+
+    if ($dryRun) {
+        $this->info('Dry-run: nothing was saved.');
+    }
+
+    return 0;
+})->purpose('Seed the "Quy mô", "Năm thực hiện" and "Gói thi công" custom field definitions for projects');
