@@ -31,11 +31,27 @@ export function normalizeCanonicalUrl(rawUrl?: string) {
   }
 }
 
+export const DEFAULT_SHARE_IMAGE = 'https://admin.wecons.vn/storage/anh-bia/anh-bia-tin-tuc.webp'
+
+// The site logo (187x46) is never a valid social share image: Zalo/Facebook
+// reject og:image files smaller than 200x200, which leaves the preview blank.
+export function isLogoShareImage(value?: string | null): boolean {
+  if (!value) return false
+  const path = (value.split(/[?#]/)[0] ?? '').trim()
+  return path.endsWith('logo.png')
+}
+
+export function resolveShareImage(value?: string | null, fallback: string = DEFAULT_SHARE_IMAGE): string {
+  const trimmed = typeof value === 'string' ? value.trim() : ''
+  if (!trimmed || isLogoShareImage(trimmed)) return fallback
+  return trimmed
+}
+
 export function buildSeoMeta(options: SeoMetadataOptions) {
   const {
     title,
     description,
-    image = 'https://wecons.vn/images/logo.png',
+    image = DEFAULT_SHARE_IMAGE,
     url = 'https://wecons.vn/',
     type = 'website',
     keywords = 'wecons, xây dựng, kiến trúc, nội thất, thiết kế thi công',
@@ -44,6 +60,7 @@ export function buildSeoMeta(options: SeoMetadataOptions) {
   } = options
 
   const canonicalUrl = normalizeCanonicalUrl(url)
+  const shareImage = resolveShareImage(image)
 
   return {
     title,
@@ -55,13 +72,13 @@ export function buildSeoMeta(options: SeoMetadataOptions) {
       { property: 'og:description', content: description },
       { property: 'og:type', content: type },
       { property: 'og:url', content: canonicalUrl },
-      { property: 'og:image', content: image },
+      { property: 'og:image', content: shareImage },
       { property: 'og:site_name', content: 'WECONS' },
       // Twitter Card
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: title },
       { name: 'twitter:description', content: description },
-      { name: 'twitter:image', content: image },
+      { name: 'twitter:image', content: shareImage },
       ...(publishedTime ? [{ property: 'article:published_time', content: publishedTime }] : []),
       ...(modifiedTime ? [{ property: 'article:modified_time', content: modifiedTime }] : []),
     ],

@@ -16,7 +16,7 @@
 import { onMounted } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
-import { normalizeCanonicalUrl } from '~/utils/seoHelper'
+import { normalizeCanonicalUrl, resolveShareImage } from '~/utils/seoHelper'
 import AppHeader from './components/AppHeader.vue'
 import AppFooter from './components/AppFooter.vue'
 import AppFloatingContacts from './components/AppFloatingContacts.vue'
@@ -57,6 +57,18 @@ const {
   contactEmail,
   socialZalo
 } = useSiteSettings()
+
+// Compute the absolute share-image URLs once so og:image, og:image:secure_url
+// and twitter:image all emit the same absolute URL (never the site logo).
+const absoluteUrl = (value: string) => {
+  try {
+    return new URL(value, siteUrl).toString()
+  } catch {
+    return value
+  }
+}
+const ogImageAbsolute = computed(() => absoluteUrl(resolveShareImage(ogImage.value)))
+const twitterImageAbsolute = computed(() => absoluteUrl(resolveShareImage(twitterImage.value, ogImage.value)))
 
 useHead(() => {
   const gs = generalSettings.value || {}
@@ -132,19 +144,19 @@ useHead(() => {
       { property: 'og:url', content: canonicalUrl.value },
       { property: 'og:title', content: ogTitle.value },
       { property: 'og:description', content: ogDescription.value },
-      { property: 'og:image', content: ogImage.value },
-      { property: 'og:image:secure_url', content: ogImage.value },
+      { property: 'og:image', content: ogImageAbsolute.value },
+      { property: 'og:image:secure_url', content: ogImageAbsolute.value },
       { name: 'twitter:card', content: twitterCard.value },
       { name: 'twitter:title', content: twitterTitle.value },
       { name: 'twitter:description', content: twitterDescription.value },
-      { name: 'twitter:image', content: twitterImage.value },
+      { name: 'twitter:image', content: twitterImageAbsolute.value },
       { name: 'geo.region', content: geoRegion.value },
       { name: 'geo.placename', content: geoPlacename.value },
       { name: 'geo.position', content: geoPosition.value },
       { name: 'ICBM', content: geoIcbm.value },
       { itemprop: 'name', content: companyName } as any,
       { itemprop: 'description', content: siteDescription.value } as any,
-      { itemprop: 'image', content: ogImage.value } as any,
+      { itemprop: 'image', content: ogImageAbsolute.value } as any,
     ],
     link: [
       { rel: 'icon', type: 'image/x-icon', href: settings.value?.favicon || '/favicon.ico' },

@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 import { useContent } from './useContent'
+import { DEFAULT_SHARE_IMAGE, resolveShareImage } from '~/utils/seoHelper'
 
 export interface SiteSettings {
   hotline?: string
@@ -159,11 +160,17 @@ export const useSiteSettings = () => {
   const ogSiteName = computed(() => generalSettings.value?.og_site_name || 'WECONS JSC - wecons.vn')
   const ogTitle = computed(() => generalSettings.value?.og_title || siteTitle.value)
   const ogDescription = computed(() => generalSettings.value?.og_description || siteDescription.value)
-  const ogImage = computed(() => generalSettings.value?.og_image || seoOgImage.value || '/images/logo.png')
+  const ogImage = computed(() =>
+    resolveShareImage(generalSettings.value?.og_image, '') ||
+    resolveShareImage(seoOgImage.value, '') ||
+    DEFAULT_SHARE_IMAGE,
+  )
   const twitterCard = computed(() => generalSettings.value?.twitter_card || 'summary_large_image')
   const twitterTitle = computed(() => generalSettings.value?.twitter_title || ogTitle.value)
   const twitterDescription = computed(() => generalSettings.value?.twitter_description || ogDescription.value)
-  const twitterImage = computed(() => generalSettings.value?.twitter_image || ogImage.value)
+  const twitterImage = computed(() =>
+    resolveShareImage(generalSettings.value?.twitter_image, '') || ogImage.value,
+  )
   const geoPlacename = computed(() => generalSettings.value?.geo_placename || 'Quận 1, Thành phố Hồ Chí Minh')
   const geoRegion = computed(() => generalSettings.value?.geo_region || 'VN-SG')
   const geoPosition = computed(() => generalSettings.value?.geo_position || '10.7678;106.6859')

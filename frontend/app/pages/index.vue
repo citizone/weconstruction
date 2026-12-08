@@ -42,6 +42,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useNavigation } from '~/composables/useNavigation'
+import { isLogoShareImage } from '~/utils/seoHelper'
 import HomeHero from '~/components/home/HomeHero.vue'
 import HomeHeroContent from '~/components/home/HomeHeroContent.vue'
 import HomeServicesProjects from '~/components/home/HomeServicesProjects.vue'
@@ -356,8 +357,12 @@ useHead(() => {
   const ogDescription = nonEmptyString(seo?.og_description)
   const twitterTitle = nonEmptyString(seo?.twitter_title)
   const twitterDescription = nonEmptyString(seo?.twitter_description)
-  const image = nonEmptyString(seo?.og_image)
-  const twitterImage = nonEmptyString(seo?.twitter_image)
+  // A CMS og_image pointing at the site logo is not a valid share image:
+  // omit the tag so the global absolute share image from app.vue applies.
+  const ogImageValue = nonEmptyString(seo?.og_image)
+  const image = ogImageValue && !isLogoShareImage(ogImageValue) ? ogImageValue : undefined
+  const twitterImageValue = nonEmptyString(seo?.twitter_image)
+  const twitterImage = twitterImageValue && !isLogoShareImage(twitterImageValue) ? twitterImageValue : undefined
   const robots = nonEmptyString(seo?.robots)
   const keywords = nonEmptyString(seo?.keywords)
   const twitterCard = nonEmptyString(seo?.twitter_card)
