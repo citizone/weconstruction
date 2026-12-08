@@ -136,11 +136,6 @@
           <strong>{{ formatArea(totalConvertedArea) }}</strong>
         </div>
 
-        <div class="quote-summary-panel__meta">
-          <span>Thành tiền tạm tính</span>
-          <strong>{{ formatNumber(subtotalCost) }} đ</strong>
-        </div>
-
         <div v-if="surchargePercent > 0" class="quote-summary-panel__meta">
           <span>Phụ phí số tầng (+{{ surchargePercent }}%)</span>
           <strong>+ {{ formatNumber(surchargeAmount) }} đ</strong>
