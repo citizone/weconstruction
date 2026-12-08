@@ -72,8 +72,19 @@
 
 
         <div class="quote-check-row">
+          <div v-if="effectiveFoundationList.length" class="quote-check-card quote-check-card--selector">
+            <label class="quote-floor-count-label" for="quote-foundation-type">5. Loại móng</label>
+            <CustomSelect
+              id="quote-foundation-type"
+              size="compact"
+              :model-value="String(selectedFoundationIndex)"
+              :options="foundationOptions"
+              @update:model-value="selectedFoundationIndex = Number($event)"
+            />
+          </div>
+
           <div class="quote-check-card quote-check-card--selector">
-            <label class="quote-floor-count-label" for="quote-floor-count">5. Số tầng</label>
+            <label class="quote-floor-count-label" for="quote-floor-count">6. Số tầng</label>
             <CustomSelect
               id="quote-floor-count"
               size="compact"
@@ -84,7 +95,7 @@
           </div>
 
           <div class="quote-check-card quote-check-card--selector">
-            <label class="quote-floor-count-label" for="quote-basement-count">6. Số tầng hầm</label>
+            <label class="quote-floor-count-label" for="quote-basement-count">7. Số tầng hầm</label>
             <CustomSelect
               id="quote-basement-count"
               size="compact"
@@ -113,7 +124,7 @@
                   v-model="mezzanineEnabled"
                   type="checkbox"
                 >
-                <span>7. Gác lửng</span>
+                <span>8. Gác lửng</span>
               </label>
             </div>
           </div>
@@ -262,6 +273,7 @@ import {
   getFloorSurchargePercent,
 } from '~/data/estimateBarem'
 import { useEstimateBarem } from '~/composables/useEstimateBarem'
+import { useRealEstate } from '~/composables/useRealEstate'
 
 // Barem giá từ admin (trang Báo giá) — nạp trước mọi hằng số barem bên dưới.
 await useEstimateBarem()
@@ -361,6 +373,49 @@ const emit = defineEmits<{
   (e: 'update:totalCost', value: number): void
   (e: 'request-quote', data: EstimateSummaryData): void
 }>()
+
+// Danh sách móng: ưu tiên prop do trang truyền vào (trang Báo giá đã tải sẵn
+// Quotation Settings). Các trang còn lại không truyền prop này, nên component
+// tự tải từ cùng API settings/quotation làm nguồn dự phòng. Tải lỗi hoặc danh
+// sách rỗng: ô chọn móng ẩn, không cộng diện tích, bảng tính giữ nguyên như cũ.
+const fetchedFoundationList = ref<PercentageOption[]>([])
+
+if (!props.foundationList?.length) {
+  const { getQuotationSettings } = useRealEstate()
+  const { data: foundationSettingsRes } = await useAsyncData(
+    'direct-estimate-calculator-foundations',
+    () => getQuotationSettings(),
+    { default: () => null },
+  )
+  const fetchedFoundations = foundationSettingsRes.value?.success
+    ? foundationSettingsRes.value.data?.foundations
+    : null
+  if (Array.isArray(fetchedFoundations)) {
+    fetchedFoundationList.value = fetchedFoundations as PercentageOption[]
+  }
+}
+
+const effectiveFoundationList = computed<PercentageOption[]>(() =>
+  props.foundationList?.length ? props.foundationList : fetchedFoundationList.value,
+)
+
+const foundationOptions = computed<SelectOption[]>(() =>
+  effectiveFoundationList.value.map((foundation, index) => ({
+    value: String(index),
+    label: `${foundation.name} (${foundation.percent}%)`,
+  })),
+)
+
+// Mặc định chọn sẵn loại móng đầu tiên trong danh sách — móng luôn được tính.
+const selectedFoundationIndex = ref(0)
+
+const selectedFoundation = computed<PercentageOption | null>(() => {
+  const list = effectiveFoundationList.value
+  if (!list.length) return null
+  return list[selectedFoundationIndex.value] || list[0]
+})
+
+const foundationPercent = computed(() => Number(selectedFoundation.value?.percent) || 0)
 
 const calcLandArea = ref<number>(props.landArea || 80)
 const quoteCalcSection = ref<HTMLElement | null>(null)
@@ -540,7 +595,7 @@ watch(() => props.floors, (value) => {
 
 
 // CÔNG THỨC DỰ TOÁN WECONS (barem: ~/data/estimateBarem.ts)
-// DTXD quy đổi = sàn x số tầng + sàn x số hầm x hệ số độ sâu + gác lửng (50% sàn)
+// DTXD quy đổi = móng (hệ số % x sàn) + sàn x số tầng + sàn x số hầm x hệ số độ sâu + gác lửng (50% sàn)
 // Đơn giá = tổng barem các option thi công đã chọn theo [loại hình x option x gói]
 // Tạm tính = DTXD x đơn giá; Cuối cùng = Tạm tính + phụ phí số tầng (nếu thuộc dải)
 const selectedBuildingTypeObj = computed(() => {
@@ -562,6 +617,18 @@ const effectiveUnitPrice = computed(() => {
 const breakdownRows = computed(() => {
   const base = Math.max(0, Number(calcLandArea.value) || 0)
   const rows: Array<{ name: string; real_area: number; factor: number; converted_area: number }> = []
+
+  // Móng: hệ số % quy đổi áp lên diện tích sàn — dòng đầu tiên
+  const foundation = selectedFoundation.value
+  if (foundation) {
+    const fPercent = Number(foundation.percent) || 0
+    rows.push({
+      name: foundation.name,
+      real_area: base,
+      factor: fPercent,
+      converted_area: Math.round(base * (fPercent / 100) * 10) / 10,
+    })
+  }
 
   // Các tầng nổi: mỗi tầng tính 100% diện tích sàn
   selectedFloorNames.value.forEach((floorName) => {
@@ -657,7 +724,9 @@ async function handleCtaClick() {
     basementName: basementCount.value > 0
       ? `${basementCount.value} hầm · ${selectedDepth.value?.label || ''} (${selectedDepth.value?.percent || 150}%)`
       : 'Không có',
-    foundationName: 'Không áp dụng',
+    foundationName: selectedFoundation.value
+      ? `${selectedFoundation.value.name} (${foundationPercent.value}%)`
+      : 'Không áp dụng',
     roofName: 'Không áp dụng',
     yardName: 'Không áp dụng',
     constructionOptionsNames: optionNames,

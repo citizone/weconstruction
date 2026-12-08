@@ -359,6 +359,7 @@ function handleRequestQuote(data: EstimateSummaryData) {
     `- Số tầng: ${data.selectedFloors.join(', ') || 'Chưa chọn'} (${data.floors} tầng)\n` +
     `- Gác lửng: ${data.mezzanineName || 'Không có'}\n` +
     `- Tầng hầm: ${data.basementName || 'Không có'}\n` +
+    `- Loại móng: ${data.foundationName || 'Không áp dụng'}\n` +
     `- Đơn giá áp dụng: ${formatNumber(data.unitPrice || data.selectedPrice)} đ/m²\n` +
     `- Tổng diện tích quy đổi: ${data.convertedArea} m²\n` +
     `- Thành tiền tạm tính: ${formatNumber(data.subtotalCost || data.totalCost)} đồng\n` +
