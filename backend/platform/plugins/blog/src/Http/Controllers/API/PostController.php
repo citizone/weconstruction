@@ -57,26 +57,56 @@ class PostController extends BaseApiController
             'order' => 'sometimes|in:asc,desc',
         ]);
 
-        $conditions = ['status' => BaseStatusEnum::PUBLISHED];
+        $orderBy = $validated['order_by'] ?? 'created_at';
+        $order = $validated['order'] ?? 'desc';
+
+        // NOTE: This endpoint is the one actually served for GET /api/v1/posts
+        // (it shadows App\Http\Controllers\Api\BlogApiController@getPosts), so the
+        // filters the storefront relies on (category_id, tag_id, keyword) must be
+        // applied here, server-side.
+        $query = Post::query()
+            ->where('status', BaseStatusEnum::PUBLISHED)
+            ->with(['tags', 'categories', 'author', 'slugable']);
 
         if ($request->boolean('is_featured')) {
-            $conditions['is_featured'] = true;
+            $query->where('is_featured', true);
         }
 
-        $hasOrdering = isset($validated['order_by']) || isset($validated['order']);
+        if ($categoryId = $request->input('category_id')) {
+            $query->whereHas('categories', function ($q) use ($categoryId) {
+                $q->where('categories.id', $categoryId);
+            });
+        }
 
-        $data = $this->postRepository
-            ->advancedGet([
-                'with' => ['tags', 'categories', 'author', 'slugable'],
-                'condition' => $conditions,
-                'order_by' => $hasOrdering
-                    ? [($validated['order_by'] ?? 'created_at') => ($validated['order'] ?? 'desc')]
-                    : [],
-                'paginate' => [
-                    'per_page' => $request->integer('per_page', 10),
-                    'current_paged' => $request->integer('page', 1),
-                ],
-            ]);
+        if ($tagId = $request->input('tag_id')) {
+            $query->whereHas('tags', function ($q) use ($tagId) {
+                $q->where('tags.id', $tagId);
+            });
+        }
+
+        if ($keyword = $request->input('keyword')) {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('name', 'like', "%{$keyword}%")
+                    ->orWhere('description', 'like', "%{$keyword}%");
+            });
+        }
+
+        // Stable ordering: many posts share the same created_at timestamp
+        // (bulk imports), so always add an id tie-breaker. Without it the
+        // paginated result order is undefined and posts fall between pages
+        // (visible in a category but never reachable in the "all posts" list).
+        $query->orderBy($orderBy, $order);
+
+        if ($orderBy !== 'id') {
+            $query->orderBy('id', $order);
+        }
+
+        $data = $query->paginate(
+            $request->integer('per_page', 10),
+            ['*'],
+            'page',
+            $request->integer('page', 1)
+        );
 
         return $this
             ->httpResponse()

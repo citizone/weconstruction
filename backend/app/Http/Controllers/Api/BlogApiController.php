@@ -120,7 +120,11 @@ class BlogApiController extends BaseApiController
     {
         $categories = Category::where('status', 'published')
             ->with(['slugable'])
-            ->withCount('posts')
+            ->withCount(['posts' => function ($q) {
+                // Count only published posts so storefront pagination math
+                // (postsCount / per_page) matches what visitors can open.
+                $q->where('status', 'published');
+            }])
             ->orderBy('order')
             ->get();
 
