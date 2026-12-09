@@ -75,7 +75,7 @@
             </div>
           </div>
 
-          <form class="article-search" role="search" @submit.prevent="loadPosts(1)">
+          <form class="article-search" role="search" @submit.prevent="handleSearch">
             <label class="visually-hidden" for="category-article-search">{{ t('blog_page.search_label') }}</label>
             <input
               id="category-article-search"
@@ -120,7 +120,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
@@ -135,6 +135,7 @@ import { useI18n } from '~/composables/useI18n'
 import { normalizeImageUrl } from '~/utils/imageHelper'
 
 const route = useRoute()
+const router = useRouter()
 const { t, locale } = useI18n()
 const { siteUrl } = useNavigation()
 const { settings } = useSiteSettings()
@@ -178,7 +179,12 @@ const heroImageMobile = computed(() => settings.value?.news_banner || settings.v
 const posts = ref<ArticleSummary[]>([])
 const loading = ref(true)
 const errorMessage = ref('')
-const page = ref(1)
+function parseRoutePage(value: unknown): number {
+  const parsed = Number(Array.isArray(value) ? value[0] : value)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1
+}
+
+const page = ref(parseRoutePage(route.query.page))
 const pageCount = ref(1)
 const pageSize = 16
 const searchInput = ref('')
@@ -223,65 +229,35 @@ async function fetchCategoryPostPage(targetPage: number) {
     return { posts: [], pageCount: 1 }
   }
 
-  const expectedPostCount = category.postsCount
-  const requiredPostCount = expectedPostCount > 0
-    ? Math.min(targetPage * pageSize, expectedPostCount)
-    : targetPage * pageSize
-  const matchingPosts: BlogPost[] = []
-  const seenPostIds = new Set<string>()
-  let apiPage = 1
-  let apiLastPage = 1
+  // The posts API filters by category_id server-side, so fetch exactly the
+  // requested page and derive the page count from the API pagination meta.
+  const response = await getPosts({
+    category_id: category.id,
+    per_page: pageSize,
+    page: targetPage,
+    order_by: 'created_at',
+    order: 'desc',
+    ...(searchQuery.value ? { keyword: searchQuery.value } : {}),
+  }, { cmsOnly: true })
 
-  do {
-    const response = await getPosts({
-      category_id: category.id,
-      per_page: 50,
-      page: apiPage,
-      order_by: 'created_at',
-      order: 'desc',
-      ...(searchQuery.value ? { keyword: searchQuery.value } : {}),
-    }, { cmsOnly: true })
+  if (!response.success || !Array.isArray(response.data)) {
+    throw new Error(response.message || t('blog_page.empty_desc'))
+  }
 
-    if (!response.success || !Array.isArray(response.data)) {
-      throw new Error(response.message || t('blog_page.empty_desc'))
-    }
-
-    response.data.forEach((post) => {
-      const postId = String(post.id)
-      const belongsToCategory = post.categories?.some(
-        postCategory => String(postCategory.id) === String(category.id),
-      )
-
-      if (belongsToCategory && !seenPostIds.has(postId)) {
-        seenPostIds.add(postId)
-        matchingPosts.push(post)
-      }
-    })
-
-    const responseLastPage = Number(response.meta?.last_page)
-    const responseTotal = Number(response.meta?.total)
-    const responsePerPage = Number(response.meta?.per_page) || 50
-    apiLastPage = responseLastPage > 0
-      ? responseLastPage
-      : responseTotal > 0
-        ? Math.ceil(responseTotal / responsePerPage)
-        : response.meta?.has_more
-          ? apiPage + 1
-          : apiPage
-    apiPage += 1
-  } while (apiPage <= apiLastPage && matchingPosts.length < requiredPostCount)
-
-  const apiResultsExhausted = apiPage > apiLastPage
-  const filteredPostCount = apiResultsExhausted
-    ? matchingPosts.length
-    : expectedPostCount || matchingPosts.length
+  const lastPage = Number(response.meta?.last_page)
+  const total = Number(response.meta?.total)
 
   return {
-    posts: matchingPosts
-      .slice((targetPage - 1) * pageSize, targetPage * pageSize)
+    posts: response.data
       .map(normalizePost)
       .filter(post => post.id && post.title),
-    pageCount: Math.max(1, Math.ceil(filteredPostCount / pageSize)),
+    pageCount: lastPage > 0
+      ? lastPage
+      : total > 0
+        ? Math.ceil(total / pageSize)
+        : response.meta?.has_more
+          ? targetPage + 1
+          : targetPage,
   }
 }
 
@@ -299,6 +275,15 @@ async function loadPosts(targetPage = 1): Promise<void> {
     posts.value = result.posts
     page.value = targetPage
     pageCount.value = result.pageCount
+
+    // Keep ?page= in sync so page links are shareable and a refresh
+    // renders the same page server-side.
+    if (parseRoutePage(route.query.page) !== targetPage) {
+      const query = { ...route.query }
+      if (targetPage > 1) query.page = String(targetPage)
+      else delete query.page
+      void router.replace({ path: route.path, query })
+    }
   } catch (error) {
     console.error('[Category Page] Failed to fetch articles:', error)
     errorMessage.value = error instanceof Error ? error.message : 'Failed to load articles from Admin API.'
@@ -306,6 +291,14 @@ async function loadPosts(targetPage = 1): Promise<void> {
     loading.value = false
   }
 }
+
+watch(
+  () => route.query.page,
+  (value) => {
+    const targetPage = parseRoutePage(value)
+    if (targetPage !== page.value) void loadPosts(targetPage)
+  },
+)
 
 async function handlePageChange(targetPage: number): Promise<void> {
   await loadPosts(targetPage)
@@ -319,11 +312,12 @@ async function handlePageChange(targetPage: number): Promise<void> {
 
 // Initial SSR load
 if (currentCategory.value) {
+  const initialPage = page.value
   const { data: initialData } = await useAsyncData(
-    `category-posts-${currentCategory.value.id}-${locale.value}`,
+    `category-posts-${currentCategory.value.id}-${locale.value}-p${initialPage}`,
     async () => {
       try {
-        const result = await fetchCategoryPostPage(1)
+        const result = await fetchCategoryPostPage(initialPage)
         return { ...result, error: '' }
       } catch (error) {
         console.error('[Category Page] Failed to fetch articles during SSR:', error)
@@ -345,13 +339,14 @@ if (currentCategory.value) {
   loading.value = false
 }
 
-const visiblePosts = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-  if (!query) return posts.value
-  return posts.value.filter(p =>
-    p.title.toLowerCase().includes(query) || p.excerpt.toLowerCase().includes(query),
-  )
-})
+// Search is applied server-side via the keyword param in
+// fetchCategoryPostPage, so the fetched page is already the filtered result.
+const visiblePosts = computed(() => posts.value)
+
+function handleSearch(): void {
+  searchQuery.value = searchInput.value.trim()
+  void loadPosts(1)
+}
 
 watch(searchInput, (val) => {
   if (!val.trim() && searchQuery.value) {

@@ -135,7 +135,6 @@
           <p v-else-if="archiveContent.empty_message" class="no-results">{{ archiveContent.empty_message }}</p>
 
           <AppPagination
-            v-if="paginationEnabled"
             :current-page="page"
             :page-count="pageCount"
             :loading="loading"
@@ -273,7 +272,6 @@ const pageSize = computed(() => {
 })
 const categoriesFilterEnabled = computed(() => archiveContent.value.categories_filter_enabled !== false)
 const searchEnabled = computed(() => archiveContent.value.search_enabled !== false)
-const paginationEnabled = computed(() => archiveContent.value.pagination_enabled !== false)
 const showFeaturedWhenFiltered = computed(() => featuredContent.value.show_when_filtered === true)
 
 const isCategoriesVisible = ref(true)
@@ -299,7 +297,12 @@ const categories = computed<ArticleCategory[]>(() => rootCategories.value.map(ca
 })))
 const loading = ref(true)
 const errorMessage = ref('')
-const page = ref(1)
+function parseRoutePage(value: unknown): number {
+  const parsed = Number(Array.isArray(value) ? value[0] : value)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1
+}
+
+const page = ref(parseRoutePage(route.query.page))
 const pageCount = ref(1)
 const selectedCategory = ref(typeof route.query.category_id === 'string' ? route.query.category_id : '')
 const searchInput = ref('')
@@ -387,12 +390,13 @@ const { data: configuredFeaturedPosts } = await useAsyncData<ArticleSummary[]>(
 featuredPosts.value = configuredFeaturedPosts.value
 
 const initialCategoryId = selectedCategory.value
+const initialPage = page.value
 const { data: initialArchive } = await useAsyncData<BlogArchiveData>(
-  `frontend-page-news-archive-${locale.value}-${initialCategoryId || 'all'}`,
+  `frontend-page-news-archive-${locale.value}-${initialCategoryId || 'all'}-p${initialPage}`,
   async () => {
     const params: Record<string, string | number> = {
       per_page: pageSize.value,
-      page: 1,
+      page: initialPage,
       order_by: 'created_at',
       order: 'desc',
     }
@@ -492,6 +496,15 @@ async function loadPosts(targetPage = 1): Promise<void> {
         : response.meta?.has_more
           ? targetPage + 1
           : targetPage
+
+    // Keep ?page= in sync so page links are shareable and a refresh
+    // renders the same page server-side.
+    if (parseRoutePage(route.query.page) !== targetPage) {
+      const query = { ...route.query }
+      if (targetPage > 1) query.page = String(targetPage)
+      else delete query.page
+      void router.replace({ path: route.path, query })
+    }
   } catch (error) {
     console.error('[Blog listing] Failed to load posts:', error)
     errorMessage.value = error instanceof Error ? error.message : 'Failed to load articles from Admin API.'
@@ -499,6 +512,14 @@ async function loadPosts(targetPage = 1): Promise<void> {
     loading.value = false
   }
 }
+
+watch(
+  () => route.query.page,
+  (value) => {
+    const targetPage = parseRoutePage(value)
+    if (targetPage !== page.value) void loadPosts(targetPage)
+  },
+)
 
 async function handlePageChange(targetPage: number): Promise<void> {
   await loadPosts(targetPage)
