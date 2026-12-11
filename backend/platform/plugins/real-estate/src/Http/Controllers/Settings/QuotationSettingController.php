@@ -18,6 +18,9 @@ class QuotationSettingController extends BaseSettingController
             'note' => trans('plugins/real-estate::real-estate.quotation.note'),
             'cta_text' => 'Liên hệ tư vấn & Nhận báo giá',
             'cta_link' => '/lien-he#consultation-form',
+            // Chữ nổi bật dưới nút CTA trong khung tổng chi phí; admin tự ghi,
+            // để trống thì frontend ẩn hẳn (không có nội dung mặc định).
+            'cta_note' => '',
             'default_land_area' => 80,
             'default_basement_area' => 20,
             'building_types' => [
@@ -47,6 +50,7 @@ class QuotationSettingController extends BaseSettingController
         if (Schema::hasTable('quotation_construction_settings')) {
             $record = QuotationConstructionSetting::query()->first();
             if ($record) {
+                $extra = (array) ($record->extra_config ?? []);
                 $ctaText = $record->cta_text;
                 if (empty($ctaText) || in_array(strtoupper(trim((string) $ctaText)), ['CTA BUTTON TEXT', 'CTA_TEXT', 'CTA_BUTTON_TEXT'])) {
                     $ctaText = 'Liên hệ tư vấn & Nhận báo giá';
@@ -58,6 +62,7 @@ class QuotationSettingController extends BaseSettingController
                     'note' => $record->note,
                     'cta_text' => $ctaText,
                     'cta_link' => $record->cta_link,
+                    'cta_note' => isset($extra['cta_note']) ? (string) $extra['cta_note'] : '',
                     'default_land_area' => $record->default_land_area,
                     'default_basement_area' => $record->default_basement_area,
                     'building_types' => $record->building_types,
@@ -124,6 +129,7 @@ class QuotationSettingController extends BaseSettingController
                 'note' => (string) ($payload['note'] ?? ''),
                 'cta_text' => (string) ($payload['cta_text'] ?? trans('plugins/real-estate::real-estate.quotation.cta_text')),
                 'cta_link' => (string) ($payload['cta_link'] ?? '/lien-he#consultation-form'),
+                'cta_note' => trim((string) ($payload['cta_note'] ?? '')),
                 'default_land_area' => (float) ($payload['default_land_area'] ?? 80),
                 'default_basement_area' => (float) ($payload['default_basement_area'] ?? 20),
                 'building_types' => array_values(array_filter((array) ($payload['building_types'] ?? []), fn ($i) => ! empty($i['name']))),
@@ -139,12 +145,23 @@ class QuotationSettingController extends BaseSettingController
             ];
         }
 
+        // Chữ dưới nút CTA: form admin gửi qua JSON ẩn (cta_note) hoặc field
+        // trực tiếp. Payload cũ không có key này thì giữ nguyên giá trị đã lưu.
+        $ctaNoteProvided = array_key_exists('cta_note', $cleaned) || array_key_exists('cta_note', $payload);
+        $ctaNote = trim((string) ($cleaned['cta_note'] ?? $payload['cta_note'] ?? ''));
+
         // Lưu vào bảng riêng quotation_construction_settings
         if (Schema::hasTable('quotation_construction_settings')) {
             $record = QuotationConstructionSetting::query()->first();
             if (! $record) {
                 $record = new QuotationConstructionSetting();
             }
+
+            $extraConfig = (array) ($record->extra_config ?? []);
+            if (! $ctaNoteProvided) {
+                $ctaNote = trim((string) ($extraConfig['cta_note'] ?? ''));
+            }
+            $extraConfig['cta_note'] = $ctaNote;
 
             $record->fill([
                 'title' => $cleaned['title'] ?? null,
@@ -164,9 +181,12 @@ class QuotationSettingController extends BaseSettingController
                 'roofs' => $cleaned['roofs'] ?? [],
                 'yards' => $cleaned['yards'] ?? [],
                 'quotation_items' => $cleaned['quotation_items'] ?? [],
+                'extra_config' => $extraConfig,
             ]);
             $record->save();
         }
+
+        $cleaned['cta_note'] = $ctaNote;
 
         // Đồng bộ song song vào settings để tương thích ngược hoàn hảo
         $jsonString = json_encode($cleaned, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

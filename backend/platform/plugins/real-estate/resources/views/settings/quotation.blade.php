@@ -518,6 +518,13 @@
                         <label class="form-label">Đường dẫn liên kết nút CTA</label>
                         <input type="text" class="form-control" name="cta_link" id="inp-cta-link" value="{{ $config['cta_link'] ?? '/lien-he#consultation-form' }}" placeholder="/lien-he#consultation-form">
                     </div>
+                    @if (! ($isInterior ?? false))
+                    <div class="col-12">
+                        <label class="form-label">Chữ nổi bật dưới nút CTA (màu vàng)</label>
+                        <textarea class="form-control" name="cta_note" id="inp-cta-note" rows="2" maxlength="500" placeholder="Nhập nội dung muốn hiển thị dưới nút CTA…">{{ $config['cta_note'] ?? '' }}</textarea>
+                        <div class="form-text">Hiển thị ngay dưới nút “Liên hệ tư vấn &amp; Nhận báo giá” trong khung tổng chi phí của component báo giá, chữ vàng to nổi bật. Để trống sẽ ẩn hẳn. Xuống dòng được giữ nguyên khi hiển thị.</div>
+                    </div>
+                    @endif
 
                     @if ($isInterior ?? false)
                     <div class="col-12"><hr class="my-2"></div>
@@ -657,6 +664,9 @@
                     note: document.getElementById('inp-note')?.value || '',
                     cta_text: document.getElementById('inp-cta-text')?.value || '',
                     cta_link: document.getElementById('inp-cta-link')?.value || '',
+                    ...(document.getElementById('inp-cta-note')
+                        ? { cta_note: document.getElementById('inp-cta-note').value || '' }
+                        : {}),
                     default_land_area: parseFloat(document.getElementById('inp-default-land-area')?.value || 80),
                     default_basement_area: 20,
                     building_types: [],

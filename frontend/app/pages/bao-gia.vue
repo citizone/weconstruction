@@ -119,6 +119,7 @@ interface QuotationConfig {
   note?: string
   cta_text?: string
   cta_link?: string
+  cta_note?: string
   default_land_area?: number
   default_basement_area?: number
   building_types?: Array<{ id?: string; name: string; unit_price: number }>

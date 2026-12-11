@@ -185,6 +185,8 @@
             <polyline points="7 7 17 7 17 17" />
           </svg>
         </button>
+
+        <p v-if="ctaNote" class="quote-summary-cta-note">{{ ctaNote }}</p>
       </aside>
     </div>
   </section>
@@ -342,7 +344,7 @@ export interface EstimateSummaryData {
 }
 
 const props = defineProps<{
-  quotationConfig?: { cta_text?: string; default_land_area?: number } | null
+  quotationConfig?: { cta_text?: string; cta_link?: string; cta_note?: string; default_land_area?: number } | null
   intro?: { eyebrow?: string; title?: string; description?: string }
   content?: { cta_label?: string; cta_url?: string }
   notice?: string
@@ -374,13 +376,15 @@ const emit = defineEmits<{
   (e: 'request-quote', data: EstimateSummaryData): void
 }>()
 
-// Danh sách móng: ưu tiên prop do trang truyền vào (trang Báo giá đã tải sẵn
-// Quotation Settings). Các trang còn lại không truyền prop này, nên component
-// tự tải từ cùng API settings/quotation làm nguồn dự phòng. Tải lỗi hoặc danh
-// sách rỗng: ô chọn móng ẩn, không cộng diện tích, bảng tính giữ nguyên như cũ.
+// Danh sách móng + chữ dưới nút CTA (cta_note): ưu tiên prop do trang truyền
+// vào (trang Báo giá đã tải sẵn Quotation Settings). Các trang còn lại không
+// truyền prop, nên component tự tải từ cùng API settings/quotation làm nguồn
+// dự phòng để chữ admin ghi hiện ở mọi nơi dùng component này. Tải lỗi hoặc
+// danh sách rỗng: ô chọn móng ẩn, không cộng diện tích, bảng tính giữ nguyên.
 const fetchedFoundationList = ref<PercentageOption[]>([])
+const fetchedCtaNote = ref('')
 
-if (!props.foundationList?.length) {
+if (!props.foundationList?.length || props.quotationConfig?.cta_note === undefined) {
   const { getQuotationSettings } = useRealEstate()
   const { data: foundationSettingsRes } = await useAsyncData(
     'direct-estimate-calculator-foundations',
@@ -392,6 +396,12 @@ if (!props.foundationList?.length) {
     : null
   if (Array.isArray(fetchedFoundations)) {
     fetchedFoundationList.value = fetchedFoundations as PercentageOption[]
+  }
+  const fetchedNote = foundationSettingsRes.value?.success
+    ? foundationSettingsRes.value.data?.cta_note
+    : null
+  if (typeof fetchedNote === 'string') {
+    fetchedCtaNote.value = fetchedNote
   }
 }
 
@@ -697,6 +707,12 @@ const grandTotalWithVat = computed(() =>
 watch(totalEstimatedCost, (val) => emit('update:totalCost', Number(val) || 0))
 onMounted(() => emit('update:totalCost', Number(totalEstimatedCost.value) || 0))
 
+// Chữ nổi bật dưới nút CTA do admin ghi (Quotation Settings → cta_note).
+// Để trống / chỉ khoảng trắng thì ẩn hẳn, không chiếm chỗ trong khung tổng.
+const ctaNote = computed(() =>
+  (props.quotationConfig?.cta_note ?? fetchedCtaNote.value ?? '').trim(),
+)
+
 const ctaButtonText = computed(() => {
   const custom = props.content?.cta_label || props.quotationConfig?.cta_text
   if (!custom || /^(cta\s*button\s*text|cta_text|cta_button_text)$/i.test(custom.trim())) {
@@ -982,6 +998,17 @@ async function handleCtaClick() {
   justify-content: center;
   margin-top: auto;
   padding: 0 16px;
+}
+
+.quote-summary-cta-note {
+  margin: -6px 0 0;
+  color: #d6b36a;
+  font-size: clamp(18px, 2vw, 20px);
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: break-word;
 }
 
 .quote-vat-field {
@@ -1337,7 +1364,8 @@ async function handleCtaClick() {
   .quote-summary-panel__meta,
   .quote-vat-field,
   .quote-summary-panel__total,
-  .quote-summary-cta {
+  .quote-summary-cta,
+  .quote-summary-cta-note {
     display: none;
     visibility: hidden;
     opacity: 0;
@@ -1354,7 +1382,8 @@ async function handleCtaClick() {
   .quote-summary-panel.is-expanded .quote-summary-panel__meta,
   .quote-summary-panel.is-expanded .quote-vat-field,
   .quote-summary-panel.is-expanded .quote-summary-panel__total,
-  .quote-summary-panel.is-expanded .quote-summary-cta {
+  .quote-summary-panel.is-expanded .quote-summary-cta,
+  .quote-summary-panel.is-expanded .quote-summary-cta-note {
     display: flex;
     visibility: visible;
     opacity: 1;
@@ -1363,6 +1392,10 @@ async function handleCtaClick() {
 
   .quote-summary-panel.is-expanded .quote-summary-cta {
     display: inline-flex;
+  }
+
+  .quote-summary-panel.is-expanded .quote-summary-cta-note {
+    display: block;
   }
 
   .quote-floor-options {

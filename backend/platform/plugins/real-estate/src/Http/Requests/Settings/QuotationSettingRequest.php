@@ -16,6 +16,7 @@ class QuotationSettingRequest extends Request
             'note' => ['nullable', 'string', 'max:2000'],
             'cta_text' => ['nullable', 'string', 'max:100'],
             'cta_link' => ['nullable', 'string', 'max:255'],
+            'cta_note' => ['nullable', 'string', 'max:500'],
             'default_land_area' => ['nullable', 'numeric', 'min:1'],
             'default_basement_area' => ['nullable', 'numeric', 'min:0'],
             'building_types' => ['nullable', 'array'],
