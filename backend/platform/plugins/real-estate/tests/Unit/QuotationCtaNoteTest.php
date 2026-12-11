@@ -24,6 +24,10 @@ class QuotationCtaNoteTest extends TestCase
 {
     private const CONTROLLER_PATH = __DIR__ . '/../../src/Http/Controllers/Settings/QuotationSettingController.php';
 
+    private const INTERIOR_CONTROLLER_PATH = __DIR__ . '/../../src/Http/Controllers/Settings/QuotationInteriorSettingController.php';
+
+    private const BASE_CONTROLLER_PATH = __DIR__ . '/../../src/Http/Controllers/Settings/BaseSettingController.php';
+
     private const REQUEST_PATH = __DIR__ . '/../../src/Http/Requests/Settings/QuotationSettingRequest.php';
 
     private const BLADE_PATH = __DIR__ . '/../../resources/views/settings/quotation.blade.php';
@@ -122,6 +126,52 @@ class QuotationCtaNoteTest extends TestCase
             $component,
             'Note must be prominent gold (theme #d6b36a), larger than body text, '
             . 'and preserve admin line breaks.'
+        );
+    }
+
+    public function test_saving_quotation_settings_purges_frontend_proxy_cache(): void
+    {
+        // The Nuxt API proxy caches GET settings/quotation for 5 minutes;
+        // without a purge on save, a freshly edited cta_note only shows
+        // after the TTL expires. Both quotation settings screens share
+        // that cache path, so both must purge after a successful save.
+        foreach ([self::CONTROLLER_PATH, self::INTERIOR_CONTROLLER_PATH] as $path) {
+            $controller = $this->source($path);
+
+            $savePosition = strrpos($controller, '$response = $this->performUpdate([');
+            $purgePosition = strpos($controller, '$this->purgeFrontendCacheAfterSettingsSave();');
+            $returnPosition = strrpos($controller, 'return $response;');
+
+            $this->assertNotFalse($savePosition, $path . ' must capture the performUpdate response.');
+            $this->assertNotFalse(
+                $purgePosition,
+                $path . ' must purge the frontend proxy cache after saving, '
+                . 'otherwise admin edits wait out the 5-minute proxy TTL.'
+            );
+            $this->assertNotFalse($returnPosition);
+            $this->assertGreaterThan($savePosition, $purgePosition, 'Purge must run after the save.');
+            $this->assertGreaterThan($purgePosition, $returnPosition, 'Purge must run before responding.');
+        }
+
+        $base = $this->source(self::BASE_CONTROLLER_PATH);
+
+        $this->assertStringContainsString(
+            'FrontendCacheService::purgeFrontendCache();',
+            $base,
+            'The shared helper must purge via the existing FrontendCacheService.'
+        );
+
+        $this->assertStringContainsString(
+            "setting('weconstruction_auto_cache_refresh', 1)",
+            $base,
+            'Purge must respect the admin auto-cache-refresh toggle (default on), '
+            . 'like FrontendSettingController and the content listener.'
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/try \{\s*FrontendCacheService::purgeFrontendCache\(\);\s*\} catch \(\\\\Throwable\) \{\s*\}/s',
+            $base,
+            'A purge failure must never break the admin save.'
         );
     }
 }

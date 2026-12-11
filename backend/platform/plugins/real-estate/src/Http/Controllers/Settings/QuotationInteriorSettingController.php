@@ -263,9 +263,14 @@ class QuotationInteriorSettingController extends BaseSettingController
 
         $jsonString = json_encode($cleaned, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-        return $this->performUpdate([
+        $response = $this->performUpdate([
             'weconstruction_quotation_interior_settings' => $jsonString,
         ]);
+
+        // Xóa cache proxy frontend (5 phút) để settings mới hiện ngay trên web.
+        $this->purgeFrontendCacheAfterSettingsSave();
+
+        return $response;
     }
 }
 

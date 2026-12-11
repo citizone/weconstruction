@@ -191,8 +191,13 @@ class QuotationSettingController extends BaseSettingController
         // Đồng bộ song song vào settings để tương thích ngược hoàn hảo
         $jsonString = json_encode($cleaned, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-        return $this->performUpdate([
+        $response = $this->performUpdate([
             'weconstruction_quotation_settings' => $jsonString,
         ]);
+
+        // Xóa cache proxy frontend (5 phút) để settings mới hiện ngay trên web.
+        $this->purgeFrontendCacheAfterSettingsSave();
+
+        return $response;
     }
 }
