@@ -63,7 +63,13 @@
         </button>
       </div>
       <template v-else>
-        <section v-if="featuredPosts.length && (!selectedCategory || showFeaturedWhenFiltered)" class="blog-section featured-section" aria-labelledby="featured-heading">
+        <section
+          v-if="(featuredPosts.length || featuredPageCount > 1) && (!selectedCategory || showFeaturedWhenFiltered)"
+          ref="featuredSection"
+          class="blog-section featured-section"
+          aria-labelledby="featured-heading"
+          :aria-busy="featuredLoading"
+        >
           <h2 id="featured-heading">{{ featuredContent.title || '' }}</h2>
           <div class="article-grid featured-grid">
             <BlogCard
@@ -74,6 +80,14 @@
               cms-only
             />
           </div>
+
+          <AppPagination
+            :current-page="featuredPage"
+            :page-count="featuredPageCount"
+            :loading="featuredLoading"
+            :aria-label="t('blog_page.pagination_label')"
+            @change="handleFeaturedPageChange"
+          />
         </section>
 
         <section
@@ -201,6 +215,12 @@ interface BlogArchiveData {
   errorMessage: string
 }
 
+interface BlogFeaturedData {
+  posts: ArticleSummary[]
+  page: number
+  pageCount: number
+}
+
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
@@ -273,6 +293,12 @@ const pageSize = computed(() => {
 const categoriesFilterEnabled = computed(() => archiveContent.value.categories_filter_enabled !== false)
 const searchEnabled = computed(() => archiveContent.value.search_enabled !== false)
 const showFeaturedWhenFiltered = computed(() => featuredContent.value.show_when_filtered === true)
+// "Is featured?" posts are paginated in their own section. The CMS `limit`
+// for the featured section is the page size (4 by default, matching the grid).
+const featuredPageSize = computed(() => {
+  const configuredSize = Number(featuredContent.value.limit)
+  return Number.isInteger(configuredSize) && configuredSize > 0 ? configuredSize : 4
+})
 
 const isCategoriesVisible = ref(true)
 const posts = ref<ArticleSummary[]>([])
@@ -304,6 +330,12 @@ function parseRoutePage(value: unknown): number {
 
 const page = ref(parseRoutePage(route.query.page))
 const pageCount = ref(1)
+// Featured pagination uses its own query param so it never clashes with the
+// archive's ?page= (changing one section's page preserves the other's).
+const featuredPage = ref(parseRoutePage(route.query.featured_page))
+const featuredPageCount = ref(1)
+const featuredLoading = ref(false)
+const featuredSection = ref<HTMLElement | null>(null)
 const selectedCategory = ref(typeof route.query.category_id === 'string' ? route.query.category_id : '')
 const searchInput = ref('')
 const searchQuery = ref('')
@@ -345,49 +377,122 @@ function normalizePost(item: any): ArticleSummary {
   }
 }
 
-const { data: configuredFeaturedPosts } = await useAsyncData<ArticleSummary[]>(
-  'frontend-page-news-featured',
-  async () => {
-    try {
-      const response = await getPosts({ per_page: 4, is_featured: 1 }, { cmsOnly: true })
-      if (response.success && Array.isArray(response.data)) {
-        const flaggedPosts = response.data
-          .map(normalizePost)
-          .filter((post: ArticleSummary) => !!post.id && !!post.title && post.isFeatured)
+async function fetchFeaturedPosts(targetPage: number): Promise<BlogFeaturedData> {
+  try {
+    const response = await getPosts(
+      {
+        per_page: featuredPageSize.value,
+        page: targetPage,
+        is_featured: 1,
+        order_by: 'created_at',
+        order: 'desc',
+      },
+      { cmsOnly: true },
+    )
+    if (response.success && Array.isArray(response.data)) {
+      const flaggedPosts = response.data
+        .map(normalizePost)
+        .filter((post: ArticleSummary) => !!post.id && !!post.title && post.isFeatured)
+      const lastPage = Number(response.meta?.last_page)
+      const total = Number(response.meta?.total)
+      const pageCount = lastPage > 0
+        ? lastPage
+        : total > 0
+          ? Math.ceil(total / featuredPageSize.value)
+          : 1
 
-        if (flaggedPosts.length) return flaggedPosts
+      // A page beyond the last one (stale/shared link) lands on the last
+      // page instead of rendering an empty section.
+      if (targetPage > pageCount && total > 0) {
+        return fetchFeaturedPosts(pageCount)
       }
-    } catch (error) {
-      console.error('[News page] Failed to load featured articles:', error)
+
+      if (flaggedPosts.length || total > 0) {
+        return { posts: flaggedPosts, page: targetPage, pageCount }
+      }
     }
+  } catch (error) {
+    console.error('[News page] Failed to load featured articles:', error)
+  }
 
-    const items = featuredContent.value.items
-    if (!Array.isArray(items) || !items.length) return []
+  // Fallback only when no post is flagged "Is featured?" at all: the
+  // manually configured items from the CMS featured section.
+  const items = featuredContent.value.items
+  if (!Array.isArray(items) || !items.length) return { posts: [], page: 1, pageCount: 1 }
 
-    const limit = Number(featuredContent.value.limit)
-    const requestedItems = items.slice(0, Number.isInteger(limit) && limit > 0 ? limit : items.length)
-    const results = await Promise.all(requestedItems.map(async (item) => {
-      const identifier = item.id ?? item.slug
-      if (identifier === undefined || identifier === null || identifier === '') return null
+  const requestedItems = items.slice(0, featuredPageSize.value)
+  const results = await Promise.all(requestedItems.map(async (item) => {
+    const identifier = item.id ?? item.slug
+    if (identifier === undefined || identifier === null || identifier === '') return null
 
-      try {
-        const response = await getPost(identifier, { cmsOnly: true })
-        if (!response.success || !response.data) {
-          console.error(`[News page] Failed to load configured featured article ${identifier}:`, response.message)
-          return null
-        }
-        return normalizePost(response.data)
-      } catch (error) {
-        console.error(`[News page] Failed to load configured featured article ${identifier}:`, error)
+    try {
+      const response = await getPost(identifier, { cmsOnly: true })
+      if (!response.success || !response.data) {
+        console.error(`[News page] Failed to load configured featured article ${identifier}:`, response.message)
         return null
       }
-    }))
+      return normalizePost(response.data)
+    } catch (error) {
+      console.error(`[News page] Failed to load configured featured article ${identifier}:`, error)
+      return null
+    }
+  }))
 
-    return results.filter((post): post is ArticleSummary => !!post && !!post.id && !!post.title)
-  },
-  { default: () => [] },
+  return {
+    posts: results.filter((post): post is ArticleSummary => !!post && !!post.id && !!post.title),
+    page: 1,
+    pageCount: 1,
+  }
+}
+
+const initialFeaturedPage = featuredPage.value
+const { data: initialFeatured } = await useAsyncData<BlogFeaturedData>(
+  `frontend-page-news-featured-${locale.value}-p${initialFeaturedPage}`,
+  () => fetchFeaturedPosts(initialFeaturedPage),
+  { default: () => ({ posts: [], page: 1, pageCount: 1 }) },
 )
-featuredPosts.value = configuredFeaturedPosts.value
+featuredPosts.value = initialFeatured.value.posts
+featuredPage.value = initialFeatured.value.page
+featuredPageCount.value = initialFeatured.value.pageCount
+
+async function loadFeaturedPosts(targetPage = 1): Promise<void> {
+  featuredLoading.value = true
+  try {
+    const result = await fetchFeaturedPosts(targetPage)
+    featuredPosts.value = result.posts
+    featuredPage.value = result.page
+    featuredPageCount.value = result.pageCount
+
+    // Keep ?featured_page= in sync (preserving ?page= and any other params)
+    // so featured page links are shareable and refresh renders the same page.
+    if (parseRoutePage(route.query.featured_page) !== result.page) {
+      const query = { ...route.query }
+      if (result.page > 1) query.featured_page = String(result.page)
+      else delete query.featured_page
+      void router.replace({ path: route.path, query })
+    }
+  } finally {
+    featuredLoading.value = false
+  }
+}
+
+watch(
+  () => route.query.featured_page,
+  (value) => {
+    const targetPage = parseRoutePage(value)
+    if (targetPage !== featuredPage.value) void loadFeaturedPosts(targetPage)
+  },
+)
+
+async function handleFeaturedPageChange(targetPage: number): Promise<void> {
+  await loadFeaturedPosts(targetPage)
+  await nextTick()
+
+  featuredSection.value?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start',
+  })
+}
 
 const initialCategoryId = selectedCategory.value
 const initialPage = page.value
@@ -793,7 +898,8 @@ watch(() => route.query.category_id, (categoryId) => {
   margin: 7px 0 23px;
 }
 
-.all-articles-section {
+.all-articles-section,
+.featured-section {
   scroll-margin-top: 100px;
 }
 

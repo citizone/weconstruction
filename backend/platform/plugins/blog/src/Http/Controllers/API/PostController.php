@@ -24,10 +24,14 @@ class PostController extends BaseApiController
      *
      * @group Blog
      *
-     * @queryParam per_page integer The number of items to return per page (default: 10).
+     * @queryParam per_page integer The number of items to return per page (default: 10, max: 50).
      * @queryParam page integer The page number to retrieve (default: 1).
      * @queryParam order_by string The post field to sort by (created_at, updated_at, id).
      * @queryParam order string The sort direction (asc or desc).
+     * @queryParam is_featured boolean Only return posts flagged "Is featured?" in admin (1/true).
+     * @queryParam category_id integer Only return posts in this category.
+     * @queryParam tag_id integer Only return posts with this tag.
+     * @queryParam keyword string Only return posts whose name/description contains this keyword.
      *
      * @response 200 {
      *   "error": false,
@@ -62,8 +66,10 @@ class PostController extends BaseApiController
 
         // NOTE: This endpoint is the one actually served for GET /api/v1/posts
         // (it shadows App\Http\Controllers\Api\BlogApiController@getPosts), so the
-        // filters the storefront relies on (category_id, tag_id, keyword) must be
-        // applied here, server-side.
+        // filters the storefront relies on (is_featured, category_id, tag_id,
+        // keyword) must be applied here, server-side. In particular the news
+        // page's featured section paginates with is_featured=1, so checking
+        // "Is featured?" on a published post in admin is what puts it there.
         $query = Post::query()
             ->where('status', BaseStatusEnum::PUBLISHED)
             ->with(['tags', 'categories', 'author', 'slugable']);
@@ -101,11 +107,14 @@ class PostController extends BaseApiController
             $query->orderBy('id', $order);
         }
 
+        // Clamp pagination inputs: per_page=0/negative would break the
+        // paginator and an unbounded per_page lets one request pull the
+        // whole table. 50 matches BlogApiController and the sitemap page size.
         $data = $query->paginate(
-            $request->integer('per_page', 10),
+            max(1, min($request->integer('per_page', 10), 50)),
             ['*'],
             'page',
-            $request->integer('page', 1)
+            max(1, $request->integer('page', 1))
         );
 
         return $this
