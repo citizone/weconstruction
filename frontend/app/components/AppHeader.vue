@@ -2,7 +2,7 @@
   <header class="site-header site-header-home">
     <div class="nav-container">
       <NuxtLink to="/" class="brand-link" :aria-label="t('common.home_brand_aria', { name: brandName })" @click="closeMobileMenu">
-        <img class="brand-logo" :src="getOptimizedImageUrl(logo, 480)" :alt="`${brandName} Logo`" width="244" height="60" decoding="async" @error="onResponsiveImageError($event, logo)">
+        <img class="brand-logo" :src="getOptimizedImageUrl(logo, 320)" :srcset="getImageSrcset(logo, [320, 480])" sizes="(max-width: 767px) 138px, 244px" :alt="`${brandName} Logo`" width="244" height="60" decoding="async" @error="onResponsiveImageError($event, logo)">
       </NuxtLink>
 
       <nav id="primary-navigation" class="nav-links" :class="{ 'nav-open': isMobileMenuOpen }" :aria-label="t('common.main_nav')">
@@ -167,7 +167,7 @@ import { useServiceHighlights } from '~/composables/useServiceHighlights'
 import { useHouseModelCategories } from '~/composables/useHouseModelCategories'
 import { usePostCategories } from '~/composables/usePostCategories'
 import { useApi } from '~/composables/useApi'
-import { getOptimizedImageUrl, onResponsiveImageError } from '~/utils/imageHelper'
+import { getImageSrcset, getOptimizedImageUrl, onResponsiveImageError } from '~/utils/imageHelper'
 
 const { t } = useI18n()
 const { logo, settings, headerNav, hotline } = useSiteSettings()
@@ -385,7 +385,7 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-.brand-logo { display: block; width: 244px; height: 60px; }
+.brand-logo { display: block; width: 244px; height: 60px; object-fit: contain; object-position: left center; }
 
 .nav-links { display: flex; align-items: center; justify-self: center; }
 .nav-entry { position: relative; display: flex; align-items: center; }

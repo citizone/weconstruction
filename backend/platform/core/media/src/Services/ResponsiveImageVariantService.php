@@ -183,6 +183,11 @@ class ResponsiveImageVariantService
                 'file' => $url,
                 'error' => $exception->getMessage(),
             ]);
+        } finally {
+            // Release the decoded master before the next image: a backfill
+            // over thousands of photos must not accumulate bitmaps.
+            unset($image);
+            gc_collect_cycles();
         }
 
         return $result;

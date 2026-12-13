@@ -915,6 +915,8 @@ async function handleCtaClick() {
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
   color: #f0ede6;
   font-size: 14px;
   font-weight: 600;

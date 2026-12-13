@@ -57,29 +57,35 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
-          // Only the weights the CSS actually uses (400-800, no italics):
-          // every extra weight is another font file competing with LCP.
+          // Only the weights the CSS actually uses (400-800, no italics),
+          // loaded without blocking first paint (media=print trick):
+          // PageSpeed measured this stylesheet delaying LCP by ~750ms.
+          // Text paints in the fallback stack, then swaps (display=swap).
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap'
+          href: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap',
+          media: 'print',
+          onload: "this.media='all'"
         },
         // NOTE: no global hero preload here. The old /images/pg*.webp
         // preload fetched a placeholder that is not the CMS hero on most
         // pages, stealing bandwidth from the real LCP image. Each hero
         // component now preloads its own ladder srcset.
-        { rel: 'preconnect', href: 'https://cdnjs.cloudflare.com', crossorigin: '' },
+        { rel: 'preconnect', href: 'https://cdnjs.cloudflare.com', crossorigin: '' }
+        // Font Awesome: the ~43 icons the site uses are inlined as a
+        // subset in home.css; the full stylesheet (for CMS-chosen icons)
+        // is idle-loaded from app.vue so its unused rules never compete
+        // with first paint.
+      ],
+      noscript: [
         {
-          // Font Awesome is icons only: load it without blocking first
-          // paint (media=print trick, swapped to all on load).
-          rel: 'stylesheet',
-          href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css',
-          media: 'print',
-          onload: "this.media='all'"
+          innerHTML: '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">'
+            + '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">'
         }
       ],
       script: [
         {
           type: 'text/javascript',
-          innerHTML: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);var cd=(window.location.hostname.endsWith('wecons.vn')?'wecons.vn':'auto');gtag('config','${primaryGtagId}',{cookie_domain:cd});}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:4000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,3000);});}['scroll','mousemove','touchstart','click','keydown'].forEach(function(e){window.addEventListener(e,loadGtm,{once:true,passive:true});});`
+          innerHTML: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);var cd=(window.location.hostname.endsWith('wecons.vn')?'wecons.vn':'auto');gtag('config','${primaryGtagId}',{cookie_domain:cd});}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:10000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,8000);});}['scroll','touchstart','click','keydown'].forEach(function(e){window.addEventListener(e,loadGtm,{once:true,passive:true});});`
         }
       ]
     }

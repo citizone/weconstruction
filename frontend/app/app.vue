@@ -182,28 +182,34 @@ onMounted(() => {
   }
   initLocale()
 
-  // Third-party analytics after the page is usable: idle callback, first
-  // interaction, or a 4s timeout, whichever comes first.
-  if (!import.meta.dev && ahrefsEnabled.value && ahrefsKey.value) {
-    let loaded = false
-    const loadAhrefs = () => {
-      if (loaded) return
-      loaded = true
+  // Non-critical third parties after the page is usable: full Font
+  // Awesome (fallback for CMS-chosen icons beyond the inlined subset)
+  // and Ahrefs analytics. Idle callback, first interaction, or a 10s
+  // timeout, whichever comes first.
+  let extrasLoaded = false
+  const loadExtras = () => {
+    if (extrasLoaded) return
+    extrasLoaded = true
+    const fa = document.createElement('link')
+    fa.rel = 'stylesheet'
+    fa.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css'
+    document.head.appendChild(fa)
+    if (!import.meta.dev && ahrefsEnabled.value && ahrefsKey.value) {
       const script = document.createElement('script')
       script.src = ahrefsSrc.value || 'https://analytics.ahrefs.com/analytics.js'
       script.async = true
       script.dataset.key = ahrefsKey.value
       document.head.appendChild(script)
     }
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(loadAhrefs, { timeout: 4000 })
-    } else {
-      window.setTimeout(loadAhrefs, 3000)
-    }
-    ;['scroll', 'pointerdown', 'keydown'].forEach(eventName =>
-      window.addEventListener(eventName, loadAhrefs, { once: true, passive: true }),
-    )
   }
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(loadExtras, { timeout: 10000 })
+  } else {
+    window.setTimeout(loadExtras, 8000)
+  }
+  ;['scroll', 'pointerdown', 'keydown'].forEach(eventName =>
+    window.addEventListener(eventName, loadExtras, { once: true, passive: true }),
+  )
 })
 </script>
 

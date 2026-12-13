@@ -66,7 +66,13 @@ class GenerateResponsiveVariantsCommand extends Command
         $skipped = 0;
         $errors = [];
 
-        foreach ($masters as $url) {
+        $total = count($masters);
+        foreach ($masters as $index => $url) {
+            if ($this->output->isVerbose()) {
+                $this->line(sprintf('[%d/%d] %s', $index + 1, $total, $url));
+            } elseif (($index + 1) % 100 === 0) {
+                $this->components->info(sprintf('Progress: %d/%d masters, %s variants generated so far.', $index + 1, $total, number_format($generated)));
+            }
             if ($this->option('dry-run')) {
                 foreach ($variants->variantPaths($url) as $variant) {
                     $exists = File::exists(RvMedia::getRealPath($variant) ?: '');

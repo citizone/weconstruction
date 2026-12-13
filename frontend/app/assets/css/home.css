@@ -41,6 +41,19 @@
   src: url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/webfonts/fa-brands-400.woff2') format('woff2');
 }
 
+/* Font Awesome subset: only the icons this site renders (plus common
+   CMS choices), inlined so icons paint without downloading the full
+   18KB stylesheet of mostly unused rules. The full stylesheet is
+   idle-loaded from app.vue as a fallback for CMS-chosen icons.
+   Font Awesome Free 6.7.2, icons CC BY 4.0, fonts SIL OFL 1.1. */
+.fa-solid,.fa-regular,.fa-brands{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:inline-block;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto}
+.fa-solid,.fa-regular{font-family:'Font Awesome 6 Free'}
+.fa-solid{font-weight:900}
+.fa-regular{font-weight:400}
+.fa-brands{font-family:'Font Awesome 6 Brands';font-weight:400}
+.fa-solid:before,.fa-regular:before,.fa-brands:before{content:var(--fa)}
+.fa-angle-down{--fa:"\f107"}.fa-angle-left{--fa:"\f104"}.fa-angle-right{--fa:"\f105"}.fa-angle-up{--fa:"\f106"}.fa-angles-left{--fa:"\f100"}.fa-angles-right{--fa:"\f101"}.fa-award{--fa:"\f559"}.fa-building{--fa:"\f1ad"}.fa-chevron-down{--fa:"\f078"}.fa-chevron-left{--fa:"\f053"}.fa-chevron-right{--fa:"\f054"}.fa-chevron-up{--fa:"\f077"}.fa-circle-info{--fa:"\f05a"}.fa-clock{--fa:"\f017"}.fa-comment-dots{--fa:"\f4ad"}.fa-comments{--fa:"\f086"}.fa-compass{--fa:"\f14e"}.fa-compass-drafting{--fa:"\f568"}.fa-credit-card{--fa:"\f09d"}.fa-envelope{--fa:"\f0e0"}.fa-facebook-f{--fa:"\f39e"}.fa-house{--fa:"\f015"}.fa-house-circle-check{--fa:"\e509"}.fa-minus{--fa:"\f068"}.fa-pen-to-square{--fa:"\f044"}.fa-phone{--fa:"\f095"}.fa-piggy-bank{--fa:"\f4d3"}.fa-plus{--fa:"\2b"}.fa-screwdriver-wrench{--fa:"\f7d9"}.fa-tiktok{--fa:"\e07b"}.fa-xmark{--fa:"\f00d"}.fa-bars{--fa:"\f0c9"}.fa-arrow-right{--fa:"\f061"}.fa-arrow-up{--fa:"\f062"}.fa-check{--fa:"\f00c"}.fa-star{--fa:"\f005"}.fa-location-dot{--fa:"\f3c5"}.fa-calendar{--fa:"\f133"}.fa-user{--fa:"\f007"}.fa-shield-halved{--fa:"\f3ed"}.fa-headset{--fa:"\f590"}.fa-youtube{--fa:"\f167"}.fa-instagram{--fa:"\f16d"}
+
 .home-page {
   --home-width: 1515px;
   --home-gutter: clamp(22px, 5.4vw, 78px);

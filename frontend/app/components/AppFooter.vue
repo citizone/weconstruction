@@ -339,6 +339,9 @@ const {
   letter-spacing: 0.25px;
 }
 .footer-column a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--color-text);
   font-size: 16px;
   line-height: 1.5;
@@ -423,6 +426,9 @@ const {
   font-size: 12px;
 }
 .footer-bottom a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: inherit;
   text-decoration: none;
 }
