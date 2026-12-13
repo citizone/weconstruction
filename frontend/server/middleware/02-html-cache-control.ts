@@ -24,7 +24,9 @@ export default defineEventHandler((event) => {
     return
   }
 
-  // Cho phép trình duyệt/proxy lưu bản HTML nhưng bắt buộc kiểm chứng lại
-  // với máy chủ trước khi dùng, tránh kẹt bản HTML cũ sau khi sửa nội dung.
-  setResponseHeader(event, 'Cache-Control', 'no-cache, must-revalidate')
+  // Browser always revalidates (max-age=0) so edited content shows up,
+  // but shared caches may serve the page stale while revalidating in the
+  // background instead of making the visitor wait for a full SSR render.
+  // Nitro's route SWR cache (nuxt.config routeRules) is the main TTFB win.
+  setResponseHeader(event, 'Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=600')
 })

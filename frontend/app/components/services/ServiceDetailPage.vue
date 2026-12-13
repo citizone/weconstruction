@@ -105,7 +105,7 @@
           <p class="section-kicker">BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO</p>
           <h2>{{ estimateTitle }}</h2>
         </header>
-        <DirectEstimateCalculator />
+        <LazyPricingDirectEstimateCalculator hydrate-on-visible />
       </div>
     </section>
   </main>
@@ -126,7 +126,6 @@ import { setResponseStatus } from 'h3'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import HomeCompletedProjects from '~/components/home/HomeCompletedProjects.vue'
 import HomeServiceCards from '~/components/home/HomeServiceCards.vue'
-import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import ConstructionServiceSections from '~/components/services/ConstructionServiceSections.vue'
 import InteriorDesignServiceSections from '~/components/services/InteriorDesignServiceSections.vue'

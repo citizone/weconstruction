@@ -23,7 +23,7 @@
         />
       </div>
       <figure v-else-if="block.kind === 'image'" class="article-inline-image">
-        <img :src="normalizeImageUrl(block.text)" :alt="block.alt || ''" loading="lazy" @error="onImgError">
+        <img :src="getOptimizedImageUrl(block.text, 1024)" :srcset="getImageSrcset(block.text, [480, 768, 1024, 1366, 1600])" sizes="(max-width: 1199px) 100vw, 800px" :alt="block.alt || ''" loading="lazy" decoding="async" @error="onResponsiveImageError($event, block.text)">
         <figcaption v-if="block.caption">{{ block.caption }}</figcaption>
       </figure>
       <ul v-else-if="block.kind === 'list-item'">
@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 import type { ArticleBlock } from '~/utils/articleContent'
-import { normalizeImageUrl } from '~/utils/imageHelper'
+import { getImageSrcset, getOptimizedImageUrl, onResponsiveImageError } from '~/utils/imageHelper'
 
 defineProps<{
   lead?: string
@@ -52,13 +52,6 @@ defineProps<{
 
 const { t } = useI18n()
 
-function onImgError(e: Event) {
-  const target = e.target as HTMLImageElement
-  if (target && !target.dataset.fallbackApplied) {
-    target.dataset.fallbackApplied = 'true'
-    target.src = '/images/pg.webp'
-  }
-}
 </script>
 
 <style scoped>

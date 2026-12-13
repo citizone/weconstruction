@@ -4092,3 +4092,19 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   }
 }
 
+
+/* Rendering lazy-load: sections far below the fold skip layout/paint
+   until the visitor scrolls near them. contain-intrinsic-size with
+   `auto` remembers the real height after first render, so the
+   scrollbar does not jump. Hero/header are deliberately excluded. */
+.completed-project-section,
+.consultation-section,
+.projects-section,
+.journal-section,
+.quote-calc-section,
+.home-journal-estimate,
+.work-motion,
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}

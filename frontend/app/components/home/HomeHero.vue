@@ -12,30 +12,33 @@
         class="hero-image hero-picture"
       >
         <source
-          v-if="resolvedImageMobile"
+          v-if="mobileSrcset"
           media="(max-width: 768px)"
-          :srcset="resolvedImageMobile"
+          :srcset="mobileSrcset"
+          sizes="100vw"
         >
         <img
-          :src="resolvedPoster || resolvedImageMobile"
+          :src="heroSrc"
+          :srcset="heroSrcset"
+          sizes="100vw"
           :alt="props.imageAlt || ''"
           width="1920"
           height="1080"
           loading="eager"
           fetchpriority="high"
           decoding="async"
+          @error="onResponsiveImageError($event, resolvedPoster || resolvedImageMobile)"
         >
       </picture>
       <video
         v-if="hasValidVideo && !hasVideoError"
+        ref="videoElement"
         class="hero-image"
-        :src="resolvedVideoUrl"
-        :poster="resolvedPoster"
-        autoplay
+        :poster="posterSrc"
         muted
         loop
         playsinline
-        preload="auto"
+        preload="none"
         width="1920"
         height="1080"
         @error="onVideoError"
@@ -48,7 +51,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { getImageSrcset, getOptimizedImageUrl, onResponsiveImageError } from '~/utils/imageHelper'
 
 const props = defineProps<{
   videoUrl?: string
@@ -58,6 +62,8 @@ const props = defineProps<{
 }>()
 
 const hasVideoError = ref(false)
+const videoElement = ref<HTMLVideoElement | null>(null)
+let videoObserver: IntersectionObserver | undefined
 
 const isVideoUrl = (url?: string): boolean => {
   if (!url || typeof url !== 'string') return false
@@ -90,9 +96,37 @@ const resolvedImageMobile = computed(() => {
   return ''
 })
 
-// Blurred frame fill behind the hero image: on mobile it mirrors the
-// image actually shown there (the dedicated mobile image when set).
-const backdropImage = computed(() => resolvedImageMobile.value || resolvedPoster.value)
+// The hero is the LCP element: serve it from the responsive ladder
+// (never the 4K master) and preload exactly the candidate set the
+// browser will pick from, instead of a generic placeholder.
+const heroMaster = computed(() => resolvedPoster.value || resolvedImageMobile.value)
+const heroSrc = computed(() => getOptimizedImageUrl(heroMaster.value, 1600))
+const heroSrcset = computed(() => getImageSrcset(heroMaster.value, [768, 1024, 1366, 1600, 1920, 2560]))
+const mobileSrcset = computed(() =>
+  resolvedImageMobile.value
+    ? getImageSrcset(resolvedImageMobile.value, [480, 768, 1024]) || resolvedImageMobile.value
+    : undefined,
+)
+const posterSrc = computed(() => getOptimizedImageUrl(heroMaster.value, 1366))
+
+useHead(() => {
+  if (!heroSrcset.value) return {}
+  return {
+    link: [{
+      rel: 'preload',
+      as: 'image',
+      imagesrcset: heroSrcset.value,
+      imagesizes: '100vw',
+      fetchpriority: 'high',
+    }],
+  }
+})
+
+// Blurred frame fill behind the hero image: the smallest ladder rung is
+// plenty under a blur, and it must never compete with the LCP download.
+const backdropImage = computed(() =>
+  getOptimizedImageUrl(resolvedImageMobile.value || resolvedPoster.value, 480),
+)
 
 const hasValidVideo = computed(() => {
   const url = props.videoUrl?.trim()
@@ -108,5 +142,45 @@ const resolvedVideoUrl = computed(() => {
 const onVideoError = () => {
   hasVideoError.value = true
 }
-</script>
 
+// Hero video is decoration over an already-painted poster: only fetch it
+// once the browser is idle, the hero is on screen, and the visitor is
+// not on a data-saver / reduced-motion setting. Pause it off-screen.
+onMounted(() => {
+  const video = videoElement.value
+  if (!video || !resolvedVideoUrl.value) return
+
+  const connection = (navigator as any).connection
+  if (connection?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  let started = false
+  const startVideo = () => {
+    if (started) return
+    started = true
+    video.src = resolvedVideoUrl.value
+    video.load()
+    video.play().catch(() => {})
+  }
+
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(startVideo, { timeout: 2500 })
+  } else {
+    window.setTimeout(startVideo, 1500)
+  }
+
+  if ('IntersectionObserver' in window) {
+    videoObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!started) return
+        if (entry.isIntersecting) video.play().catch(() => {})
+        else video.pause()
+      })
+    }, { threshold: 0.05 })
+    videoObserver.observe(video)
+  }
+})
+
+onBeforeUnmount(() => {
+  videoObserver?.disconnect()
+})
+</script>

@@ -51,33 +51,29 @@ export default defineNuxtConfig({
         { name: 'RATING', content: 'GENERAL' }
       ],
       link: [
+        // Image origin: hero/card photos come from admin storage, so warm
+        // that connection before the browser discovers the first <img>.
+        { rel: 'preconnect', href: 'https://admin.wecons.vn' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
+          // Only the weights the CSS actually uses (400-800, no italics):
+          // every extra weight is another font file competing with LCP.
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap'
+          href: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap'
         },
-        {
-          rel: 'preload',
-          as: 'image',
-          type: 'image/webp',
-          href: '/images/pg-mobile.webp',
-          media: '(max-width: 768px)',
-          fetchpriority: 'high'
-        },
-        {
-          rel: 'preload',
-          as: 'image',
-          type: 'image/webp',
-          href: '/images/pg.webp',
-          media: '(min-width: 769px)',
-          fetchpriority: 'high'
-        },
+        // NOTE: no global hero preload here. The old /images/pg*.webp
+        // preload fetched a placeholder that is not the CMS hero on most
+        // pages, stealing bandwidth from the real LCP image. Each hero
+        // component now preloads its own ladder srcset.
         { rel: 'preconnect', href: 'https://cdnjs.cloudflare.com', crossorigin: '' },
-        { rel: 'dns-prefetch', href: 'https://cdnjs.cloudflare.com' },
         {
+          // Font Awesome is icons only: load it without blocking first
+          // paint (media=print trick, swapped to all on load).
           rel: 'stylesheet',
-          href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css'
+          href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css',
+          media: 'print',
+          onload: "this.media='all'"
         }
       ],
       script: [
@@ -105,17 +101,27 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    compressPublicAssets: true,
+    compressPublicAssets: { gzip: true, brotli: true },
     minify: true
   },
 
   routeRules: {
+    // Public CMS pages: serve the SSR HTML from Nitro's SWR cache so
+    // repeat visits skip the 1-2s render+API round trip, revalidating in
+    // the background. The existing /api-proxy/purge-cache endpoint (called
+    // on CMS saves and from manage.sh) clears this cache too.
+    '/': { cache: { maxAge: 120, swr: true } },
+    '/tin-tuc/**': { cache: { maxAge: 300, swr: true } },
+    '/bai-viet/**': { cache: { maxAge: 300, swr: true } },
+    '/du-an/**': { cache: { maxAge: 300, swr: true } },
+    '/dich-vu/**': { cache: { maxAge: 600, swr: true } },
+    '/danh-muc-san-pham/**': { cache: { maxAge: 600, swr: true } },
+    '/gioi-thieu': { cache: { maxAge: 600, swr: true } },
+    '/lien-he': { cache: { maxAge: 600, swr: true } },
+    '/bao-gia': { cache: { maxAge: 300, swr: true } },
+    '/mau-nha-dep': { cache: { maxAge: 600, swr: true } },
     '/blog-api/**': {
-      cache: {}
-      // {
-      //   maxAge: 300,
-      //   swr: true
-      // }
+      cache: { maxAge: 300, swr: true }
     },
     '/projects': { redirect: { to: '/du-an', statusCode: 301 } },
     '/projects/**': { redirect: { to: '/du-an/**', statusCode: 301 } },

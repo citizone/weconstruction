@@ -37,7 +37,7 @@
           <p class="section-kicker">{{ calculatorLabel }}</p>
           <h2 id="construction-estimate-title">{{ calculatorTitle }}</h2>
         </header>
-        <DirectEstimateCalculator />
+        <LazyPricingDirectEstimateCalculator hydrate-on-visible />
       </div>
     </section>
 
@@ -94,7 +94,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
-import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
 import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import ConstructionAccordionSections from '~/components/services/construction/ConstructionAccordionSections.vue'

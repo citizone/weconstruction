@@ -68,7 +68,7 @@
           eyebrow="BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO"
           title="Dự toán xây nhà"
         />
-        <DirectEstimateCalculator />
+        <LazyPricingDirectEstimateCalculator hydrate-on-visible />
       </div>
     </section>
   </main>
@@ -81,7 +81,6 @@ import EditorialPageHero from '~/components/EditorialPageHero.vue'
 import ServiceExplorer from '~/components/services/ServiceExplorer.vue'
 import ProcessTimeline from '~/components/process/ProcessTimeline.vue'
 import FeaturedProjectsSlider from '~/components/project/FeaturedProjectsSlider.vue'
-import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
 import SectionHeading from '~/components/common/SectionHeading.vue'
 import JournalSection from '~/components/blog/JournalSection.vue'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'

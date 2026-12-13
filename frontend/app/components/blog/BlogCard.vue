@@ -12,16 +12,21 @@
     >
       <img
         class="article-image-backdrop"
-        :src="currentImageSrc"
+        :src="getOptimizedImageUrl(currentImageSrc, 320)"
         alt=""
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
       >
       <img
         ref="imageRef"
         class="article-image-main"
         :src="currentImageSrc"
+        :srcset="imageSrcset"
+        sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 480px"
         :alt="post.imageAlt || post.title"
         loading="lazy"
+        decoding="async"
         :class="{ 'is-loaded': imageLoaded, 'has-failed': imageFailed }"
         @load="markImageLoaded"
         @error="onImageError"
@@ -67,7 +72,7 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 import { formatDate } from '~/utils/formatters'
-import { getThumbnailVariantUrl, normalizeImageUrl } from '~/utils/imageHelper'
+import { getImageSrcset, getOptimizedImageUrl, getThumbnailVariantUrl, normalizeImageUrl } from '~/utils/imageHelper'
 import { getDefaultPostImage } from '~/composables/useBlog'
 import type { ArticleSummary } from './BlogFeaturedCard.vue'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -98,7 +103,10 @@ const FALLBACK_IMAGE = '/images/pg.webp'
 const displayImage = computed(() => props.post.image ? normalizeImageUrl(props.post.image) : FALLBACK_IMAGE)
 // Single reactive source shared by the blurred backdrop and the main image,
 // so the error fallback chain below swaps both layers to the same URL.
-const currentImageSrc = ref(displayImage.value)
+const currentImageSrc = ref(getOptimizedImageUrl(displayImage.value, 768))
+const imageSrcset = computed(() =>
+  fallbackApplied.value ? undefined : getImageSrcset(displayImage.value, [480, 768, 1024]),
+)
 const thumbTried = ref(false)
 const fallbackApplied = ref(false)
 const imageRef = ref<HTMLImageElement | null>(null)

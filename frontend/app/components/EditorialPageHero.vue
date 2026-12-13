@@ -3,15 +3,18 @@
     <img
       v-if="currentImageSrc || currentImageMobile"
       class="editorial-hero-backdrop"
-      :src="currentImageMobile || currentImageSrc"
+      :src="backdropSrc"
       alt=""
       aria-hidden="true"
+      loading="lazy"
+      decoding="async"
     >
     <picture v-if="currentImageSrc || currentImageMobile" class="editorial-hero-picture">
       <source
         v-if="currentImageMobile"
         media="(max-width: 768px), (orientation: landscape) and (max-height: 520px)"
-        :srcset="currentImageMobile"
+        :srcset="mobileSrcset"
+        sizes="100vw"
       >
       <img
         class="editorial-hero-image"
@@ -124,7 +127,30 @@ const currentImageSrcset = computed(() => {
   if (hasImageError.value) {
     return props.cmsOnly ? undefined : '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
   }
-  return getImageSrcset(resolvedImage.value, [640, 1024, 1600])
+  return getImageSrcset(resolvedImage.value, [768, 1024, 1366, 1600, 1920, 2560])
+})
+
+const backdropSrc = computed(() =>
+  getOptimizedImageUrl(currentImageMobile.value || resolvedImage.value, 480),
+)
+const mobileSrcset = computed(() =>
+  currentImageMobile.value
+    ? getImageSrcset(currentImageMobile.value, [480, 768, 1024]) || currentImageMobile.value
+    : undefined,
+)
+
+// Preload exactly the LCP candidate set this hero will render.
+useHead(() => {
+  if (!currentImageSrcset.value) return {}
+  return {
+    link: [{
+      rel: 'preload',
+      as: 'image',
+      imagesrcset: currentImageSrcset.value,
+      imagesizes: '100vw',
+      fetchpriority: 'high',
+    }],
+  }
 })
 
 const resolvedBreadcrumbHome = computed(() => props.breadcrumbHome || t('nav.home', 'Trang chủ'))

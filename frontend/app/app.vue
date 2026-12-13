@@ -5,10 +5,13 @@
     <main class="main-content">
       <NuxtPage />
     </main>
-    <AppFooter />
-    <AppFloatingContacts />
-    <AppScrollToTop />
-    <CustomCursor />
+    <!-- Below-the-fold / floating widgets: SSR markup stays for SEO and
+         layout, but their JS chunks and hydration wait until visible/idle
+         so first paint and hero interaction are never blocked by them. -->
+    <LazyAppFooter hydrate-on-visible />
+    <LazyAppFloatingContacts hydrate-on-idle />
+    <LazyAppScrollToTop hydrate-on-idle />
+    <LazyCustomCursor hydrate-on-idle />
   </div>
 </template>
 
@@ -18,10 +21,6 @@ import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { normalizeCanonicalUrl, resolveShareImage } from '~/utils/seoHelper'
 import AppHeader from './components/AppHeader.vue'
-import AppFooter from './components/AppFooter.vue'
-import AppFloatingContacts from './components/AppFloatingContacts.vue'
-import AppScrollToTop from './components/AppScrollToTop.vue'
-import CustomCursor from './components/CustomCursor.vue'
 
 const { initLocale, t } = useI18n()
 const route = useRoute()
@@ -165,11 +164,9 @@ useHead(() => {
       { rel: 'alternate', hreflang: 'x-default', href: canonicalUrl.value },
     ],
     script: [
-      ...(!import.meta.dev && ahrefsEnabled.value && ahrefsKey.value ? [{
-        src: ahrefsSrc.value || 'https://analytics.ahrefs.com/analytics.js',
-        'data-key': ahrefsKey.value,
-        async: true
-      }] : []),
+      // Ahrefs analytics is loaded on idle in onMounted below, never in
+      // the critical path.
+      
       {
         type: 'application/ld+json',
         textContent: JSON.stringify(organizationSchema)
@@ -184,6 +181,29 @@ onMounted(() => {
     return
   }
   initLocale()
+
+  // Third-party analytics after the page is usable: idle callback, first
+  // interaction, or a 4s timeout, whichever comes first.
+  if (!import.meta.dev && ahrefsEnabled.value && ahrefsKey.value) {
+    let loaded = false
+    const loadAhrefs = () => {
+      if (loaded) return
+      loaded = true
+      const script = document.createElement('script')
+      script.src = ahrefsSrc.value || 'https://analytics.ahrefs.com/analytics.js'
+      script.async = true
+      script.dataset.key = ahrefsKey.value
+      document.head.appendChild(script)
+    }
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(loadAhrefs, { timeout: 4000 })
+    } else {
+      window.setTimeout(loadAhrefs, 3000)
+    }
+    ;['scroll', 'pointerdown', 'keydown'].forEach(eventName =>
+      window.addEventListener(eventName, loadAhrefs, { once: true, passive: true }),
+    )
+  }
 })
 </script>
 

@@ -7,12 +7,16 @@
     >
       <img
         v-if="post.image"
-        :src="normalizeImageUrl(post.image)"
+        :src="getOptimizedImageUrl(post.image, 1024)"
+        :srcset="getImageSrcset(post.image, [768, 1024, 1366, 1600])"
+        sizes="(max-width: 1199px) 100vw, 800px"
         :alt="post.title"
+        loading="eager"
         fetchpriority="high"
+        decoding="async"
         width="1200"
         height="850"
-        @error="onImgError"
+        @error="onResponsiveImageError($event, post.image)"
       >
       <span aria-hidden="true">{{ t('blog_page.read_article') }} ↗</span>
     </NuxtLink>
@@ -35,25 +39,8 @@
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
 import { formatDate } from '~/utils/formatters'
-import { getThumbnailVariantUrl, normalizeImageUrl } from '~/utils/imageHelper'
-import { getDefaultPostImage } from '~/composables/useBlog'
+import { getImageSrcset, getOptimizedImageUrl, onResponsiveImageError } from '~/utils/imageHelper'
 
-function onImgError(e: Event) {
-  const target = e.target as HTMLImageElement
-  if (!target) return
-  if (!target.dataset.thumbTried) {
-    target.dataset.thumbTried = 'true'
-    const thumb = getThumbnailVariantUrl(target.src)
-    if (thumb && thumb !== target.src) {
-      target.src = thumb
-      return
-    }
-  }
-  if (!target.dataset.fallbackApplied) {
-    target.dataset.fallbackApplied = 'true'
-    target.src = getDefaultPostImage(props.post.id || props.post.slug)
-  }
-}
 
 export interface ArticleSummary {
   id: number | string

@@ -16,22 +16,23 @@
     </template>
     <div class="home-background" aria-hidden="true"></div>
     <div class="home-content">
-      <HomeServicesProjects
+      <LazyHomeServicesProjects
         v-if="servicesContent || benefitsContent || completedProjectsContent || projectsContent"
+        hydrate-on-visible
         :section="servicesContent"
         :benefits-section="benefitsContent"
         :completed-project-section="completedProjectsContent"
         :projects-section="projectsContent"
       />
       <div v-if="journalContent" class="home-journal-estimate">
-        <LazyHomeGalleryJournal :section="journalContent" />
+        <LazyHomeGalleryJournal :section="journalContent" hydrate-on-visible />
         <section class="home-estimate-shell" aria-labelledby="home-estimate-title">
           <SectionHeading
             heading-id="home-estimate-title"
             eyebrow="BẮT ĐẦU TỪ MỘT CON SỐ THAM KHẢO"
             title="Dự toán xây nhà"
           />
-          <DirectEstimateCalculator />
+          <LazyPricingDirectEstimateCalculator hydrate-on-visible />
         </section>
       </div>
     </div>
@@ -45,8 +46,6 @@ import { useNavigation } from '~/composables/useNavigation'
 import { isLogoShareImage } from '~/utils/seoHelper'
 import HomeHero from '~/components/home/HomeHero.vue'
 import HomeHeroContent from '~/components/home/HomeHeroContent.vue'
-import HomeServicesProjects from '~/components/home/HomeServicesProjects.vue'
-import DirectEstimateCalculator from '~/components/pricing/DirectEstimateCalculator.vue'
 import SectionHeading from '~/components/common/SectionHeading.vue'
 
 interface FrontendHomeSection<TContent = Record<string, unknown>> {
