@@ -151,6 +151,7 @@ useHead(() => {
           imagesrcset: mobileSrcset.value,
           imagesizes: '100vw',
           fetchpriority: 'high',
+          tagPriority: 'critical',
         },
         {
           rel: 'preload',
@@ -159,6 +160,7 @@ useHead(() => {
           imagesrcset: currentImageSrcset.value,
           imagesizes: '100vw',
           fetchpriority: 'high',
+          tagPriority: 'critical',
         },
       ]
     : [{
@@ -167,6 +169,7 @@ useHead(() => {
         imagesrcset: currentImageSrcset.value,
         imagesizes: '100vw',
         fetchpriority: 'high',
+        tagPriority: 'critical',
       }]
   return { link }
 })
