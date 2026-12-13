@@ -27,6 +27,8 @@ class ResponsiveImageVariantServiceTest extends TestCase
         $this->assertFalse(ResponsiveImageVariantService::isSupportedMaster('anh-website-wecons/5-640xauto.webp'));
         $this->assertFalse(ResponsiveImageVariantService::isSupportedMaster('anh-website-wecons/5-150x150.jpg'));
         $this->assertFalse(ResponsiveImageVariantService::isSupportedMaster('anh-website-wecons/5-autox610.jpg'));
+        $this->assertFalse(ResponsiveImageVariantService::isSupportedMaster('frontend-images/news/18-150x150-1.webp'));
+        $this->assertFalse(ResponsiveImageVariantService::isSupportedMaster('frontend-images/news/19-1024xauto-1.webp'));
         $this->assertFalse(ResponsiveImageVariantService::isSupportedMaster('logo/logo.svg'));
         $this->assertFalse(ResponsiveImageVariantService::isSupportedMaster('video/intro.mp4'));
     }

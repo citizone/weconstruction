@@ -73,7 +73,9 @@ class ResponsiveImageVariantService
      */
     public static function isDerivativeFilename(string $filename): bool
     {
-        return (bool) preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)(-cropped)?\.[a-z0-9]+$/i', $filename);
+        // Also matches re-uploaded derivatives Botble renamed with a numeric
+        // suffix (e.g. "18-150x150-1.webp", "19-1024xauto-1.webp").
+        return (bool) preg_match('/(-\d+x\d+|-autox\d+|-\d+xauto)(-\d+)?(-cropped)?\.[a-z0-9]+$/i', $filename);
     }
 
     public static function isSupportedMaster(string $url): bool
