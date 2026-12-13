@@ -4,6 +4,18 @@ return [
     'sizes' => [
         'thumb' => '150x150',
     ],
+
+    /*
+     * Responsive WebP ladder for the public frontend (srcset). The uploaded
+     * master (up to 4K) is kept untouched for lightbox/zoom; visitors get
+     * `{name}-{width}xauto.webp` variants sized to their screen instead.
+     * Keep the width list in sync with frontend/app/utils/imageHelper.ts.
+     * Backfill existing images with: php artisan cms:media:responsive:generate
+     */
+    'responsive' => [
+        'enabled' => env('RV_MEDIA_RESPONSIVE_VARIANTS_ENABLED', true),
+        'widths' => [320, 480, 768, 1024, 1366, 1600, 1920, 2560],
+    ],
     'permissions' => [
         'folders.create',
         'folders.edit',

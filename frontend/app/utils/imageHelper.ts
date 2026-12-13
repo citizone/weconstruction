@@ -1,6 +1,39 @@
 /**
  * Image optimization & responsive srcset helper for Nuxt & Unsplash
+ *
+ * Storage masters (up to 4K) are never served to ordinary visitors. The
+ * backend pre-renders a WebP ladder next to every master
+ * (`{name}-{width}xauto.webp`, see ResponsiveImageVariantService and the
+ * `cms:media:responsive:generate` backfill command); this helper points
+ * `src`/`srcset` at those rungs and the browser picks the smallest one
+ * covering its layout slot x device-pixel-ratio. The master itself is
+ * only for lightbox/zoom. Keep the ladder in sync with
+ * backend/platform/core/media/config/media.php (`responsive.widths`).
  */
+export const RESPONSIVE_WIDTHS = [320, 480, 768, 1024, 1366, 1600, 1920, 2560] as const
+
+/** Smallest ladder rung that covers `width` (never above the top rung). */
+export function ladderWidthFor(width: number): number {
+  for (const rung of RESPONSIVE_WIDTHS) {
+    if (width <= rung) return rung
+  }
+  return RESPONSIVE_WIDTHS[RESPONSIVE_WIDTHS.length - 1]
+}
+
+/**
+ * Base URL (no extension, no derivative suffix) for a CMS storage image in
+ * ANY storage folder, or null when the URL is not a storage raster image.
+ * Accepts masters and already-derived variants alike.
+ */
+export function storageImageBase(normalized: string): string | null {
+  const match = normalized.match(/^(.*\/storage\/.+?)(?:-\d+x\d+|-autox\d+|-\d+xauto)?(?:-cropped)?\.(?:webp|jpg|jpeg|png)$/i)
+  return match ? match[1] : null
+}
+
+export function responsiveVariantUrl(normalized: string, width: number): string | null {
+  const base = storageImageBase(normalized)
+  return base ? `${base}-${ladderWidthFor(width)}xauto.webp` : null
+}
 
 function getStorageBase(): string {
   try {
@@ -104,22 +137,20 @@ export function getOptimizedImageUrl(
     return normalized.replace(/\.(png|jpg|jpeg)$/i, '.webp')
   }
 
-  // Optimize storage project/property/news/baiviet images based on requested width
-  if (/\/storage\/(projects|properties|news|baiviet)\/(.+)\.(webp|jpg|jpeg|png)$/i.test(normalized)) {
-    const base = normalized.replace(/(-150x150|-400xauto|-640xauto|-1024xauto)?\.(webp|jpg|jpeg|png)$/i, '')
-    if (width <= 200) {
-      return `${base}-150x150.webp`
-    }
-    if (width <= 640) {
-      return `${base}-640xauto.webp`
-    }
-    return `${base}.webp`
-  }
+  // CMS storage image (any folder): serve the ladder rung covering the
+  // requested width instead of the (possibly 4K) master.
+  const variant = responsiveVariantUrl(normalized, width)
+  if (variant) return variant
 
   return normalized
 }
 
-export function getImageSrcset(src?: string, widths = [480, 800, 1100], quality = 80): string | undefined {
+/** The untouched master URL, for lightbox/zoom and error fallback. */
+export function getOriginalImageUrl(src?: string | null): string {
+  return normalizeImageUrl(src)
+}
+
+export function getImageSrcset(src?: string, widths?: number[], quality = 80): string | undefined {
   const normalized = normalizeImageUrl(src)
   if (!normalized) return undefined
 
@@ -127,13 +158,19 @@ export function getImageSrcset(src?: string, widths = [480, 800, 1100], quality 
     return '/images/pg-mobile.webp 800w, /images/pg.webp 1920w'
   }
 
-  if (/\/storage\/(projects|properties|news|baiviet)\/(.+)\.(webp|jpg|jpeg|png)$/i.test(normalized)) {
-    const base = normalized.replace(/(-150x150|-400xauto|-640xauto|-1024xauto)?\.(webp|jpg|jpeg|png)$/i, '')
-    return `${base}-640xauto.webp 640w, ${base}.webp 1280w`
+  // CMS storage image: honest width descriptors for the pre-rendered
+  // ladder. Requested widths snap up to ladder rungs; with no widths
+  // given the full ladder is offered and `sizes` does the picking.
+  const base = storageImageBase(normalized)
+  if (base) {
+    const rungs = widths?.length
+      ? [...new Set(widths.map(ladderWidthFor))].sort((a, b) => a - b)
+      : [...RESPONSIVE_WIDTHS]
+    return rungs.map(w => `${base}-${w}xauto.webp ${w}w`).join(', ')
   }
 
   if (normalized.includes('images.unsplash.com')) {
-    return widths
+    return (widths?.length ? widths : [480, 800, 1100])
       .map(w => `${getOptimizedImageUrl(normalized, w, quality)} ${w}w`)
       .join(', ')
   }
@@ -141,6 +178,40 @@ export function getImageSrcset(src?: string, widths = [480, 800, 1100], quality 
   return undefined
 }
 
+
+/**
+ * Error fallback chain for ladder-served <img> tags:
+ * variant -> master -> surviving 150x150 thumbnail -> placeholder.
+ * Covers the window before the backfill command has generated variants
+ * for an image, so deploying the frontend first can never break photos.
+ */
+export function onResponsiveImageError(event: Event, masterSrc?: string | null): void {
+  const image = event.target as HTMLImageElement | null
+  if (!image) return
+
+  const master = masterSrc ? normalizeImageUrl(masterSrc) : ''
+  if (master && !image.dataset.masterTried && !image.src.endsWith(master)) {
+    image.dataset.masterTried = 'true'
+    image.removeAttribute('srcset')
+    image.src = master
+    return
+  }
+
+  if (!image.dataset.thumbTried) {
+    image.dataset.thumbTried = 'true'
+    const thumb = getThumbnailVariantUrl(master || image.src)
+    if (thumb && thumb !== image.src) {
+      image.removeAttribute('srcset')
+      image.src = thumb
+      return
+    }
+  }
+
+  if (!image.src.endsWith('/images/pg.webp')) {
+    image.removeAttribute('srcset')
+    image.src = '/images/pg.webp'
+  }
+}
 
 /**
  * Botble stores a 150x150 thumbnail next to every uploaded image

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { getImageSrcset, getOptimizedImageUrl, getOriginalImageUrl } from '~/utils/imageHelper'
 
 /**
  * Standard image display for the whole site:
@@ -11,6 +12,11 @@ import { computed, ref, watch } from 'vue'
  * - fit="natural": image at its natural aspect ratio, full width.
  * - fit="cover": full-bleed cover, reserved for hero backgrounds.
  * Broken or missing images fall back to the site placeholder automatically.
+ *
+ * CMS storage images are served from the pre-rendered WebP ladder
+ * (srcset + sizes), never the 4K master; the blurred backdrop reuses the
+ * smallest rung. If a variant is missing (backfill not run yet), the
+ * error handler falls back to the master, then to the placeholder.
  */
 const props = withDefaults(defineProps<{
   src?: string
@@ -19,25 +25,50 @@ const props = withDefaults(defineProps<{
   fit?: 'frame' | 'natural' | 'cover'
   eager?: boolean
   fallback?: string
+  /** Layout slot width hint for srcset picking. */
+  sizes?: string
+  /** Widest ladder rung this slot can need (CSS px x retina headroom). */
+  maxWidth?: number
 }>(), {
   fit: 'frame',
   alt: '',
   fallback: '/images/pg.webp',
+  sizes: '(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px',
+  maxWidth: 1366,
 })
 
-const currentSrc = ref('')
+const masterSrc = computed(() => (props.src || '').trim() || props.fallback)
+
+// 0 = ladder variants, 1 = master, 2 = placeholder
+const fallbackStage = ref(0)
 
 watch(
   () => props.src,
-  value => {
-    currentSrc.value = (value || '').trim() || props.fallback
+  () => {
+    fallbackStage.value = 0
   },
-  { immediate: true },
 )
 
+const currentSrc = computed(() => {
+  if (fallbackStage.value >= 2) return props.fallback
+  if (fallbackStage.value === 1) return getOriginalImageUrl(masterSrc.value) || props.fallback
+  return getOptimizedImageUrl(masterSrc.value, Math.min(props.maxWidth, 1024), 80, props.fallback)
+})
+
+const currentSrcset = computed(() => {
+  if (fallbackStage.value > 0) return undefined
+  const widths = [320, 480, 768, 1024, 1366, 1600, 1920, 2560].filter(w => w <= props.maxWidth)
+  return getImageSrcset(masterSrc.value, widths.length ? widths : [320])
+})
+
+const backdropSrc = computed(() => {
+  if (fallbackStage.value >= 2) return props.fallback
+  return getOptimizedImageUrl(masterSrc.value, 480, 80, props.fallback)
+})
+
 const onError = () => {
-  if (currentSrc.value !== props.fallback) {
-    currentSrc.value = props.fallback
+  if (fallbackStage.value < 2) {
+    fallbackStage.value += 1
   }
 }
 
@@ -49,14 +80,17 @@ const frameStyle = computed(() => (props.ratio ? { aspectRatio: props.ratio } : 
     <span
       v-if="fit === 'frame'"
       class="app-image__backdrop"
-      :style="{ backgroundImage: `url('${currentSrc}')` }"
+      :style="{ backgroundImage: `url('${backdropSrc}')` }"
       aria-hidden="true"
     />
     <img
       class="app-image__img"
       :src="currentSrc"
+      :srcset="currentSrcset"
+      :sizes="currentSrcset ? sizes : undefined"
       :alt="alt"
       :loading="eager ? 'eager' : 'lazy'"
+      :fetchpriority="eager ? 'high' : undefined"
       decoding="async"
       @error="onError"
     >

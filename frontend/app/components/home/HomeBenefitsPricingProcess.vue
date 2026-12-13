@@ -35,7 +35,7 @@
                 class="benefit-showcase-inline-image"
                 aria-live="polite"
               >
-                <img :src="benefit.image" :alt="benefit.alt" width="1100" height="825">
+                <img :src="getOptimizedImageUrl(benefit.image, 768)" :srcset="getImageSrcset(benefit.image, [480, 768, 1024])" sizes="(max-width: 767px) 100vw, 550px" :alt="benefit.alt" width="1100" height="825" loading="lazy" decoding="async" @error="onResponsiveImageError($event, benefit.image)">
               </span>
             </span>
           </button>
@@ -81,7 +81,7 @@
                 class="benefit-showcase-inline-image"
                 aria-live="polite"
               >
-                <img :src="benefit.image" :alt="benefit.alt" width="1100" height="825">
+                <img :src="getOptimizedImageUrl(benefit.image, 768)" :srcset="getImageSrcset(benefit.image, [480, 768, 1024])" sizes="(max-width: 767px) 100vw, 550px" :alt="benefit.alt" width="1100" height="825" loading="lazy" decoding="async" @error="onResponsiveImageError($event, benefit.image)">
               </span>
             </span>
           </button>
@@ -94,10 +94,14 @@
       <div v-if="props.variant === 'pricing'" class="pricing-gallery" aria-live="polite">
         <div class="pricing-main-image">
           <img
-            :src="activePricingImage?.src || ''"
+            :src="getOptimizedImageUrl(activePricingImage?.src, 1024)"
+            :srcset="getImageSrcset(activePricingImage?.src, [768, 1024, 1366, 1600])"
+            sizes="(max-width: 1199px) 100vw, 800px"
             :alt="activePricingImage?.alt || ''"
             width="1100"
             height="825"
+            decoding="async"
+            @error="onResponsiveImageError($event, activePricingImage?.src)"
           >
         </div>
         <div class="pricing-thumbnails">
@@ -110,9 +114,13 @@
             @click="activatePricingImage(thumbnail.index)"
           >
             <img
-              :src="thumbnail.src"
+              :src="getOptimizedImageUrl(thumbnail.src, 320)"
+              :srcset="getImageSrcset(thumbnail.src, [320, 480])"
+              sizes="180px"
               :alt="thumbnail.alt"
               loading="lazy"
+              decoding="async"
+              @error="onResponsiveImageError($event, thumbnail.src)"
               width="360"
               height="270"
             >
@@ -130,8 +138,12 @@
           <img
             v-if="benefit.image && loadedBenefitImages.has(benefit.image)"
             v-show="activeBenefitIndex === index"
-            :src="benefit.image"
+            :src="getOptimizedImageUrl(benefit.image, 1024)"
+            :srcset="getImageSrcset(benefit.image, [768, 1024, 1366, 1600])"
+            sizes="(max-width: 1199px) 100vw, 800px"
             :alt="benefit.alt"
+            decoding="async"
+            @error="onResponsiveImageError($event, benefit.image)"
             :fetchpriority="activeBenefitIndex === index ? 'high' : 'low'"
             width="1100"
             height="825"
@@ -145,7 +157,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from '~/composables/useI18n'
-import { normalizeImageUrl } from '~/utils/imageHelper'
+import { getImageSrcset, getOptimizedImageUrl, normalizeImageUrl, onResponsiveImageError } from '~/utils/imageHelper'
 
 type BenefitImage = string | { url?: string; thumb?: string } | null
 

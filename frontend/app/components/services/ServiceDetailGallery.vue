@@ -13,12 +13,15 @@
       <div class="featured-gallery">
         <NuxtLink class="gallery-featured" :to="projectLink(projects[0])">
           <img
-            :src="projects[0]?.image || '/images/pg.webp'"
+            :src="getOptimizedImageUrl(projects[0]?.image, 1366)"
+            :srcset="getImageSrcset(projects[0]?.image, [768, 1024, 1366, 1600])"
+            sizes="(max-width: 1199px) 100vw, 900px"
+            decoding="async"
+            @error="onResponsiveImageError($event, projects[0]?.image)"
             :alt="projects[0]?.alt || 'Dự án nổi bật của WECONS'"
             loading="lazy"
             width="1200"
             height="900"
-            @error="onImageError"
           >
           <span class="gallery-overlay">
             <span class="gallery-label">{{ projects[0]?.category || gallery.fallbackCategory }}</span>
@@ -33,12 +36,15 @@
             :to="projectLink(project)"
           >
             <img
-              :src="project.image"
+              :src="getOptimizedImageUrl(project.image, 768)"
+              :srcset="getImageSrcset(project.image, [480, 768, 1024])"
+              sizes="(max-width: 767px) 100vw, 480px"
+              decoding="async"
+              @error="onResponsiveImageError($event, project.image)"
               :alt="project.alt"
               loading="lazy"
               width="720"
               height="520"
-              @error="onImageError"
             >
             <span>{{ project.title }}</span>
           </NuxtLink>
@@ -53,7 +59,11 @@
           :to="projectLink(projects[0])"
         >
           <img
-            :src="projects[0].image"
+            :src="getOptimizedImageUrl(projects[0].image, 1366)"
+            :srcset="getImageSrcset(projects[0].image, [768, 1024, 1366, 1600])"
+            sizes="(max-width: 1199px) 100vw, 900px"
+            decoding="async"
+            @error="onResponsiveImageError($event, projects[0].image)"
             :alt="projects[0].alt"
             loading="lazy"
             width="1200"
@@ -69,7 +79,11 @@
             :to="index === 3 ? '/du-an' : projectLink(project)"
           >
             <img
-              :src="project.image"
+              :src="getOptimizedImageUrl(project.image, 768)"
+              :srcset="getImageSrcset(project.image, [480, 768, 1024])"
+              sizes="(max-width: 767px) 100vw, 480px"
+              decoding="async"
+              @error="onResponsiveImageError($event, project.image)"
               :alt="project.alt"
               loading="lazy"
               width="720"
@@ -88,6 +102,7 @@
 <script setup lang="ts">
 import type { HomeImageItem } from '~/types/content'
 import { useI18n } from '~/composables/useI18n'
+import { getImageSrcset, getOptimizedImageUrl, onResponsiveImageError } from '~/utils/imageHelper'
 
 const props = withDefaults(defineProps<{
   projects: Array<HomeImageItem & { idProject?: string }>
@@ -108,13 +123,6 @@ function projectLink(project?: HomeImageItem): string {
   return project?.slug ? `/du-an/${project.slug}` : '/du-an'
 }
 
-function onImageError(event: Event): void {
-  const image = event.target as HTMLImageElement
-  if (!image.dataset.fallbackApplied) {
-    image.dataset.fallbackApplied = 'true'
-    image.src = '/images/pg.webp'
-  }
-}
 </script>
 
 <style scoped>

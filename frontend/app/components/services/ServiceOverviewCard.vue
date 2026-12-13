@@ -7,7 +7,11 @@
     <div class="service-item-image">
       <img
         v-if="normalizeImageUrl(service.image)"
-        :src="normalizeImageUrl(service.image)"
+        :src="getOptimizedImageUrl(service.image, 768)"
+        :srcset="getImageSrcset(service.image, [480, 768, 1024, 1366])"
+        sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 560px"
+        decoding="async"
+        @error="onResponsiveImageError($event, service.image)"
         :alt="service.alt"
         loading="lazy"
         width="1100"
@@ -28,7 +32,7 @@
 
 <script setup lang="ts">
 import { useI18n } from '~/composables/useI18n'
-import { normalizeImageUrl } from '~/utils/imageHelper'
+import { getImageSrcset, getOptimizedImageUrl, normalizeImageUrl, onResponsiveImageError } from '~/utils/imageHelper'
 import type { ServiceHighlight } from '~/types/content'
 
 defineProps<{ service: ServiceHighlight }>()

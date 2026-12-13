@@ -12,6 +12,7 @@ use Botble\Media\Chunks\Storage\ChunkStorage;
 use Botble\Media\Commands\ClearChunksCommand;
 use Botble\Media\Commands\CropImageCommand;
 use Botble\Media\Commands\DeleteThumbnailCommand;
+use Botble\Media\Commands\GenerateResponsiveVariantsCommand;
 use Botble\Media\Commands\GenerateThumbnailCommand;
 use Botble\Media\Commands\InsertWatermarkCommand;
 use Botble\Media\Facades\RvMedia;
@@ -257,6 +258,7 @@ class MediaServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 GenerateThumbnailCommand::class,
+                GenerateResponsiveVariantsCommand::class,
                 CropImageCommand::class,
                 DeleteThumbnailCommand::class,
                 InsertWatermarkCommand::class,

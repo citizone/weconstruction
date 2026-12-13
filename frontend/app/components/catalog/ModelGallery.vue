@@ -21,12 +21,15 @@
       <Transition name="gallery-image">
         <img
           :key="activeImage"
-          :src="activeImage"
+          :src="getOptimizedImageUrl(activeImage, 1366)"
+          :srcset="getImageSrcset(activeImage, [768, 1024, 1366, 1600, 1920])"
+          sizes="(max-width: 1199px) 100vw, 1100px"
           :alt="t('product_detail.gallery_image', { number: activeIndex + 1 })"
           width="1600"
           height="1000"
           loading="lazy"
-          @error="onImageError"
+          decoding="async"
+          @error="onResponsiveImageError($event, activeImage)"
         >
       </Transition>
     </figure>
@@ -51,7 +54,7 @@
           :aria-pressed="index === activeIndex"
           @click="openLightbox(index, $event)"
         >
-          <img :src="image" alt="" loading="lazy" @error="onImageError">
+          <img :src="getOptimizedImageUrl(image, 320)" :srcset="getImageSrcset(image, [320, 480])" sizes="160px" alt="" loading="lazy" decoding="async" @error="onResponsiveImageError($event, image)">
         </button>
       </div>
       <span
@@ -163,7 +166,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { getThumbnailVariantUrl } from '~/utils/imageHelper'
+import { getImageSrcset, getOptimizedImageUrl, getThumbnailVariantUrl, onResponsiveImageError } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 
 const props = withDefaults(defineProps<{

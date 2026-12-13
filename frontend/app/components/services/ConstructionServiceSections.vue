@@ -111,7 +111,7 @@
           </header>
           <div class="capability-grid">
             <article v-for="project in capabilityProjects" :key="project.title" class="capability-card">
-              <img :src="project.image" :alt="project.alt" loading="lazy" width="900" height="650">
+              <img :src="getOptimizedImageUrl(project.image, 768)" :srcset="getImageSrcset(project.image, [480, 768, 1024, 1366])" sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 560px" :alt="project.alt" loading="lazy" decoding="async" width="900" height="650" @error="onResponsiveImageError($event, project.image)">
               <div class="capability-card-copy">
                 <span>{{ project.category }}</span>
                 <h3>{{ project.title }}</h3>
@@ -200,6 +200,7 @@
 
 <script setup lang="ts">
 import JournalSection from '~/components/blog/JournalSection.vue'
+import { getImageSrcset, getOptimizedImageUrl, onResponsiveImageError } from '~/utils/imageHelper'
 import type { ArticleSummary } from '~/components/blog/BlogFeaturedCard.vue'
 
 defineProps<{

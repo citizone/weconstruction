@@ -156,9 +156,13 @@
 
           <figure v-if="post.image" class="article-cover">
             <img
-              :src="post.image"
+              :src="getOptimizedImageUrl(post.image, 1366)"
+              :srcset="getImageSrcset(post.image, [768, 1024, 1366, 1600, 1920])"
+              sizes="(max-width: 1199px) 100vw, 1100px"
               :alt="post.title"
               fetchpriority="high"
+              decoding="async"
+              @error="onResponsiveImageError($event, post.image)"
             >
           </figure>
 
@@ -188,7 +192,7 @@ import ArticleRelated from '~/components/blog/ArticleRelated.vue'
 import BlogLoadingState from '~/components/blog/BlogLoadingState.vue'
 import type { RelatedArticle } from '~/components/blog/ArticleRelated.vue'
 import { useBlog, type BlogPost } from '~/composables/useBlog'
-import { getThumbnailVariantUrl } from '~/utils/imageHelper'
+import { getImageSrcset, getOptimizedImageUrl, getThumbnailVariantUrl, onResponsiveImageError } from '~/utils/imageHelper'
 import { usePostCategories } from '~/composables/usePostCategories'
 import { useNavigation } from '~/composables/useNavigation'
 import { useI18n } from '~/composables/useI18n'

@@ -23,8 +23,8 @@
           </NuxtLink>
         </div>
         <figure class="model-hero-visual">
-          <img v-if="model.image || props.cmsOnly !== true" :src="model.image" :alt="model.imageAlt" width="1200" height="820" fetchpriority="high"
-            @error="onImageError">
+          <img v-if="model.image || props.cmsOnly !== true" :src="getOptimizedImageUrl(model.image, 1366)" :srcset="getImageSrcset(model.image, [768, 1024, 1366, 1600, 1920])" sizes="(max-width: 1199px) 100vw, 1200px" :alt="model.imageAlt" width="1200" height="820" fetchpriority="high" decoding="async"
+            @error="onResponsiveImageError($event, model.image)">
         </figure>
       </div>
     </div>
@@ -33,7 +33,7 @@
 
 <script setup lang="ts">
 import AppBreadcrumb from '~/components/common/AppBreadcrumb.vue'
-import { getThumbnailVariantUrl } from '~/utils/imageHelper'
+import { getImageSrcset, getOptimizedImageUrl, getThumbnailVariantUrl, onResponsiveImageError } from '~/utils/imageHelper'
 import type { DetailModel } from '~/utils/catalogHelper'
 import { useI18n } from '~/composables/useI18n'
 

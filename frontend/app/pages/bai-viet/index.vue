@@ -92,7 +92,7 @@
                 <article v-for="post in visiblePosts" :key="post.id" class="news-demo-card">
                   <div class="news-demo-image">
                     <NuxtLink :to="`/tin-tuc/${encodeURIComponent(post.slug)}`">
-                      <img :src="post.image" :alt="post.title" loading="lazy" @error="onImageError($event, post)">
+                      <img :src="getOptimizedImageUrl(post.image, 768)" :srcset="getImageSrcset(post.image, [320, 480, 768, 1024])" sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 400px" :alt="post.title" loading="lazy" decoding="async" @error="onResponsiveImageError($event, post.image)">
                     </NuxtLink>
                   </div>
                   <div class="news-demo-card-copy">
@@ -133,6 +133,7 @@ import { usePostCategories } from '~/composables/usePostCategories'
 import { useI18n } from '~/composables/useI18n'
 import { useSiteSettings } from '~/composables/useSiteSettings'
 import { formatDate, getImageUrl, truncateText } from '~/utils/formatters'
+import { getImageSrcset, getOptimizedImageUrl, onResponsiveImageError } from '~/utils/imageHelper'
 
 const POSTS_PER_PAGE = 16
 const tabs = [

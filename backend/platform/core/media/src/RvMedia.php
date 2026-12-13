@@ -13,6 +13,7 @@ use Botble\Media\Events\MediaFolderRenaming;
 use Botble\Media\Http\Resources\FileResource;
 use Botble\Media\Models\MediaFile;
 use Botble\Media\Models\MediaFolder;
+use Botble\Media\Services\ResponsiveImageVariantService;
 use Botble\Media\Services\ThumbnailService;
 use Botble\Media\Services\UploadsManager;
 use Botble\Media\Supports\ImageMemoryGuard;
@@ -333,6 +334,9 @@ class RvMedia
         foreach ($this->getSizes() as $size) {
             $files[] = str_replace($filename, $filename . '-' . $size, $file->url);
         }
+
+        // Responsive WebP ladder variants live next to the master too.
+        $files = array_merge($files, app(ResponsiveImageVariantService::class)->variantPaths($file->url));
 
         return Storage::delete($files);
     }
@@ -789,6 +793,18 @@ class RvMedia
             ! empty(array_intersect($file->folder->parents->pluck('id')->all(), $folderIds))
         ) {
             $this->insertWatermark($file->url);
+        }
+
+        // Responsive WebP ladder for the public frontend srcset. Runs even
+        // when classic thumbnail sizes are disabled, and must never fail an
+        // upload: the master stays usable and the backfill command can retry.
+        try {
+            app(ResponsiveImageVariantService::class)->generate($file->url, $overrideExisting);
+        } catch (Throwable $exception) {
+            logger()->warning('Failed to generate responsive image variants.', [
+                'file' => $file->url,
+                'error' => $exception->getMessage(),
+            ]);
         }
 
         if (! setting('media_enable_thumbnail_sizes', true)) {

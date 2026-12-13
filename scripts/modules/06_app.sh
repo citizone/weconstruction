@@ -97,18 +97,11 @@ do_sync_frontend_media() {
 
     mkdir -p "$frontend_img_dir" "$frontend_storage_dir" "$backend_pub_dir"
 
-    echo -e "${YELLOW}→ [1/7] Dọn dẹp thumbnail rác và chuyển đổi ảnh mới sang chuẩn WebP...${NC}"
-    # Xóa sạch các file thumbnail rác đa tầng hoặc cache thumbnail cũ
-    find "$backend_pub_dir" -type f -name "*-150x150*" -delete 2>/dev/null || true
-    find "$backend_pub_dir" -type f -name "*-1024xauto*" -delete 2>/dev/null || true
-    find "$backend_pub_dir" -type f -name "*-400xauto*" -delete 2>/dev/null || true
-    find "$backend_pub_dir" -type f -name "*-640xauto*" -delete 2>/dev/null || true
-    find "$backend_pub_dir" -type f -name "*-autox610*" -delete 2>/dev/null || true
-    find "$frontend_storage_dir" -type f -name "*-150x150*" -delete 2>/dev/null || true
-    find "$frontend_storage_dir" -type f -name "*-1024xauto*" -delete 2>/dev/null || true
-    find "$frontend_storage_dir" -type f -name "*-400xauto*" -delete 2>/dev/null || true
-    find "$frontend_storage_dir" -type f -name "*-640xauto*" -delete 2>/dev/null || true
-    find "$frontend_storage_dir" -type f -name "*-autox610*" -delete 2>/dev/null || true
+    echo -e "${YELLOW}→ [1/7] Chuyển đổi ảnh mới sang chuẩn WebP và sinh thang ảnh responsive...${NC}"
+    # KHÔNG xóa thumbnail/biến thể responsive ({name}-{width}xauto.webp):
+    # frontend phục vụ khách bằng các biến thể này qua srcset, xóa đi là
+    # mọi ảnh phải tải lại bản gốc 4K. Lệnh backfill ở cuối bước này tự
+    # sinh bổ sung phần còn thiếu và bỏ qua phần đã có.
 
     $COMPOSE exec -T backend which cwebp >/dev/null 2>&1 || $COMPOSE exec -T backend apk add --no-cache libwebp-tools 2>/dev/null || true
 
@@ -164,6 +157,10 @@ do_sync_frontend_media() {
             }
         }
     " 2>/dev/null || true
+
+    # Sinh thang ảnh responsive WebP (320..2560) cho mọi ảnh gốc, kể cả ảnh
+    # vừa đồng bộ vào storage ngoài admin. An toàn chạy lại nhiều lần.
+    $COMPOSE exec -T backend php artisan cms:media:responsive:generate || true
 
     echo -e "${YELLOW}→ [2/7] Đồng bộ 2 chiều: Backend Admin Storage ⇄ Frontend Storage...${NC}"
     if [ -d "$frontend_storage_dir" ] && [ -d "$backend_pub_dir" ]; then
