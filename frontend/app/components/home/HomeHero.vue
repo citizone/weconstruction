@@ -111,15 +111,36 @@ const posterSrc = computed(() => getOptimizedImageUrl(heroMaster.value, 1366))
 
 useHead(() => {
   if (!heroSrcset.value) return {}
-  return {
-    link: [{
-      rel: 'preload',
-      as: 'image',
-      imagesrcset: heroSrcset.value,
-      imagesizes: '100vw',
-      fetchpriority: 'high',
-    }],
-  }
+  // Preload the candidate set each viewport will actually use: with a
+  // dedicated mobile hero, preloading the desktop banner on phones
+  // wasted bandwidth and delayed the real LCP image by ~1s.
+  const link = mobileSrcset.value
+    ? [
+        {
+          rel: 'preload',
+          as: 'image',
+          media: '(max-width: 768px)',
+          imagesrcset: mobileSrcset.value,
+          imagesizes: '100vw',
+          fetchpriority: 'high',
+        },
+        {
+          rel: 'preload',
+          as: 'image',
+          media: '(min-width: 769px)',
+          imagesrcset: heroSrcset.value,
+          imagesizes: '100vw',
+          fetchpriority: 'high',
+        },
+      ]
+    : [{
+        rel: 'preload',
+        as: 'image',
+        imagesrcset: heroSrcset.value,
+        imagesizes: '100vw',
+        fetchpriority: 'high',
+      }]
+  return { link }
 })
 
 // Blurred frame fill behind the hero image: the smallest ladder rung is

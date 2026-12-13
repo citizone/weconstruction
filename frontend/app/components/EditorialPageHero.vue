@@ -142,15 +142,33 @@ const mobileSrcset = computed(() =>
 // Preload exactly the LCP candidate set this hero will render.
 useHead(() => {
   if (!currentImageSrcset.value) return {}
-  return {
-    link: [{
-      rel: 'preload',
-      as: 'image',
-      imagesrcset: currentImageSrcset.value,
-      imagesizes: '100vw',
-      fetchpriority: 'high',
-    }],
-  }
+  const link = mobileSrcset.value
+    ? [
+        {
+          rel: 'preload',
+          as: 'image',
+          media: '(max-width: 768px)',
+          imagesrcset: mobileSrcset.value,
+          imagesizes: '100vw',
+          fetchpriority: 'high',
+        },
+        {
+          rel: 'preload',
+          as: 'image',
+          media: '(min-width: 769px)',
+          imagesrcset: currentImageSrcset.value,
+          imagesizes: '100vw',
+          fetchpriority: 'high',
+        },
+      ]
+    : [{
+        rel: 'preload',
+        as: 'image',
+        imagesrcset: currentImageSrcset.value,
+        imagesizes: '100vw',
+        fetchpriority: 'high',
+      }]
+  return { link }
 })
 
 const resolvedBreadcrumbHome = computed(() => props.breadcrumbHome || t('nav.home', 'Trang chủ'))

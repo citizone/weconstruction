@@ -26,7 +26,17 @@ export default defineNuxtConfig({
 
   experimental: {
     payloadExtraction: true,
-    viewTransition: true
+    viewTransition: true,
+    defaults: {
+      nuxtLink: {
+        // Prefetch on interaction (hover/touch) only. Visibility
+        // prefetch was downloading the payload + chunks of every
+        // header-nav route during first load, competing with the LCP
+        // hero image on slow connections (PageSpeed network chain).
+        prefetch: true,
+        prefetchOn: { visibility: false, interaction: true }
+      }
+    }
   },
 
   app: {
@@ -85,7 +95,7 @@ export default defineNuxtConfig({
       script: [
         {
           type: 'text/javascript',
-          innerHTML: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);var cd=(window.location.hostname.endsWith('wecons.vn')?'wecons.vn':'auto');gtag('config','${primaryGtagId}',{cookie_domain:cd});}if('requestIdleCallback' in window){requestIdleCallback(loadGtm,{timeout:10000});}else{window.addEventListener('load',function(){setTimeout(loadGtm,8000);});}['scroll','touchstart','click','keydown'].forEach(function(e){window.addEventListener(e,loadGtm,{once:true,passive:true});});`
+          innerHTML: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());function loadGtm(){if(window._gtmLoaded)return;window._gtmLoaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}';s.async=true;document.head.appendChild(s);var cd=(window.location.hostname.endsWith('wecons.vn')?'wecons.vn':'auto');gtag('config','${primaryGtagId}',{cookie_domain:cd});}setTimeout(loadGtm,10000);['scroll','touchstart','click','keydown'].forEach(function(e){window.addEventListener(e,loadGtm,{once:true,passive:true});});`
         }
       ]
     }

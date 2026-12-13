@@ -202,11 +202,10 @@ onMounted(() => {
       document.head.appendChild(script)
     }
   }
-  if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(loadExtras, { timeout: 10000 })
-  } else {
-    window.setTimeout(loadExtras, 8000)
-  }
+  // No requestIdleCallback here: the browser reports idle during the
+  // initial load, which pulled these downloads back into the critical
+  // window. Interaction or a plain 10s timer only.
+  window.setTimeout(loadExtras, 10000)
   ;['scroll', 'pointerdown', 'keydown'].forEach(eventName =>
     window.addEventListener(eventName, loadExtras, { once: true, passive: true }),
   )
