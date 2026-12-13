@@ -12,12 +12,10 @@ export default defineNuxtConfig({
   },
 
   features: {
-    // Inline component styles, but keep the 84KB global stylesheet as a
-    // cacheable file: inlining it pushed the hero preload to byte ~121KB
-    // of the HTML, delaying LCP discovery by ~0.9s on slow 4G.
-    // Nuxt calls this with an undefined id for the global stylesheet
-    // entry, which is exactly the one that must stay a file.
-    inlineStyles: (id?: string) => !!id && !id.includes('home.css')
+    // NOTE: do not make this a function to externalise home.css: Nuxt
+    // drops the global stylesheet entirely when shouldInline returns
+    // false for its (undefined-id) entry, leaving the site unstyled.
+    inlineStyles: true
   },
 
   css: ['~/assets/css/home.css'],
