@@ -36,6 +36,12 @@ class GenerateResponsiveVariantsCommand extends Command
         // command is idempotent, but it should finish in one run.
         set_time_limit(0);
 
+        // Backfill is a one-off CLI job: allow decoding very large
+        // masters that the web upload guard (512M cap) refuses, so their
+        // variants exist instead of visitors downloading the master.
+        @ini_set('memory_limit', '1024M');
+        config(['core.media.media.max_memory_limit' => '1024M']);
+
         if (RvMedia::isUsingCloud()) {
             $this->components->warn('Responsive variants are generated on local disk only; cloud storage is expected to resize via its CDN.');
 
@@ -88,6 +94,24 @@ class GenerateResponsiveVariantsCommand extends Command
 
             try {
                 $result = $variants->generate($url, (bool) $this->option('override'));
+
+                // A corrupt/truncated master (seen in production: a PNG
+                // cut short) must not block the ladder when a healthy
+                // twin in another format sits next to it.
+                if ($result['error'] && ! $result['generated']) {
+                    foreach (['webp', 'jpg', 'jpeg', 'png'] as $extension) {
+                        $twin = preg_replace('/\.[a-z0-9]+$/i', '.' . $extension, $url);
+                        if ($twin === $url || ! File::exists(RvMedia::getRealPath($twin) ?: '')) {
+                            continue;
+                        }
+                        $retry = $variants->generate($twin, (bool) $this->option('override'));
+                        if (! $retry['error'] || $retry['generated']) {
+                            $result = $retry;
+                            break;
+                        }
+                    }
+                }
+
                 $generated += count($result['generated']);
                 $skipped += count($result['skipped']);
 
