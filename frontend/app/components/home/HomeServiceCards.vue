@@ -23,7 +23,7 @@
             v-if="getOptimizedImageUrl(service.image, 768, 80, cmsOnly ? '' : '/images/pg.webp')"
             :src="getOptimizedImageUrl(service.image, 768, 80, cmsOnly ? '' : '/images/pg.webp')"
             :srcset="getImageSrcset(service.image, [480, 768, 1100])"
-            sizes="(max-width: 768px) 100vw, 550px"
+            sizes="(max-width: 767px) 92vw, 33vw"
             :alt="service.alt"
             loading="lazy"
             width="1100"

@@ -2,7 +2,7 @@
   <header class="site-header site-header-home">
     <div class="nav-container">
       <NuxtLink to="/" class="brand-link" :aria-label="t('common.home_brand_aria', { name: brandName })" @click="closeMobileMenu">
-        <img class="brand-logo" :src="getOptimizedImageUrl(logo, 320)" :srcset="getImageSrcset(logo, [320, 480])" sizes="(max-width: 767px) 138px, 244px" :alt="`${brandName} Logo`" width="244" height="60" decoding="async" @error="onResponsiveImageError($event, logo)">
+        <img class="brand-logo" :src="getOptimizedImageUrl(logo, 320)" :srcset="getImageSrcset(logo, [320, 480])" sizes="(max-width: 767px) 138px, 244px" :alt="`${brandName} Logo`" width="244" height="60" fetchpriority="high" decoding="async" @error="onResponsiveImageError($event, logo)">
       </NuxtLink>
 
       <nav id="primary-navigation" class="nav-links" :class="{ 'nav-open': isMobileMenuOpen }" :aria-label="t('common.main_nav')">

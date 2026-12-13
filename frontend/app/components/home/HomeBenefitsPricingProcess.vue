@@ -35,7 +35,7 @@
                 class="benefit-showcase-inline-image"
                 aria-live="polite"
               >
-                <img :src="getOptimizedImageUrl(benefit.image, 768)" :srcset="getImageSrcset(benefit.image, [480, 768, 1024])" sizes="(max-width: 767px) 100vw, 550px" :alt="benefit.alt" width="1100" height="825" loading="lazy" decoding="async" @error="onResponsiveImageError($event, benefit.image)">
+                <img :src="getOptimizedImageUrl(benefit.image, 768)" :srcset="getImageSrcset(benefit.image, [480, 768, 1024])" sizes="(max-width: 767px) 92vw, 33vw" :alt="benefit.alt" width="1100" height="825" loading="lazy" decoding="async" @error="onResponsiveImageError($event, benefit.image)">
               </span>
             </span>
           </button>
@@ -81,7 +81,7 @@
                 class="benefit-showcase-inline-image"
                 aria-live="polite"
               >
-                <img :src="getOptimizedImageUrl(benefit.image, 768)" :srcset="getImageSrcset(benefit.image, [480, 768, 1024])" sizes="(max-width: 767px) 100vw, 550px" :alt="benefit.alt" width="1100" height="825" loading="lazy" decoding="async" @error="onResponsiveImageError($event, benefit.image)">
+                <img :src="getOptimizedImageUrl(benefit.image, 768)" :srcset="getImageSrcset(benefit.image, [480, 768, 1024])" sizes="(max-width: 767px) 92vw, 33vw" :alt="benefit.alt" width="1100" height="825" loading="lazy" decoding="async" @error="onResponsiveImageError($event, benefit.image)">
               </span>
             </span>
           </button>
@@ -95,8 +95,8 @@
         <div class="pricing-main-image">
           <img
             :src="getOptimizedImageUrl(activePricingImage?.src, 1024)"
-            :srcset="getImageSrcset(activePricingImage?.src, [768, 1024, 1366, 1600])"
-            sizes="(max-width: 1199px) 100vw, 800px"
+            :srcset="getImageSrcset(activePricingImage?.src, [480, 768, 1024, 1366])"
+            sizes="(max-width: 767px) 92vw, (max-width: 1199px) 55vw, 560px"
             :alt="activePricingImage?.alt || ''"
             width="1100"
             height="825"
@@ -139,12 +139,13 @@
             v-if="benefit.image && loadedBenefitImages.has(benefit.image)"
             v-show="activeBenefitIndex === index"
             :src="getOptimizedImageUrl(benefit.image, 1024)"
-            :srcset="getImageSrcset(benefit.image, [768, 1024, 1366, 1600])"
-            sizes="(max-width: 1199px) 100vw, 800px"
+            :srcset="getImageSrcset(benefit.image, [480, 768, 1024, 1366])"
+            sizes="(max-width: 767px) 92vw, (max-width: 1199px) 55vw, 560px"
             :alt="benefit.alt"
             decoding="async"
             @error="onResponsiveImageError($event, benefit.image)"
-            :fetchpriority="activeBenefitIndex === index ? 'high' : 'low'"
+            loading="lazy"
+            fetchpriority="low"
             width="1100"
             height="825"
           >
