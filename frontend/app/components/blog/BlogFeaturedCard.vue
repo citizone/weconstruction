@@ -29,7 +29,7 @@
         <NuxtLink :to="`/tin-tuc/${post.slug}`">{{ post.title }}</NuxtLink>
       </h2>
       <p>{{ post.excerpt }}</p>
-      <NuxtLink class="text-link" :to="`/tin-tuc/${post.slug}`">
+      <NuxtLink class="text-link" :to="`/tin-tuc/${post.slug}`" :aria-label="`${t('blog_page.read_more')}: ${post.title}`">
         {{ t('blog_page.read_more') }} <span aria-hidden="true">↗</span>
       </NuxtLink>
     </div>

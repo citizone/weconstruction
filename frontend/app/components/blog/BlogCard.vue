@@ -61,7 +61,7 @@
       <h3>
         <NuxtLink :to="postHref">{{ post.title }}</NuxtLink>
       </h3>
-      <NuxtLink class="text-link" :to="postHref">
+      <NuxtLink class="text-link" :to="postHref" :aria-label="`${post.actionLabel || t('blog_page.read_link')}: ${post.title}`">
         {{ post.actionLabel || t('blog_page.read_link') }}
         <span aria-hidden="true">{{ post.actionIcon || '›' }}</span>
       </NuxtLink>

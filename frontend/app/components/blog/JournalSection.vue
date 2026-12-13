@@ -45,13 +45,13 @@
 
       <div v-if="articles.length" class="journal-grid">
         <article v-for="article in articles" :key="article.id" class="journal-card">
-          <NuxtLink class="journal-image" :to="getArticleHref(article.slug)">
+          <NuxtLink class="journal-image" :to="getArticleHref(article.slug)" :aria-label="article.title">
             <img
               v-if="article.image || !cmsOnly"
               :src="getOptimizedImageUrl(article.image, 600, 80, cmsOnly ? '' : '/images/pg.webp')"
               :srcset="getImageSrcset(article.image, [360, 600, 900])"
               sizes="(max-width: 768px) 100vw, 400px"
-              :alt="article.title"
+              alt=""
               loading="lazy"
               width="900"
               height="620"
@@ -77,7 +77,11 @@
             </NuxtLink>
           </h3>
           <p v-if="article.excerpt" class="journal-excerpt">{{ article.excerpt }}</p>
-          <NuxtLink class="read-link" :to="getArticleHref(article.slug)">
+          <NuxtLink
+            class="read-link"
+            :to="getArticleHref(article.slug)"
+            :aria-label="`${articleLinkLabel || t('home.journal.read_article')}: ${article.title}`"
+          >
             {{ articleLinkLabel || (cmsOnly ? '' : t('home.journal.read_article')) }} <span aria-hidden="true">›</span>
           </NuxtLink>
         </article>
