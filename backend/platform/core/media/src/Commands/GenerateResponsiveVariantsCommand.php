@@ -31,6 +31,11 @@ class GenerateResponsiveVariantsCommand extends Command
 
     public function handle(ResponsiveImageVariantService $variants): int
     {
+        // A full backfill is thousands of masters x 8 WebP encodes and
+        // legitimately runs far past the default 300s CLI limit; the
+        // command is idempotent, but it should finish in one run.
+        set_time_limit(0);
+
         if (RvMedia::isUsingCloud()) {
             $this->components->warn('Responsive variants are generated on local disk only; cloud storage is expected to resize via its CDN.');
 
