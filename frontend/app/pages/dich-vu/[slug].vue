@@ -1,5 +1,5 @@
 <template>
-  <ConstructionServiceLanding v-if="slug === 'thi-cong-xay-dung' || slug === 'xay-nha-tron-goi'" />
+  <ConstructionServiceLanding v-if="slug === 'xay-nha-tron-goi'" />
   <ServiceDetailPage v-else :slug="detailSlug" />
 </template>
 
