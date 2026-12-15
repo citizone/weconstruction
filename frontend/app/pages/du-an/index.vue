@@ -274,8 +274,16 @@ const featuredProjects = computed<HomeImageItem[]>(() => {
   return projects.value.slice(0, 6)
 })
 
-const heroImage = computed(() => settings.value?.projects_banner || '/images/pg.webp')
-const heroImageMobile = computed(() => settings.value?.default_page_banner_mobile || '/images/pg-mobile.webp')
+const heroImage = computed(() =>
+  normalizeImageUrl(projectsHero.value.image)
+  || settings.value?.projects_banner
+  || '/images/pg.webp',
+)
+const heroImageMobile = computed(() =>
+  normalizeImageUrl(projectsHero.value.image_mobile)
+  || settings.value?.default_page_banner_mobile
+  || '/images/pg-mobile.webp',
+)
 
 watch([categoryTabsList, locale], async () => {
   await nextTick()
@@ -302,8 +310,8 @@ function changePage(page: number): void {
   currentPage.value = page
 }
 
-// SEO and hero texts are managed in admin (Quản trị Website > Dự án);
-// the i18n strings remain as fallbacks.
+// CMS hero content and SEO are managed in admin (Quản trị Website > Dự án);
+// settings and i18n values remain as fallbacks.
 const { getPage } = useContent()
 const { data: projectsCmsPage } = await useAsyncData('frontend-page-projects', async () => {
   const response = await getPage('projects')
