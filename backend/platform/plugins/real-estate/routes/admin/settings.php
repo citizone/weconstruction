@@ -256,4 +256,34 @@ Route::group(['prefix' => 'settings', 'as' => 'real-estate.settings.'], function
         'uses' => 'Settings\QuotationInteriorSettingController@update',
         'permission' => 'real-estate.settings',
     ]);
+
+    Route::get('redirects', [
+        'as' => 'redirects.index',
+        'uses' => 'Settings\RedirectController@index',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::post('redirects', [
+        'as' => 'redirects.store',
+        'uses' => 'Settings\RedirectController@store',
+        'permission' => 'real-estate.settings',
+    ]);
+
+    Route::put('redirects/{redirect}', [
+        'as' => 'redirects.update',
+        'uses' => 'Settings\RedirectController@update',
+        'permission' => 'real-estate.settings',
+    ])->whereNumber('redirect');
+
+    Route::post('redirects/{redirect}/toggle', [
+        'as' => 'redirects.toggle',
+        'uses' => 'Settings\RedirectController@toggle',
+        'permission' => 'real-estate.settings',
+    ])->whereNumber('redirect');
+
+    Route::delete('redirects/{redirect}', [
+        'as' => 'redirects.destroy',
+        'uses' => 'Settings\RedirectController@destroy',
+        'permission' => 'real-estate.settings',
+    ])->whereNumber('redirect');
 });

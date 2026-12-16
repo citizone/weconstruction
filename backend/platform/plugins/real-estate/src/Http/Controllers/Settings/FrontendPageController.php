@@ -189,7 +189,7 @@ class FrontendPageController extends BaseController
 
         try {
             FrontendCacheService::purgeBackendCache();
-            FrontendCacheService::purgeFrontendCache();
+            FrontendCacheService::purgeAndWarmCore();
         } catch (\Throwable) {
         }
 
@@ -227,7 +227,7 @@ class FrontendPageController extends BaseController
 
         try {
             FrontendCacheService::purgeBackendCache();
-            FrontendCacheService::purgeFrontendCache();
+            FrontendCacheService::purgeAndWarmCore();
         } catch (\Throwable) {
         }
 
@@ -269,7 +269,7 @@ class FrontendPageController extends BaseController
 
         try {
             FrontendCacheService::purgeBackendCache();
-            FrontendCacheService::purgeFrontendCache();
+            FrontendCacheService::purgeAndWarmCore();
         } catch (\Throwable) {
         }
 
@@ -285,7 +285,7 @@ class FrontendPageController extends BaseController
 
         try {
             FrontendCacheService::purgeBackendCache();
-            FrontendCacheService::purgeFrontendCache();
+            FrontendCacheService::purgeAndWarmCore();
         } catch (\Throwable) {
         }
 
@@ -304,7 +304,7 @@ class FrontendPageController extends BaseController
 
         try {
             FrontendCacheService::purgeBackendCache();
-            FrontendCacheService::purgeFrontendCache();
+            FrontendCacheService::purgeAndWarmCore();
         } catch (\Throwable) {
         }
 

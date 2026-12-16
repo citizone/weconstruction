@@ -26,6 +26,7 @@ services:
     volumes:
       - ./backend:/var/www/html
       - /www/wwwroot/wecons-uploads:/var/www/html/storage/app/public
+      - we_cache_version:/var/cache/we-cache-version
     depends_on:
       mysql:
         condition: service_healthy
@@ -76,3 +77,7 @@ networks:
   we_network:
     name: we_network
     driver: bridge
+
+volumes:
+  we_cache_version:
+    driver: local

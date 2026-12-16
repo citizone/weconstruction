@@ -171,7 +171,7 @@ export const useSiteSettings = () => {
   const twitterImage = computed(() =>
     resolveShareImage(generalSettings.value?.twitter_image, '') || ogImage.value,
   )
-  const geoPlacename = computed(() => generalSettings.value?.geo_placename || 'Quận 1, Thành phố Hồ Chí Minh')
+  const geoPlacename = computed(() => generalSettings.value?.geo_placename || '14B-C Cống Quỳnh, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh')
   const geoRegion = computed(() => generalSettings.value?.geo_region || 'VN-SG')
   const geoPosition = computed(() => generalSettings.value?.geo_position || '10.7678;106.6859')
   const geoIcbm = computed(() => generalSettings.value?.geo_icbm || '10.7678, 106.6859')

@@ -4,8 +4,15 @@
     $endingURL = SlugHelper::getPublicSingleEndingURL();
     $canBeReviewed = apply_filters('core_slug_can_be_reviewed', Auth::user() && is_in_admin(true), $model);
 
+    // Display-only override: when the public site is a separate frontend
+    // app, plugins may map the model to its real frontend base URL/prefix
+    // (e.g. https://wecons.vn/tin-tuc) without changing slug storage.
+    $displayPrefix = apply_filters('slug_permalink_prefix', $prefix, $model);
+    $displayBase = apply_filters('slug_permalink_base_url', url($displayPrefix), $model, $displayPrefix);
+    $displayBase = rtrim((string) $displayBase, '/');
+
     $previewURL =
-        str_replace('--slug--', (string) $value, url($prefix) . '/' . config('packages.slug.general.pattern')) .
+        str_replace('--slug--', (string) $value, $displayBase . '/' . config('packages.slug.general.pattern')) .
         $endingURL .
         ($canBeReviewed && $preview ? '?preview=true' : '');
 @endphp
@@ -34,7 +41,7 @@
         >
             <x-slot:prepend>
                 <span class="input-group-text">
-                    {{ url($prefix) }}/
+                    {{ $displayBase }}/
                 </span>
             </x-slot:prepend>
 
@@ -71,7 +78,7 @@
             <div
                 class="slug-data"
                 data-url="{{ route('slug.create') }}"
-                data-view="{{ rtrim(str_replace('--slug--', '', url($prefix) . '/' . config('packages.slug.general.pattern')), '/') . '/' }}"
+                data-view="{{ rtrim(str_replace('--slug--', '', $displayBase . '/' . config('packages.slug.general.pattern')), '/') . '/' }}"
                 data-id="{{ $id ?: 0 }}"
             ></div>
             <input

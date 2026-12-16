@@ -103,16 +103,16 @@ export function buildOrganizationJsonLd(settings?: {
     alternateName: 'WECONS JSC',
     url: settings?.url || '/',
     logo: settings?.logo || '/images/logo.png',
-    telephone: settings?.hotline || '+84 353 34 93 92',
+    telephone: settings?.hotline || '+84961616150',
     taxID: settings?.taxId || '0305361561',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: settings?.address || '148-B Cống Quỳnh, Phường Phạm Ngũ Lão, Quận 1',
-      addressLocality: 'Hồ Chí Minh',
+      streetAddress: settings?.address || '14B-C Cống Quỳnh, Phường Cầu Ông Lãnh',
+      addressLocality: 'Thành phố Hồ Chí Minh',
       addressCountry: 'VN',
     },
     sameAs: [
-      'https://zalo.me/0903006985',
+      'https://zalo.me/0961616150',
     ],
   }
 }

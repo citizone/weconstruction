@@ -125,20 +125,28 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    // Public CMS pages: serve the SSR HTML from Nitro's SWR cache so
-    // repeat visits skip the 1-2s render+API round trip, revalidating in
-    // the background. The existing /api-proxy/purge-cache endpoint (called
-    // on CMS saves and from manage.sh) clears this cache too.
-    '/': { cache: { maxAge: 120, swr: true } },
-    '/tin-tuc/**': { cache: { maxAge: 300, swr: true } },
-    '/bai-viet/**': { cache: { maxAge: 300, swr: true } },
-    '/du-an/**': { cache: { maxAge: 300, swr: true } },
-    '/dich-vu/**': { cache: { maxAge: 600, swr: true } },
-    '/danh-muc-san-pham/**': { cache: { maxAge: 600, swr: true } },
-    '/gioi-thieu': { cache: { maxAge: 600, swr: true } },
-    '/lien-he': { cache: { maxAge: 600, swr: true } },
-    '/bao-gia': { cache: { maxAge: 300, swr: true } },
-    '/mau-nha-dep': { cache: { maxAge: 600, swr: true } },
+    // Public CMS pages: Nitro SWR is the second layer behind the Nginx
+    // full-page cache (docker/nginx/snippets/html-cache.conf). staleMaxAge
+    // is the key knob: without it an expired entry makes the next visitor
+    // wait for a full SSR render (measured 1.5-3.5s TTFB). With a long
+    // stale window the stale HTML is served instantly while Nitro
+    // revalidates in the background. CMS saves purge via
+    // /api-proxy/purge-cache and warmup re-renders core routes, so a long
+    // stale window does not mean stale content after edits.
+    '/': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
+    '/tin-tuc/**': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
+    '/bai-viet/**': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
+    '/du-an/**': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
+    '/dich-vu/**': { cache: { maxAge: 600, staleMaxAge: 86400, swr: true } },
+    '/gioi-thieu': { cache: { maxAge: 600, staleMaxAge: 86400, swr: true } },
+    '/lien-he': { cache: { maxAge: 600, staleMaxAge: 86400, swr: true } },
+    '/bao-gia': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
+    '/mau-nha-dep/**': { cache: { maxAge: 600, staleMaxAge: 86400, swr: true } },
+    '/dich-vu': { cache: { maxAge: 600, staleMaxAge: 86400, swr: true } },
+    '/du-an': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
+    '/tin-tuc': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
+    '/mau-nha-dep': { cache: { maxAge: 600, staleMaxAge: 86400, swr: true } },
+    '/process': { cache: { maxAge: 600, staleMaxAge: 86400, swr: true } },
     '/blog-api/**': {
       cache: { maxAge: 300, swr: true }
     },
@@ -146,8 +154,16 @@ export default defineNuxtConfig({
     '/projects/**': { redirect: { to: '/du-an/**', statusCode: 301 } },
     '/danh-muc-dich-vu': { redirect: { to: '/dich-vu', statusCode: 301 } },
     '/danh-muc-dich-vu/**': { redirect: { to: '/dich-vu/**', statusCode: 301 } },
-    '/san-pham': { redirect: { to: '/danh-muc-san-pham', statusCode: 301 } },
-    '/san-pham/**': { redirect: { to: '/danh-muc-san-pham/**', statusCode: 301 } },
+    '/san-pham': { redirect: { to: '/mau-nha-dep', statusCode: 301 } },
+    '/san-pham/**': { redirect: { to: '/mau-nha-dep/**', statusCode: 301 } },
+    // Canonical URL decisions (SEO audit 2026-12-16): house-model catalog
+    // lives at /mau-nha-dep and turnkey construction at
+    // /dich-vu/xay-nha-tron-goi; the old URLs 301 to them. These hard-coded
+    // rules are the safety net; CMS-managed redirects are handled by
+    // server/middleware/03-cms-redirects.ts.
+    '/danh-muc-san-pham': { redirect: { to: '/mau-nha-dep', statusCode: 301 } },
+    '/danh-muc-san-pham/**': { redirect: { to: '/mau-nha-dep/**', statusCode: 301 } },
+    '/dich-vu/thi-cong-xay-dung': { redirect: { to: '/dich-vu/xay-nha-tron-goi', statusCode: 301 } },
     '/danh-muc-bai-viet': { redirect: { to: '/tin-tuc', statusCode: 301 } },
     '/danh-muc-bai-viet/**': { redirect: { to: '/tin-tuc/danh-muc/**', statusCode: 301 } },
     '/tin-tuc-demo': { redirect: { to: '/bai-viet', statusCode: 301 } },

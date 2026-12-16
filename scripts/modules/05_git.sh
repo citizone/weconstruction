@@ -236,6 +236,7 @@ do_git_fetch_pull_smart_update() {
         fi
 
         $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
+        $COMPOSE up -d $BACKEND_SERVICES 2>/dev/null || true
         $COMPOSE restart $BACKEND_SERVICES
         echo -e "${GREEN}✓ Đã cập nhật xong Backend!${NC}"
     fi
@@ -251,6 +252,7 @@ do_git_fetch_pull_smart_update() {
     # 3. Xử lý Nginx
     if [ "$update_nginx" -eq 1 ]; then
         echo -e "${CYAN}→ [Nginx] Nạp lại cấu hình Nginx Gateway (0s downtime)...${NC}"
+        $COMPOSE up -d nginx 2>/dev/null || true
         $COMPOSE exec -T nginx nginx -t 2>/dev/null && $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
     fi
 
@@ -258,6 +260,10 @@ do_git_fetch_pull_smart_update() {
     if [ "$update_infra" -eq 1 ]; then
         echo -e "${CYAN}→ [Infra] Khởi chạy lại Docker Compose...${NC}"
         $COMPOSE up -d --remove-orphans
+    fi
+
+    if [ "$update_frontend" -eq 1 ] || [ "$update_backend" -eq 1 ] || [ "$update_nginx" -eq 1 ] || [ "$update_infra" -eq 1 ]; then
+        do_purge_and_warm_after_update
     fi
 
     docker image prune -f 2>/dev/null || true

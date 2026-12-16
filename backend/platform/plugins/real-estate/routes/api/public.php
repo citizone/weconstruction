@@ -233,3 +233,6 @@ Route::get('currencies', 'CurrencyController@index');
 // 20. Locations
 Route::get('cities', 'LocationController@cities');
 Route::get('states', 'LocationController@states');
+
+// 21. CMS-managed redirects (Nuxt middleware)
+Route::get('redirects', 'RedirectController@index');

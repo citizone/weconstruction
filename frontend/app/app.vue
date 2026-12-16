@@ -99,8 +99,8 @@ useHead(() => {
     priceRange: '$$$',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: gs.company_street_address || '148-C Cống Quỳnh, Phường Cầu Ông Lãnh',
-      addressLocality: gs.company_address_locality || 'Quận 1',
+      streetAddress: gs.company_street_address || '14B-C Cống Quỳnh, Phường Cầu Ông Lãnh',
+      addressLocality: gs.company_address_locality || 'Thành phố Hồ Chí Minh',
       addressRegion: gs.company_address_region || 'Thành phố Hồ Chí Minh',
       postalCode: gs.company_postal_code || '700000',
       addressCountry: gs.company_country || 'VN'

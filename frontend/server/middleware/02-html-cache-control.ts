@@ -27,6 +27,8 @@ export default defineEventHandler((event) => {
   // Browser always revalidates (max-age=0) so edited content shows up,
   // but shared caches may serve the page stale while revalidating in the
   // background instead of making the visitor wait for a full SSR render.
-  // Nitro's route SWR cache (nuxt.config routeRules) is the main TTFB win.
-  setResponseHeader(event, 'Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=600')
+  // The Nginx full-page cache (30m + background update) and Nitro SWR
+  // (nuxt.config routeRules, long staleMaxAge) keep TTFB low for everyone,
+  // including first-time/incognito visitors after warmup.
+  setResponseHeader(event, 'Cache-Control', 'public, max-age=0, s-maxage=1800, stale-while-revalidate=86400')
 })

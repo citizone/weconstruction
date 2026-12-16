@@ -142,14 +142,19 @@ interface ConstructionHeroContent extends Record<string, unknown> {
 }
 
 const { data: cmsPage } = await useAsyncData<ConstructionCmsPage | null>(
-  'frontend-service-page-thi-cong-xay-dung',
+  'frontend-service-page-xay-nha-tron-goi',
   async () => {
-    const response = await fetchApi<ConstructionCmsPage>('frontend-pages/service-thi-cong-xay-dung?_nocache=1')
-    if (!response.success || !response.data || !Array.isArray(response.data.sections)) {
-      return null
+    // Canonical CMS page is service-xay-nha-tron-goi; fall back to the
+    // pre-migration service-thi-cong-xay-dung slug until the backend
+    // rename lands.
+    for (const slug of ['service-xay-nha-tron-goi', 'service-thi-cong-xay-dung']) {
+      const response = await fetchApi<ConstructionCmsPage>(`frontend-pages/${slug}?_nocache=1`)
+      if (response.success && response.data && Array.isArray(response.data.sections)) {
+        return response.data
+      }
     }
 
-    return response.data
+    return null
   },
   { default: () => null },
 )
@@ -245,7 +250,7 @@ const service = computed<ServiceHighlight | undefined>(() => {
     ([] as ServiceHighlight[]).map(item => [item.slug, item]),
   )
   for (const item of siteServices.value || []) allServices.set(item.slug, item)
-  return allServices.get('thi-cong-xay-dung')
+  return allServices.get('xay-nha-tron-goi') || allServices.get('thi-cong-xay-dung')
 })
 const heroImage = computed(() =>
   normalizeImageUrl(cmsHero.value?.image) || normalizeImageUrl(service.value?.image) || servicesBanner.value || '/images/pg.webp',
@@ -283,13 +288,17 @@ const visibleArticles = computed<ArticleSummary[]>(() => {
   })
 })
 const canonicalUrl = computed(() => {
+  const fallback = `${siteUrl.replace(/\/$/, '')}/dich-vu/xay-nha-tron-goi`
   const configuredCanonical = toSafeText(cmsPage.value?.seo?.canonical_url)
+  // Ignore a stale CMS canonical still pointing at the redirected
+  // /dich-vu/thi-cong-xay-dung URL.
+  if (configuredCanonical.includes('thi-cong-xay-dung')) return fallback
   if (/^https?:\/\//i.test(configuredCanonical)) return configuredCanonical
   if (configuredCanonical) {
     return `${siteUrl.replace(/\/$/, '')}/${configuredCanonical.replace(/^\/+/, '')}`
   }
 
-  return `${siteUrl.replace(/\/$/, '')}/dich-vu/thi-cong-xay-dung`
+  return fallback
 })
 const pageDescription = computed(() => {
   const raw = toSafeText(

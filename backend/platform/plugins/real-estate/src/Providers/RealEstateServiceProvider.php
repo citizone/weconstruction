@@ -266,6 +266,15 @@ class RealEstateServiceProvider extends ServiceProvider
                     'icon' => 'ti ti-category',
                     'url' => fn () => route('property_category.index'),
                     'permissions' => ['property_category.index'],
+                ])
+                ->registerItem([
+                    'id' => 'cms-plugins-website-redirects',
+                    'priority' => 93,
+                    'parent_id' => 'cms-plugins-website-admin',
+                    'name' => 'plugins/real-estate::real-estate.redirects.menu',
+                    'icon' => 'ti ti-arrow-forward-up',
+                    'url' => fn () => route('real-estate.settings.redirects.index'),
+                    'permissions' => ['real-estate.settings'],
                 ]);
 
             try {

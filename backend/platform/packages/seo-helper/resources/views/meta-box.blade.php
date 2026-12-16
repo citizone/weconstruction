@@ -35,7 +35,7 @@
         </h4>
 
         <div class="page-url-seo">
-            <p>{{ !empty($object->id) && $object->url ? url(apply_filters(FILTER_SLUG_PREFIX, SlugHelper::getPrefix($object::class), $object)) . '/' . $object->slug : '-' }}
+            <p>{{ !empty($object->id) && $object->url ? $object->url : '-' }}
             </p>
         </div>
 

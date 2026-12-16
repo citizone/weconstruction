@@ -72,6 +72,8 @@ do_deploy() {
     echo -e "${YELLOW}→ [6/6] Kiểm tra trạng thái containers...${NC}"
     $COMPOSE ps
 
+    do_purge_and_warm_after_update
+
     echo -e "${GREEN}========================================================================${NC}"
     echo -e "${GREEN}🎉 DEPLOY HOÀN TẤT THÀNH CÔNG CHO HỆ THỐNG WE CONSTRUCTION!             ${NC}"
     echo -e "${GREEN}🌐 Website:     https://${DOMAIN:-wecons.vn}${NC}"
@@ -169,6 +171,12 @@ do_update_code() {
                     update_nginx=1
                     echo -e "   ${CYAN}+ Nhận diện thay đổi: Cấu hình Nginx Proxy${NC}"
                 fi
+
+                # Compose đổi (vd thêm volume cache Nginx) -> nạp lại infra
+                if echo "$changed_files" | grep -qE '^docker-compose'; then
+                    update_nginx=1
+                    echo -e "   ${CYAN}+ Nhận diện thay đổi: Docker Compose / Infra${NC}"
+                fi
             fi
             ;;
     esac
@@ -205,6 +213,7 @@ do_update_code() {
         $COMPOSE exec -T backend php artisan optimize:clear 2>/dev/null || true
         $COMPOSE exec -T backend php artisan config:cache 2>/dev/null || true
         $COMPOSE exec -T backend php artisan route:cache 2>/dev/null || true
+        $COMPOSE up -d $BACKEND_SERVICES 2>/dev/null || true
         $COMPOSE restart $BACKEND_SERVICES
         echo -e "${GREEN}✓ Đã cập nhật xong Backend!${NC}"
     fi
@@ -225,7 +234,13 @@ do_update_code() {
     # 3. Nạp lại Nginx nếu có thay đổi
     if [ "$update_nginx" -eq 1 ]; then
         echo -e "${YELLOW}→ [Nginx] Nạp lại cấu hình (0s downtime)...${NC}"
+        $COMPOSE up -d nginx 2>/dev/null || true
         $COMPOSE exec -T nginx nginx -t 2>/dev/null && $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
+    fi
+
+    # Code mới xong là cache phải sẵn sàng: purge HTML cũ + warm toàn bộ
+    if [ "$update_frontend" -eq 1 ] || [ "$update_backend" -eq 1 ] || [ "$update_nginx" -eq 1 ]; then
+        do_purge_and_warm_after_update
     fi
 
     docker image prune -f 2>/dev/null || true

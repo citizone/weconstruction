@@ -291,7 +291,12 @@ const serviceFound = computed(() => {
 })
 const isInteriorDesignService = computed(() => props.slug === 'thiet-ke-noi-that')
 const isArchitectureDesignService = computed(() => props.slug === 'thiet-ke-kien-truc')
-const isConstructionService = computed(() => props.slug === 'thi-cong-xay-dung')
+// /dich-vu/thi-cong-xay-dung 301s to /dich-vu/xay-nha-tron-goi (rendered by
+// ConstructionServiceLanding); keep both slugs recognised if this page is
+// ever rendered for the construction service.
+const isConstructionService = computed(() =>
+  props.slug === 'xay-nha-tron-goi' || props.slug === 'thi-cong-xay-dung',
+)
 const isRenovationService = computed(() => props.slug === 'cai-tao-nha')
 const isSpecializedService = computed(() =>
   isInteriorDesignService.value || isArchitectureDesignService.value || isConstructionService.value,
@@ -487,7 +492,7 @@ function toProjectArticle(project: ApiProject, index: number): ArticleSummary {
 const { data: constructionProjectArticles } = await useAsyncData<ArticleSummary[]>(
   `service-projects-${props.slug}`,
   async () => {
-    if (props.slug !== 'thi-cong-xay-dung') return fallbackProjectArticles
+    if (!isConstructionService.value) return fallbackProjectArticles
 
     try {
       const response = await getProjects({ per_page: 4, order: 'desc' })
@@ -584,6 +589,10 @@ const visiblePosts = computed<ArticleSummary[]>(() => {
 
 const canonicalUrl = computed(() => {
   const configuredCanonical = toSafeText(cmsPage.value?.seo?.canonical_url)
+  // Ignore a stale CMS canonical pointing at the redirected old URL.
+  if (configuredCanonical.includes('thi-cong-xay-dung')) {
+    return `${siteUrl.replace(/\/$/, '')}/dich-vu/xay-nha-tron-goi`
+  }
   if (/^https?:\/\//i.test(configuredCanonical)) return configuredCanonical
   if (configuredCanonical) {
     return `${siteUrl.replace(/\/$/, '')}/${configuredCanonical.replace(/^\/+/, '')}`

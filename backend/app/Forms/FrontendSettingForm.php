@@ -22,7 +22,7 @@ class FrontendSettingForm extends SettingForm
         $defaultNavJson = json_encode([
             ['label' => 'Giới thiệu', 'pageHref' => '/gioi-thieu'],
             ['label' => 'Dịch vụ', 'pageHref' => '/dich-vu'],
-            ['label' => 'Sản phẩm', 'pageHref' => '/danh-muc-san-pham'],
+            ['label' => 'Mẫu nhà đẹp', 'pageHref' => '/mau-nha-dep'],
             ['label' => 'Báo giá', 'pageHref' => '/bao-gia'],
             ['label' => 'Bài viết', 'pageHref' => '/tin-tuc'],
             ['label' => 'Liên hệ', 'pageHref' => '/lien-he'],
@@ -32,7 +32,7 @@ class FrontendSettingForm extends SettingForm
             ['label' => 'Giới thiệu', 'url' => '/gioi-thieu'],
             ['label' => 'Dịch vụ', 'url' => '/dich-vu'],
             ['label' => 'Dự án', 'url' => '/du-an'],
-            ['label' => 'Sản phẩm', 'url' => '/danh-muc-san-pham'],
+            ['label' => 'Mẫu nhà đẹp', 'url' => '/mau-nha-dep'],
             ['label' => 'Bài viết', 'url' => '/tin-tuc'],
             ['label' => 'Liên hệ', 'url' => '/lien-he'],
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
@@ -70,8 +70,8 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label('Hotline chính')
-                    ->value(setting('hotline', '+84 353 34 93 92'))
-                    ->placeholder('+84 353 34 93 92')
+                    ->value(setting('hotline', '0961616150'))
+                    ->placeholder('0961616150')
                     ->colspan(6)
             )
             ->add(
@@ -79,8 +79,8 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label('Hotline phụ / CSKH')
-                    ->value(setting('phone_secondary', '0903006985'))
-                    ->placeholder('0903006985')
+                    ->value(setting('phone_secondary', '0961616150'))
+                    ->placeholder('0961616150')
                     ->colspan(6)
             )
             ->add(
@@ -88,8 +88,8 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label('Email hỗ trợ')
-                    ->value(setting('contact_email', 'chanh.pth76@gmail.com'))
-                    ->placeholder('chanh.pth76@gmail.com')
+                    ->value(setting('contact_email', 'congtywecons@gmail.com'))
+                    ->placeholder('congtywecons@gmail.com')
                     ->colspan(6)
             )
             ->add(
@@ -105,7 +105,7 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label('Địa chỉ trụ sở')
-                    ->value(setting('address', '148-B Cống Quỳnh, Phường Phạm Ngũ Lão, Quận 1, TP. Hồ Chí Minh'))
+                    ->value(setting('address', '14B-C Cống Quỳnh, Phường Cầu Ông Lãnh, Tp.HCM'))
                     ->colspan(12)
             )
             ->add(
@@ -113,8 +113,8 @@ class FrontendSettingForm extends SettingForm
                 TextField::class,
                 TextFieldOption::make()
                     ->label('Link Zalo (Chat/Gọi)')
-                    ->value(setting('social_zalo', 'https://zalo.me/0903006985'))
-                    ->placeholder('https://zalo.me/0903006985')
+                    ->value(setting('social_zalo', 'https://zalo.me/0961616150'))
+                    ->placeholder('https://zalo.me/0961616150')
                     ->colspan(6)
             )
             ->add(
@@ -147,7 +147,7 @@ class FrontendSettingForm extends SettingForm
                 TextareaField::class,
                 TextareaFieldOption::make()
                     ->label('Đường dẫn nhúng Google Maps (Iframe/Embed URL)')
-                    ->value(setting('map_iframe', 'https://maps.google.com/maps?q=148-B%20Cong%20Quynh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed'))
+                    ->value(setting('map_iframe', 'https://maps.google.com/maps?q=14B-C%20Cong%20Quynh%2C%20Phuong%20Cau%20Ong%20Lanh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed'))
                     ->rows(3)
                     ->colspan(12)
             )

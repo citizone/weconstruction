@@ -151,7 +151,7 @@ const exploreLinks = computed(() => [
   { label: t("footer.explore_about"), url: "/gioi-thieu" },
   { label: t("footer.explore_services"), url: "/dich-vu" },
   { label: t("footer.explore_projects"), url: "/du-an" },
-  { label: t("footer.explore_products"), url: "/danh-muc-san-pham" },
+  { label: t("footer.explore_products"), url: "/mau-nha-dep" },
   { label: t("footer.explore_news"), url: "/tin-tuc" },
   { label: t("footer.explore_contact"), url: "/lien-he" },
 ]);

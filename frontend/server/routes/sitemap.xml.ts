@@ -147,7 +147,6 @@ export default defineEventHandler(async (event) => {
     { loc: `${siteUrl}/gioi-thieu`, changefreq: 'monthly', priority: 0.8 },
     { loc: `${siteUrl}/dich-vu`, changefreq: 'weekly', priority: 0.9 },
     { loc: `${siteUrl}/du-an`, changefreq: 'daily', priority: 0.9 },
-    { loc: `${siteUrl}/danh-muc-san-pham`, changefreq: 'weekly', priority: 0.8 },
     { loc: `${siteUrl}/mau-nha-dep`, changefreq: 'weekly', priority: 0.8 },
     { loc: `${siteUrl}/bao-gia`, changefreq: 'weekly', priority: 0.8 },
     { loc: `${siteUrl}/process`, changefreq: 'monthly', priority: 0.7 },
@@ -161,8 +160,24 @@ export default defineEventHandler(async (event) => {
   // mỗi trang dịch vụ published (slug "service-<route>") sinh 1 URL /dich-vu/<route>.
   // Bài viết SEO đã được seed vào blog nên API /posts ở bước 4 đã bao phủ,
   // không cần đọc seoArticles.json nữa.
+  // Canonical service detail URLs must be present even if the CMS API
+  // fails, so seed them first; the CMS list below only adds/refreshes.
+  const fallbackServiceRoutes = [
+    'xay-nha-tron-goi',
+    'thiet-ke-kien-truc',
+    'thiet-ke-noi-that',
+    'cai-tao-nha',
+  ]
+  for (const routeSlug of fallbackServiceRoutes) {
+    const loc = `${siteUrl}/dich-vu/${routeSlug}`
+    urls.set(loc, { loc, changefreq: 'monthly', priority: 0.8 })
+  }
+
   try {
-    const pagesResponse = await fetch(`${apiBase}/pages`, {
+    // GET /frontend-pages returns { success, data: [{ slug, updated_at }] }.
+    // (The old GET /pages + data.frontend_pages shape never matched, which
+    // is why service detail URLs were missing from the sitemap.)
+    const pagesResponse = await fetch(`${apiBase}/frontend-pages`, {
       headers: {
         Accept: 'application/json',
         ...(apiKey ? { 'X-API-KEY': apiKey } : {}),
@@ -170,15 +185,24 @@ export default defineEventHandler(async (event) => {
     })
     if (pagesResponse.ok) {
       const pagesPayload = await pagesResponse.json() as {
-        data?: { frontend_pages?: Array<{ slug?: string }> }
+        data?: Array<{ slug?: string; updated_at?: string }>
       }
-      for (const page of pagesPayload.data?.frontend_pages || []) {
+      for (const page of Array.isArray(pagesPayload.data) ? pagesPayload.data : []) {
         const slug = String(page.slug || '')
         if (!slug.startsWith('service-')) continue
-        const routeSlug = slug.slice('service-'.length)
+        let routeSlug = slug.slice('service-'.length)
         if (!routeSlug) continue
+        // /dich-vu/thi-cong-xay-dung 301s to the canonical turnkey URL;
+        // never list the redirected URL.
+        if (routeSlug === 'thi-cong-xay-dung') routeSlug = 'xay-nha-tron-goi'
         const loc = `${siteUrl}/dich-vu/${encodeURIComponent(routeSlug)}`
-        urls.set(loc, { loc, changefreq: 'monthly', priority: 0.8 })
+        const existing = urls.get(loc)
+        urls.set(loc, {
+          loc,
+          lastmod: formatDate(page.updated_at) || existing?.lastmod,
+          changefreq: 'monthly',
+          priority: 0.8,
+        })
       }
     }
   } catch (error) {
@@ -216,7 +240,7 @@ export default defineEventHandler(async (event) => {
   for (const [content, prefix, priority] of [
     [posts, '/tin-tuc', 0.8],
     [projects, '/du-an', 0.8],
-    [properties, '/danh-muc-san-pham', 0.7],
+    [properties, '/mau-nha-dep', 0.7],
     [categories, '/tin-tuc/danh-muc', 0.8],
   ] as const) {
     for (const item of content) {

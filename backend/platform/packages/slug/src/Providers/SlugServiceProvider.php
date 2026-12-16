@@ -136,7 +136,10 @@ class SlugServiceProvider extends ServiceProvider
 
                             return apply_filters(
                                 'slug_filter_url',
-                                url(ltrim($prefix . '/' . $slugKey, '/')) . SlugHelperFacade::getPublicSingleEndingURL()
+                                url(ltrim($prefix . '/' . $slugKey, '/')) . SlugHelperFacade::getPublicSingleEndingURL(),
+                                $model,
+                                $slugKey,
+                                $prefix
                             );
                         }
                     );

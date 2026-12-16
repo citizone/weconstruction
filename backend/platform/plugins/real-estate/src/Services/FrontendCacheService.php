@@ -19,11 +19,14 @@ class FrontendCacheService
             return rtrim((string) $configured, '/');
         }
 
-        // Ưu tiên kết nối mạng nội bộ Docker giữa backend và frontend container
+        // Ưu tiên lớp Nginx Docker (kèm Host thật ở warmup): warm qua Nginx
+        // mới nạp được full-page HTML cache mà khách thật sẽ nhận. Gọi thẳng
+        // frontend:3000 chỉ ấm Nitro, lớp Nginx vẫn lạnh.
         $candidates = [
+            'http://nginx',
+            'https://wecons.vn',
             'http://frontend:3000',
             'http://127.0.0.1:3000',
-            'https://wecons.vn',
             'http://localhost:3000',
         ];
 
@@ -31,10 +34,11 @@ class FrontendCacheService
             $ch = curl_init($url . '/api-proxy/settings');
             curl_setopt_array($ch, [
                 CURLOPT_NOBODY => true,
-                CURLOPT_TIMEOUT => 1,
-                CURLOPT_CONNECTTIMEOUT => 1,
+                CURLOPT_TIMEOUT => 2,
+                CURLOPT_CONNECTTIMEOUT => 2,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_SSL_VERIFYPEER => false,
+                CURLOPT_HTTPHEADER => self::warmHeaders(),
             ]);
             $res = curl_exec($ch);
             $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -45,7 +49,23 @@ class FrontendCacheService
             }
         }
 
-        return 'http://frontend:3000';
+        return 'http://nginx';
+    }
+
+    /**
+     * Header để warm đúng cache key Nginx (Host thật) và ghi đè entry cũ:
+     * X-WE-Cache-Refresh khiến Nginx bỏ qua bản cũ khi đọc nhưng lưu bản mới.
+     */
+    protected static function warmHeaders(): array
+    {
+        $host = parse_url((string) (env('NUXT_PUBLIC_SITE_URL') ?: 'https://wecons.vn'), PHP_URL_HOST) ?: 'wecons.vn';
+
+        return [
+            'Host: ' . $host,
+            'X-Forwarded-Proto: https',
+            'X-WE-Cache-Refresh: 1',
+            'Accept: text/html,application/json',
+        ];
     }
 
     /**
@@ -74,8 +94,30 @@ class FrontendCacheService
     /**
      * 2. Xóa sạch cache phía Frontend Nitro / Server API Proxy
      */
+    /**
+     * Đổi version full-page cache Nginx (shared volume): mọi HTML cũ bị bỏ
+     * khỏi cache key, kể cả trang vừa xoá hoặc URL vừa thêm redirect 301.
+     * Container Nginx theo dõi file này và tự reload trong ~5 giây.
+     */
+    public static function bumpNginxCacheVersion(): void
+    {
+        try {
+            $dir = env('WE_CACHE_VERSION_DIR') ?: '/var/cache/we-cache-version';
+            if (! is_dir($dir) || ! is_writable($dir)) {
+                return;
+            }
+            $version = time() . '-' . bin2hex(random_bytes(4));
+            $tmp = $dir . '/version.conf.tmp';
+            if (file_put_contents($tmp, 'set $we_cache_version "' . $version . '";' . PHP_EOL) !== false) {
+                rename($tmp, $dir . '/version.conf');
+            }
+        } catch (\Throwable) {
+        }
+    }
+
     public static function purgeFrontendCache(): bool
     {
+        self::bumpNginxCacheVersion();
         $urls = [
             'http://frontend:3000/api-proxy/purge-cache',
             'http://127.0.0.1:3000/api-proxy/purge-cache',
@@ -130,7 +172,11 @@ class FrontendCacheService
             '/bao-gia',
             '/lien-he',
             '/process',
-            '/danh-muc-san-pham',
+            '/mau-nha-dep',
+            '/dich-vu/xay-nha-tron-goi',
+            '/dich-vu/thiet-ke-kien-truc',
+            '/dich-vu/thiet-ke-noi-that',
+            '/dich-vu/cai-tao-nha',
             '/api-proxy/settings',
             '/api-proxy/menus?slug=main-menu',
             '/api-proxy/sliders',
@@ -142,34 +188,69 @@ class FrontendCacheService
         $routes = ! empty($customRoutes) ? $customRoutes : $defaultRoutes;
         $results = [];
 
-        foreach ($routes as $route) {
-            $target = $baseUrl . $route;
-            try {
-                $ch = curl_init($target);
+        // Warm song song tối đa 4 request: đủ nhanh mà không dồn backend SSR.
+        foreach (array_chunk($routes, 4) as $batch) {
+            $multi = curl_multi_init();
+            $handles = [];
+            foreach ($batch as $route) {
+                $ch = curl_init($baseUrl . $route);
                 curl_setopt_array($ch, [
                     CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_TIMEOUT => 3,
-                    CURLOPT_CONNECTTIMEOUT => 2,
+                    // SSR lạnh đo thực tế 1.5-3.5s; timeout 3s cũ khiến warmup
+                    // bỏ cuộc giữa chừng và trang vẫn lạnh cho khách đầu tiên.
+                    CURLOPT_TIMEOUT => 15,
+                    CURLOPT_CONNECTTIMEOUT => 3,
                     CURLOPT_SSL_VERIFYPEER => false,
                     CURLOPT_FOLLOWLOCATION => true,
-                    CURLOPT_HTTPHEADER => ['Accept: text/html,application/json'],
+                    CURLOPT_HTTPHEADER => self::warmHeaders(),
                 ]);
-                $start = microtime(true);
-                curl_exec($ch);
-                $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-                $duration = round((microtime(true) - $start) * 1000);
-                curl_close($ch);
-
+                curl_multi_add_handle($multi, $ch);
+                $handles[$route] = $ch;
+            }
+            $start = microtime(true);
+            do {
+                $status = curl_multi_exec($multi, $running);
+                if ($running) {
+                    curl_multi_select($multi, 1.0);
+                }
+            } while ($running && $status === CURLM_OK);
+            $duration = round((microtime(true) - $start) * 1000);
+            foreach ($handles as $route => $ch) {
                 $results[$route] = [
-                    'code' => $code,
+                    'code' => curl_getinfo($ch, CURLINFO_HTTP_CODE),
                     'time_ms' => $duration,
                 ];
-            } catch (\Throwable) {
-                $results[$route] = ['code' => 0, 'time_ms' => 0];
+                curl_multi_remove_handle($multi, $ch);
+                curl_close($ch);
             }
+            curl_multi_close($multi);
         }
 
         return $results;
+    }
+
+    /**
+     * Purge + nạp lại các trang cốt lõi (dùng sau khi sửa trang/cài đặt/
+     * redirect trong CMS để khách đầu tiên không phải chờ SSR).
+     */
+    public static function purgeAndWarmCore(): array
+    {
+        self::purgeFrontendCache();
+        // Chờ Nginx nhận version mới (vòng lặp kiểm tra mỗi 5 giây) rồi mới
+        // warm, tránh nạp vào cache key cũ sắp bị bỏ.
+        sleep(6);
+
+        return self::warmupFrontendCache([
+            '/',
+            '/dich-vu',
+            '/dich-vu/xay-nha-tron-goi',
+            '/mau-nha-dep',
+            '/du-an',
+            '/tin-tuc',
+            '/gioi-thieu',
+            '/bao-gia',
+            '/lien-he',
+        ]);
     }
 
     /**
@@ -179,6 +260,7 @@ class FrontendCacheService
     {
         self::purgeBackendCache();
         self::purgeFrontendCache();
+        sleep(6);
 
         return self::warmupFrontendCache();
     }
@@ -483,8 +565,8 @@ class FrontendCacheService
                 }
             }
 
-            // Xóa cache Frontend để nhận ảnh mới
-            self::purgeFrontendCache();
+            // Xóa cache Frontend để nhận ảnh mới + nạp lại trang cốt lõi
+            self::purgeAndWarmCore();
         } catch (\Throwable $e) {
             BaseHelper::logError($e);
         }

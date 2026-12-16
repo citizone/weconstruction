@@ -120,7 +120,8 @@
                     </div>
                     <div class="col-12 col-lg-8">
                         <label class="form-label">{{ trans('plugins/real-estate::real-estate.frontend_pages.canonical_url') }}</label>
-                        <input class="form-control" name="seo[canonical_url]" value="{{ $seo['canonical_url'] ?? '' }}" maxlength="1000">
+                        <input class="form-control" name="seo[canonical_url]" value="{{ $seo['canonical_url'] ?? '' }}" maxlength="1000" placeholder="/dich-vu/xay-nha-tron-goi">
+                        <small class="text-muted">{{ trans('plugins/real-estate::real-estate.frontend_pages.canonical_url_help') }}</small>
                     </div>
                     <div class="col-12 col-lg-4">
                         <label class="form-label">{{ trans('plugins/real-estate::real-estate.frontend_pages.robots') }}</label>

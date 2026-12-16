@@ -3,7 +3,7 @@
     <NuxtLink
       class="model-image"
       :to="model.slug
-        ? `${props.baseUrl || '/danh-muc-san-pham'}/${model.slug}`
+        ? `${props.baseUrl || '/mau-nha-dep'}/${model.slug}`
         : '/lien-he#consultation-form'"
       :aria-label="model.slug ? model.title : t('house_models_page.aria_discuss', { name: model.title })"
     >

@@ -3,16 +3,33 @@
 # MODULE 09: FRONTEND PERFORMANCE & CACHE WARM-UP (QUẢN LÝ CACHE & LÀM ẤM TRANG)
 # ==============================================================================
 
-# Xác định URL truy cập frontend (hỗ trợ cả Localhost, Docker và VPS Production)
+# Xác định URL truy cập frontend. Ưu tiên lớp Nginx Docker (cổng HTTP_PORT)
+# kèm Host thật: warmup phải đi qua Nginx thì full-page cache mới được nạp;
+# gọi thẳng frontend:3000 chỉ ấm Nitro, khách qua Nginx vẫn phải chờ SSR.
 get_frontend_base_url() {
     local candidate
-    for candidate in "http://127.0.0.1:3000" "http://localhost:3000" "https://${DOMAIN:-wecons.vn}" "http://${DOMAIN:-wecons.vn}"; do
-        if curl -s -k -o /dev/null -m 2 "$candidate/" 2>/dev/null; then
+    for candidate in "http://127.0.0.1:${HTTP_PORT:-8080}" "https://${DOMAIN:-wecons.vn}" "http://127.0.0.1:3000" "http://localhost:3000"; do
+        if curl -s -k -o /dev/null -m 2 -H "Host: ${DOMAIN:-wecons.vn}" -H "X-Forwarded-Proto: https" "$candidate/" 2>/dev/null; then
             echo "$candidate"
             return 0
         fi
     done
-    echo "http://127.0.0.1:3000"
+    echo "http://127.0.0.1:${HTTP_PORT:-8080}"
+}
+
+# Curl warmup: Host thật để đúng cache key của Nginx, header refresh để
+# Nginx bỏ qua bản cũ khi đọc nhưng lưu bản mới (ghi đè entry sau sửa CMS).
+we_warm_curl() {
+    curl -s -k \
+        -H "Host: ${DOMAIN:-wecons.vn}" \
+        -H "X-Forwarded-Proto: https" \
+        -H "X-WE-Cache-Refresh: 1" \
+        "$@"
+}
+
+# Xóa full-page cache HTML trong container Nginx Docker
+do_purge_nginx_html_cache() {
+    $COMPOSE exec -T nginx sh -c 'rm -rf /var/cache/nginx/we_html/*' 2>/dev/null || true
 }
 
 # 1. Xóa sạch toàn diện tất cả các tầng Cache
@@ -41,6 +58,7 @@ do_cache_purge_all() {
     # 3. Nginx Reverse Proxy Cache
     echo -e "${YELLOW}→ [3/5] Dọn dẹp bộ nhớ đệm Nginx Proxy...${NC}"
     rm -rf /www/server/nginx/proxy_cache_dir/* /tmp/nginx_proxy_cache/* /www/server/nginx/cache/* /dev/shm/nginx_cache/* 2>/dev/null || true
+    do_purge_nginx_html_cache
     $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || true
     echo -e "${GREEN}✓ Đã dọn sạch Nginx cache & nạp lại cấu hình!${NC}"
 
@@ -48,7 +66,7 @@ do_cache_purge_all() {
     echo -e "${YELLOW}→ [4/5] Gửi tín hiệu xóa cache nội bộ Frontend Nitro...${NC}"
     local base_url
     base_url="$(get_frontend_base_url)"
-    curl -s -k -X POST "$base_url/api-proxy/purge-cache" -o /dev/null 2>/dev/null || true
+    curl -s -k -X POST -H "Host: ${DOMAIN:-wecons.vn}" -H "X-Forwarded-Proto: https" "$base_url/api-proxy/purge-cache" -o /dev/null 2>/dev/null || true
 
     # 5. Khởi động lại Frontend container để làm mới 100% Nitro/Node RAM cache
     echo -e "${YELLOW}→ [5/5] Khởi động lại Frontend container để làm mới bộ nhớ RAM...${NC}"
@@ -76,7 +94,7 @@ do_cache_warmup() {
 
     local ready=0
     for i in $(seq 1 20); do
-        if curl -s -k -o /dev/null -m 2 "$base_url/" 2>/dev/null; then
+        if curl -s -k -o /dev/null -m 5 -H "Host: ${DOMAIN:-wecons.vn}" -H "X-Forwarded-Proto: https" "$base_url/" 2>/dev/null; then
             ready=1
             break
         fi
@@ -98,7 +116,11 @@ do_cache_warmup() {
         "/bao-gia"
         "/lien-he"
         "/process"
-        "/danh-muc-san-pham"
+        "/mau-nha-dep"
+        "/dich-vu/xay-nha-tron-goi"
+        "/dich-vu/thiet-ke-kien-truc"
+        "/dich-vu/thiet-ke-noi-that"
+        "/dich-vu/cai-tao-nha"
         "/sitemap.xml"
         "/api-proxy/settings"
         "/api-proxy/menus?slug=main-menu"
@@ -123,7 +145,7 @@ do_cache_warmup() {
     for r in "${routes[@]}"; do
         local full_url="${base_url}${r}"
         local res
-        res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$full_url" 2>/dev/null || echo "000|0")
+        res=$(we_warm_curl -o /dev/null -w "%{http_code}|%{time_total}" -m 30 "$full_url" 2>/dev/null || echo "000|0")
         local code="${res%%|*}"
         local time_s="${res##*|}"
         local time_ms
@@ -140,7 +162,7 @@ do_cache_warmup() {
     echo ""
     echo -e "${CYAN}→ [2/4] Quét và nạp trước trang chi tiết Dự án tiêu biểu (/du-an/[slug])...${NC}"
     local project_slugs
-    project_slugs=$(curl -s -k "$base_url/api-proxy/properties?per_page=6" "$base_url/api-proxy/projects?per_page=6" 2>/dev/null | grep -oE '"(key|slug)":"[^"]+' | cut -d'"' -f4 | grep -v '^[0-9]\+$' | sort -u | head -n 4 || true)
+    project_slugs=$(we_warm_curl "$base_url/api-proxy/properties?per_page=6" "$base_url/api-proxy/projects?per_page=6" 2>/dev/null | grep -oE '"(key|slug)":"[^"]+' | cut -d'"' -f4 | grep -v '^[0-9]\+$' | sort -u | head -n 4 || true)
     if [ -z "$project_slugs" ]; then
         project_slugs="modern-villa contemporary-townhouse resort-villa minimalist-home"
     fi
@@ -149,7 +171,7 @@ do_cache_warmup() {
         [ -z "$slug" ] && continue
         local p_url="${base_url}/du-an/${slug}"
         local res
-        res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$p_url" 2>/dev/null || echo "000|0")
+        res=$(we_warm_curl -o /dev/null -w "%{http_code}|%{time_total}" -m 30 "$p_url" 2>/dev/null || echo "000|0")
         local code="${res%%|*}"
         local time_s="${res##*|}"
         local time_ms
@@ -162,7 +184,7 @@ do_cache_warmup() {
     echo -e "${CYAN}→ [3/4] Quét và nạp trước trang chi tiết Bài viết & Tin tức tiêu biểu (/tin-tuc/[slug])...${NC}"
     local post_slugs
     if command -v node >/dev/null 2>&1; then
-        post_slugs=$(curl -s -k "$base_url/blog-api/posts?per_page=6" 2>/dev/null | node -e '
+        post_slugs=$(we_warm_curl "$base_url/blog-api/posts?per_page=6" 2>/dev/null | node -e '
             let d = "";
             process.stdin.on("data", c => d += c);
             process.stdin.on("end", () => {
@@ -174,7 +196,7 @@ do_cache_warmup() {
             });
         ' 2>/dev/null)
     elif command -v jq >/dev/null 2>&1; then
-        post_slugs=$(curl -s -k "$base_url/blog-api/posts?per_page=6" 2>/dev/null | jq -r '.data[]?.slug // empty' 2>/dev/null | head -n 6)
+        post_slugs=$(we_warm_curl "$base_url/blog-api/posts?per_page=6" 2>/dev/null | jq -r '.data[]?.slug // empty' 2>/dev/null | head -n 6)
     fi
     if [ -z "$post_slugs" ]; then
         post_slugs="thi-cong-toa-nha-van-phong-5-20-tang-tong-thau-boq cach-danh-gia-chon-nha-thau-xay-dung-tphcm-uy-tin cai-tao-tham-my-vien-nhieu-tang-tphcm-khao-sat-thi-cong hoan-thien-nha-lien-ke-moi-ban-giao-tphcm-checklist-du-toan"
@@ -184,7 +206,7 @@ do_cache_warmup() {
         [ -z "$slug" ] && continue
         local b_url="${base_url}/tin-tuc/${slug}"
         local res
-        res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$b_url" 2>/dev/null || echo "000|0")
+        res=$(we_warm_curl -o /dev/null -w "%{http_code}|%{time_total}" -m 30 "$b_url" 2>/dev/null || echo "000|0")
         local code="${res%%|*}"
         local time_s="${res##*|}"
         local time_ms
@@ -197,7 +219,7 @@ do_cache_warmup() {
     echo -e "${CYAN}→ [4/4] Quét và nạp trước Chuyên mục Bài viết tiêu biểu (/tin-tuc/danh-muc/[slug])...${NC}"
     local cat_slugs
     if command -v node >/dev/null 2>&1; then
-        cat_slugs=$(curl -s -k "$base_url/blog-api/categories" 2>/dev/null | node -e '
+        cat_slugs=$(we_warm_curl "$base_url/blog-api/categories" 2>/dev/null | node -e '
             let d = "";
             process.stdin.on("data", c => d += c);
             process.stdin.on("end", () => {
@@ -209,7 +231,7 @@ do_cache_warmup() {
             });
         ' 2>/dev/null)
     elif command -v jq >/dev/null 2>&1; then
-        cat_slugs=$(curl -s -k "$base_url/blog-api/categories" 2>/dev/null | jq -r '.data[]?.slug // empty' 2>/dev/null | grep -v '^tin-tuc$' | head -n 6)
+        cat_slugs=$(we_warm_curl "$base_url/blog-api/categories" 2>/dev/null | jq -r '.data[]?.slug // empty' 2>/dev/null | grep -v '^tin-tuc$' | head -n 6)
     fi
     if [ -z "$cat_slugs" ]; then
         cat_slugs="biet-thu nha-pho van-phong-va-tham-my-vien kinh-nghiem-xay-dung"
@@ -219,7 +241,7 @@ do_cache_warmup() {
         [ -z "$c_slug" ] && continue
         local c_url="${base_url}/tin-tuc/danh-muc/${c_slug}"
         local res
-        res=$(curl -s -k -o /dev/null -w "%{http_code}|%{time_total}" -m 15 "$c_url" 2>/dev/null || echo "000|0")
+        res=$(we_warm_curl -o /dev/null -w "%{http_code}|%{time_total}" -m 30 "$c_url" 2>/dev/null || echo "000|0")
         local code="${res%%|*}"
         local time_s="${res##*|}"
         local time_ms
@@ -227,9 +249,33 @@ do_cache_warmup() {
         printf "${GREEN}%-40s${NC} | ${GREEN}%-10s${NC} | ${CYAN}%5sms${NC}\n" "/tin-tuc/danh-muc/$c_slug" "$code OK" "$time_ms"
     done
 
-    # 4. Tự động gửi thông báo IndexNow tới Search Engines (Bing, Yandex)
+    # 5. Nạp sẵn TOÀN BỘ URL trong sitemap vào full-page cache Nginx
+    # (song song có giới hạn để không dồn backend). Đây là bước quyết định
+    # khách ẩn danh/vào lần đầu nhận HTML ngay thay vì chờ SSR từng trang.
     echo ""
-    do_indexnow_submit
+    echo -e "${CYAN}→ [5/5] Nạp trước toàn bộ URL sitemap vào cache Nginx...${NC}"
+    local sitemap_paths
+    sitemap_paths=$(we_warm_curl -m 30 "$base_url/sitemap.xml" 2>/dev/null \
+        | grep -o '<loc>[^<]*' | sed 's/<loc>//g' \
+        | sed -E 's#^https?://[^/]+##' | sed 's/^$/\//' | sort -u \
+        | head -n "${WE_WARM_MAX_URLS:-200}" || true)
+    if [ -n "$sitemap_paths" ]; then
+        local warm_total warm_ok
+        warm_total=$(printf '%s\n' "$sitemap_paths" | wc -l)
+        warm_ok=$(printf '%s\n' "$sitemap_paths" | xargs -P "${WE_WARM_PARALLEL:-4}" -I{} sh -c \
+            'code=$(curl -s -k -o /dev/null -w "%{http_code}" -m 30 -H "Host: $3" -H "X-Forwarded-Proto: https" -H "X-WE-Cache-Refresh: 1" "$1$2" 2>/dev/null); [ "$code" = "200" ] && echo ok' \
+            _ "$base_url" {} "${DOMAIN:-wecons.vn}" | wc -l)
+        echo -e "${GREEN}✓ Đã nạp ${warm_ok}/${warm_total} URL sitemap vào cache Nginx (HTTP 200).${NC}"
+    else
+        echo -e "${YELLOW}⚠️  Không đọc được sitemap để nạp toàn bộ URL; các trang cốt lõi ở trên đã được nạp.${NC}"
+    fi
+
+    # 6. Tự động gửi thông báo IndexNow tới Search Engines (Bing, Yandex)
+    # (bỏ qua khi warm tự động sau update/deploy: WE_SKIP_INDEXNOW=1)
+    if [ "${WE_SKIP_INDEXNOW:-0}" != "1" ]; then
+        echo ""
+        do_indexnow_submit
+    fi
 
     echo ""
     echo -e "${GREEN}========================================================================${NC}"
@@ -237,6 +283,14 @@ do_cache_warmup() {
     echo -e "${GREEN}⚡ Mọi trang web hiện đã được render sẵn trong bộ nhớ đệm (RAM/Storage). ${NC}"
     echo -e "${GREEN}🚀 Khách hàng lướt bất kỳ trang nào cũng phản hồi tức thì và cực mượt!   ${NC}"
     echo -e "${GREEN}========================================================================${NC}"
+}
+
+# Sau deploy/update: HTML cũ trong Nginx phải bỏ, rồi nạp sẵn bản mới
+# (core + toàn bộ sitemap) để khách đầu tiên sau update không chờ SSR.
+do_purge_and_warm_after_update() {
+    echo -e "${CYAN}→ [Cache] Xóa HTML cache Nginx cũ & nạp sẵn bản mới (warmup)...${NC}"
+    do_purge_nginx_html_cache
+    WE_SKIP_INDEXNOW=1 do_cache_warmup || echo -e "${YELLOW}⚠️  Warmup chưa hoàn tất; cache sẽ tự nạp theo lượt truy cập + background update.${NC}"
 }
 
 # 3. Quy trình trọn gói khi có code mới: Xóa cache -> Khởi động lại -> Làm ấm lại toàn bộ
@@ -332,7 +386,7 @@ do_indexnow_submit() {
     url_list=$(curl -s -k "$base_url/sitemap.xml" 2>/dev/null | grep -o '<loc>[^<]*' | sed 's/<loc>//g' || true)
 
     if [ -z "$url_list" ]; then
-        url_list="https://${host}/ https://${host}/gioi-thieu https://${host}/du-an https://${host}/dich-vu https://${host}/tin-tuc https://${host}/bao-gia https://${host}/process https://${host}/lien-he https://${host}/danh-muc-san-pham"
+        url_list="https://${host}/ https://${host}/gioi-thieu https://${host}/du-an https://${host}/dich-vu https://${host}/tin-tuc https://${host}/bao-gia https://${host}/process https://${host}/lien-he https://${host}/mau-nha-dep"
     fi
 
     # Format JSON array
@@ -389,7 +443,7 @@ menu_cache_optimization() {
             5)
                 echo -e "${YELLOW}🧹 Đang xóa cache riêng Frontend...${NC}"
                 local bu="$(get_frontend_base_url)"
-                curl -s -k -X POST "$bu/api-proxy/purge-cache" -o /dev/null 2>/dev/null || true
+                curl -s -k -X POST -H "Host: ${DOMAIN:-wecons.vn}" -H "X-Forwarded-Proto: https" "$bu/api-proxy/purge-cache" -o /dev/null 2>/dev/null || true
                 $COMPOSE restart frontend 2>/dev/null || true
                 echo -e "${GREEN}✓ Đã xóa cache và khởi động lại Frontend!${NC}"
                 ;;

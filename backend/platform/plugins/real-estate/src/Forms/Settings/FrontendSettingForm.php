@@ -42,7 +42,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.hotline'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.hotline'))
-                    ->value(setting('weconstruction_hotline', '+84 353 34 93 92'))
+                    ->value(setting('weconstruction_hotline', '0961616150'))
             )
             ->add(
                 'weconstruction_phone_secondary',
@@ -50,7 +50,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.phone_secondary'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.phone_secondary'))
-                    ->value(setting('weconstruction_phone_secondary', '0903006985'))
+                    ->value(setting('weconstruction_phone_secondary', '0961616150'))
             )
             ->add(
                 'weconstruction_contact_email',
@@ -58,7 +58,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.contact_email'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.contact_email'))
-                    ->value(setting('weconstruction_contact_email', 'chanh.pth76@gmail.com'))
+                    ->value(setting('weconstruction_contact_email', 'congtywecons@gmail.com'))
             )
             ->add(
                 'weconstruction_email_support',
@@ -66,7 +66,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.email_support'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.email_support'))
-                    ->value(setting('weconstruction_email_support', 'chanh.pth76@gmail.com'))
+                    ->value(setting('weconstruction_email_support', 'congtywecons@gmail.com'))
             )
             ->add(
                 'weconstruction_address',
@@ -91,7 +91,7 @@ class FrontendSettingForm extends SettingForm
                     ->label(trans('plugins/real-estate::real-estate.fields.map_iframe'))
                     ->rows(2)
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.map_iframe'))
-                    ->value(setting('weconstruction_map_iframe', 'https://maps.google.com/maps?q=148-B%20Cong%20Quynh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed'))
+                    ->value(setting('weconstruction_map_iframe', 'https://maps.google.com/maps?q=14B-C%20Cong%20Quynh%2C%20Phuong%20Cau%20Ong%20Lanh%2C%20Ho%20Chi%20Minh%20City&t=&z=15&ie=UTF8&iwloc=&output=embed'))
             )
             ->add(
                 'weconstruction_social_zalo',
@@ -99,7 +99,7 @@ class FrontendSettingForm extends SettingForm
                 TextFieldOption::make()
                     ->label(trans('plugins/real-estate::real-estate.fields.social_zalo'))
                     ->placeholder(trans('plugins/real-estate::real-estate.placeholders.social_zalo'))
-                    ->value(setting('weconstruction_social_zalo', 'https://zalo.me/0903006985'))
+                    ->value(setting('weconstruction_social_zalo', 'https://zalo.me/0961616150'))
             )
             ->add(
                 'weconstruction_social_facebook',

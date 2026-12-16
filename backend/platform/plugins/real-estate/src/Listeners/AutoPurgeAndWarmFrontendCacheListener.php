@@ -43,16 +43,19 @@ class AutoPurgeAndWarmFrontendCacheListener
                 FrontendCacheService::purgeFrontendCache();
 
                 // Xác định route cụ thể của đối tượng vừa thay đổi (nếu có slug)
-                $routesToWarm = ['/', '/api-proxy/settings', '/api-proxy/menus?slug=main-menu'];
+                $routesToWarm = ['/', '/dich-vu', '/dich-vu/xay-nha-tron-goi', '/mau-nha-dep', '/du-an', '/tin-tuc', '/api-proxy/settings', '/api-proxy/menus?slug=main-menu'];
                 $data = $event->data ?? null;
 
                 if ($data && isset($data->slug)) {
                     $slug = is_string($data->slug) ? $data->slug : ($data->slug->key ?? '');
                     if ($slug) {
                         $table = method_exists($data, 'getTable') ? $data->getTable() : '';
-                        if (str_contains($table, 'project') || str_contains($table, 'properties')) {
+                        if (str_contains($table, 'project')) {
                             $routesToWarm[] = '/du-an';
                             $routesToWarm[] = '/du-an/' . $slug;
+                        } elseif (str_contains($table, 'properties')) {
+                            $routesToWarm[] = '/mau-nha-dep';
+                            $routesToWarm[] = '/mau-nha-dep/' . $slug;
                         } elseif (str_contains($table, 'post') || str_contains($table, 'blog')) {
                             $routesToWarm[] = '/tin-tuc';
                             $routesToWarm[] = '/tin-tuc/' . $slug;
@@ -60,7 +63,8 @@ class AutoPurgeAndWarmFrontendCacheListener
                     }
                 }
 
-                // Render trước cache mới để frontend có dữ liệu tức thì
+                // Chờ Nginx nhận version cache mới rồi render trước cache
+                sleep(6);
                 FrontendCacheService::warmupFrontendCache($routesToWarm);
             }
         } catch (Exception $e) {

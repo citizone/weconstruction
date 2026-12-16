@@ -34,6 +34,7 @@ use Botble\RealEstate\Services\CouponService;
 use Botble\RealEstate\Services\PackageCreditService;
 use Botble\RealEstate\Services\HandleFrontPages;
 use Botble\RealEstate\Services\PackagePaymentFeeService;
+use Botble\RealEstate\Supports\FrontendPermalink;
 use Botble\RealEstate\Supports\InvoiceHelper;
 use Botble\RealEstate\Supports\TwigExtension;
 use Botble\RealEstate\Tables\PropertyTable;
@@ -64,6 +65,28 @@ class HookServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // Public site is the Nuxt frontend (wecons.vn), CMS is
+        // admin.wecons.vn: show real frontend permalinks in admin
+        // (blog /tin-tuc, project /du-an, property /mau-nha-dep)
+        // without changing stored slug keys/prefixes.
+        add_filter('slug_permalink_prefix', function ($prefix, $model) {
+            $mapped = FrontendPermalink::prefixFor(is_object($model) ? $model::class : null);
+
+            return $mapped ?? $prefix;
+        }, 20, 2);
+
+        add_filter('slug_permalink_base_url', function ($baseUrl, $model, $displayPrefix = null) {
+            if (! FrontendPermalink::isMapped(is_object($model) ? $model::class : null)) {
+                return $baseUrl;
+            }
+
+            return FrontendPermalink::baseUrl() . '/' . trim((string) $displayPrefix, '/');
+        }, 20, 3);
+
+        add_filter('slug_filter_url', function ($url, $model = null) {
+            return is_string($url) ? FrontendPermalink::rewrite($url, $model) : $url;
+        }, 20, 2);
+
         $this->app->booted(function (): void {
             add_filter(BASE_FILTER_TOP_HEADER_LAYOUT, [$this, 'registerTopHeaderNotification'], 130);
             add_filter('core_layout_before_content', function ($html) {

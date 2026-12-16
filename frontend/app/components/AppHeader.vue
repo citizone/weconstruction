@@ -102,7 +102,7 @@
               <NuxtLink
                 v-for="category in houseModelCategories.filter(category => category.id !== 'all')"
                 :key="category.id"
-                :to="{ path: '/danh-muc-san-pham', query: { category: category.id } }"
+                :to="{ path: '/mau-nha-dep', query: { category: category.id } }"
                 class="submenu-item"
                 @click="closeMobileMenu"
               >
@@ -231,7 +231,14 @@ const isHome = computed(() => route.path === '/')
 
 const navItems = computed(() => {
   if (headerNav.value && headerNav.value.length > 0) {
-    return headerNav.value
+    // Normalize stale CMS nav hrefs to the canonical URLs instead of
+    // relying on the 301s (SEO audit 2026-12-16).
+    return headerNav.value.map(item => ({
+      ...item,
+      pageHref: item.pageHref
+        .replace(/^\/danh-muc-san-pham(?=\/|\?|#|$)/, '/mau-nha-dep')
+        .replace(/^\/dich-vu\/thi-cong-xay-dung(?=\/|\?|#|$)/, '/dich-vu/xay-nha-tron-goi'),
+    }))
   }
   return [
     { label: t('nav.header_about'), pageHref: '/gioi-thieu' },
@@ -263,6 +270,7 @@ const getSubmenuType = (item: { label: string; pageHref: string }): SubmenuType 
   ) return 'articles'
   if (
     href === '/du-an'
+    || href === '/mau-nha-dep'
     || href === '/danh-muc-san-pham'
     || label.includes('mau nha dep')
     || label.includes('mau nha đep')

@@ -11,7 +11,7 @@
         v-for="(service, index) in services"
         :key="service.slug || service.title"
         class="about-service-card"
-        to="/danh-muc-san-pham"
+        to="/mau-nha-dep"
       >
         <img
           :src="normalizeImageUrl(service.image)"

@@ -34,10 +34,10 @@ class FrontendPageDefaults
             ],
         ];
 
-        if (in_array($service['slug'] ?? '', ['thiet-ke-noi-that', 'thiet-ke-kien-truc', 'thi-cong-xay-dung'], true)) {
+        if (in_array($service['slug'] ?? '', ['thiet-ke-noi-that', 'thiet-ke-kien-truc', 'xay-nha-tron-goi', 'thi-cong-xay-dung'], true)) {
             $sections = [$hero, $knowledge];
 
-            if (($service['slug'] ?? '') === 'thi-cong-xay-dung') {
+            if (in_array($service['slug'] ?? '', ['xay-nha-tron-goi', 'thi-cong-xay-dung'], true)) {
                 $sections[] = [
                     'section_key' => 'estimate',
                     'section_type' => 'service_estimate',
@@ -134,6 +134,16 @@ class FrontendPageDefaults
 
                 $name = trim((string) ($service['title'] ?? $service['name'] ?? ''));
                 $routeSlug = trim((string) ($service['slug'] ?? Str::slug($name)));
+
+                // Legacy service slug renamed for SEO: never recreate the
+                // old service-thi-cong-xay-dung page from stale settings.
+                if ($routeSlug === 'thi-cong-xay-dung') {
+                    $routeSlug = 'xay-nha-tron-goi';
+                    $service['slug'] = $routeSlug;
+                    if ($name === 'Thi Công Xây Dựng Trọn Gói') {
+                        $name = 'Xây nhà trọn gói';
+                    }
+                }
 
                 if ($name === '' || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $routeSlug)) {
                     continue;
@@ -772,7 +782,7 @@ class FrontendPageDefaults
                     'title' => 'Mẫu nhà đẹp | WE Construction',
                     'description' => 'Khám phá bộ sưu tập mẫu nhà và ý tưởng kiến trúc được tuyển chọn bởi WE Construction.',
                     'keywords' => 'mẫu nhà đẹp, mẫu biệt thự, mẫu nhà phố, thiết kế kiến trúc',
-                    'canonical_url' => '/mau-nha',
+                    'canonical_url' => '/mau-nha-dep',
                     'robots' => 'index,follow',
                     'og_title' => 'Mẫu nhà đẹp | WE Construction',
                     'og_description' => 'Tham khảo bộ sưu tập ý tưởng nhà ở và kiến trúc từ WECONS.',

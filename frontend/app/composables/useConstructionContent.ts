@@ -15,9 +15,10 @@ export interface ConstructionContent {
 }
 
 /**
- * Construction landing content (page "Thi công xây dựng") is managed in admin
- * as the "construction_content" section of the service-thi-cong-xay-dung CMS
- * page (Frontend Pages). Seeded by migration from the former
+ * Construction landing content (page "Xây nhà trọn gói") is managed in admin
+ * as the "construction_content" section of the service-xay-nha-tron-goi CMS
+ * page (Frontend Pages), falling back to the pre-migration
+ * service-thi-cong-xay-dung slug. Seeded by migration from the former
  * constructionServiceContent.ts data file.
  */
 export const useConstructionContent = () => {
@@ -26,12 +27,15 @@ export const useConstructionContent = () => {
   const { data: constructionContent } = useAsyncData<ConstructionContent>(
     'construction-service-content',
     async () => {
-      const response = await getPage('service-thi-cong-xay-dung')
-      if (!response?.success) return {}
-      const section = (response.data?.sections || []).find(
-        (item: { key?: string }) => item.key === 'construction_content',
-      )
-      return (section?.content || {}) as ConstructionContent
+      for (const slug of ['service-xay-nha-tron-goi', 'service-thi-cong-xay-dung']) {
+        const response = await getPage(slug)
+        if (!response?.success) continue
+        const section = (response.data?.sections || []).find(
+          (item: { key?: string }) => item.key === 'construction_content',
+        )
+        if (section?.content) return section.content as ConstructionContent
+      }
+      return {}
     },
     { default: () => ({}) },
   )
