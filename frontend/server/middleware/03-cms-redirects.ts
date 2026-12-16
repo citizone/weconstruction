@@ -31,7 +31,7 @@ const CACHE_TTL_MS = 60_000
 const FETCH_TIMEOUT_MS = 1_500
 const VALID_STATUS_CODES = new Set([301, 302, 303, 307, 308])
 const SKIP_PREFIXES = ['/api', '/api-proxy', '/blog-api', '/cms-page-api', '/_nuxt', '/admin']
-const SKIP_PATHS = new Set(['/sitemap.xml', '/robots.txt'])
+const SKIP_PATHS = new Set(['/sitemap.xml', '/robots.txt', '/dich-vu/thi-cong-xay-dung'])
 
 let cache: CachedRedirects | null = null
 let inFlight: Promise<CachedRedirects> | null = null

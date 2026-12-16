@@ -231,14 +231,14 @@ const isHome = computed(() => route.path === '/')
 
 const navItems = computed(() => {
   if (headerNav.value && headerNav.value.length > 0) {
-    // Normalize stale CMS nav hrefs to the canonical URLs instead of
-    // relying on the 301s (SEO audit 2026-12-16).
-    return headerNav.value.map(item => ({
-      ...item,
-      pageHref: item.pageHref
-        .replace(/^\/danh-muc-san-pham(?=\/|\?|#|$)/, '/mau-nha-dep')
-        .replace(/^\/dich-vu\/thi-cong-xay-dung(?=\/|\?|#|$)/, '/dich-vu/xay-nha-tron-goi'),
-    }))
+    // Drop stale CMS links to the retired construction-service URL.
+    return headerNav.value
+      .filter(item => !/^\/dich-vu\/thi-cong-xay-dung(?=\/|\?|#|$)/.test(item.pageHref))
+      .map(item => ({
+        ...item,
+        pageHref: item.pageHref
+          .replace(/^\/danh-muc-san-pham(?=\/|\?|#|$)/, '/mau-nha-dep'),
+      }))
   }
   return [
     { label: t('nav.header_about'), pageHref: '/gioi-thieu' },
