@@ -110,7 +110,6 @@
             Sau →
           </button>
         </nav>
-        <p class="design-note">Danh sách dự án thực tế từ mục Interior Design trong admin, được lọc theo đúng danh mục đã gắn cho từng dự án.</p>
       </div>
     </section>
 

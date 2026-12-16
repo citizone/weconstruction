@@ -105,7 +105,6 @@
             Sau →
           </button>
         </nav>
-        <p class="design-note">Hình ảnh mang tính tham khảo; phương án được phát triển theo hiện trạng và yêu cầu thực tế.</p>
       </div>
     </section>
 
