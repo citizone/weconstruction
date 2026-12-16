@@ -148,6 +148,7 @@ function toggleFilter(kind: string): void {
   background:
     radial-gradient(ellipse at 92% 10%, rgba(212, 175, 106, .075), transparent 34%),
     var(--bg);
+  margin-bottom: 40px;
 }
 
 .projects-shell {
