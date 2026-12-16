@@ -25,7 +25,11 @@
       :show-credentials="hasCmsSection('nang_luc_ho_so')"
       :show-projects="hasCmsSection('cong_trinh_i')"
     />
-    <ConstructionProjectsSection v-if="hasCmsSection('cong_trinh_ii')" class="construction-reveal-target" />
+    <ConstructionProjectsSection
+      v-if="hasCmsSection('cong_trinh_ii')"
+      class="construction-reveal-target"
+      :section="cmsPage?.sections.find(section => section.key === 'cong_trinh_ii')"
+    />
 
     <section
       v-if="hasCmsSection('calculator')"
@@ -300,8 +304,7 @@ const visibleArticles = computed<ArticleSummary[]>(() => {
 const canonicalUrl = computed(() => {
   const fallback = `${siteUrl.replace(/\/$/, '')}/dich-vu/xay-nha-tron-goi`
   const configuredCanonical = toSafeText(cmsPage.value?.seo?.canonical_url)
-  // Ignore a stale CMS canonical still pointing at the redirected
-  // /dich-vu/thi-cong-xay-dung URL.
+  // Ignore a stale CMS canonical still pointing at the retired construction URL.
   if (configuredCanonical.includes('thi-cong-xay-dung')) return fallback
   if (/^https?:\/\//i.test(configuredCanonical)) return configuredCanonical
   if (configuredCanonical) {

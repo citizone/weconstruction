@@ -291,11 +291,8 @@ const serviceFound = computed(() => {
 })
 const isInteriorDesignService = computed(() => props.slug === 'thiet-ke-noi-that')
 const isArchitectureDesignService = computed(() => props.slug === 'thiet-ke-kien-truc')
-// /dich-vu/thi-cong-xay-dung 301s to /dich-vu/xay-nha-tron-goi (rendered by
-// ConstructionServiceLanding); keep both slugs recognised if this page is
-// ever rendered for the construction service.
 const isConstructionService = computed(() =>
-  props.slug === 'xay-nha-tron-goi' || props.slug === 'thi-cong-xay-dung',
+  props.slug === 'xay-nha-tron-goi',
 )
 const isRenovationService = computed(() => props.slug === 'cai-tao-nha')
 const isSpecializedService = computed(() =>
@@ -589,10 +586,6 @@ const visiblePosts = computed<ArticleSummary[]>(() => {
 
 const canonicalUrl = computed(() => {
   const configuredCanonical = toSafeText(cmsPage.value?.seo?.canonical_url)
-  // Ignore a stale CMS canonical pointing at the redirected old URL.
-  if (configuredCanonical.includes('thi-cong-xay-dung')) {
-    return `${siteUrl.replace(/\/$/, '')}/dich-vu/xay-nha-tron-goi`
-  }
   if (/^https?:\/\//i.test(configuredCanonical)) return configuredCanonical
   if (configuredCanonical) {
     return `${siteUrl.replace(/\/$/, '')}/${configuredCanonical.replace(/^\/+/, '')}`

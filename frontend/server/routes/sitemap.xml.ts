@@ -192,8 +192,8 @@ export default defineEventHandler(async (event) => {
         if (!slug.startsWith('service-')) continue
         let routeSlug = slug.slice('service-'.length)
         if (!routeSlug) continue
-        // /dich-vu/thi-cong-xay-dung 301s to the canonical turnkey URL;
-        // never list the redirected URL.
+        // The legacy CMS slug maps to the canonical public URL; never list
+        // the retired page URL.
         if (routeSlug === 'thi-cong-xay-dung') routeSlug = 'xay-nha-tron-goi'
         const loc = `${siteUrl}/dich-vu/${encodeURIComponent(routeSlug)}`
         const existing = urls.get(loc)
