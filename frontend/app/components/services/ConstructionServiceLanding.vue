@@ -132,6 +132,11 @@ interface ConstructionCmsPage {
   }>
 }
 
+interface ConstructionCmsPages {
+  page: ConstructionCmsPage | null
+  credentialsPage: ConstructionCmsPage | null
+}
+
 interface ConstructionHeroContent extends Record<string, unknown> {
   title?: string
   description?: string
@@ -141,24 +146,26 @@ interface ConstructionHeroContent extends Record<string, unknown> {
   mobile_image?: string
 }
 
-const { data: cmsPage } = await useAsyncData<ConstructionCmsPage | null>(
+const { data: cmsPages } = await useAsyncData<ConstructionCmsPages>(
   'frontend-service-page-xay-nha-tron-goi',
   async () => {
-    // Canonical CMS page is service-xay-nha-tron-goi; fall back to the
-    // pre-migration service-thi-cong-xay-dung slug until the backend
-    // rename lands.
-    for (const slug of ['service-xay-nha-tron-goi', 'service-thi-cong-xay-dung']) {
+    let credentialsPage: ConstructionCmsPage | null = null
+    for (const slug of ['service-thi-cong-xay-dung', 'service-xay-nha-tron-goi']) {
       const response = await fetchApi<ConstructionCmsPage>(`frontend-pages/${slug}?_nocache=1`)
       if (response.success && response.data && Array.isArray(response.data.sections)) {
-        return response.data
+        if (slug === 'service-thi-cong-xay-dung') {
+          credentialsPage = response.data
+        }
+        return { page: response.data, credentialsPage }
       }
     }
 
-    return null
+    return { page: null, credentialsPage }
   },
-  { default: () => null },
+  { default: () => ({ page: null, credentialsPage: null }) },
 )
 
+const cmsPage = computed(() => cmsPages.value?.page ?? null)
 const cmsHero = computed(() =>
   getCmsSectionContent<ConstructionHeroContent>(cmsPage.value?.sections, 'hero'),
 )
@@ -242,7 +249,10 @@ const { data: latestJournalArticles } = await useAsyncData<ArticleSummary[]>(
 )
 
 function hasCmsSection(key: string): boolean {
-  return cmsPage.value?.sections.some(section => section.key === key) || false
+  const sections = key === 'nang_luc_ho_so'
+    ? cmsPages.value?.credentialsPage?.sections
+    : cmsPage.value?.sections
+  return sections?.some(section => section.key === key) || false
 }
 
 const service = computed<ServiceHighlight | undefined>(() => {
