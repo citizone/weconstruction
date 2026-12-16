@@ -61,6 +61,9 @@
       <h3>
         <NuxtLink :to="postHref">{{ post.title }}</NuxtLink>
       </h3>
+      <p v-if="props.showExcerpt && post.excerpt" class="article-card-excerpt">
+        {{ post.excerpt }}
+      </p>
       <NuxtLink class="text-link" :to="postHref" :aria-label="`${post.actionLabel || t('blog_page.read_link')}: ${post.title}`">
         {{ post.actionLabel || t('blog_page.read_link') }}
         <span aria-hidden="true">{{ post.actionIcon || '›' }}</span>
@@ -90,10 +93,12 @@ interface BlogCardPost extends ArticleSummary {
 const props = withDefaults(defineProps<{
   post: BlogCardPost
   showCategory?: boolean
+  showExcerpt?: boolean
   imageLoadingEffect?: boolean
   cmsOnly?: boolean
 }>(), {
   showCategory: false,
+  showExcerpt: false,
   imageLoadingEffect: false,
   cmsOnly: false,
 })
@@ -286,6 +291,17 @@ onMounted(() => {
 
 .article-card h3 a:hover {
   color: var(--color-gold);
+}
+
+.article-card-excerpt {
+  display: -webkit-box;
+  margin: 8px 0 0;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .article-meta {

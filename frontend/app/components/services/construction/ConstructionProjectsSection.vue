@@ -3,15 +3,15 @@
     <div class="projects-shell">
       <header class="projects-heading construction-reveal-target">
         <div>
-          <p class="section-kicker">{{ content.eyebrow }}</p>
-          <h2>{{ content.title }}</h2>
+          <p class="section-kicker">{{ section.label }}</p>
+          <h2>{{ section.title }}</h2>
         </div>
-        <NuxtLink class="view-all-link" to="/du-an">
-          {{ content.viewAll }} <span aria-hidden="true">↗</span>
+        <NuxtLink class="view-all-link" :to="viewAllHref">
+          {{ viewAllLabel }} <span aria-hidden="true">↗</span>
         </NuxtLink>
       </header>
 
-      <div class="project-filters" role="group" :aria-label="content.title">
+      <div class="project-filters" role="group" :aria-label="section.title">
         <button
           v-for="kind in filterKinds"
           :key="kind"
@@ -30,6 +30,7 @@
           class="construction-project-card construction-reveal-target"
           :post="card.post"
           show-category
+          show-excerpt
           image-loading-effect
         />
       </div>
@@ -40,55 +41,98 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import BlogCard from '~/components/blog/BlogCard.vue'
-import { useConstructionContent } from '~/composables/useConstructionContent'
+import { getSectionContent } from '~/utils/cmsHelper'
+import { slugify, toSafeText } from '~/utils/formatters'
 
 interface ConstructionProject {
-  idProject: string
-  slug: string
-  title: string
-  address: string
-  image: string
-  alt: string
-  kind: string
+  number?: string | number
+  header?: string
+  detail?: string
+  image?: string
+  category?: string
+  cta?: {
+    label?: string
+    url?: string
+  }
 }
 
-interface ProjectsContent {
-  eyebrow?: string
-  title?: string
-  viewAll?: string
-  viewProject?: string
-  items?: ConstructionProject[]
+interface ProjectsContent extends Record<string, unknown> {
+  filters?: unknown[]
+  items?: unknown[]
+  section?: {
+    label?: string
+    title?: string
+    cta?: {
+      label?: string
+      url?: string
+    }
+  }
 }
 
-const { constructionContent } = useConstructionContent()
-const content = computed(() => (constructionContent.value.projects || {}) as ProjectsContent)
-const filterKinds = ['HOUSE', 'LAND'] as const
-type ProjectKind = typeof filterKinds[number]
-const activeFilter = ref<ProjectKind | null>(null)
-const projects = computed(() => Array.isArray(content.value.items) ? content.value.items : [])
+interface CmsSection {
+  key: string
+  content: Record<string, unknown>
+}
+
+const props = defineProps<{
+  section?: CmsSection
+}>()
+const content = computed(() =>
+  getSectionContent<ProjectsContent>(props.section ? [props.section] : undefined, 'cong_trinh_ii') || {},
+)
+const section = computed(() => content.value.section || {})
+const filterKinds = computed(() => (Array.isArray(content.value.filters) ? content.value.filters : [])
+  .filter((kind): kind is string => typeof kind === 'string' && !!kind.trim()))
+const activeFilter = ref<string | null>(null)
+const projects = computed(() => (Array.isArray(content.value.items) ? content.value.items : [])
+  .filter(isConstructionProject))
 const visibleProjects = computed(() => activeFilter.value
-  ? projects.value.filter(project => project.kind === activeFilter.value)
+  ? projects.value.filter(project => project.category === activeFilter.value)
   : projects.value)
-const projectCards = computed(() => visibleProjects.value.map((project, index) => ({
-  post: {
-    id: project.idProject,
-    slug: project.slug,
-    title: project.title,
-    excerpt: project.address,
-    image: project.image,
-    imageAlt: project.alt,
-    imageIndex: String(index + 1).padStart(2, '0'),
-    imageLinkLabel: `${content.value.viewProject || ''}: ${project.title}`,
-    href: `/du-an/${project.slug}`,
-    actionLabel: content.value.viewProject || '',
-    actionIcon: '↗',
-    category: project.kind,
-    metaItems: [project.address],
-    date: '',
-  },
-})))
+const viewAllLabel = computed(() => toSafeText(section.value.cta?.label, 'Xem tất cả công trình'))
+const viewAllHref = computed(() => resolveProjectHref(section.value.cta?.url))
+const projectCards = computed(() => visibleProjects.value.map((project, index) => {
+  const title = toSafeText(project.header)
+  const actionLabel = toSafeText(project.cta?.label, 'Xem công trình')
+  const projectNumber = toSafeText(project.number, String(index + 1).padStart(2, '0'))
 
-function toggleFilter(kind: ProjectKind): void {
+  return {
+    post: {
+      id: `${projectNumber}-${slugify(title)}`,
+      slug: '',
+      title,
+      excerpt: toSafeText(project.detail),
+      image: toSafeText(project.image),
+      imageAlt: title,
+      imageIndex: projectNumber,
+      imageLinkLabel: `${actionLabel}: ${title}`,
+      href: resolveProjectHref(project.cta?.url),
+      actionLabel,
+      actionIcon: '↗',
+      category: toSafeText(project.category),
+      date: '',
+    },
+  }
+}))
+
+function resolveProjectHref(value?: string): string {
+  const href = toSafeText(value)
+  if (/^https?:\/\//i.test(href) || (href.startsWith('/') && !href.startsWith('//'))) {
+    return href
+  }
+  return '/du-an'
+}
+
+function isConstructionProject(value: unknown): value is ConstructionProject {
+  return typeof value === 'object'
+    && value !== null
+    && !Array.isArray(value)
+    && 'header' in value
+    && typeof value.header === 'string'
+    && !!value.header.trim()
+}
+
+function toggleFilter(kind: string): void {
   activeFilter.value = activeFilter.value === kind ? null : kind
 }
 </script>
@@ -215,6 +259,7 @@ h3 {
 
 .project-grid :deep(.article-image) {
   aspect-ratio: 4 / 3;
+  flex: 0 0 auto;
   background: var(--surface-2);
 }
 
@@ -259,7 +304,16 @@ h3 {
 }
 
 .project-grid :deep(.article-card h3 a) {
+  display: block;
+  overflow: hidden;
   color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-grid :deep(.article-card-excerpt) {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }
 
 .project-grid :deep(.article-card .text-link) {

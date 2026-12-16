@@ -25,7 +25,11 @@
       :show-credentials="hasCmsSection('nang_luc_ho_so')"
       :show-projects="hasCmsSection('cong_trinh_i')"
     />
-    <ConstructionProjectsSection v-if="hasCmsSection('cong_trinh_ii')" class="construction-reveal-target" />
+    <ConstructionProjectsSection
+      v-if="hasCmsSection('cong_trinh_ii')"
+      class="construction-reveal-target"
+      :section="cmsPage?.sections.find(section => section.key === 'cong_trinh_ii')"
+    />
 
     <section
       v-if="hasCmsSection('calculator')"
