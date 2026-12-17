@@ -31,7 +31,7 @@ abstract class BaseSettingController extends SettingController
         }
 
         try {
-            FrontendCacheService::purgeAndWarmCore();
+            FrontendCacheService::purgeAndWarmCoreDeferred();
         } catch (\Throwable) {
         }
     }

@@ -69,13 +69,13 @@ class HookServiceProvider extends ServiceProvider
         // admin.wecons.vn: show real frontend permalinks in admin
         // (blog /tin-tuc, project /du-an, property /mau-nha-dep)
         // without changing stored slug keys/prefixes.
-        add_filter('slug_permalink_prefix', function ($prefix, $model) {
+        add_filter('slug_permalink_prefix', function ($prefix, $model = null) {
             $mapped = FrontendPermalink::prefixFor(is_object($model) ? $model::class : null);
 
             return $mapped ?? $prefix;
         }, 20, 2);
 
-        add_filter('slug_permalink_base_url', function ($baseUrl, $model, $displayPrefix = null) {
+        add_filter('slug_permalink_base_url', function ($baseUrl, $model = null, $displayPrefix = null) {
             if (! FrontendPermalink::isMapped(is_object($model) ? $model::class : null)) {
                 return $baseUrl;
             }

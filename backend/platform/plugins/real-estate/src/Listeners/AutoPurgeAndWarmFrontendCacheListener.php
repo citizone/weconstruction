@@ -8,7 +8,6 @@ use Botble\Base\Events\UpdatedContentEvent;
 use Botble\Base\Facades\BaseHelper;
 use Botble\Media\Events\MediaFileUploaded;
 use Botble\RealEstate\Services\FrontendCacheService;
-use Exception;
 
 class AutoPurgeAndWarmFrontendCacheListener
 {
@@ -39,8 +38,6 @@ class AutoPurgeAndWarmFrontendCacheListener
                 $event instanceof UpdatedContentEvent ||
                 $event instanceof DeletedContentEvent
             ) {
-                // Xóa sạch cache Frontend Nitro & API Proxy
-                FrontendCacheService::purgeFrontendCache();
 
                 // Xác định route cụ thể của đối tượng vừa thay đổi (nếu có slug)
                 $routesToWarm = ['/', '/dich-vu', '/dich-vu/xay-nha-tron-goi', '/mau-nha-dep', '/du-an', '/tin-tuc', '/api-proxy/settings', '/api-proxy/menus?slug=main-menu'];
@@ -63,11 +60,12 @@ class AutoPurgeAndWarmFrontendCacheListener
                     }
                 }
 
-                // Chờ Nginx nhận version cache mới rồi render trước cache
-                sleep(6);
-                FrontendCacheService::warmupFrontendCache($routesToWarm);
+                // Purge + warm sau khi response đã gửi: đồng bộ ở đây
+                // (sleep 6s + warm nhiều trang) làm lưu bài viết/dự án/
+                // mẫu nhà vượt gateway timeout -> admin 500/504.
+                FrontendCacheService::purgeAndWarmCoreDeferred($routesToWarm);
             }
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             BaseHelper::logError($e);
         }
     }

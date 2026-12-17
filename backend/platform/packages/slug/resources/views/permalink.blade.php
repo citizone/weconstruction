@@ -9,7 +9,7 @@
     // (e.g. https://wecons.vn/tin-tuc) without changing slug storage.
     $displayPrefix = apply_filters('slug_permalink_prefix', $prefix, $model);
     $displayBase = apply_filters('slug_permalink_base_url', url($displayPrefix), $model, $displayPrefix);
-    $displayBase = rtrim((string) $displayBase, '/');
+    $displayBase = rtrim(is_string($displayBase) && $displayBase !== '' ? $displayBase : url('/'), '/');
 
     $previewURL =
         str_replace('--slug--', (string) $value, $displayBase . '/' . config('packages.slug.general.pattern')) .

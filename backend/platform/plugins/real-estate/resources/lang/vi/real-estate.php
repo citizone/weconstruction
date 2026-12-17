@@ -126,6 +126,7 @@ return [
         'active' => 'Đang bật',
         'inactive' => 'Đang tắt',
         'empty' => 'Chưa có chuyển hướng nào.',
+        'table_missing' => 'Bảng chuyển hướng chưa được tạo (migration chưa chạy). Chạy php artisan migrate trên VPS rồi tải lại trang này.',
         'source_path' => 'Đường dẫn cũ',
         'source_path_help' => 'Đường dẫn nội bộ bắt đầu bằng /, không kèm ? hoặc #.',
         'target_url' => 'Đường dẫn đích',

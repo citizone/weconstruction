@@ -59,6 +59,14 @@ return new class () extends Migration {
             });
         }
 
+        // Bảng có sẵn nhưng thiếu cột (migration chạy dở lần trước):
+        // bỏ qua seed thay vì QueryException làm migrate fail lặp lại.
+        foreach (['source_path', 'target_url', 'status_code', 'is_active', 'note'] as $column) {
+            if (! Schema::hasColumn('weconstruction_redirects', $column)) {
+                return;
+            }
+        }
+
         $now = now();
 
         foreach ([
@@ -134,7 +142,7 @@ return new class () extends Migration {
         $rows = DB::table('weconstruction_general_settings')->get();
 
         if ($rows->isEmpty()) {
-            DB::table('weconstruction_general_settings')->insert([
+            $insert = [
                 'company_telephone' => '+84961616150',
                 'company_email' => self::EMAIL,
                 'company_street_address' => self::STREET_ADDRESS,
@@ -143,7 +151,10 @@ return new class () extends Migration {
                 'geo_placename' => 'Phường Cầu Ông Lãnh, Tp.HCM',
                 'created_at' => now(),
                 'updated_at' => now(),
-            ]);
+            ];
+            $columns = Schema::getColumnListing('weconstruction_general_settings');
+            DB::table('weconstruction_general_settings')
+                ->insert(array_intersect_key($insert, array_flip($columns)));
 
             return;
         }
@@ -168,6 +179,16 @@ return new class () extends Migration {
                 DB::table('weconstruction_general_settings')->where('id', $row->id)->update($updates);
             }
         }
+    }
+
+    /** @param array<string, mixed> $values */
+    private function updateSettingRow(string $key, array $values): void
+    {
+        if (Schema::hasColumn('settings', 'updated_at')) {
+            $values['updated_at'] = now();
+        }
+
+        DB::table('settings')->where('key', $key)->update($values);
     }
 
     private function unifySettingsTable(): void
@@ -213,10 +234,7 @@ return new class () extends Migration {
             $replacement = $this->replaceKnownOld($row->value ?? null, $knownOld, $new);
 
             if ($replacement !== null) {
-                DB::table('settings')->where('key', $key)->update([
-                    'value' => $replacement,
-                    'updated_at' => now(),
-                ]);
+                $this->updateSettingRow($key, ['value' => $replacement]);
             }
         }
 
@@ -233,10 +251,7 @@ return new class () extends Migration {
 
             if ($value === '' || str_contains($value, '148-B') || str_contains($value, '148-C')
                 || str_contains($value, '148%2DB') || str_contains($value, '148%2DC')) {
-                DB::table('settings')->where('key', $key)->update([
-                    'value' => self::MAP_IFRAME,
-                    'updated_at' => now(),
-                ]);
+                $this->updateSettingRow($key, ['value' => self::MAP_IFRAME]);
             }
         }
 
@@ -268,9 +283,8 @@ return new class () extends Migration {
         }
 
         if ($changed) {
-            DB::table('settings')->where('key', 'weconstruction_service_highlights_json')->update([
+            $this->updateSettingRow('weconstruction_service_highlights_json', [
                 'value' => json_encode($services, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'updated_at' => now(),
             ]);
         }
     }
@@ -326,9 +340,8 @@ return new class () extends Migration {
             $items = $walk($items);
 
             if ($changed) {
-                DB::table('settings')->where('key', $key)->update([
+                $this->updateSettingRow($key, [
                     'value' => json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                    'updated_at' => now(),
                 ]);
             }
         }
@@ -401,6 +414,7 @@ return new class () extends Migration {
             $updates['page_type'] = 'service';
         }
 
+        $updates = array_intersect_key($updates, array_flip(Schema::getColumnListing('frontend_pages')));
         DB::table('frontend_pages')->where('id', $page->id)->update($updates);
 
         if ($old && $target) {

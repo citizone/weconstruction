@@ -99,4 +99,41 @@ class SeoAuditRedirectPermalinkTest extends TestCase
         $apiRoutes = file_get_contents(__DIR__ . '/../../routes/api/public.php');
         $this->assertStringContainsString("Route::get('redirects', 'RedirectController@index')", $apiRoutes);
     }
+
+    public function test_admin_save_paths_do_not_warm_cache_synchronously(): void
+    {
+        // Đồng bộ purge+warm (sleep 6s + warm nhiều trang) trong request
+        // lưu admin vượt gateway timeout -> 500/504. Mọi đường lưu phải
+        // dùng deferred (terminating callback, sau khi response đã gửi).
+        $cacheService = file_get_contents(__DIR__ . '/../../src/Services/FrontendCacheService.php');
+        $this->assertStringContainsString('function purgeAndWarmCoreDeferred', $cacheService);
+        $this->assertStringContainsString('app()->terminating', $cacheService);
+
+        foreach ([
+            'Http/Controllers/Settings/BaseSettingController.php',
+            'Http/Controllers/Settings/FrontendPageController.php',
+            'Http/Controllers/Settings/RedirectController.php',
+            'Listeners/AutoPurgeAndWarmFrontendCacheListener.php',
+        ] as $relative) {
+            $contents = file_get_contents(__DIR__ . '/../../src/' . $relative);
+            $this->assertStringContainsString('purgeAndWarmCoreDeferred', $contents, $relative);
+            $this->assertStringNotContainsString('purgeAndWarmCore()', $contents, $relative);
+            $this->assertStringNotContainsString('sleep(6)', $contents, $relative);
+        }
+
+        // Listener phải nuốt cả Error/TypeError, không chỉ Exception.
+        $listener = file_get_contents(__DIR__ . '/../../src/Listeners/AutoPurgeAndWarmFrontendCacheListener.php');
+        $this->assertStringContainsString('catch (\\Throwable $e)', $listener);
+    }
+
+    public function test_redirects_menu_and_page_survive_missing_table_or_route_cache(): void
+    {
+        $controller = file_get_contents(__DIR__ . '/../../src/Http/Controllers/Settings/RedirectController.php');
+        $this->assertStringContainsString("Schema::hasTable('weconstruction_redirects')", $controller);
+        $this->assertStringContainsString('tableMissing', $controller);
+
+        $provider = file_get_contents(__DIR__ . '/../../src/Providers/RealEstateServiceProvider.php');
+        $this->assertStringContainsString("route('real-estate.settings.redirects.index')", $provider);
+        $this->assertStringContainsString('catch (\\Throwable)', $provider);
+    }
 }

@@ -8,6 +8,14 @@
         </div>
     </div>
 
+    @if (! empty($tableMissing))
+        <div class="alert alert-warning">{{ trans('plugins/real-estate::real-estate.redirects.table_missing') }}</div>
+    @endif
+
+    @if (session('error_msg'))
+        <div class="alert alert-danger">{{ session('error_msg') }}</div>
+    @endif
+
     @if (session('success_msg'))
         <div class="alert alert-success">{{ session('success_msg') }}</div>
     @endif

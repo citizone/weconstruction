@@ -188,8 +188,7 @@ class FrontendPageController extends BaseController
         ]);
 
         try {
-            FrontendCacheService::purgeBackendCache();
-            FrontendCacheService::purgeAndWarmCore();
+            FrontendCacheService::purgeAndWarmCoreDeferred(purgeBackend: true);
         } catch (\Throwable) {
         }
 
@@ -226,8 +225,7 @@ class FrontendPageController extends BaseController
         ]);
 
         try {
-            FrontendCacheService::purgeBackendCache();
-            FrontendCacheService::purgeAndWarmCore();
+            FrontendCacheService::purgeAndWarmCoreDeferred(purgeBackend: true);
         } catch (\Throwable) {
         }
 
@@ -268,8 +266,7 @@ class FrontendPageController extends BaseController
         ]);
 
         try {
-            FrontendCacheService::purgeBackendCache();
-            FrontendCacheService::purgeAndWarmCore();
+            FrontendCacheService::purgeAndWarmCoreDeferred(purgeBackend: true);
         } catch (\Throwable) {
         }
 
@@ -284,8 +281,7 @@ class FrontendPageController extends BaseController
         $page->sections()->findOrFail($section)->delete();
 
         try {
-            FrontendCacheService::purgeBackendCache();
-            FrontendCacheService::purgeAndWarmCore();
+            FrontendCacheService::purgeAndWarmCoreDeferred(purgeBackend: true);
         } catch (\Throwable) {
         }
 
@@ -303,8 +299,7 @@ class FrontendPageController extends BaseController
         $page->delete();
 
         try {
-            FrontendCacheService::purgeBackendCache();
-            FrontendCacheService::purgeAndWarmCore();
+            FrontendCacheService::purgeAndWarmCoreDeferred(purgeBackend: true);
         } catch (\Throwable) {
         }
 

@@ -32,6 +32,9 @@ class FrontendCacheService
 
         foreach ($candidates as $url) {
             $ch = curl_init($url . '/api-proxy/settings');
+            if ($ch === false) {
+                continue;
+            }
             curl_setopt_array($ch, [
                 CURLOPT_NOBODY => true,
                 CURLOPT_TIMEOUT => 2,
@@ -107,9 +110,11 @@ class FrontendCacheService
                 return;
             }
             $version = time() . '-' . bin2hex(random_bytes(4));
-            $tmp = $dir . '/version.conf.tmp';
+            $tmp = $dir . '/version.conf.tmp.' . getmypid() . '.' . bin2hex(random_bytes(3));
             if (file_put_contents($tmp, 'set $we_cache_version "' . $version . '";' . PHP_EOL) !== false) {
-                rename($tmp, $dir . '/version.conf');
+                if (! rename($tmp, $dir . '/version.conf')) {
+                    @unlink($tmp);
+                }
             }
         } catch (\Throwable) {
         }
@@ -133,6 +138,9 @@ class FrontendCacheService
         foreach (array_unique($urls) as $purgeUrl) {
             try {
                 $ch = curl_init($purgeUrl);
+                if ($ch === false) {
+                    continue;
+                }
                 curl_setopt_array($ch, [
                     CURLOPT_POST => true,
                     CURLOPT_POSTFIELDS => '{}',
@@ -191,9 +199,19 @@ class FrontendCacheService
         // Warm song song tối đa 4 request: đủ nhanh mà không dồn backend SSR.
         foreach (array_chunk($routes, 4) as $batch) {
             $multi = curl_multi_init();
+            if ($multi === false) {
+                foreach ($batch as $route) {
+                    $results[$route] = ['code' => 0, 'time_ms' => 0];
+                }
+                continue;
+            }
             $handles = [];
             foreach ($batch as $route) {
                 $ch = curl_init($baseUrl . $route);
+                if ($ch === false) {
+                    $results[$route] = ['code' => 0, 'time_ms' => 0];
+                    continue;
+                }
                 curl_setopt_array($ch, [
                     CURLOPT_RETURNTRANSFER => true,
                     // SSR lạnh đo thực tế 1.5-3.5s; timeout 3s cũ khiến warmup
@@ -251,6 +269,57 @@ class FrontendCacheService
             '/bao-gia',
             '/lien-he',
         ]);
+    }
+
+    /**
+     * Purge + warm SAU khi response admin đã gửi (terminating callback).
+     *
+     * purgeAndWarmCore() đồng bộ tốn tối thiểu sleep(6) + warm 9 trang
+     * (timeout 15s/batch, probe/purge thêm vài giây) — đặt trong request
+     * lưu settings/trang/bài viết dễ vượt proxy timeout của gateway
+     * (aaPanel mặc định ~60s) và admin nhận 500/504 dù dữ liệu đã lưu,
+     * đồng thời giữ worker PHP-FPM khiến các menu khác chậm/500 theo.
+     * Deferred: admin nhận response ngay, purge+warm chạy ở nền của
+     * chính request đó sau khi response đã flush. Nhiều lần gọi trong
+     * một request chỉ đăng ký một lần; routes gộp dần.
+     */
+    private static bool $deferredWarmRegistered = false;
+
+    /** @var string[] */
+    private static array $deferredWarmRoutes = [];
+
+    private static bool $deferredPurgeBackend = false;
+
+    public static function purgeAndWarmCoreDeferred(array $routes = [], bool $purgeBackend = false): void
+    {
+        self::$deferredWarmRoutes = array_values(array_unique(array_merge(
+            self::$deferredWarmRoutes,
+            $routes ?: ['/', '/dich-vu', '/dich-vu/xay-nha-tron-goi', '/mau-nha-dep', '/du-an', '/tin-tuc', '/gioi-thieu', '/bao-gia', '/lien-he']
+        )));
+        self::$deferredPurgeBackend = self::$deferredPurgeBackend || $purgeBackend;
+
+        if (self::$deferredWarmRegistered) {
+            return;
+        }
+        self::$deferredWarmRegistered = true;
+
+        try {
+            app()->terminating(function (): void {
+                try {
+                    if (self::$deferredPurgeBackend) {
+                        self::purgeBackendCache();
+                    }
+                    self::purgeFrontendCache();
+                    sleep(6);
+                    self::warmupFrontendCache(self::$deferredWarmRoutes);
+                } catch (\Throwable) {
+                    // Warm nền lỗi không được ảnh hưởng response đã gửi.
+                }
+            });
+        } catch (\Throwable) {
+            // Không đăng ký được terminating (vd console/test): bỏ qua warm
+            // thay vì chặn request; cache vẫn tự làm mới qua SWR/background.
+        }
     }
 
     /**
@@ -566,7 +635,8 @@ class FrontendCacheService
             }
 
             // Xóa cache Frontend để nhận ảnh mới + nạp lại trang cốt lõi
-            self::purgeAndWarmCore();
+            // (deferred: upload media không phải chờ sleep+warm đồng bộ)
+            self::purgeAndWarmCoreDeferred();
         } catch (\Throwable $e) {
             BaseHelper::logError($e);
         }

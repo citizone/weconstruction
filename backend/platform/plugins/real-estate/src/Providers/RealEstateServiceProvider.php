@@ -273,7 +273,16 @@ class RealEstateServiceProvider extends ServiceProvider
                     'parent_id' => 'cms-plugins-website-admin',
                     'name' => 'plugins/real-estate::real-estate.redirects.menu',
                     'icon' => 'ti ti-arrow-forward-up',
-                    'url' => fn () => route('real-estate.settings.redirects.index'),
+                    // Route cache cũ trên production chưa có route này thì
+                    // route() ném RouteNotFoundException khi dựng menu ->
+                    // MỌI trang admin 500. Fallback '#' thay vì sập menu.
+                    'url' => function (): string {
+                        try {
+                            return route('real-estate.settings.redirects.index');
+                        } catch (\Throwable) {
+                            return '#';
+                        }
+                    },
                     'permissions' => ['real-estate.settings'],
                 ]);
 

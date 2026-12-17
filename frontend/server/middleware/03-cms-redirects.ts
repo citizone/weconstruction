@@ -33,6 +33,26 @@ const VALID_STATUS_CODES = new Set([301, 302, 303, 307, 308])
 const SKIP_PREFIXES = ['/api', '/api-proxy', '/blog-api', '/cms-page-api', '/_nuxt', '/admin']
 const SKIP_PATHS = new Set(['/sitemap.xml', '/robots.txt', '/dich-vu/thi-cong-xay-dung'])
 
+// Canonical house-model URL move from the 2026-12-16 SEO audit, enforced
+// here in middleware BEFORE any CMS fetch or page render, so it does not
+// depend on routeRules or on the CMS redirects API being reachable.
+// Note: /dich-vu/thi-cong-xay-dung was deliberately retired with a 404 by
+// the team (ccc17636), so it is intentionally not redirected here.
+const CANONICAL_REDIRECTS: Array<{ source: string; target: string; prefix?: boolean }> = [
+  { source: '/danh-muc-san-pham', target: '/mau-nha-dep', prefix: true },
+  { source: '/san-pham', target: '/mau-nha-dep', prefix: true },
+]
+
+function canonicalRedirect(pathname: string): string | null {
+  for (const rule of CANONICAL_REDIRECTS) {
+    if (pathname === rule.source) return rule.target
+    if (rule.prefix && pathname.startsWith(`${rule.source}/`)) {
+      return rule.target + pathname.slice(rule.source.length)
+    }
+  }
+  return null
+}
+
 let cache: CachedRedirects | null = null
 let inFlight: Promise<CachedRedirects> | null = null
 
@@ -106,6 +126,11 @@ export default defineEventHandler(async (event) => {
   // Obvious static asset (file extension in the last segment).
   const lastSegment = pathname.split('/').pop() || ''
   if (lastSegment.includes('.')) return
+
+  const canonical = canonicalRedirect(pathname)
+  if (canonical) {
+    return sendRedirect(event, canonical + (url.search || ''), 301)
+  }
 
   if (!cache || cache.expiresAt <= Date.now()) {
     if (!inFlight) {

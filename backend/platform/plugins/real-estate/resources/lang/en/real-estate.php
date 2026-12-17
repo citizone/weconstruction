@@ -126,6 +126,7 @@ return [
         'active' => 'Active',
         'inactive' => 'Inactive',
         'empty' => 'No redirects yet.',
+        'table_missing' => 'The redirects table does not exist yet (migration has not run). Run php artisan migrate on the VPS, then reload this page.',
         'source_path' => 'Source path',
         'source_path_help' => 'Local path starting with /, without ? or #.',
         'target_url' => 'Target URL',
