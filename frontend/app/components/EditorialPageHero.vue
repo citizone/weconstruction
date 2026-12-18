@@ -44,11 +44,13 @@
       </nav>
       <p v-if="!compact || showDetailsInCompact" class="editorial-eyebrow"><span></span>{{ eyebrow }}</p>
       <h1 :id="titleId">
-        <template v-if="mobileTitle">
-          <span class="editorial-hero-title-desktop">{{ title }}<em v-if="titleAccent">{{ titleAccent }}</em></span>
-          <span class="editorial-hero-title-mobile">{{ mobileTitle }}</span>
-        </template>
-        <template v-else>{{ title }}<em v-if="titleAccent">{{ titleAccent }}</em></template>
+        <!-- One heading text in the DOM at a time: rendering the desktop and
+             mobile copies together made extracted H1 text duplicate and glue
+             the accent line onto the title ("kiến trúccho..."). The mobile
+             title swaps in client-side at the same 600px breakpoint the CSS
+             used, and a real space node separates title and accent. -->
+        <template v-if="showMobileTitle">{{ mobileTitle }}</template>
+        <template v-else>{{ title }}<template v-if="titleAccent">{{ ' ' }}<em>{{ titleAccent }}</em></template></template>
       </h1>
       <p v-if="!compact || showDetailsInCompact" class="editorial-hero-description">{{ description }}</p>
       <NuxtLink v-if="ctaLabel && (!compact || showDetailsInCompact)" class="editorial-hero-cta" :to="ctaTo">
@@ -60,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { getOptimizedImageUrl, getImageSrcset, normalizeImageUrl } from '~/utils/imageHelper'
 import { useI18n } from '~/composables/useI18n'
 
@@ -99,6 +101,26 @@ const props = withDefaults(defineProps<{
 })
 
 const hasImageError = ref(false)
+
+// SSR renders the desktop title; on narrow screens the CMS mobile title
+// replaces it after mount so the H1 never contains both copies.
+const isNarrowViewport = ref(false)
+let narrowViewportQuery: MediaQueryList | undefined
+const showMobileTitle = computed(() => Boolean(props.mobileTitle) && isNarrowViewport.value)
+
+function syncNarrowViewport() {
+  isNarrowViewport.value = Boolean(narrowViewportQuery?.matches)
+}
+
+onMounted(() => {
+  narrowViewportQuery = window.matchMedia('(max-width: 600px)')
+  syncNarrowViewport()
+  narrowViewportQuery.addEventListener('change', syncNarrowViewport)
+})
+
+onBeforeUnmount(() => {
+  narrowViewportQuery?.removeEventListener('change', syncNarrowViewport)
+})
 
 const resolvedImage = computed(() =>
   normalizeImageUrl(props.image) || (props.cmsOnly ? '' : '/images/pg.webp'),
@@ -251,9 +273,6 @@ function onImgError() {
   text-wrap: balance;
 }
 
-.editorial-hero-title-desktop { display: contents; }
-.editorial-hero-title-mobile { display: none; }
-
 .editorial-hero h1 em {
   display: block;
   color: var(--color-champagne);
@@ -349,8 +368,6 @@ function onImgError() {
   .editorial-hero-copy { padding-bottom: 70px; }
   .editorial-hero h1 { font-size: clamp(40px, 10vw, 58px); letter-spacing: -1.8px; }
   .editorial-hero-description { font-size: 12px; }
-  .editorial-hero-title-desktop { display: none; }
-  .editorial-hero-title-mobile { display: block; }
 
   .editorial-hero--compact {
     min-height: clamp(380px, 62svh, 520px);
