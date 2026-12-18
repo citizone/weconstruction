@@ -2033,15 +2033,9 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
   display: inline-block;
   white-space: pre;
 }
-.hero-heading-mobile {
-  display: none;
-}
 .hero-content-top h1 .hero-heading-word {
   display: inline-block;
   white-space: nowrap;
-}
-.hero-content-top h1 .hero-heading-word + .hero-heading-word {
-  margin-left: 0.2em;
 }
 .hero-content-top h1 {
   max-width: 1050px;
@@ -2085,7 +2079,6 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
 }
 .hero-description-word {
   display: inline-block;
-  margin-right: 0.28em;
   white-space: nowrap;
 }
 
@@ -2175,14 +2168,6 @@ main.page-reveal-enabled .page-reveal-target.is-revealed {
     right: auto;
     width: 100%;
     margin-top: 24px;
-  }
-
-  .hero-heading-desktop {
-    display: none;
-  }
-
-  .hero-heading-mobile {
-    display: block;
   }
 
   .hero-content-top,

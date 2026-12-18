@@ -15,48 +15,33 @@
               id="hero-title"
               :aria-label="`${titleFirstLine} ${titleSecondLine}`"
             >
-              <span class="hero-heading-desktop" aria-hidden="true">
-                <span
-                  v-for="(word, wordIndex) in headingFirstLine"
-                  :key="`first-${wordIndex}`"
-                  class="hero-heading-word"
-                >
-                  <span
-                    v-for="character in word.characters"
-                    :key="character.index"
-                    class="hero-character"
-                  >{{ character.value }}</span>
-                </span>
-                <br>
-                <em aria-hidden="true">
-                  <span
-                    v-for="(word, wordIndex) in headingSecondLine"
-                    :key="`second-${wordIndex}`"
-                    class="hero-heading-word"
-                  >
-                    <span
+              <!-- One animated heading for every viewport. Real space text
+                   nodes between word spans keep the extracted H1 text
+                   readable ("Kiến tạo không gian...") instead of glued
+                   characters, and there is no second mobile copy. -->
+              <span class="hero-heading" aria-hidden="true">
+                <template v-for="(word, wordIndex) in headingFirstLine" :key="`first-${wordIndex}`">{{ wordIndex ? ' ' : '' }}<span class="hero-heading-word"><span
                       v-for="character in word.characters"
                       :key="character.index"
                       class="hero-character"
-                    >{{ character.value }}</span>
-                  </span>
-                </em>
+                    >{{ character.value }}</span></span></template>
+                <br>
+                <em aria-hidden="true"><template v-for="(word, wordIndex) in headingSecondLine" :key="`second-${wordIndex}`">{{ wordIndex ? ' ' : '' }}<span class="hero-heading-word"><span
+                        v-for="character in word.characters"
+                        :key="character.index"
+                        class="hero-character"
+                      >{{ character.value }}</span></span></template></em>
               </span>
-              <span class="hero-heading-mobile" aria-hidden="true">{{ headingMobile }}</span>
             </h1>
           </div>
           <div class="hero-content-bottom" :inert="!detailVisible">
             <p class="hero-description">
-              <span
-                v-for="(word, wordIndex) in descriptionWords"
-                :key="`description-${wordIndex}`"
-                class="hero-description-word"
-              ><span
+              <template v-for="(word, wordIndex) in descriptionWords" :key="`description-${wordIndex}`">{{ wordIndex ? ' ' : '' }}<span class="hero-description-word"><span
                   v-for="character in word.characters"
                   :key="character.index"
                   class="hero-description-char"
                   :style="getDescriptionCharStyle(character.index)"
-                >{{ character.value }}</span></span>
+                >{{ character.value }}</span></span></template>
             </p>
             <NuxtLink v-if="buttonText && buttonUrl" class="button-line hero-intro-button" :to="buttonUrl" :inert="!buttonVisible">
               {{ buttonText }} <span aria-hidden="true">↗</span>
@@ -115,7 +100,6 @@ const headingSecondLine = computed(() =>
     Array.from(titleFirstLine.value + ' ').length,
   ),
 )
-const headingMobile = computed(() => `${titleFirstLine.value} ${titleSecondLine.value}`)
 const descriptionText = computed(() => props.content?.description?.trim() || '')
 const descriptionWords = computed(() => createHeadingWords(descriptionText.value))
 const descriptionCharacters = computed(() => Array.from(descriptionText.value))
