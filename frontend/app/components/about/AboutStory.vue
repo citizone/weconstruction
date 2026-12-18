@@ -4,7 +4,7 @@
       <div class="about-story-copy">
         <p class="about-story-kicker">{{ sectionVision.eyebrow || '' }}<span></span></p>
         <h2 id="about-story-title">{{ sectionVision.title || '' }}</h2>
-        <p>{{ sectionVision.description || '' }}</p>
+        <p v-for="(paragraph, index) in visionParagraphs" :key="`vision-${index}`">{{ paragraph }}</p>
       </div>
       <img
         v-if="sectionVision.image"
@@ -27,7 +27,7 @@
       <div class="about-story-copy">
         <p class="about-story-kicker">{{ sectionMission.eyebrow || '' }}<span></span></p>
         <h2>{{ sectionMission.title || '' }}</h2>
-        <p>{{ sectionMission.description || '' }}</p>
+        <p v-for="(paragraph, index) in missionParagraphs" :key="`mission-${index}`">{{ paragraph }}</p>
       </div>
     </article>
   </section>
@@ -72,12 +72,28 @@ const sectionVision = computed(() => {
   return props.section?.vision || {}
 })
 
+// Editor content may carry line breaks (plain textarea) or <p>/<br> markup
+// (rich editor). Render each block as its own paragraph so the line breaks
+// the admin typed survive on the frontend instead of collapsing into one
+// wall of text. Tags are stripped, never injected as HTML.
+const toParagraphs = (value?: string): string[] =>
+  (value || '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li)>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .split(/\n+/)
+    .map(paragraph => paragraph.trim())
+    .filter(Boolean)
+
+const visionParagraphs = computed(() => toParagraphs(sectionVision.value.description))
 const sectionMission = computed(() => {
   if (Array.isArray(props.section?.mission)) {
     return props.section?.mission[0] || {}
   }
   return props.section?.mission || {}
 })
+
+const missionParagraphs = computed(() => toParagraphs(sectionMission.value.description))
 </script>
 
 <style scoped>
@@ -145,7 +161,7 @@ const sectionMission = computed(() => {
   text-wrap: balance;
 }
 
-.about-story-copy > p:last-child {
+.about-story-copy > p:not(.about-story-kicker) {
   margin-top: 10px;
   color: rgba(245, 242, 235, .78);
   font-size: 16px;
@@ -187,7 +203,7 @@ const sectionMission = computed(() => {
     line-height: 1.22;
   }
 
-  .about-story-copy > p:last-child {
+  .about-story-copy > p:not(.about-story-kicker) {
     margin-top: 9px;
     font-size: 13px;
     line-height: 1.72;
