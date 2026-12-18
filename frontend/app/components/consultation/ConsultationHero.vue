@@ -17,8 +17,7 @@
     <div class="consultation-hero-content">
       <p class="consultation-eyebrow"><span></span> {{ t('consultation_page.hero_eyebrow') }}</p>
       <h1 id="consultation-hero-title">
-        <span>{{ t('consultation_page.hero_title_1') }}</span>
-        <em>{{ t('consultation_page.hero_title_2') }}</em>
+        <span>{{ t('consultation_page.hero_title_1') }}</span>{{ ' ' }}<em>{{ t('consultation_page.hero_title_2') }}</em>
       </h1>
       <p class="consultation-hero-description">
         {{ t('consultation_page.hero_desc') }}
