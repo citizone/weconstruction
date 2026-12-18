@@ -24,7 +24,7 @@
                       v-for="character in word.characters"
                       :key="character.index"
                       class="hero-character"
-                    >{{ character.value }}</span></span></template>
+                    >{{ character.value }}</span></span></template>{{ ' ' }}
                 <br>
                 <em aria-hidden="true"><template v-for="(word, wordIndex) in headingSecondLine" :key="`second-${wordIndex}`">{{ wordIndex ? ' ' : '' }}<span class="hero-heading-word"><span
                         v-for="character in word.characters"
