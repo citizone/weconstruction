@@ -277,6 +277,19 @@ do_cache_warmup() {
         do_indexnow_submit
     fi
 
+    # Verify the Nginx full-page cache really serves HITs; without this a
+    # stale nginx container (old mounts/config) makes warmup look successful
+    # while anonymous visitors still wait for SSR on every first visit.
+    local cache_status
+    cache_status=$(curl -s -k -o /dev/null -D - -m 10 -H "Host: ${DOMAIN:-wecons.vn}" -H "X-Forwarded-Proto: https" "$base_url/" 2>/dev/null | grep -i '^x-cache-status:' | tr -d '\r' || true)
+    echo ""
+    if echo "$cache_status" | grep -qi 'HIT'; then
+        echo -e "${GREEN}✓ Kiểm chứng cache: $cache_status — khách ẩn danh nhận HTML có sẵn.${NC}"
+    else
+        echo -e "${RED}⚠️  Kiểm chứng cache THẤT BẠI: không thấy X-Cache-Status: HIT (${cache_status:-không có header}).${NC}"
+        echo -e "${YELLOW}   Chạy: docker compose up -d --force-recreate nginx && bash manage.sh cache warm${NC}"
+    fi
+
     echo ""
     echo -e "${GREEN}========================================================================${NC}"
     echo -e "${GREEN}🎉 HOÀN TẤT LÀM ẤM BỘ NHỚ ĐỆM (CACHE WARM-UP) THÀNH CÔNG!                ${NC}"

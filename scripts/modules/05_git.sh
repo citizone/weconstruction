@@ -252,8 +252,11 @@ do_git_fetch_pull_smart_update() {
     # 3. Xử lý Nginx
     if [ "$update_nginx" -eq 1 ]; then
         echo -e "${CYAN}→ [Nginx] Nạp lại cấu hình Nginx Gateway (0s downtime)...${NC}"
-        $COMPOSE up -d nginx 2>/dev/null || true
-        $COMPOSE exec -T nginx nginx -t 2>/dev/null && $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
+        # Force-recreate: reload/restart keep the old container mounts, so a
+        # new snippets/volume mount (full-page cache) never takes effect and
+        # warmup silently warms only Nitro. Recreate is ~1s for nginx.
+        $COMPOSE up -d --force-recreate nginx
+        $COMPOSE exec -T nginx nginx -t
     fi
 
     # 4. Xử lý Infra

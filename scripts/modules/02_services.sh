@@ -234,8 +234,11 @@ do_update_code() {
     # 3. Nạp lại Nginx nếu có thay đổi
     if [ "$update_nginx" -eq 1 ]; then
         echo -e "${YELLOW}→ [Nginx] Nạp lại cấu hình (0s downtime)...${NC}"
-        $COMPOSE up -d nginx 2>/dev/null || true
-        $COMPOSE exec -T nginx nginx -t 2>/dev/null && $COMPOSE exec -T nginx nginx -s reload 2>/dev/null || $COMPOSE restart nginx
+        # Force-recreate: reload/restart keep the old container mounts, so a
+        # new snippets/volume mount (full-page cache) never takes effect and
+        # warmup silently warms only Nitro. Recreate is ~1s for nginx.
+        $COMPOSE up -d --force-recreate nginx
+        $COMPOSE exec -T nginx nginx -t
     fi
 
     # Code mới xong là cache phải sẵn sàng: purge HTML cũ + warm toàn bộ
