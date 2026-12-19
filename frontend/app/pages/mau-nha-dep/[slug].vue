@@ -40,6 +40,7 @@
       <ModelGallery
         :images="galleryImages.slice(0, 5)"
         :fallback-image="model.image"
+        :caption="model.title"
       />
       -->
 
@@ -59,6 +60,7 @@
       <ModelGallery
         :images="galleryImages.slice(0, 5)"
         fallback-image=""
+        :caption="model.title"
         cms-only
       />
 

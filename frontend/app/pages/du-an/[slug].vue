@@ -45,6 +45,7 @@
         v-if="galleryImages.length"
         :images="galleryImages.slice(0, 5)"
         :fallback-image="model.image"
+        :caption="model.title"
       />
 
       <ModelClosingCta

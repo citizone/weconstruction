@@ -52,7 +52,7 @@
           :class="{ 'is-active': index === activeIndex }"
           :aria-label="t('product_detail.gallery_image', { number: index + 1 })"
           :aria-pressed="index === activeIndex"
-          @click="openLightbox(index, $event)"
+          @click="selectImage(index)"
         >
           <img :src="getOptimizedImageUrl(image, 320)" :srcset="getImageSrcset(image, [320, 480])" sizes="160px" alt="" loading="lazy" decoding="async" @error="onResponsiveImageError($event, image)">
         </button>
@@ -156,7 +156,8 @@
             <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
           </button>
           <p class="gallery-lightbox-count" aria-live="polite">
-            {{ activeIndex + 1 }} / {{ images.length }}
+            <span v-if="caption">{{ caption }}</span>
+            <span v-if="images.length > 1">{{ activeIndex + 1 }} / {{ images.length }}</span>
           </p>
         </div>
       </div>
@@ -172,6 +173,7 @@ import { useI18n } from '~/composables/useI18n'
 const props = withDefaults(defineProps<{
   images: string[]
   fallbackImage: string
+  caption?: string
   cmsOnly?: boolean
 }>(), {
   cmsOnly: false,
@@ -397,6 +399,11 @@ function onMotionPreferenceChange(event: MediaQueryListEvent): void {
   updateAutoplay()
 }
 
+function selectImage(index: number): void {
+  activeIndex.value = index
+  updateAutoplay()
+}
+
 function openLightbox(index: number, event: Event): void {
   activeIndex.value = index
   resetZoom()
@@ -514,7 +521,7 @@ function onImageError(event: Event): void {
 }
 
 .content-shell {
-  width: min(1515px, calc(100% - var(--page-gutter, 24px) * 2));
+  width: min(1180px, calc(100% - var(--page-gutter, 24px) * 2));
   margin: 0 auto;
 }
 
@@ -524,8 +531,8 @@ function onImageError(event: Event): void {
   align-self: start;
   margin: 0;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border-radius: 4px;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
   cursor: zoom-in;
 }
 
@@ -618,7 +625,8 @@ function onImageError(event: Event): void {
   inset: 0;
   width: 100dvw;
   height: 100dvh;
-  background: rgba(0, 0, 0, .94);
+  background: rgba(10, 10, 10, .92);
+  backdrop-filter: blur(6px);
 }
 
 .gallery-lightbox-dialog {
@@ -630,7 +638,7 @@ function onImageError(event: Event): void {
 
 .gallery-lightbox-stage {
   position: absolute;
-  inset: 0;
+  inset: clamp(16px, 4vw, 56px);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -650,8 +658,10 @@ function onImageError(event: Event): void {
   display: block;
   width: auto;
   height: auto;
-  max-width: 100%;
-  max-height: 100%;
+  max-width: min(86vw, 1440px);
+  max-height: 82dvh;
+  border-radius: 10px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
   transform-origin: center;
   user-select: none;
   -webkit-user-select: none;
@@ -732,6 +742,9 @@ function onImageError(event: Event): void {
 .gallery-lightbox-count {
   position: absolute;
   z-index: 2;
+  display: flex;
+  gap: 14px;
+  align-items: center;
   bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
@@ -755,7 +768,54 @@ function onImageError(event: Event): void {
   opacity: 0;
 }
 
+@media (max-width: 1024px) {
+  .gallery-section.has-thumbnails {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gallery-thumbnail-rail {
+    height: auto !important;
+  }
+
+  .gallery-thumbnails {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+  }
+
+  .gallery-thumbnail {
+    width: 104px;
+  }
+
+  .gallery-scroll-indicator {
+    display: none;
+  }
+}
+
 @media (max-width: 600px) {
+  .gallery-main {
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+  }
+
+  .gallery-section.has-thumbnails {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gallery-thumbnail {
+    width: 76px;
+  }
+
+  .gallery-lightbox-stage {
+    inset: 12px;
+  }
+
+  .gallery-lightbox-image {
+    max-width: 94vw;
+    max-height: 78dvh;
+  }
+
   .gallery-section {
     gap: 8px;
     padding: 28px 0;
