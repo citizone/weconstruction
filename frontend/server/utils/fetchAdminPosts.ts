@@ -21,14 +21,14 @@ function normalizeApiBase(base: string): string {
   return `${normalizedBase}/api/v1`
 }
 
-function getCandidateUrls(config: any, pathSuffix: string): string[] {
+function getCandidateUrls(config: any, pathSuffix: string, resource = 'posts'): string[] {
   const urls: string[] = []
   const internalBase = process.env.BACKEND_API_INTERNAL_URL
   if (internalBase) {
-    urls.push(`${normalizeApiBase(internalBase)}/posts${pathSuffix}`)
+    urls.push(`${normalizeApiBase(internalBase)}/${resource}${pathSuffix}`)
   }
   const adminUrl = config?.public?.adminUrl || process.env.NUXT_PUBLIC_ADMIN_URL || 'https://admin.wecons.vn'
-  urls.push(`${normalizeApiBase(adminUrl)}/posts${pathSuffix}`)
+  urls.push(`${normalizeApiBase(adminUrl)}/${resource}${pathSuffix}`)
   return urls
 }
 
@@ -92,7 +92,16 @@ function normalizePostDataImages(data: any, storageBase: string): any {
       }
     }
     if (copy.author && typeof copy.author === 'object') {
-      copy.author = normalizePostDataImages(copy.author, storageBase)
+      // The backend detail endpoint returns the raw user model; never leak
+      // email/permissions/etc. to the public blog API.
+      const a = copy.author
+      copy.author = {
+        name: a.name || [a.first_name, a.last_name].filter(Boolean).join(' '),
+        slug: a.slug || a.author_slug || a.username || null,
+        title: a.title || a.author_title || null,
+        expertise: a.expertise || a.blog_expertise || null,
+        avatar_url: resolveImageField(a.avatar_url, storageBase),
+      }
     }
     return copy
   }
@@ -142,4 +151,15 @@ async function fetchWithFallback(endpoints: string[], apiKey: string, config: an
     statusMessage: allNotFound ? 'Post not found' : 'Posts API request failed',
     cause: lastError,
   })
+}
+
+
+export async function fetchAdminAuthors(event: H3Event, slug?: string) {
+  const config = useRuntimeConfig(event)
+  const apiKey = String(config.blogApiKey || process.env.KEY_API || '')
+  if (!apiKey) {
+    throw createError({ statusCode: 500, statusMessage: 'Blog API key is not configured' })
+  }
+  const pathSuffix = slug ? `/${encodeURIComponent(slug)}` : ''
+  return await fetchWithFallback(getCandidateUrls(config, pathSuffix, 'authors'), apiKey, config)
 }
