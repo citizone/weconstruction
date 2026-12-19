@@ -33,27 +33,6 @@ const VALID_STATUS_CODES = new Set([301, 302, 303, 307, 308])
 const SKIP_PREFIXES = ['/api', '/api-proxy', '/blog-api', '/cms-page-api', '/_nuxt', '/admin']
 const SKIP_PATHS = new Set(['/sitemap.xml', '/robots.txt'])
 
-// Canonical house-model URL move from the 2026-12-16 SEO audit, enforced
-// here in middleware BEFORE any CMS fetch or page render, so it does not
-// depend on routeRules or on the CMS redirects API being reachable.
-// /dich-vu/thi-cong-xay-dung is governed by the CMS redirects table
-// (active 301 to /dich-vu/xay-nha-tron-goi); it must not be skip-listed
-// here or the CMS rule can never apply and the URL stays 404.
-const CANONICAL_REDIRECTS: Array<{ source: string; target: string; prefix?: boolean }> = [
-  { source: '/danh-muc-san-pham', target: '/mau-nha-dep', prefix: true },
-  { source: '/san-pham', target: '/mau-nha-dep', prefix: true },
-]
-
-function canonicalRedirect(pathname: string): string | null {
-  for (const rule of CANONICAL_REDIRECTS) {
-    if (pathname === rule.source) return rule.target
-    if (rule.prefix && pathname.startsWith(`${rule.source}/`)) {
-      return rule.target + pathname.slice(rule.source.length)
-    }
-  }
-  return null
-}
-
 let cache: CachedRedirects | null = null
 let inFlight: Promise<CachedRedirects> | null = null
 
@@ -97,7 +76,7 @@ async function loadRedirects(apiBase: string, apiKey: string): Promise<CachedRed
       const target = String(item.target_url || '').trim()
       if (!source || !target) continue
       // Never create a redirect loop onto the same path.
-      if (normalizePath(target) === source) continue
+      if (!source.endsWith('/*') && normalizePath(target) === source) continue
       const statusCode = Number(item.status_code)
       rules.set(source, {
         target,
@@ -128,11 +107,6 @@ export default defineEventHandler(async (event) => {
   const lastSegment = pathname.split('/').pop() || ''
   if (lastSegment.includes('.')) return
 
-  const canonical = canonicalRedirect(pathname)
-  if (canonical) {
-    return sendRedirect(event, canonical + (url.search || ''), 301)
-  }
-
   if (!cache || cache.expiresAt <= Date.now()) {
     if (!inFlight) {
       const config = useRuntimeConfig(event)
@@ -153,10 +127,24 @@ export default defineEventHandler(async (event) => {
     cache = await inFlight
   }
 
-  const rule = cache.rules.get(pathname)
+  let rule = cache.rules.get(pathname)
+  let wildcardSuffix = ''
+  if (!rule) {
+    // Wildcard rules: source '/blog/*' -> target '/tin-tuc/*' carries the
+    // remainder of the path across, so whole sections redirect together.
+    for (const [source, candidate] of cache.rules) {
+      if (source.endsWith('/*') && pathname.startsWith(source.slice(0, -1))) {
+        rule = candidate
+        wildcardSuffix = pathname.slice(source.length - 1)
+        break
+      }
+    }
+  }
   if (!rule) return
 
-  let target = rule.target
+  let target = rule.target.endsWith('/*')
+    ? rule.target.slice(0, -2) + wildcardSuffix
+    : rule.target
   // Preserve the query string when the target does not carry its own.
   if (url.search && !target.includes('?')) {
     target += url.search

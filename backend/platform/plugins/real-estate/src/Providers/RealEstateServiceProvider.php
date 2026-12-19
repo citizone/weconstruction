@@ -37,6 +37,9 @@ use Botble\RealEstate\Http\Requests\Fronts\Auth\ResetPasswordRequest;
 use Botble\RealEstate\Http\Requests\ReviewRequest;
 use Botble\RealEstate\Http\Requests\SendConsultRequest;
 use Botble\RealEstate\Models\Account;
+use Botble\RealEstate\Models\FrontendPage;
+use Botble\RealEstate\Services\AutoRedirectService;
+use Botble\Slug\Models\Slug;
 use Botble\RealEstate\Models\AccountActivityLog;
 use Botble\RealEstate\Models\Category;
 use Botble\RealEstate\Models\Consult;
@@ -202,6 +205,34 @@ class RealEstateServiceProvider extends ServiceProvider
     public function boot(): void
     {
         add_filter(IS_IN_ADMIN_FILTER, [$this, 'setInAdmin'], 128);
+
+        // Automatic redirects: any slug change (post, category, project,
+        // property, CMS page) records old -> new 301 with chain flattening,
+        // so internal/external links never break and nothing is hard-coded.
+        Slug::updated(function (Slug $slug): void {
+            if (! $slug->wasChanged('key')) {
+                return;
+            }
+            $prefix = AutoRedirectService::prefixFor($slug->reference_type, $slug->prefix);
+            if ($prefix) {
+                AutoRedirectService::recordMove(
+                    $prefix . '/' . $slug->getOriginal('key'),
+                    $prefix . '/' . $slug->key,
+                    'Auto: slug changed'
+                );
+            }
+        });
+
+        FrontendPage::updated(function (FrontendPage $page): void {
+            if (! $page->wasChanged('slug')) {
+                return;
+            }
+            $old = AutoRedirectService::frontendPagePath($page->getOriginal('slug'));
+            $new = AutoRedirectService::frontendPagePath($page->slug);
+            if ($old && $new) {
+                AutoRedirectService::recordMove($old, $new, 'Auto: CMS page slug changed');
+            }
+        });
 
         $this->setNamespace('plugins/real-estate')
             ->loadAndPublishConfigurations(['permissions', 'email', 'real-estate', 'general'])

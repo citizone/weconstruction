@@ -151,24 +151,11 @@ export default defineNuxtConfig({
     '/blog-api/**': {
       cache: { maxAge: 300, swr: true }
     },
-    '/projects': { redirect: { to: '/du-an', statusCode: 301 } },
-    '/projects/**': { redirect: { to: '/du-an/**', statusCode: 301 } },
-    '/danh-muc-dich-vu': { redirect: { to: '/dich-vu', statusCode: 301 } },
-    '/danh-muc-dich-vu/**': { redirect: { to: '/dich-vu/**', statusCode: 301 } },
-    '/san-pham': { redirect: { to: '/mau-nha-dep', statusCode: 301 } },
-    '/san-pham/**': { redirect: { to: '/mau-nha-dep/**', statusCode: 301 } },
     // Canonical URL decisions (SEO audit 2026-12-16): house-model catalog
     // lives at /mau-nha-dep and turnkey construction at
     // /dich-vu/xay-nha-tron-goi. These hard-coded aliases are the safety net;
     // CMS-managed redirects are handled by
     // server/middleware/03-cms-redirects.ts.
-    '/danh-muc-san-pham': { redirect: { to: '/mau-nha-dep', statusCode: 301 } },
-    '/danh-muc-san-pham/**': { redirect: { to: '/mau-nha-dep/**', statusCode: 301 } },
-    '/danh-muc-bai-viet': { redirect: { to: '/tin-tuc', statusCode: 301 } },
-    '/danh-muc-bai-viet/**': { redirect: { to: '/tin-tuc/danh-muc/**', statusCode: 301 } },
-    '/tin-tuc-demo': { redirect: { to: '/bai-viet', statusCode: 301 } },
-    '/blog': { redirect: { to: '/tin-tuc', statusCode: 301 } },
-    '/blog/**': { redirect: { to: '/tin-tuc/**', statusCode: 301 } },
     '/sitemap.xml': {
       headers: {
         'Content-Type': 'application/xml; charset=utf-8',
