@@ -214,6 +214,7 @@ export default defineEventHandler(async (event) => {
   let projects: ApiItem[]
   let properties: ApiItem[]
   let categories: ApiItem[]
+  let authors: ApiItem[] = []
   try {
     [posts, projects, properties, categories] = await Promise.all([
       fetchAllPages<ApiItem>(`${apiBase}/posts`, apiKey),
@@ -221,6 +222,11 @@ export default defineEventHandler(async (event) => {
       fetchAllPages<ApiItem>(`${apiBase}/properties`, apiKey),
       fetchAllPages<ApiItem>(`${apiBase}/post-categories`, apiKey),
     ])
+    try {
+      authors = await fetchAllPages<ApiItem>(`${apiBase}/authors`, apiKey)
+    } catch (error) {
+      console.error('[Sitemap] Failed to load authors:', error)
+    }
   } catch (error) {
     console.error('[Sitemap] Failed to load dynamic content:', error)
     setResponseHeaders(event, { 'Cache-Control': 'no-store' })
@@ -242,6 +248,7 @@ export default defineEventHandler(async (event) => {
     [projects, '/du-an', 0.8],
     [properties, '/mau-nha-dep', 0.7],
     [categories, '/tin-tuc/danh-muc', 0.8],
+    [authors, '/tac-gia', 0.6],
   ] as const) {
     for (const item of content) {
       const slug = getSlug(item)

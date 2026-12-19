@@ -25,6 +25,12 @@ class UpdateProfileRequest extends Request
             'email' => ['required', 'max:120', 'min:6', new EmailRule()],
             'phone' => ['nullable', ...BaseHelper::getPhoneValidationRule(true)],
             'blog_expertise' => ['nullable', 'string', 'max:500'],
+            'author_slug' => ['nullable', 'string', 'alpha_dash', 'max:120'],
+            'author_title' => ['nullable', 'string', 'max:255'],
+            'author_bio' => ['nullable', 'string', 'max:5000'],
+            'author_credentials' => ['nullable', 'string', 'max:5000'],
+            'author_experience' => ['nullable', 'string', 'max:5000'],
+            'author_projects' => ['nullable', 'string', 'max:5000'],
         ];
     }
 }

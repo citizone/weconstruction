@@ -135,6 +135,7 @@ export default defineNuxtConfig({
     // stale window does not mean stale content after edits.
     '/': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
     '/tin-tuc/**': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
+    '/tac-gia/**': { cache: { maxAge: 600, staleMaxAge: 86400, swr: true } },
     '/bai-viet/**': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
     '/du-an/**': { cache: { maxAge: 300, staleMaxAge: 86400, swr: true } },
     '/dich-vu/**': { cache: { maxAge: 600, staleMaxAge: 86400, swr: true } },

@@ -9,6 +9,8 @@ Route::group([
 ], function (): void {
     Route::get('search', 'PostController@getSearch');
     Route::get('posts', 'PostController@index');
+    Route::get('authors', 'AuthorController@index');
+    Route::get('authors/{slug}', 'AuthorController@show');
     Route::get('categories', 'CategoryController@index');
     Route::get('tags', 'TagController@index');
 

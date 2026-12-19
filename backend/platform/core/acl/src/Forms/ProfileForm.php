@@ -70,6 +70,12 @@ class ProfileForm extends FormAbstract
                     ->maxLength(500)
                     ->colspan(2)
             )
+            ->add('author_slug', TextField::class, TextFieldOption::make()->label('Author URL slug (/tac-gia/...)')->placeholder('nguyen-van-a')->maxLength(120))
+            ->add('author_title', TextField::class, TextFieldOption::make()->label('Author job title')->placeholder('Kiến trúc sư trưởng')->maxLength(255))
+            ->add('author_bio', TextareaField::class, TextareaFieldOption::make()->label('Author biography')->colspan(2))
+            ->add('author_credentials', TextareaField::class, TextareaFieldOption::make()->label('Degrees & certificates (one per line)')->colspan(2))
+            ->add('author_experience', TextareaField::class, TextareaFieldOption::make()->label('Professional experience')->colspan(2))
+            ->add('author_projects', TextareaField::class, TextareaFieldOption::make()->label('Featured projects (one per line)')->colspan(2))
             ->setActionButtons(view('core/acl::users.profile.actions')->render());
     }
 }

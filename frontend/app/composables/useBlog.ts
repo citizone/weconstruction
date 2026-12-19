@@ -20,6 +20,8 @@ export interface BlogPost {
     name?: string
     first_name?: string
     last_name?: string
+    slug?: string | null
+    title?: string | null
     expertise?: string | null
     avatar_url?: string | null
   } | null

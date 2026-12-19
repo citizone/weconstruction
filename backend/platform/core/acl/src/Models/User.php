@@ -60,6 +60,12 @@ class User extends BaseModel implements
         'password',
         'avatar_id',
         'blog_expertise',
+        'author_slug',
+        'author_title',
+        'author_bio',
+        'author_credentials',
+        'author_experience',
+        'author_projects',
         'permissions',
     ];
 

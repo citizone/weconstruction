@@ -93,9 +93,9 @@
             <div class="article-byline">
               <time v-if="post.date" :datetime="post.date">{{ formatDate(post.date) }}</time>
               <span v-if="post.isFeatured" class="article-featured-label">{{ t('blog_page.featured_label') }}</span>
-              <span v-if="post.authorName" class="author">{{ t('article_detail.author_label') }} {{ post.authorName }}</span>
+              <span v-if="post.authorName" class="author">{{ t('article_detail.author_label') }} <NuxtLink v-if="post.authorSlug" :to="`/tac-gia/${post.authorSlug}`" rel="author">{{ post.authorName }}</NuxtLink><template v-else>{{ post.authorName }}</template></span>
             </div>
-            <!-- <section v-if="post.authorName || post.authorExpertise || post.authorAvatar" class="article-author" :aria-label="t('article_detail.author_profile')">
+            <section v-if="post.authorName" class="article-author" :aria-label="t('article_detail.author_profile')">
               <img
                 v-if="post.authorAvatar"
                 :src="post.authorAvatar"
@@ -106,10 +106,14 @@
                 loading="lazy"
               >
               <div>
-                <p v-if="post.authorName" class="article-author-name">{{ post.authorName }}</p>
-                <p v-if="post.authorExpertise" class="article-author-expertise">{{ post.authorExpertise }}</p>
+                <p class="article-author-name">
+                  <NuxtLink v-if="post.authorSlug" :to="`/tac-gia/${post.authorSlug}`" rel="author">{{ post.authorName }}</NuxtLink>
+                  <template v-else>{{ post.authorName }}</template>
+                </p>
+                <p v-if="post.authorTitle || post.authorExpertise" class="article-author-expertise">{{ post.authorTitle || post.authorExpertise }}</p>
+                <NuxtLink v-if="post.authorSlug" :to="`/tac-gia/${post.authorSlug}`" class="article-author-link">Xem hồ sơ tác giả</NuxtLink>
               </div>
-            </section> -->
+            </section>
           </header>
 
           <aside class="article-toc article-toc-mobile" :aria-label="t('article_detail.toc_title')">
@@ -230,6 +234,8 @@ interface Article {
   date: string
   modifiedDate?: string
   authorName: string
+  authorSlug: string
+  authorTitle: string
   authorExpertise: string
   authorAvatar: string
   authorIsPerson: boolean
@@ -295,6 +301,8 @@ function normalizeArticle(item: BlogPost): Article {
     date: item.published_at || item.created_at || '',
     modifiedDate: item.updated_at,
     authorName,
+    authorSlug: typeof author === 'object' && author ? author.slug || '' : '',
+    authorTitle: typeof author === 'object' && author ? author.title || '' : '',
     authorExpertise: typeof author === 'object' && author ? author.expertise || '' : '',
     authorAvatar: typeof author === 'object' && author ? getImageUrl(author.avatar_url || '', '') : '',
     authorIsPerson: Boolean(authorName.trim())
@@ -623,9 +631,10 @@ const articleSchema = computed(() => ({
   ...(post.value?.authorIsPerson
     ? { author: {
         '@type': 'Person',
+        ...(post.value.authorSlug ? { '@id': `https://wecons.vn/tac-gia/${post.value.authorSlug}#person`, url: `https://wecons.vn/tac-gia/${post.value.authorSlug}` } : {}),
         name: post.value?.authorName || '',
-        ...(post.value.authorExpertise ? { jobTitle: post.value.authorExpertise } : {}),
-        ...(post.value.authorAvatar ? { image: post.value.authorAvatar } : {}),
+        ...((post.value.authorTitle || post.value.authorExpertise) ? { jobTitle: post.value.authorTitle || post.value.authorExpertise } : {}),
+        ...(post.value.authorAvatar?.startsWith('http') ? { image: post.value.authorAvatar } : {}),
       } }
     : post.value?.authorIsOrganization
       ? { author: { '@id': 'https://wecons.vn/#organization' } }
