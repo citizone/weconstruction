@@ -135,7 +135,7 @@ export default defineEventHandler(async (event) => {
     for (const [source, candidate] of cache.rules) {
       if (source.endsWith('/*') && pathname.startsWith(source.slice(0, -1))) {
         rule = candidate
-        wildcardSuffix = pathname.slice(source.length - 1)
+        wildcardSuffix = pathname.slice(source.length - 2)
         break
       }
     }
