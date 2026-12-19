@@ -31,13 +31,14 @@ const CACHE_TTL_MS = 60_000
 const FETCH_TIMEOUT_MS = 1_500
 const VALID_STATUS_CODES = new Set([301, 302, 303, 307, 308])
 const SKIP_PREFIXES = ['/api', '/api-proxy', '/blog-api', '/cms-page-api', '/_nuxt', '/admin']
-const SKIP_PATHS = new Set(['/sitemap.xml', '/robots.txt', '/dich-vu/thi-cong-xay-dung'])
+const SKIP_PATHS = new Set(['/sitemap.xml', '/robots.txt'])
 
 // Canonical house-model URL move from the 2026-12-16 SEO audit, enforced
 // here in middleware BEFORE any CMS fetch or page render, so it does not
 // depend on routeRules or on the CMS redirects API being reachable.
-// Note: /dich-vu/thi-cong-xay-dung was deliberately retired with a 404 by
-// the team (ccc17636), so it is intentionally not redirected here.
+// /dich-vu/thi-cong-xay-dung is governed by the CMS redirects table
+// (active 301 to /dich-vu/xay-nha-tron-goi); it must not be skip-listed
+// here or the CMS rule can never apply and the URL stays 404.
 const CANONICAL_REDIRECTS: Array<{ source: string; target: string; prefix?: boolean }> = [
   { source: '/danh-muc-san-pham', target: '/mau-nha-dep', prefix: true },
   { source: '/san-pham', target: '/mau-nha-dep', prefix: true },
