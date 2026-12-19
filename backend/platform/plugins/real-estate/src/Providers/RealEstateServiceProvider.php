@@ -52,7 +52,6 @@ use Botble\RealEstate\Models\CustomFieldValue;
 use Botble\RealEstate\Models\Facility;
 use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Models\Style;
-use Botble\RealEstate\Models\FrontendPage;
 use Botble\RealEstate\Models\Investor;
 use Botble\RealEstate\Models\Invoice;
 use Botble\RealEstate\Models\Package;
