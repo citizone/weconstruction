@@ -15,22 +15,14 @@
               id="hero-title"
               :aria-label="`${titleFirstLine} ${titleSecondLine}`"
             >
-              <!-- One animated heading for every viewport. Real space text
-                   nodes between word spans keep the extracted H1 text
-                   readable ("Kiến tạo không gian...") instead of glued
-                   characters, and there is no second mobile copy. -->
-              <span class="hero-heading" aria-hidden="true">
-                <template v-for="(word, wordIndex) in headingFirstLine" :key="`first-${wordIndex}`">{{ wordIndex ? ' ' : '' }}<span class="hero-heading-word"><span
-                      v-for="character in word.characters"
-                      :key="character.index"
-                      class="hero-character"
-                    >{{ character.value }}</span></span></template>{{ ' ' }}
+              <span class="hero-heading-word" :key="titleFirstLine">
+                <span class="hero-heading-desktop" aria-hidden="true">{{ titleFirstLine }}</span>
                 <br>
-                <em aria-hidden="true"><template v-for="(word, wordIndex) in headingSecondLine" :key="`second-${wordIndex}`">{{ wordIndex ? ' ' : '' }}<span class="hero-heading-word"><span
-                        v-for="character in word.characters"
-                        :key="character.index"
-                        class="hero-character"
-                      >{{ character.value }}</span></span></template></em>
+                <em aria-hidden="true">
+                  <span class="hero-heading-word" :key="titleSecondLine" aria-hidden="true">
+                    {{ titleSecondLine }}
+                  </span>
+                </em>
               </span>
             </h1>
           </div>
