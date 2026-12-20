@@ -96,7 +96,15 @@ const sectionMission = computed(() => {
   return props.section?.mission || {}
 })
 
-const missionParagraphs = computed(() => toParagraphs(sectionMission.value.description))
+// The mission description in CMS also carries a copy of the vision
+// paragraph; drop paragraphs already shown under Vision so each distinct
+// paragraph appears once on the page. Keep the original if that would
+// leave the mission empty.
+const missionParagraphs = computed(() => {
+  const paragraphs = toParagraphs(sectionMission.value.description)
+  const distinct = paragraphs.filter(paragraph => !visionParagraphs.value.includes(paragraph))
+  return distinct.length ? distinct : paragraphs
+})
 </script>
 
 <style scoped>
