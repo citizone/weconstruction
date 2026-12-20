@@ -92,6 +92,7 @@
         <h2 class="social-heading">{{ t("footer.social_title") }}</h2>
         <div class="social-links">
           <a
+            v-if="socialFacebook"
             :href="socialFacebook"
             target="_blank"
             rel="noopener noreferrer"

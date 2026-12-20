@@ -137,8 +137,14 @@ export const useSiteSettings = () => {
   const workingHours = computed(() => settingsState.value.working_hours || '')
   const mapIframe = computed(() => settingsState.value.map_iframe || '')
   const socialZalo = computed(() => settingsState.value.social_zalo || '')
-  const socialFacebook = computed(() => settingsState.value.social_facebook || '')
-  const socialTiktok = computed(() => settingsState.value.social_tiktok || '')
+  // Placeholder root URLs (facebook.com/ with no profile) are not real
+  // profiles: hide them until the team saves the official link in CMS.
+  const realSocial = (value?: string) => {
+    const url = (value || '').trim()
+    return /^https?:\/\/(www\.)?(facebook|tiktok)\.com\/?$/.test(url) ? '' : url
+  }
+  const socialFacebook = computed(() => realSocial(settingsState.value.social_facebook))
+  const socialTiktok = computed(() => realSocial(settingsState.value.social_tiktok))
   const socialYoutube = computed(() => settingsState.value.social_youtube || '')
   const logo = computed(() => settingsState.value.logo || '')
   const logoDark = computed(() => settingsState.value.logo_dark || '')

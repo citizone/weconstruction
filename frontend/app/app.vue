@@ -54,7 +54,8 @@ const {
   settings,
   hotline,
   contactEmail,
-  socialZalo
+  socialZalo,
+  logo
 } = useSiteSettings()
 
 // Compute the absolute share-image URLs once so og:image, og:image:secure_url
@@ -90,8 +91,8 @@ useHead(() => {
     taxID: gs.company_tax_id || '0305361561',
     foundingDate: gs.company_founding_date || '2007-11-28',
     url: 'https://wecons.vn/',
-    logo: ogImage.value || 'https://wecons.vn/images/logo.png',
-    image: ogImage.value || 'https://wecons.vn/images/logo.png',
+    logo: absoluteUrl(logo.value || '/images/logo.png'),
+    image: ogImageAbsolute.value,
     description: siteDescription.value,
     telephone: gs.company_telephone || hotline.value || '+84961616150',
     faxNumber: gs.company_fax || '+842839208137',
@@ -122,6 +123,17 @@ useHead(() => {
     sameAs: sameAsList.length ? sameAsList : [
       socialZalo.value || 'https://zalo.me/0961616150'
     ]
+  }
+
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@id': 'https://wecons.vn/#website',
+    '@type': 'WebSite',
+    name: 'WECONS',
+    alternateName: 'wecons.vn',
+    url: 'https://wecons.vn/',
+    publisher: { '@id': 'https://wecons.vn/#organization' },
+    inLanguage: 'vi-VN'
   }
 
   return {
@@ -170,6 +182,10 @@ useHead(() => {
       {
         type: 'application/ld+json',
         textContent: JSON.stringify(organizationSchema)
+      },
+      {
+        type: 'application/ld+json',
+        textContent: JSON.stringify(websiteSchema)
       }
     ]
   }

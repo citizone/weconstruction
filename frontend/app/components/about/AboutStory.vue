@@ -84,6 +84,9 @@ const toParagraphs = (value?: string): string[] =>
     .split(/\n+/)
     .map(paragraph => paragraph.trim())
     .filter(Boolean)
+    // The CMS copy currently repeats the same vision paragraph several
+    // times; render each distinct paragraph once.
+    .filter((paragraph, index, all) => all.indexOf(paragraph) === index)
 
 const visionParagraphs = computed(() => toParagraphs(sectionVision.value.description))
 const sectionMission = computed(() => {
