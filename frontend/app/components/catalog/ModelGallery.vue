@@ -795,7 +795,7 @@ function onImageError(event: Event): void {
 
 @media (max-width: 600px) {
   .gallery-main {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     border-radius: 10px;
   }
 
@@ -819,10 +819,6 @@ function onImageError(event: Event): void {
   .gallery-section {
     gap: 8px;
     padding: 28px 0;
-  }
-
-  .gallery-section.has-thumbnails {
-    grid-template-columns: minmax(0, 1fr) clamp(60px, 20vw, 92px);
   }
 
   .gallery-thumbnails {
