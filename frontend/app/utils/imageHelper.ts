@@ -39,14 +39,14 @@ function getStorageBase(): string {
   try {
     const config = useRuntimeConfig()
     if (config?.public?.storageBaseUrl) {
-      return (config.public.storageBaseUrl as string).replace(/\/$/, '')
+      return (config.public.storageBaseUrl as string).replace(/\/$/, '').replace('https://admin.wecons.vn/storage', 'https://wecons.vn/storage')
     }
   } catch {
     // SSR context or outside Nuxt setup
   }
 
   if (typeof process !== 'undefined' && process.env?.NUXT_PUBLIC_STORAGE_BASE_URL) {
-    return process.env.NUXT_PUBLIC_STORAGE_BASE_URL.replace(/\/$/, '')
+    return process.env.NUXT_PUBLIC_STORAGE_BASE_URL.replace(/\/$/, '').replace('https://admin.wecons.vn/storage', 'https://wecons.vn/storage')
   }
 
   return 'https://wecons.vn/storage'
