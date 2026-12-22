@@ -170,7 +170,7 @@ useHead(() => {
       { itemprop: 'image', content: ogImageAbsolute.value } as any,
     ],
     link: [
-      { rel: 'icon', type: 'image/x-icon', href: settings.value?.favicon || '/favicon.ico' },
+      { rel: 'icon', type: (settings.value?.favicon || '').endsWith('.webp') ? 'image/webp' : (settings.value?.favicon || '').endsWith('.png') ? 'image/png' : 'image/x-icon', href: settings.value?.favicon || '/favicon.ico' },
       { rel: 'canonical', href: canonicalUrl.value },
       { rel: 'alternate', hreflang: 'vi', href: canonicalUrl.value },
       { rel: 'alternate', hreflang: 'x-default', href: canonicalUrl.value },
