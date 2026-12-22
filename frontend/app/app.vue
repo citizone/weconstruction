@@ -139,13 +139,13 @@ useHead(() => {
   return {
     titleTemplate: (titleChunk) => {
       if (!titleChunk) return siteTitle.value || 'WECONS | Thiết Kế & Thi Công Xây Dựng Trọn Gói'
-      let clean = titleChunk.trim()
-      if (clean.length > 60) {
-        clean = clean.slice(0, 57).replace(/[\s|–-]+[^\s]*$/, '')
-      }
+      // Never truncate the CMS SEO title: cutting at 60 chars left
+      // titles ending mid-phrase (e.g. "...Chi Tiết & Cách"). Google
+      // truncates display itself; the full title stays complete.
+      const clean = titleChunk.trim()
       if (/wecons|we construction/i.test(clean)) return clean
       const combined = `${clean} | WECONS`
-      return combined.length <= 60 ? combined : clean
+      return combined.length <= 70 ? combined : clean
     },
     meta: [
       { name: 'author', content: metaAuthor.value },
