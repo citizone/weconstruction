@@ -41,9 +41,6 @@ function getStorageBase(): string {
     if (config?.public?.storageBaseUrl) {
       return (config.public.storageBaseUrl as string).replace(/\/$/, '')
     }
-    if (config?.public?.adminUrl) {
-      return `${(config.public.adminUrl as string).replace(/\/$/, '')}/storage`
-    }
   } catch {
     // SSR context or outside Nuxt setup
   }
@@ -51,11 +48,8 @@ function getStorageBase(): string {
   if (typeof process !== 'undefined' && process.env?.NUXT_PUBLIC_STORAGE_BASE_URL) {
     return process.env.NUXT_PUBLIC_STORAGE_BASE_URL.replace(/\/$/, '')
   }
-  if (typeof process !== 'undefined' && process.env?.NUXT_PUBLIC_ADMIN_URL) {
-    return `${process.env.NUXT_PUBLIC_ADMIN_URL.replace(/\/$/, '')}/storage`
-  }
 
-  return 'https://admin.wecons.vn/storage'
+  return 'https://wecons.vn/storage'
 }
 
 /**
@@ -73,8 +67,8 @@ export function normalizeImageUrl(src?: string | null): string {
   const storageBase = getStorageBase()
 
   // Replace internal docker hostnames or localhost
-  if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\/(.*)/i.test(trimmed)) {
-    return `${storageBase}/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//i, '')}`
+  if (/(?:https?:)?\/\/(?:admin\.wecons\.vn|backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\/(.*)/i.test(trimmed)) {
+    return `${storageBase}/${trimmed.replace(/(?:https?:)?\/\/(?:admin\.wecons\.vn|backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/storage\//i, '')}`
   }
 
   if (/^backend(?::\d+)?\/storage\/(.*)/i.test(trimmed)) {
@@ -85,8 +79,8 @@ export function normalizeImageUrl(src?: string | null): string {
     return `${storageBase}/${trimmed.replace(/^\/?storage\//i, '')}`
   }
 
-  if (/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/(.*)/i.test(trimmed)) {
-    return `${storageBase}/${trimmed.replace(/(?:https?:)?\/\/(?:backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//i, '')}`
+  if (/(?:https?:)?\/\/(?:admin\.wecons\.vn|backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\/(.*)/i.test(trimmed)) {
+    return `${storageBase}/${trimmed.replace(/(?:https?:)?\/\/(?:admin\.wecons\.vn|backend(?::\d+)?|localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?)\//i, '')}`
   }
 
   // Already absolute URL or inline data URI

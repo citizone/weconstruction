@@ -116,7 +116,7 @@ function getErrorStatusCode(error: unknown): number | undefined {
 
 async function fetchWithFallback(endpoints: string[], apiKey: string, config: any) {
   const backendHost = process.env.BACKEND_HOST || (config?.public?.adminUrl ? new URL(config.public.adminUrl).host : 'admin.wecons.vn')
-  const storageBase = (config?.public?.storageBaseUrl || process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (config?.public?.adminUrl ? `${config.public.adminUrl}/storage` : 'https://admin.wecons.vn/storage')).replace(/\/$/, '')
+  const storageBase = (config?.public?.storageBaseUrl || process.env.NUXT_PUBLIC_STORAGE_BASE_URL || 'https://wecons.vn/storage').replace(/\/$/, '')
 
   let lastError: any = null
   let allNotFound = true

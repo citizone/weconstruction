@@ -31,7 +31,7 @@ export function normalizeCanonicalUrl(rawUrl?: string) {
   }
 }
 
-export const DEFAULT_SHARE_IMAGE = 'https://admin.wecons.vn/storage/anh-bia/anh-bia-tin-tuc.webp'
+export const DEFAULT_SHARE_IMAGE = 'https://wecons.vn/storage/anh-bia/anh-bia-tin-tuc.webp'
 
 // The site logo (187x46) is never a valid social share image: Zalo/Facebook
 // reject og:image files smaller than 200x200, which leaves the preview blank.

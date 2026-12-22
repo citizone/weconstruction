@@ -33,7 +33,7 @@ export default defineCachedEventHandler(async (event) => {
   const publicBase = normalizeApiBase(String(config.cmsApiBase || process.env.NUXT_CMS_API_BASE || 'https://api.wecons.vn/api/v1'))
   const apiKey = String(config.blogApiKey || process.env.KEY_API || '')
   const backendHost = process.env.BACKEND_HOST || (config?.public?.adminUrl ? new URL(config.public.adminUrl as string).host : 'admin.wecons.vn')
-  const storageBase = (config?.public?.storageBaseUrl || process.env.NUXT_PUBLIC_STORAGE_BASE_URL || (config?.public?.adminUrl ? `${config.public.adminUrl}/storage` : 'https://admin.wecons.vn/storage')).replace(/\/$/, '')
+  const storageBase = (config?.public?.storageBaseUrl || process.env.NUXT_PUBLIC_STORAGE_BASE_URL || 'https://wecons.vn/storage').replace(/\/$/, '')
 
   const candidateUrls = [
     `${internalBase}/pages/${id}`,
